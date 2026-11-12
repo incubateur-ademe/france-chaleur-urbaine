@@ -164,7 +164,7 @@ Chaque envoi laisse un événement d'audit `email_sent`, pour qu'un admin retrou
 - `recipient.id` est le compte du destinataire : ne pas le renseigner pour un destinataire sans compte (demandeur), tracé comme `requester`.
 - `trace: false` est réservé aux deux cas où l'appelant trace lui-même :
   - **envoi groupé** (notifications de nouvelles demandes, gestionnaires et CCRT) : l'appelant collecte les envois et appelle `recordEmailsSent` (`server/audit.ts`), qui écrit un événement par demande et par modèle avec tous les comptes prévenus ;
-  - **événement dédié existant** : `demand_email_sent` / `ccrt_demand_email_sent` (message rédigé par un gestionnaire ou un CCRT), `user_particulier_deletion_announced`, `demand_tracking_requested`.
+  - **événement dédié existant** : `demand_email_sent` / `ccrt_demand_email_sent` (message rédigé par un gestionnaire ou un CCRT), `demand_tracking_requested`.
 - Les rappels des demandes en attente sont tracés sur le compte relancé, pas sur chaque demande : un événement par demande en attente et par semaine saturerait le journal.
 - Un échec d'écriture de l'événement ne fait pas échouer l'envoi : il est journalisé.
 

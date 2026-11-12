@@ -126,7 +126,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Les rôles admin, particulier et professionnel ne doivent jamais avoir de permissions attribuées. Ces lignes sont probablement des résidus à supprimer.',
+      'Les rôles admin et professionnel ne doivent jamais avoir de permissions attribuées. Ces lignes sont probablement des résidus à supprimer.',
     onDemand: false,
     severity: 'error',
     theme: 'accounts',

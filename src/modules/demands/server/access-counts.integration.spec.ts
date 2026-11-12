@@ -165,7 +165,7 @@ describe('access counts of the demand query', () => {
 
   it('leaves out inactive accounts and the roles that do not handle connection demands', async () => {
     const inactiveGestionnaire = { active: false, id: uuid(111), role: 'gestionnaire' as const };
-    const users = [testUsers.admin, testUsers.ccrt, testUsers.professionnel, testUsers.particulier, inactiveGestionnaire];
+    const users = [testUsers.admin, testUsers.ccrt, testUsers.professionnel, inactiveGestionnaire];
     await seedTableUser(users);
     for (const user of users) {
       await grantPermissions(user.id, [{ resource_id: '75', type: 'departement' }]);

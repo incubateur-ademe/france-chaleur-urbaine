@@ -26,7 +26,6 @@ Dans les diagrammes de cette documentation, les couleurs indiquent le type d'eff
 
 | Rôle | Qui | Comment le compte est créé |
 | --- | --- | --- |
-| Particulier | Citoyen — **rôle en cours de suppression**&nbsp;: plus d'inscription publique, le suivi des demandes se fait [par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur) | Admin uniquement (comptes existants jusqu'à leur suppression) |
 | Professionnel | Bureau d'études, bailleur, syndic… | Inscription publique ou admin |
 | Gestionnaire | Exploitant de réseau (ENGIE, Dalkia…) — voir [Rôle&nbsp;: gestionnaire](/admin/doc/role-gestionnaire) | Admin ou API partenaire |
 | Collectivité | Commune ou EPCI qui suit son territoire | Admin |
@@ -81,7 +80,7 @@ Données modifiées à l'inscription&nbsp;:
 | --- | --- | --- |
 | Email | Base — `users.email` | Normalisé en minuscules |
 | Mot de passe | Base — `users.password` | Stocké chiffré, jamais en clair |
-| Rôle | Base — `users.role` | `particulier` ou `professionnel` |
+| Rôle | Base — `users.role` | `professionnel` |
 | Statut du compte | Base — `users.status` | «&nbsp;En attente de confirmation de l'email&nbsp;» |
 | Jeton d'activation | Base — `users.activation_token` | Généré, intégré au lien de l'email |
 | Acceptation des CGU | Base — `users.accepted_cgu_at` | Horodatée si cochée |
@@ -116,7 +115,7 @@ Depuis [Gestion des utilisateurs](/admin/users), un admin peut créer un compte 
     compte -- "Si compte actif et rôle gestionnaire" --> mailGest["Email «&nbsp;Ouverture de l'espace gestionnaire&nbsp;»"]:::email
     compte -- "Si compte actif et rôle CCRT" --> mailCcrt["Email «&nbsp;Ouverture d'espace gestionnaire&nbsp;» adapté à l'accompagnement"]:::email
     compte -- "Autres cas" --> noMail["Aucun email&nbsp;: l'admin prévient la personne"]
-    compte -- "Sauf rôles admin et particulier" --> crmContact["Contact créé dans ADEME Connect"]:::crm
+    compte -- "Sauf rôle admin" --> crmContact["Contact créé dans ADEME Connect"]:::crm
     click mailGest "/admin/emails?type=auth.gestionnaire.ouverture-espace" "Voir le modèle d'email"
     click mailCcrt "/admin/emails?type=auth.ccrt.ouverture-espace" "Voir le modèle d'email CCRT"
     click evtCreation "/admin/events?types=user_created_by_admin" "Voir dans l'activité du site"
@@ -128,7 +127,7 @@ Depuis [Gestion des utilisateurs](/admin/users), un admin peut créer un compte 
 
 - Un mot de passe aléatoire est généré&nbsp;: la personne doit utiliser «&nbsp;Mot de passe oublié&nbsp;» pour définir le sien.
 - Un **compte gestionnaire créé actif** reçoit [«&nbsp;Ouverture de l'espace gestionnaire&nbsp;»](/admin/emails?type=auth.gestionnaire.ouverture-espace). Un **compte CCRT créé actif** reçoit la [version adaptée aux demandes d'accompagnement sur son territoire](/admin/emails?type=auth.ccrt.ouverture-espace). Les emails d'ouverture des comptes créés pendant la suspension ne sont pas renvoyés automatiquement&nbsp;; l'activation ultérieure d'un compte existant ne déclenche pas cet email. Les autres rôles et les comptes créés inactifs ne reçoivent aucun email&nbsp;; c'est à l'admin de prévenir la personne. Les deux modèles proposent un bouton de connexion et expliquent comment définir son mot de passe via «&nbsp;Mot de passe oublié&nbsp;».
-- Le contact ADEME Connect est créé pour tous les rôles sauf admin (les comptes de l'équipe ne sont jamais synchronisés) et particulier (rôle en cours de suppression, voir [Suppression des comptes particuliers](/admin/doc/inscription-comptes#suppression-des-comptes-particuliers)).
+- Le contact ADEME Connect est créé pour tous les rôles sauf admin (les comptes de l'équipe ne sont jamais synchronisés).
 - Pour un gestionnaire, l'admin choisit aussi ses notifications de demandes&nbsp;: fréquence des nouvelles demandes (quotidien par défaut, hebdomadaire ou aucun email) et rappel des demandes en attente. La personne peut ensuite les modifier elle-même dans «&nbsp;Mon compte&nbsp;» (voir [Rôle&nbsp;: gestionnaire](/admin/doc/role-gestionnaire) et [Relances et notifications](/admin/doc/relances-notifications)).
 - Événement enregistré&nbsp;: [«&nbsp;Création utilisateur (admin)&nbsp;»](/admin/events?types=user_created_by_admin).
 
@@ -138,13 +137,13 @@ Données modifiées&nbsp;:
 | --- | --- | --- |
 | Compte complet | Base — `users` | Email (normalisé en minuscules), rôle, structure, statut «&nbsp;valide&nbsp;», mot de passe aléatoire |
 | Préférences de notification | Base — `users.preferences.notifications` | Choisies par l'admin dans le formulaire, modifiables ensuite par la personne dans «&nbsp;Mon compte&nbsp;» |
-| Contact CRM | ADEME Connect | Créé pour tous les rôles sauf admin et particulier, sans aucune information de newsletter (seule l'inscription publique permet de s'abonner) |
+| Contact CRM | ADEME Connect | Créé pour tous les rôles sauf admin, sans aucune information de newsletter (seule l'inscription publique permet de s'abonner) |
 
 ### Modification et suppression par un admin
 
 Depuis la même page, un admin peut modifier n'importe quel compte (identité, téléphone, rôle, structure, activation) ou le supprimer. Ces actions n'envoient aucun email. L'acceptation des CGU et sa date y sont affichées en lecture seule&nbsp;: seule l'inscription publique la recueille, un admin ne peut pas la poser.
 
-- **Modification**&nbsp;: le contact ADEME Connect est resynchronisé depuis le compte (nom, prénom, téléphone, SIRET de l'entreprise si renseigné, rubriques du rôle et de la structure, type d'organisme pour les rôles gestionnaire et professionnel), sauf pour les comptes admin et particulier, qui ne sont pas synchronisés. L'abonnement à la newsletter n'est jamais transmis ni modifié. **Le changement d'email n'est pas répercuté**&nbsp;: le contact reste connu sous l'ancien email dans le CRM. L'état actif ou inactif du compte n'est pas transmis.
+- **Modification**&nbsp;: le contact ADEME Connect est resynchronisé depuis le compte (nom, prénom, téléphone, SIRET de l'entreprise si renseigné, rubriques du rôle et de la structure, type d'organisme pour les rôles gestionnaire et professionnel), sauf pour les comptes admin, qui ne sont pas synchronisés. L'abonnement à la newsletter n'est jamais transmis ni modifié. **Le changement d'email n'est pas répercuté**&nbsp;: le contact reste connu sous l'ancien email dans le CRM. L'état actif ou inactif du compte n'est pas transmis.
 - **Suppression**&nbsp;: rien n'est envoyé à ADEME Connect, le contact y reste tel quel.
 - Événements enregistrés&nbsp;: [«&nbsp;Mise à jour utilisateur (admin)&nbsp;»](/admin/events?types=user_updated_by_admin), [«&nbsp;Suppression utilisateur (admin)&nbsp;»](/admin/events?types=user_deleted_by_admin).
 
@@ -188,7 +187,7 @@ Sans lien de retour explicite, un compte CCRT arrive sur les demandes d'accompag
 Chaque connexion réussie a des effets de bord&nbsp;:
 
 - Les **demandes déposées avec le même email** (y compris sans compte, via le formulaire public) sont automatiquement rattachées au compte, ce qui les fait apparaître dans «&nbsp;Mes demandes&nbsp;».
-- La date de connexion est mise à jour dans ADEME Connect, sauf pour les comptes admin et particulier.
+- La date de connexion est mise à jour dans ADEME Connect, sauf pour les comptes admin.
 - Événement enregistré&nbsp;: [«&nbsp;Connexion utilisateur&nbsp;»](/admin/events?types=user_login).
 
 Cas de refus&nbsp;:
@@ -202,7 +201,7 @@ Données modifiées&nbsp;:
 | Donnée | Où | Détail |
 | --- | --- | --- |
 | Rattachement des demandes | Base — `demands.user_id` | Toute demande portant le même email est reliée au compte |
-| Date de connexion | ADEME Connect | Mise à jour à chaque connexion, sauf comptes admin et particulier |
+| Date de connexion | ADEME Connect | Mise à jour à chaque connexion, sauf comptes admin |
 
 ## Double authentification des admins
 
@@ -279,13 +278,9 @@ Chaque lien ouvre le modèle correspondant dans [Emails automatiques](/admin/ema
 
 Chaque étape émet un événement consultable dans [Activité du site](/admin/events)&nbsp;: [«&nbsp;Inscription utilisateur&nbsp;»](/admin/events?types=user_registered), [«&nbsp;Activation utilisateur&nbsp;»](/admin/events?types=user_activated), [«&nbsp;Connexion utilisateur&nbsp;»](/admin/events?types=user_login), [«&nbsp;Création utilisateur (admin)&nbsp;»](/admin/events?types=user_created_by_admin), [«&nbsp;Création utilisateur (API)&nbsp;»](/admin/events?types=user_created_by_api), [«&nbsp;Désactivation utilisateur (API)&nbsp;»](/admin/events?types=user_deactivated_by_api), [«&nbsp;Synchronisation permissions (API)&nbsp;»](/admin/events?types=user_permissions_synced_from_api), [«&nbsp;Demande réinitialisation mot de passe&nbsp;»](/admin/events?types=user_password_reset_requested), [«&nbsp;Double authentification activée&nbsp;»](/admin/events?types=user_mfa_enrolled), [«&nbsp;Code de double authentification refusé&nbsp;»](/admin/events?types=user_mfa_failed), [«&nbsp;Double authentification réinitialisée (admin)&nbsp;»](/admin/events?types=user_mfa_reset).
 
-## Suppression des comptes particuliers
+## Anciens comptes particuliers
 
-Le compte particulier n'avait qu'un usage propre&nbsp;: «&nbsp;Mes demandes&nbsp;», un suivi en lecture seule. Il est remplacé par le [suivi par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur). Déroulé&nbsp;:
+Le rôle particulier n'existe plus. Il n'avait qu'un usage propre, «&nbsp;Mes demandes&nbsp;» en lecture seule, remplacé par le [suivi par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur). Les titulaires ont été prévenus par email, puis les comptes ont été supprimés avec leurs tests d'adresses, leurs configurations du comparateur et leur historique d'activité. Leurs demandes sont **conservées**&nbsp;: détachées du compte, elles restent visibles et traitables par les gestionnaires et CCRT. Les contacts ADEME Connect correspondants n'ont pas été modifiés.
 
-1. Le formulaire d'inscription ne propose plus que le rôle professionnel&nbsp;; les pages de connexion et d'inscription affichent un encart «&nbsp;Compte professionnel&nbsp;» et renvoient vers [Suivre ma demande](/suivre-ma-demande). Un échec de connexion et la demande de réinitialisation de mot de passe affichent le même rappel, pour tout email, sans révéler si un compte existe.
-2. Au moins 15&nbsp;jours avant la date choisie, un admin envoie depuis la page temporaire [Suppression des comptes particuliers](/admin/suppression-comptes-particuliers) l'email [«&nbsp;Suppression du compte particulier (annonce)&nbsp;»](/admin/emails?type=auth.utilisateur.suppression-compte-particulier) à chaque compte particulier actif. La page liste les comptes, leur état (déjà prévenu ou non, adresse bloquée côté Scaleway TEM) et demande la date de suppression (au moins 15&nbsp;jours après l'envoi). Chaque envoi est tracé par l'événement [«&nbsp;Annonce de suppression du compte particulier&nbsp;»](/admin/events?types=user_particulier_deletion_announced) sur le compte, et un compte déjà prévenu n'est pas recontacté&nbsp;: relancer après un incident reprend là où l'envoi s'est arrêté.
-3. À la date annoncée, `pnpm cli users particulier:delete` supprime les comptes (identifiant, mot de passe, préférences). Les demandes sont **conservées** et restent visibles et traitables par les gestionnaires et CCRT&nbsp;: elles sont simplement détachées du compte. Événement&nbsp;: [«&nbsp;Suppression des comptes particuliers&nbsp;»](/admin/events?types=user_particulier_accounts_deleted).
-
-Dans l'attente de leur suppression, les comptes particuliers ne sont plus synchronisés avec ADEME Connect&nbsp;: aucun contact n'est créé ni modifié pour ce rôle, et la date de connexion n'est plus transmise. Les contacts déjà présents dans le CRM y restent tels quels, la suppression des comptes ne leur envoie rien.
+Les pages de connexion et d'inscription affichent un encart «&nbsp;Compte professionnel&nbsp;» et renvoient vers [Suivre ma demande](/suivre-ma-demande). Un échec de connexion et la demande de réinitialisation de mot de passe affichent le même rappel, pour tout email, sans révéler si un compte existe.
 

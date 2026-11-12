@@ -47,7 +47,6 @@ describe('create user opening email', () => {
     ccrt: 'auth.ccrt.ouverture-espace',
     collectivite: null,
     gestionnaire: 'auth.gestionnaire.ouverture-espace',
-    particulier: null,
     professionnel: null,
   };
   const cases: TestCase<{ active: boolean | undefined; role: UserRole }, string | null>[] = userRoles.flatMap((role) =>
@@ -168,17 +167,21 @@ describe('ADEME Connect contact sync', () => {
     ]);
   });
 
-  describe('roles left out of the sync (FCU team, particulier accounts being phased out)', () => {
-    const unsyncedRoles = ['admin', 'particulier'] as const satisfies UserRole[];
+  describe('admin accounts are left out of the sync (FCU team)', () => {
     // The sync is fire-and-forget: let it settle before asserting that nothing was sent.
     const flushPendingSync = () => new Promise((resolve) => setImmediate(resolve));
 
-    it.each(unsyncedRoles)('creates no contact for a %s account', async (role) => {
+    it('creates no contact for an admin account', async () => {
       mocks.findExistingUser.mockResolvedValue(undefined);
       mocks.createRecord.mockResolvedValue({ id: uuid(1) });
 
       await create(
-        { active: true, email: 'new-user@example.com', notifications: { new_demands: 'none', pending_demands_reminder: false }, role },
+        {
+          active: true,
+          email: 'new-user@example.com',
+          notifications: { new_demands: 'none', pending_demands_reminder: false },
+          role: 'admin',
+        },
         context
       );
       await flushPendingSync();
@@ -186,7 +189,7 @@ describe('ADEME Connect contact sync', () => {
       expect(vi.mocked(createContact).mock.calls).toStrictEqual([]);
     });
 
-    it.each(unsyncedRoles)('does not resync the contact of a %s account on admin update', async (role) => {
+    it('does not resync the contact of an admin account on admin update', async () => {
       const id = uuid(1);
       const email = 'user@example.com';
       mocks.findUser.mockResolvedValueOnce({ email }).mockResolvedValueOnce({
@@ -194,7 +197,7 @@ describe('ADEME Connect contact sync', () => {
         first_name: 'Jean',
         last_name: 'Dupont',
         phone: null,
-        role,
+        role: 'admin',
         structure_type: null,
       });
       mocks.updateRecord.mockResolvedValue({ email, id });

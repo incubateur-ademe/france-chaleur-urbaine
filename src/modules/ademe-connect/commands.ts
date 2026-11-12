@@ -43,7 +43,7 @@ export function registerAdemeConnectCommands(parentProgram: Command) {
 
   program
     .command('contacts:bulk-create')
-    .description("Crée en masse les comptes FCU valides et actifs (hors admins et particuliers) dans ADEME Connect (reprise de l'existant)")
+    .description("Crée en masse les comptes FCU valides et actifs (hors admins) dans ADEME Connect (reprise de l'existant)")
     .option('--dry-run', "Affiche les contacts qui seraient créés sans appeler l'API", false)
     .option('--role <role>', 'Limite la reprise à un rôle synchronisé (ex. ccrt, collectivite)', (v) => z.enum(syncedRoles).parse(v))
     .action(async ({ dryRun, role }) => {

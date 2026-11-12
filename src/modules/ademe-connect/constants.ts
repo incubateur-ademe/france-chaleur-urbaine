@@ -1,13 +1,13 @@
 import type { StructureType } from '@/modules/users/constants';
 import type { UserRole } from '@/types/enum/UserRole';
 
-export type SyncedRole = Exclude<UserRole, 'admin' | 'particulier'>;
+export type SyncedRole = Exclude<UserRole, 'admin'>;
 
 /**
- * Roles never synchronized to ADEME Connect (no contact creation nor update): admin accounts belong to the FCU team,
- * and particulier accounts are being phased out (they are about to be deleted). Every other role is synchronized.
+ * Admin accounts belong to the FCU team: they are never synchronized to ADEME Connect.
+ * Every other role is (contact creation and updates).
  */
-export const isSyncedRole = (role?: UserRole | null): role is SyncedRole => !!role && role !== 'admin' && role !== 'particulier';
+export const isSyncedRole = (role?: UserRole | null): role is SyncedRole => !!role && role !== 'admin';
 
 /**
  * `typeOrganisme` expected by ADEME Connect. Only set for gestionnaire and professionnel;
@@ -40,7 +40,7 @@ const STRUCTURE_RUBRIQUES: Partial<Record<StructureType, string>> = {
   syndic_copropriete: 'FCU - structure Syndic de copropriété',
 };
 
-// no longer sent since particulier accounts are not synchronized, still removed on update from the contacts that carry it
+// retired with the particulier role, still removed on update from the contacts that carry it
 const RETIRED_RUBRIQUES = ['FCU - rôle particulier'];
 
 /**
