@@ -15,10 +15,12 @@ import {
 
 import { HOME_FORM_MODES, type HomeFormMode } from '../constants';
 
-/** `?mode=` URL parameter, single source of truth of the selected branch (radio, CTA, deep link). */
-export const homeFormModeParser = parseAsStringLiteral(HOME_FORM_MODES)
-  .withDefault('raccordement')
-  .withOptions({ clearOnDefault: true, history: 'replace', scroll: false });
+/** Explicit `?mode=` choice (radio, CTA, deep link); absence lets the homepage apply its experiment default. */
+export const homeFormModeParser = parseAsStringLiteral(HOME_FORM_MODES).withOptions({
+  clearOnDefault: true,
+  history: 'replace',
+  scroll: false,
+});
 
 /** Heat network eligibility test: an address picked from the BAN and a housing type. */
 export const zHomeEligibilityForm = z.object({

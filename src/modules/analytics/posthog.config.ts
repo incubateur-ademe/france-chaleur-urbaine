@@ -418,6 +418,7 @@ export type PostHogEventMap = {
   'home:testimonial_carousel_clicked': { action: string; testimonial_index: number };
   'home:bottom_cta_clicked': never;
   'home:tools_tab_selected': { tab: string };
+  'home:experiment_viewed': { default_mode: HomeFormMode; home_default_mode_variant: 'control' | 'test' };
   'home:mode_selected': { mode: HomeFormMode };
   'home:simulation_started': {
     address_filled: boolean;

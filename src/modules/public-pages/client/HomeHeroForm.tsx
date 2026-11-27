@@ -28,6 +28,7 @@ import {
 import { useEligibilityTest } from './hooks/useEligibilityTest';
 import { useHomeFormInitialValues } from './hooks/useHomeFormInitialValues';
 import { useRestoreGeoAddress } from './hooks/useRestoreGeoAddress';
+import { useHomeDefaultMode } from './useHomeDefaultMode';
 
 // the DSFR label is a flex column: the text sits in one span so that the bold part stays inline
 const MODE_OPTIONS: { hintText: string; label: ReactNode; value: HomeFormMode }[] = [
@@ -35,7 +36,7 @@ const MODE_OPTIONS: { hintText: string; label: ReactNode; value: HomeFormMode }[
     hintText: 'Réponse immédiate pour votre adresse',
     label: (
       <span>
-        Savoir si je peux me raccorder au <strong>réseau de chaleur urbain</strong>
+        Savoir seulement si je peux me raccorder au <strong>réseau de chaleur urbain</strong>
       </span>
     ),
     value: 'raccordement',
@@ -58,15 +59,17 @@ const INLINE_FIELD_CLASSES =
 /**
  * Home page address test: one address and housing type, then either the heat network
  * eligibility test (contact modal) or the renewable heating comparator (result page).
- * The branch is the `?mode=` parameter; it is not a form field. The comparator fields stay
+ * An explicit `?mode=` wins over the experiment default; mode is not a form field. Comparator fields stay
  * mounted and unfold while the space below the card shrinks; they are inert while folded.
  */
 export function HomeHeroForm() {
   const router = useRouter();
-  const [mode, setMode] = useQueryState('mode', homeFormModeParser);
+  const [selectedMode, setMode] = useQueryState('mode', homeFormModeParser);
+  const initialValues = useHomeFormInitialValues();
+  const experiment = useHomeDefaultMode({ eligible: selectedMode === null && !initialValues.shouldAutoSubmit });
+  const mode = selectedMode ?? experiment.defaultMode;
   const isComparator = mode === 'comparateur';
   const { userInfo, setUserInfo } = useUserInfo();
-  const initialValues = useHomeFormInitialValues();
   const eligibilityTest = useEligibilityTest();
   const startSimulation = useStartSimulation();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -119,7 +122,13 @@ export function HomeHeroForm() {
   });
 
   return (
-    <div ref={containerRef}>
+    <div
+      ref={containerRef}
+      onFocusCapture={experiment.markInteracted}
+      onPointerDownCapture={experiment.markInteracted}
+      onKeyDownCapture={experiment.markInteracted}
+      onChangeCapture={experiment.markInteracted}
+    >
       <Form form={form} id={AnalyticsFormId.form_test_adresse} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow-sm">
         <form.AppField
           name="geoAddress"
@@ -190,6 +199,7 @@ export function HomeHeroForm() {
             '-mt-4 grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
             isComparator ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
           )}
+          aria-hidden={!isComparator}
           inert={!isComparator}
         >
           {/* horizontal padding + negative margin: keeps the focus outlines out of the overflow clipping */}

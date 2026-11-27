@@ -4,6 +4,14 @@ import { businessRules } from '@/modules/app/business-rules';
 
 Le parcours «&nbsp;chaleur renouvelable&nbsp;» ([/chaleur-renouvelable](/chaleur-renouvelable)) aide un résident ou un professionnel à identifier la solution de chauffage renouvelable adaptée à son bâtiment — dont le raccordement à un réseau de chaleur quand il est possible. Il reprend la logique de hiérarchisation «&nbsp;ENR Choix&nbsp;» de l'ADEME (méthodologie publiée sur [/chaleur-renouvelable/methodologie](/chaleur-renouvelable/methodologie)) et intègre l'ancien service Pacoupa.
 
+### Test de présélection sur la page d’accueil
+
+Un test PostHog compare la présélection du réseau de chaleur (variante A, `control`) à celle du comparateur multiENR (variante B, `test`). Le paramétrage prévoit une répartition égale entre les deux variantes. Dans les deux cas, l’option réseau indique «&nbsp;Savoir seulement si je peux me raccorder au réseau de chaleur urbain&nbsp;». Les champs radiateurs et espaces extérieurs sont visibles uniquement dans le mode comparateur ; le choix reste modifiable par l’utilisateur.
+
+Seules les visites ayant accepté PostHog et reçu une variante reconnue avant toute interaction avec le formulaire entrent dans la mesure. Sans consentement, sans indicateur actif ou en cas de réponse tardive après interaction, la présélection réseau est conservée et aucune exposition A/B n’est enregistrée. Une URL choisissant explicitement un mode et une arrivée iframe déclenchant un test automatique conservent leur comportement. Le formulaire ne change pas de présélection après une interaction. La variante suit l’identité PostHog existante ; aucune conservation supplémentaire n’est ajoutée.
+
+L’événement `home:experiment_viewed` enregistre la variante effectivement appliquée. Le [tableau de bord dédié](https://eu.posthog.com/project/129045/dashboard/1156846) regroupe le nombre de visiteurs uniques exposés, le taux de lancement de chaque test et les conversions vers les formulaires de contact, par variante. Les parcours partent de l’exposition, avec une fenêtre de conversion alignée sur l’entonnoir de référence ; un même visiteur peut utiliser les deux tests. Les résultats portent sur les visiteurs consentants exposés, sans extrapolation à l’ensemble du trafic. L’indicateur [`home-default-mode`](https://eu.posthog.com/project/129045/feature-flags/384183) est créé et reste désactivé jusqu’au déploiement du code et à son activation explicite. Les requêtes du tableau de bord ont été vérifiées, mais les données d’exposition et la répartition observée ne pourront être contrôlées qu’après activation. Tant que l’indicateur est désactivé, la page conserve son comportement réseau par défaut.
+
 ## Le parcours
 
 <Mermaid
