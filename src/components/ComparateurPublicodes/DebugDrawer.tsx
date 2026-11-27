@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import Button from '@codegouvfr/react-dsfr/Button';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { useState } from 'react';
 import styled from 'styled-components';
 

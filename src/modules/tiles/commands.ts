@@ -65,7 +65,7 @@ export function registerTilesCommands(parentProgram: Command) {
  */
 async function generateAddToMapInstructions(type: TilesType): Promise<void> {
   logger.info(
-    `Plusieurs actions manuelles à faire pour générer la couche ${type}. Vous pouvez voir https://github.com/betagouv/france-chaleur-urbaine/pull/991/files pour référence`
+    `Plusieurs actions manuelles à faire pour générer la couche ${type}. Vous pouvez voir https://github.com/incubateur-ademe/france-chaleur-urbaine/pull/991/files pour référence`
   );
 
   const typeCamelCase = camelcase(type);

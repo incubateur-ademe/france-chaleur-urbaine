@@ -29,7 +29,7 @@ Versions live in `package.json` (authoritative) — this file captures the choic
 - **Scalingo** (PaaS; buildpacks for GDAL + Tippecanoe). Sentry (errors), Matomo + PostHog (analytics). Local: Docker Compose (Postgres+PostGIS, Mailpit).
 
 ## Domain libs
-- `@betagouv/france-chaleur-urbaine-publicodes` + `publicodes` (heating cost rules), `shapefile` / `proj4` / `ogr2ogr` (geo), `papaparse` / `xlsx` (imports), `sharp`, `archiver` / `jszip`.
+- `@incubateur-ademe/france-chaleur-urbaine-publicodes` + `publicodes` (heating cost rules), `shapefile` / `proj4` / `ogr2ogr` (geo), `papaparse` / `xlsx` (imports), `sharp`, `archiver` / `jszip`.
 
 ## Constraints
 - Node 24 + pnpm 10 (package.json engines). Build needs 8 GB: `NODE_OPTIONS=--max-old-space-size=8192`. GDAL + Tippecanoe run in Docker (buildpacks on Scalingo).

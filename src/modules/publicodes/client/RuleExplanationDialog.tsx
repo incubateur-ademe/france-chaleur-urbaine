@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import { SegmentedControl } from '@codegouvfr/react-dsfr/SegmentedControl';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 
 import Dialog from '@/components/ui/Dialog';

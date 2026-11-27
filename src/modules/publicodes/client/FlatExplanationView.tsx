@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import { ToggleSwitch } from '@codegouvfr/react-dsfr/ToggleSwitch';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { useContext, useMemo, useState } from 'react';
 
 import Button from '@/components/ui/Button';

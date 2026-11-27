@@ -736,7 +736,7 @@ const PageFooter = () => (
       {
         iconId: 'fr-icon-github-fill',
         linkProps: {
-          href: 'https://github.com/betagouv/france-chaleur-urbaine',
+          href: 'https://github.com/incubateur-ademe/france-chaleur-urbaine',
           onClick: () => trackPostHogEvent('global:footer_link_clicked', { link_name: 'github' }),
         },
         text: 'Code source',

@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import type { FinalityConsent } from '@codegouvfr/react-dsfr/consentManagement/types';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 
 import type { NewsletterLinkSource } from '@/components/Newsletter/constants';
 import type {

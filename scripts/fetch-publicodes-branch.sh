@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Swaps the @betagouv/france-chaleur-urbaine-publicodes npm dependency for a
+# Swaps the @incubateur-ademe/france-chaleur-urbaine-publicodes npm dependency for a
 # development branch of the publicodes repository, built from source.
 # Runs at Scalingo build time (scalingo-postbuild) and in GitHub Actions CI,
 # before `pnpm build`.
@@ -13,7 +13,7 @@ set -euo pipefail
 #    with the same name exists on the publicodes repository (dev/main/tags excluded)
 # Otherwise the script is a no-op and the published npm version is kept.
 
-PUBLICODES_REPO_URL="https://github.com/betagouv/france-chaleur-urbaine-publicodes.git"
+PUBLICODES_REPO_URL="https://github.com/incubateur-ademe/france-chaleur-urbaine-publicodes.git"
 PUBLICODES_DIR="france-chaleur-urbaine-publicodes"
 
 publicodes_branch_exists() {
@@ -33,7 +33,7 @@ else
     candidate="${GITHUB_REF_NAME:-}"
   elif [ "${IS_REVIEW_APP:-}" = "true" ] && [[ "${APP:-}" =~ -pr([0-9]+)$ ]]; then
     pr_number="${BASH_REMATCH[1]}"
-    candidate=$(curl --fail --silent "https://api.github.com/repos/betagouv/france-chaleur-urbaine/pulls/$pr_number" \
+    candidate=$(curl --fail --silent "https://api.github.com/repos/incubateur-ademe/france-chaleur-urbaine/pulls/$pr_number" \
       | node -pe "JSON.parse(require('fs').readFileSync(0, 'utf8')).head.ref" || true)
     if [ -z "$candidate" ]; then
       echo "Could not resolve the PR branch from the GitHub API, keeping the published publicodes version"

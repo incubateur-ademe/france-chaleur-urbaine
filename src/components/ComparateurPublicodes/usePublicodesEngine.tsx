@@ -1,4 +1,4 @@
-import type { RuleName, Situation } from '@betagouv/france-chaleur-urbaine-publicodes';
+import type { RuleName, Situation } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import Engine from 'publicodes';
 import React from 'react';
 
