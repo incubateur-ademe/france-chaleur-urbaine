@@ -18,3 +18,6 @@ peerDependencyRules:
   allowedVersions:
     # next-auth declares nodemailer ^7 as peer; v10 is API-compatible for createTransport/sendMail
     nodemailer: '10'
+
+minimumReleaseAgeExclude:
+  - '@incubateur-ademe/france-chaleur-urbaine-publicodes@2.4.0'
