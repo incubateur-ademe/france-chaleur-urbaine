@@ -1,4 +1,4 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { useDebouncedEffect } from '@react-hookz/web';
 import React from 'react';
 

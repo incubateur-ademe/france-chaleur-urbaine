@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import { fr } from '@codegouvfr/react-dsfr';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { motion } from 'motion/react';
 import type React from 'react';
 

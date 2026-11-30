@@ -1,4 +1,4 @@
-import rules from '@betagouv/france-chaleur-urbaine-publicodes';
+import rules from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 
 import usePublicodesEngine from '@/components/ComparateurPublicodes/usePublicodesEngine';
 

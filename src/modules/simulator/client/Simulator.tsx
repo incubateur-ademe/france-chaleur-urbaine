@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
 import Input from '@codegouvfr/react-dsfr/Input';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import useSimulatorEngine from '@/components/ComparateurPublicodes/useSimulatorEngine';

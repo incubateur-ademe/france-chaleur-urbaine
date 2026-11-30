@@ -1,4 +1,4 @@
-import type { PBoolean, RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
+import type { PBoolean, RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 
 import Radio from '@/components/form/dsfr/Radio';
 import useInViewport from '@/hooks/useInViewport';

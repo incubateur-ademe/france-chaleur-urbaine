@@ -14,7 +14,7 @@ import type { Situation } from '@/modules/chaleur-renouvelable/constants';
 import type { HeatNetwork } from '@/types/HeatNetworksResponse';
 
 const require = createRequire(import.meta.url);
-const rules = require('@betagouv/france-chaleur-urbaine-publicodes/publicodes-build/france-chaleur-urbaine-publicodes.model.json');
+const rules = require('@incubateur-ademe/france-chaleur-urbaine-publicodes/publicodes-build/france-chaleur-urbaine-publicodes.model.json');
 type RuleName = keyof typeof rules & string;
 type HeatingModeCostEngine = Parameters<typeof setPublicodesSituation>[0];
 

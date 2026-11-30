@@ -1,6 +1,6 @@
 # publicodes module
 
-Client-side tooling around the publicodes engine (`@betagouv/france-chaleur-urbaine-publicodes`): calculation explanation UI and shared formatters.
+Client-side tooling around the publicodes engine (`@incubateur-ademe/france-chaleur-urbaine-publicodes`): calculation explanation UI and shared formatters.
 
 ## Structure
 
@@ -36,7 +36,7 @@ None — client-only module, all computation happens in the browser engine.
 
 ## Dependencies
 
-- `publicodes` (engine, v1), `@betagouv/france-chaleur-urbaine-publicodes` (rules + `RuleName` type)
+- `publicodes` (engine, v1), `@incubateur-ademe/france-chaleur-urbaine-publicodes` (rules + `RuleName` type)
 - `@/components/ui/*` (Dialog, Icon, Loader), Tailwind
 
 ## Usage

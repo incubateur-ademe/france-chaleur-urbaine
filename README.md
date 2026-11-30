@@ -80,7 +80,7 @@ Celui-ci doit être généré à partir de la base de données à chaque fois qu
 
 ## Développement avec Publicodes
 
-La procédure ci-dessous permet de travailler avec le dépôt local [@betagouv/france-chaleur-urbaine-publicodes](https://github.com/betagouv/france-chaleur-urbaine-publicodes) sans avoir besoin de publier une version sur le registre NPM.
+La procédure ci-dessous permet de travailler avec le dépôt local [@incubateur-ademe/france-chaleur-urbaine-publicodes](https://github.com/incubateur-ademe/france-chaleur-urbaine-publicodes) sans avoir besoin de publier une version sur le registre NPM.
 
 Le package est installé depuis une archive générée localement, et **non** via un lien — voir [Pourquoi une archive et pas un lien ?](#pourquoi-une-archive-et-pas-un-lien-) plus bas.
 

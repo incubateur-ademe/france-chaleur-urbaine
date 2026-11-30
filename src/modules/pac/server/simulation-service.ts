@@ -1,5 +1,5 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
-import publicodesRules from '@betagouv/france-chaleur-urbaine-publicodes/publicodes-build/france-chaleur-urbaine-publicodes.model.json';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
+import publicodesRules from '@incubateur-ademe/france-chaleur-urbaine-publicodes/publicodes-build/france-chaleur-urbaine-publicodes.model.json';
 import Engine from 'publicodes';
 
 import type { HeatingSimulationInput, HeatingSimulationResult, IncomeOption, IncomeOptionsInput } from '../constants';

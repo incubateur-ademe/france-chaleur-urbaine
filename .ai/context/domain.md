@@ -46,7 +46,7 @@ The platform serves several audiences:
 - EnR&R rate, CO2 contents and reference year (`Moyenne-annee-DPE`) are regulatory values imported yearly from the arrêté DPE annex (`pnpm cli data import arrete-dpe`, CSV versioned in `src/data/arrete-dpe/`, runbook `docs/import_arrete_dpe.md`), networks absent from the arrêté are reset to null. Survey figures come from the yearly FEDENE library and SDES imports (`data import donnees-reseaux-*`), written directly in the base; the survey's name / gestionnaire / MO go to `*_fedene` columns, the admin corrections to `*_fcu`, and the historical columns (`nom_reseau`, `Gestionnaire`, `MO`) are Postgres generated columns `coalesce(fcu, fedene)` read by everything (see `reseaux/field-sources.ts`); the import clears a correction matched by the survey and turns a remaining difference into an `enquete` survey discrepancy, decided field by field on the admin « Enquête FEDENE » page (keep the FCU correction, or restore the survey value).
 - Classified networks (`reseaux_classes`) have PDPs where buildings may be legally required to connect.
 - Network data includes technical specs: length, capacity (MW), production (MWh), delivery by sector.
-- Invoice/cost comparisons use Publicodes rules (`@betagouv/france-chaleur-urbaine-publicodes`).
+- Invoice/cost comparisons use Publicodes rules (`@incubateur-ademe/france-chaleur-urbaine-publicodes`).
 
 ## User roles and permissions
 
