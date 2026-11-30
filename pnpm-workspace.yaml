@@ -2,6 +2,7 @@ allowBuilds:
   '@sentry/cli': true
   esbuild: true
   sharp: true
+  core-js: false
 
 publicHoistPattern:
   - '*import-in-the-middle*'
