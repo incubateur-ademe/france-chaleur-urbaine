@@ -43,7 +43,7 @@ import cx from '@/utils/cx';
 
 import { DpeField } from './DpeField';
 import { InputWithSuffix } from './InputWithSuffix';
-import { OutdoorSpaceCheckboxes } from './OutdoorSpaceCheckboxes';
+import { OutdoorSpaceSelect } from './OutdoorSpaceSelect';
 
 export const HOT_WATER_PARAMS_SECTION_ID = 'choix-chauffage-hot-water-params';
 const INCOMPLETE_FIELD_MESSAGE = 'À compléter ou vérifier pour affiner vos résultats.';
@@ -96,6 +96,7 @@ export function ParamsForm({
         habitants: nextValues.habitantsMoyen ? Number(nextValues.habitantsMoyen) : undefined,
         heating_mode: nextValues.typeLogement,
         nb_logements: nextValues.nbLogements ?? undefined,
+        outdoor_space: nextValues.espaceExterieur,
         surface_m2: nextValues.surfaceMoyenne ?? undefined,
       });
       await onSave(nextValues);
@@ -270,7 +271,6 @@ export function ParamsForm({
                       if (nextTypeLogement) {
                         trackPostHogEvent('fcr_simulator:heating_mode_selected', { heating_mode: nextTypeLogement });
                       }
-                      form.setFieldValue('espaceExterieur', draft.espaceExterieur ?? 'none');
                       form.setFieldValue('isModeEauChaudeSanitaireInferred', false);
                       form.setFieldValue(
                         'modeEauChaudeSanitaire',
@@ -419,14 +419,15 @@ export function ParamsForm({
                         form.setFieldValue('isDpeExplicit', true);
                       }}
                     />
-                    <OutdoorSpaceCheckboxes
+                    <OutdoorSpaceSelect
                       className="mt-5"
                       value={draft.espaceExterieur}
-                      layout="stacked"
                       onChange={(value) => {
-                        if (value) {
-                          trackPostHogEvent('fcr_simulator:outdoor_space_selected', { outdoor_space: value });
-                        }
+                        trackPostHogEvent('fcr_simulator:outdoor_space_selected', {
+                          heating_mode: draft.typeLogement,
+                          outdoor_space: value,
+                          source: 'parameters',
+                        });
                         form.setFieldValue('espaceExterieur', value);
                       }}
                     />

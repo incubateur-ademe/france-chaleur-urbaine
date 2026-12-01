@@ -72,6 +72,12 @@ describe('zHomeEligibilityForm', () => {
 });
 
 describe('zHomeComparatorForm', () => {
+  it.each([null, undefined, ''])('rejects an unanswered outdoor-space question (%s)', (espaceExterieur) => {
+    const values = { espaceExterieur, geoAddress, typeLogement: 'maison_individuelle', typeRadiateur: 'radiateur-eau' };
+    expect(zHomeComparatorForm.safeParse(values).error?.issues.map((issue) => issue.path)).toStrictEqual([['espaceExterieur']]);
+    expect(zHomeEligibilityForm.safeParse(values).success).toStrictEqual(true);
+  });
+
   it.each(['street', 'municipality', 'locality'] as const)('rejects a %s only in comparator mode', (type) => {
     const values = {
       espaceExterieur: 'none',

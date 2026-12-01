@@ -14,7 +14,7 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { AddressField } from '@/modules/form/AddressField';
 
-import { OutdoorSpaceCheckboxes } from './OutdoorSpaceCheckboxes';
+import { OutdoorSpaceSelect } from './OutdoorSpaceSelect';
 
 type SettingsTopFieldsProps = {
   adresse: string | null;
@@ -28,6 +28,9 @@ type SettingsTopFieldsProps = {
   setParams: SetChoixChauffageParams;
 };
 
+/**
+ * Collects the renewable-heating landing inputs without inferring an outdoor-space answer.
+ */
 export function SettingsTopFields({
   adresse,
   geoAddress,
@@ -44,7 +47,7 @@ export function SettingsTopFields({
     <div className="fr-p-3w grid grid-cols-1 gap-4 md:grid-cols-3 bg-[#fbf6ed]">
       <AddressField
         label="Adresse"
-        className="fr-mb-0"
+        className="fr-mb-0 md:col-span-3"
         value={adresse ?? ''}
         nativeInputProps={{
           onInput: (event) => {
@@ -88,7 +91,6 @@ export function SettingsTopFields({
               trackPostHogEvent('fcr_landing:heating_mode_selected', { heating_mode: nextTypeLogement });
             }
             setParams({
-              espaceExterieur: espaceExterieur ?? 'none',
               typeLogement: nextTypeLogement,
               ...(nextTypeLogement === 'maison_individuelle' ? { nbLogements: 1 } : {}),
             });
@@ -109,12 +111,11 @@ export function SettingsTopFields({
         label="Type de radiateurs"
         required
       />
-      <OutdoorSpaceCheckboxes
+      <OutdoorSpaceSelect
+        className="fr-mb-0"
         value={espaceExterieur}
         onChange={(value) => {
-          if (value) {
-            trackPostHogEvent('fcr_landing:outdoor_space_selected', { outdoor_space: value });
-          }
+          trackPostHogEvent('fcr_landing:outdoor_space_selected', { outdoor_space: value });
           setParams({ espaceExterieur: value });
         }}
       />

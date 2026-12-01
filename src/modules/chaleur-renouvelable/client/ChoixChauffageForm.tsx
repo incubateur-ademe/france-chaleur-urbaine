@@ -7,8 +7,13 @@ import type { BANAddressFeature } from '@/modules/ban/types';
 import { useAddressEligibility } from '@/modules/chaleur-renouvelable/client/hooks/useAddressEligibility';
 import { useChoixChauffageQueryParams } from '@/modules/chaleur-renouvelable/client/hooks/useChoixChauffageQueryParams';
 import { SettingsTopFields } from '@/modules/chaleur-renouvelable/client/SettingsTopFields';
+import { Form } from '@/modules/form/Form';
+import { useAppForm } from '@/modules/form/useAppForm';
 import { useStartSimulation } from '@/modules/simulation-tracking/client/useSimulationTracking';
 
+/**
+ * Starts a comparison only after all URL-backed landing inputs have an explicit answer.
+ */
 export default function ChoixChauffageForm() {
   const router = useRouter();
   const startSimulation = useStartSimulation();
@@ -22,10 +27,27 @@ export default function ChoixChauffageForm() {
     null,
     handleAddressNotFound
   );
-  const isFormDisabled = !params.adresse || !geoAddress || !params.typeLogement || !params.typeRadiateur;
+  const isFormDisabled = !params.adresse || !geoAddress || !params.typeLogement || !params.typeRadiateur || !params.espaceExterieur;
+
+  const form = useAppForm({
+    onSubmit: async () => {
+      if (isFormDisabled) {
+        return;
+      }
+      trackPostHogEvent('fcr_landing:simulation_started', {
+        address_filled: Boolean(params.adresse),
+        emitter_type: params.typeRadiateur,
+        heating_mode: params.typeLogement,
+        outdoor_space: params.espaceExterieur,
+        outdoor_space_required: true,
+      });
+      startSimulation();
+      router.push(`/chaleur-renouvelable/resultat${window.location.search}`);
+    },
+  });
 
   return (
-    <form>
+    <Form form={form}>
       <SettingsTopFields
         adresse={params.adresse ?? null}
         geoAddress={geoAddress}
@@ -53,23 +75,11 @@ export default function ChoixChauffageForm() {
           iconId="fr-icon-arrow-right-line"
           iconPosition="right"
           disabled={isFormDisabled}
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            trackPostHogEvent('fcr_landing:simulation_started', {
-              address_filled: Boolean(params.adresse),
-              emitter_type: params.typeRadiateur,
-              heating_mode: params.typeLogement,
-              outdoor_space: params.espaceExterieur,
-            });
-            startSimulation();
-            const search = window.location.search;
-            router.push(`/chaleur-renouvelable/resultat${search}`);
-          }}
+          type="submit"
         >
           Comparer les solutions
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

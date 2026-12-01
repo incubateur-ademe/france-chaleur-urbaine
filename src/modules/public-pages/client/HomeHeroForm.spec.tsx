@@ -39,7 +39,7 @@ vi.mock('./hooks/useEligibilityTest', () => ({ useEligibilityTest: () => ({ isLo
 vi.mock('./hooks/useRestoreGeoAddress', () => ({ useRestoreGeoAddress: () => {} }));
 vi.mock('./hooks/useHomeFormInitialValues', () => ({
   useHomeFormInitialValues: () => ({
-    defaultValues: { espaceExterieur: 'none', geoAddress: undefined, typeLogement: '', typeRadiateur: '' },
+    defaultValues: { espaceExterieur: null, geoAddress: undefined, typeLogement: '', typeRadiateur: '' },
   }),
 }));
 vi.mock('./EligibilityContactModal', () => ({ EligibilityContactModal: () => null }));
@@ -58,6 +58,23 @@ const selectAddress = async (label: string) => {
 };
 
 describe('home comparator address validation', () => {
+  it('requires an explicit outdoor-space answer before starting a comparison', async () => {
+    render(
+      <NuqsTestingAdapter hasMemory searchParams="?mode=comparateur">
+        <HomeHeroForm />
+      </NuqsTestingAdapter>
+    );
+    await selectAddress(address.properties.label);
+    fireEvent.change(screen.getByRole('combobox', { name: /C’est un/ }), { target: { value: 'maison_individuelle' } });
+    fireEvent.change(screen.getByRole('combobox', { name: /Type de radiateurs/ }), { target: { value: 'radiateur-eau' } });
+    const outdoorSpace = screen.getByRole('combobox', { name: /Espaces extérieurs disponibles/ });
+    const submit = screen.getByRole('button', { name: 'Comparer les solutions' });
+    expect(outdoorSpace).toHaveValue('');
+    expect(submit).toBeDisabled();
+    fireEvent.change(outdoorSpace, { target: { value: 'none' } });
+    await waitFor(() => expect(submit).toBeEnabled());
+  });
+
   it('shows the address error when switching to the comparator after selecting a street, and clears it in eligibility mode', async () => {
     render(
       <NuqsTestingAdapter hasMemory>

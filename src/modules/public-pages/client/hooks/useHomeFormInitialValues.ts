@@ -13,7 +13,7 @@ export function useHomeFormInitialValues() {
   const { userInfo } = useUserInfo();
 
   const defaultValues: HomeFormValues = {
-    espaceExterieur: 'none',
+    espaceExterieur: null,
     geoAddress: undefined,
     typeLogement: heatingTypeToTypeLogement(urlHeating ?? userInfo.heatingType),
     typeRadiateur: '',

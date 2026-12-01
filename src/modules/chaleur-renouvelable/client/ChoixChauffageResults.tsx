@@ -199,7 +199,18 @@ export default function ChoixChauffageResults() {
           </Dialog>
         </>
       ) : (
-        <NoResultSection simulationId={simulationId} />
+        <NoResultSection
+          simulationId={simulationId}
+          espaceExterieur={params.espaceExterieur}
+          onOutdoorSpaceChange={(value) => {
+            trackPostHogEvent('fcr_simulator:outdoor_space_selected', {
+              heating_mode: effectiveTypeLogement,
+              outdoor_space: value,
+              source: 'no_results',
+            });
+            void urlParams.setParams({ espaceExterieur: value });
+          }}
+        />
       )}
     </>
   );
