@@ -8,7 +8,7 @@ import Radio from '@/components/form/dsfr/Radio';
 import Link from '@/components/ui/Link';
 import { AnalyticsFormId, trackPostHogEvent } from '@/modules/analytics/client';
 import useUserInfo from '@/modules/app/client/hooks/useUserInfo';
-import { OutdoorSpaceCheckboxes } from '@/modules/chaleur-renouvelable/client/OutdoorSpaceCheckboxes';
+import { OutdoorSpaceSelect } from '@/modules/chaleur-renouvelable/client/OutdoorSpaceSelect';
 import { typeLogementOptions, typeRadiateurOptions } from '@/modules/chaleur-renouvelable/constants';
 import { Form } from '@/modules/form/Form';
 import { schemaValidation, useAppForm } from '@/modules/form/useAppForm';
@@ -88,6 +88,7 @@ export function HomeHeroForm() {
           emitter_type: data.typeRadiateur,
           heating_mode: data.typeLogement,
           outdoor_space: data.espaceExterieur,
+          outdoor_space_required: true,
         });
         startSimulation();
         router.push(buildComparatorResultUrl(data));
@@ -98,6 +99,7 @@ export function HomeHeroForm() {
     },
   });
 
+  const isComparatorIncomplete = useStore(form.store, (state) => !zHomeComparatorForm.safeParse(state.values).success);
   const geoAddress = useStore(form.store, (state) => state.values.geoAddress);
   // Switching branches must recheck an address that was selected before the switch.
   useEffect(() => {
@@ -205,14 +207,7 @@ export function HomeHeroForm() {
                 )}
               </form.AppField>
               <form.AppField name="espaceExterieur">
-                {(field) => (
-                  <field.CustomField
-                    Component={OutdoorSpaceCheckboxes}
-                    label="Espaces extérieurs disponibles"
-                    layout="row"
-                    className="[&>div]:min-h-10 [&>span]:text-base"
-                  />
-                )}
+                {(field) => <field.CustomField Component={OutdoorSpaceSelect} className="mb-0!" />}
               </form.AppField>
             </div>
           </div>
@@ -223,8 +218,14 @@ export function HomeHeroForm() {
           </p>
         )}
         <div>
-          <form.SubmitButton size="medium" iconId="fr-icon-arrow-right-line" iconPosition="right" loading={eligibilityTest.isLoading}>
-            Tester cette adresse
+          <form.SubmitButton
+            size="medium"
+            iconId="fr-icon-arrow-right-line"
+            iconPosition="right"
+            loading={eligibilityTest.isLoading}
+            disabled={isComparator && isComparatorIncomplete}
+          >
+            {isComparator ? 'Comparer les solutions' : 'Tester cette adresse'}
           </form.SubmitButton>
         </div>
       </Form>

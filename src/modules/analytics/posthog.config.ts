@@ -147,6 +147,7 @@ export type PostHogEventMap = {
   };
   'fcr_landing:simulation_started': {
     address_filled: boolean;
+    outdoor_space_required?: boolean;
     emitter_type?: TypeRadiateur | null;
     heating_mode?: TypeLogement | null;
     outdoor_space?: EspaceExterieur | null;
@@ -241,7 +242,12 @@ export type PostHogEventMap = {
   };
   'fcr_simulator:heating_mode_selected': { heating_mode?: TypeLogement; typeLogement?: TypeLogement };
   'fcr_simulator:emitter_type_selected': { emitter_type: TypeRadiateur };
-  'fcr_simulator:outdoor_space_selected': { outdoorSpace?: EspaceExterieur; outdoor_space?: EspaceExterieur };
+  'fcr_simulator:outdoor_space_selected': {
+    outdoorSpace?: EspaceExterieur;
+    outdoor_space?: EspaceExterieur;
+    source?: 'parameters' | 'no_results';
+    heating_mode?: TypeLogement | null;
+  };
   'fcr_simulator:params_panel_opened': never;
   'fcr_simulator:nb_logements_changed': { nb_logements: number };
   'fcr_simulator:surface_changed': { surface_m2: number };
@@ -250,6 +256,7 @@ export type PostHogEventMap = {
   'fcr_simulator:ecs_mode_changed': { ecs_mode: ModeEauChaudeSanitaireQueryParam };
   'fcr_simulator:parameters_saved': {
     dpe: DPE;
+    outdoor_space?: EspaceExterieur | null;
     ecs_mode?: ModeEauChaudeSanitaireQueryParam | null;
     emitter_type?: TypeRadiateur | null;
     habitants?: number;
@@ -415,6 +422,7 @@ export type PostHogEventMap = {
   'home:mode_selected': { mode: HomeFormMode };
   'home:simulation_started': {
     address_filled: boolean;
+    outdoor_space_required?: boolean;
     emitter_type?: TypeRadiateur | null;
     heating_mode?: TypeLogement | null;
     outdoor_space?: EspaceExterieur | null;

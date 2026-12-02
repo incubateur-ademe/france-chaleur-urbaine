@@ -28,7 +28,7 @@ export const zHomeEligibilityForm = z.object({
 
 /** Renewable heating comparator: the eligibility fields plus the radiator type and the outdoor spaces. */
 export const zHomeComparatorForm = zHomeEligibilityForm.extend({
-  espaceExterieur: z.enum(ESPACE_EXTERIEUR_VALUES),
+  espaceExterieur: z.enum(ESPACE_EXTERIEUR_VALUES, { error: 'Indiquez les espaces extérieurs disponibles.' }),
   geoAddress: zHomeEligibilityForm.shape.geoAddress.refine((address) => address.properties.type === 'housenumber', {
     message: 'Une adresse précise est nécessaire pour identifier votre bâtiment et proposer des solutions pertinentes',
   }),
@@ -39,7 +39,7 @@ export type HomeComparatorFormData = z.infer<typeof zHomeComparatorForm>;
 
 /** Flat superset of both branches: the form store keeps every field whatever the selected mode. */
 export type HomeFormValues = {
-  espaceExterieur: EspaceExterieur;
+  espaceExterieur: EspaceExterieur | null;
   geoAddress: BANAddressFeature | undefined;
   typeLogement: TypeLogement | '';
   typeRadiateur: TypeRadiateur | '';

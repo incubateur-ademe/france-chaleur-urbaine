@@ -1,15 +1,20 @@
+import Button from '@/components/ui/Button';
+import CallOut from '@/components/ui/CallOut';
 import Link from '@/components/ui/Link';
 import { FranceRenovAdvisorCallout } from '@/modules/chaleur-renouvelable/client/FranceRenovAdvisorCallout';
+import type { EspaceExterieur } from '@/modules/chaleur-renouvelable/constants';
 
 type NoResultSectionProps = {
   /** Current simulation, for the France Rénov' outcome tracking. */
   simulationId: string;
+  espaceExterieur: EspaceExterieur | null;
+  onOutdoorSpaceChange: (value: EspaceExterieur) => void;
 };
 
 /**
  * Shown when no alternative heating solution fits: sobriety actions, then the France Rénov' advisor callout.
  */
-export function NoResultSection({ simulationId }: NoResultSectionProps) {
+export function NoResultSection({ simulationId, espaceExterieur, onOutdoorSpaceChange }: NoResultSectionProps) {
   const renovationActions = [
     {
       description: 'toiture, murs, fenêtres, planchers, c’est souvent le geste le plus efficace',
@@ -31,6 +36,22 @@ export function NoResultSection({ simulationId }: NoResultSectionProps) {
 
   return (
     <>
+      {espaceExterieur === 'none' && (
+        <CallOut className="mt-6" colorVariant="blue-ecume">
+          <p>
+            Vous avez indiqué que le bâtiment n'a aucun espace extérieur. La plupart des solutions renouvelables, comme la pompe à chaleur,
+            ont besoin d'un emplacement extérieur pour être installées. Le bâtiment a-t-il finalement l'un de ces espaces ?
+          </p>
+          <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+            <Button type="button" onClick={() => onOutdoorSpaceChange('jardinCours')}>
+              Oui, une cour, un jardin ou un toit terrasse
+            </Button>
+            <Button type="button" priority="secondary" onClick={() => onOutdoorSpaceChange('terrasseBalcon')}>
+              Oui, une terrasse ou un balcon
+            </Button>
+          </div>
+        </CallOut>
+      )}
       <section className="mt-6 border border-[#e5e5e5] border-l-4 border-l-[#c74700] bg-white px-6 py-5 text-(--text-title-grey)">
         <h3 className="mb-4 flex items-start gap-2 text-xl font-bold">
           <span className="fr-icon-information-line mt-0.5 text-error" aria-hidden="true" />

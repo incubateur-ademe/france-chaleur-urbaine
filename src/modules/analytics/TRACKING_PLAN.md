@@ -119,7 +119,7 @@ All events include `structure_ccrt` and `departement`. Demand events (`ccrt_dema
 | `fcr_landing:heating_mode_selected` | `heating_mode` | Sélection du type de logement / chauffage |
 | `fcr_landing:emitter_type_selected` | `emitter_type` | Sélection du type d'émetteurs |
 | `fcr_landing:outdoor_space_selected` | `outdoor_space` | Sélection des espaces extérieurs |
-| `fcr_landing:simulation_started` | `address_filled`, `heating_mode?`, `emitter_type?`, `outdoor_space?` | Lancement de la simulation |
+| `fcr_landing:simulation_started` | `address_filled`, `heating_mode?`, `emitter_type?`, `outdoor_space?`, `outdoor_space_required?` | Lancement de la simulation |
 | `fcr_landing:scroll_depth_reached` | `depth_percent` | Seuil de scroll atteint |
 | `fcr_landing:bottom_cta_clicked` | _(aucune)_ | Clic sur le CTA bas de page |
 | `fcr_landing:article_clicked` | `element_name`, `article_title?`, `article_position?` | Clic sur une carte article |
@@ -133,14 +133,14 @@ All events include `structure_ccrt` and `departement`. Demand events (`ccrt_dema
 | `fcr_simulator:address_selected` | `address`, `city?`, `postcode?`, `source` | Sélection d'une adresse |
 | `fcr_simulator:heating_mode_selected` | `heating_mode?`, `typeLogement?` | Sélection du mode de chauffage |
 | `fcr_simulator:emitter_type_selected` | `emitter_type` | Sélection du type d'émetteurs |
-| `fcr_simulator:outdoor_space_selected` | `outdoor_space?`, `outdoorSpace?` | Sélection des espaces extérieurs |
+| `fcr_simulator:outdoor_space_selected` | `outdoor_space?`, `outdoorSpace?`, `source?`, `heating_mode?` | Sélection des espaces extérieurs ; `source=no_results` pour une correction depuis l’encadré sans solution |
 | `fcr_simulator:params_panel_opened` | _(aucune)_ | Ouverture du panneau paramètres |
 | `fcr_simulator:nb_logements_changed` | `nb_logements` | Modification du nombre de logements |
 | `fcr_simulator:surface_changed` | `surface_m2` | Modification de la surface |
 | `fcr_simulator:habitants_changed` | `habitants` | Modification du nombre d'habitants |
 | `fcr_simulator:dpe_changed` | `dpe` | Modification du DPE |
 | `fcr_simulator:ecs_mode_changed` | `ecs_mode` | Modification du mode ECS |
-| `fcr_simulator:parameters_saved` | `dpe`, `nb_logements?`, `surface_m2?`, `habitants?`, `heating_mode?`, `emitter_type?`, `ecs_mode?` | Sauvegarde des paramètres |
+| `fcr_simulator:parameters_saved` | `dpe`, `nb_logements?`, `surface_m2?`, `habitants?`, `heating_mode?`, `emitter_type?`, `ecs_mode?`, `outdoor_space?` | Sauvegarde des paramètres |
 | `fcr_simulator:parameters_cancelled` | _(aucune)_ | Annulation des modifications |
 
 ### Chaleur renouvelable - résultats
@@ -235,7 +235,7 @@ Formulaires branchés : `suivi_demande` (bloc accueil `source=homepage`, page d�
 | `home:tool_tile_clicked` | `element_name` | Clic sur une tuile outil |
 | `home:tools_tab_selected` | `tab` | Sélection d'un onglet d'outils (réseau de chaleur / toutes les ENR) |
 | `home:mode_selected` | `mode` | Choix du mode du test d'adresse (raccordement / comparateur) |
-| `home:simulation_started` | `address_filled`, `heating_mode?`, `emitter_type?`, `outdoor_space?` | Lancement du comparateur depuis la page d'accueil |
+| `home:simulation_started` | `address_filled`, `heating_mode?`, `emitter_type?`, `outdoor_space?`, `outdoor_space_required?` | Lancement du comparateur depuis la page d'accueil |
 | `home:bottom_cta_clicked` | _(aucune)_ | Clic sur un CTA « Comparer les solutions » des sections |
 | `home:testimonial_clicked` | `element_name`, `testimonial_title?` | Clic sur un témoignage |
 | `home:faq_item_opened` | `faq_question` | Ouverture d'une question FAQ |
