@@ -21,8 +21,8 @@ export type AnonymizationReport = Record<string, number>;
  * Pseudonymizes every column holding personal data in a local copy of the production database, keeping the data
  * representative: addresses, geometries, network assignments, statuses, dates and volumes are untouched.
  * Identities, contact details, free-text comments, email contents, IPs and secrets are replaced.
- * Passwords are never rewritten (bcrypt hashes stay, nobody gets a known password) and admin accounts keep their email
- * so the team logs in locally with its production credentials.
+ * Admin accounts keep their email and password hash so the team logs in with its production credentials. Every other
+ * account loses its hash (no password matches an empty one): a copy must not carry the real hashes of users around.
  * `databaseUrl` is the connection string of the database `kdb` points to, checked against the local-host guard.
  */
 export const anonymizeDatabase = async (databaseUrl: string): Promise<AnonymizationReport> => {
@@ -37,6 +37,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
         email: sql<string>`role || '-' || id::text || ${LOCAL_ACCOUNT_DOMAIN}`,
         first_name: 'Prénom',
         last_name: sql<string>`'Nom ' || left(id::text, 8)`,
+        password: '',
         phone: null,
         preferences: sql`preferences || '{"email_signature": null}'::jsonb`,
         reset_token: null,
