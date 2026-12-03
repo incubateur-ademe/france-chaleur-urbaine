@@ -1,0 +1,25 @@
+# Shared PostgreSQL of the Coolify server: one database per environment, each cloned from fcu_template.
+# Reference copy of the "Docker Compose Empty" service pasted in the Coolify console (see infra/README.md).
+# First start: run infra/postgres-init.sql once.
+services:
+  postgres:
+    image: postgis/postgis:18-3.7
+    shm_size: 1gb
+    command:
+      - postgres
+      # Makes CREATE DATABASE … STRATEGY FILE_COPY share blocks with the template instead of copying them. Only
+      # effective on a filesystem with reflink (XFS): on any other, the clone silently becomes a full copy.
+      - --file_copy_method=clone
+      # 9 environments × 2 processes × DATABASE_POOL_MAX (10) = 180 connections at most
+      - --max_connections=300
+      - --shared_buffers=2GB
+    environment:
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      # Block Storage volume formatted in XFS with reflink. PostgreSQL 18 keeps its data under /var/lib/postgresql/18.
+      - /mnt/fcu-data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready --username=postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5

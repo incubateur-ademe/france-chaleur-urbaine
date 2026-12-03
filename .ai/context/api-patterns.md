@@ -2,7 +2,7 @@
 
 ## Strategy
 - **All new endpoints = tRPC.** No new REST routes in `src/pages/api/` (legacy — migrate, don't extend).
-- Exceptions that stay REST: public API (`/api/v1/`, OpenAPI), webhooks (signature-verified), file downloads, NextAuth.
+- Exceptions that stay REST: public API (`/api/v1/`, OpenAPI), webhooks (signature-verified), file downloads, NextAuth, infrastructure probes polled by machines (`/api/health` for the container health check, `/api/metrics` for Prometheus).
 
 ## tRPC routes (`src/modules/<domain>/server/trpc-routes.ts`)
 ```ts

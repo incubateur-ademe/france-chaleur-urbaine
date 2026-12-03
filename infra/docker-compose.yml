@@ -1,0 +1,88 @@
+# One FCU environment on Coolify. The preprod (branch dev) and every review app (preview deployment) run this file.
+#
+# The image is built and published by the CI (.github/workflows/ci.yml). Its tag is the commit Coolify deploys
+# (SOURCE_COMMIT) followed by the name of the environment: an image is built for one environment, whose URL is inlined
+# at build time.
+#
+# Variables set in Coolify (see infra/README.md): ENV_NAME, PG_HOST, PG_PASSWORD, MAIL_HOST and the application's own
+# (NEXTAUTH_SECRET, ADMIN_MFA_ENCRYPTION_KEY, MATOMO_TOKEN…). Coolify passes every variable it holds to each container: only the values derived
+# from them are listed under `environment`, along with the required ones (`:?`). The image carries the development
+# defaults of the tracked .env file (NEXTAUTH_SECRET=secret, MAIL_HOST=localhost): a forgotten variable would not stop
+# the application, it would run with them. Compose refuses to start instead.
+services:
+  # Creates the database of the environment on its first deployment, as a clone of fcu_template. No-op afterwards.
+  db-init:
+    # Same image as the shared PostgreSQL (infra/postgres.yml): already on the server, and its psql matches the server
+    image: postgis/postgis:18-3.7
+    restart: 'no'
+    exclude_from_hc: true
+    environment:
+      PGHOST: ${PG_HOST:?}
+      PGUSER: fcu
+      PGPASSWORD: ${PG_PASSWORD:?}
+      DB_NAME: fcu_${ENV_NAME:?}
+    command:
+      - sh
+      - -c
+      - |
+        psql --dbname=postgres --set=ON_ERROR_STOP=1 <<'SQL'
+        \getenv db DB_NAME
+        SELECT format('CREATE DATABASE %I TEMPLATE fcu_template STRATEGY FILE_COPY', :'db')
+        WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'db') \gexec
+        SQL
+
+  migrate:
+    image: ghcr.io/incubateur-ademe/france-chaleur-urbaine:${SOURCE_COMMIT}-${ENV_NAME}
+    restart: 'no'
+    exclude_from_hc: true
+    command: pnpm db:migrate
+    environment:
+      DATABASE_URL: postgres://fcu:${PG_PASSWORD}@${PG_HOST}:5432/fcu_${ENV_NAME}
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+  web:
+    image: ghcr.io/incubateur-ademe/france-chaleur-urbaine:${SOURCE_COMMIT}-${ENV_NAME}
+    command: pnpm start
+    environment:
+      # Name of the deployed application, which Scalingo injects on its side: it labels the metrics and tells the
+      # application it is deployed, where the second factor of the administrators is mandatory
+      APP: france-chaleur-urbaine-${ENV_NAME}
+      ADMIN_MFA_ENCRYPTION_KEY: ${ADMIN_MFA_ENCRYPTION_KEY:?}
+      DATABASE_URL: postgres://fcu:${PG_PASSWORD}@${PG_HOST}:5432/fcu_${ENV_NAME}
+      DATABASE_POOL_MAX: 10
+      MAIL_HOST: ${MAIL_HOST:?}
+      # MAIL_USER, the tag of the environment in Mailpit, is set in the image
+      MAIL_PORT: 1025
+      MAIL_PASS: unused
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?}
+    # Healthy once the server processes requests. Traefik only routes requests to a healthy container. The route
+    # checks no dependency: an unreachable database must not take the whole site off the proxy.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - --eval
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  clock:
+    image: ghcr.io/incubateur-ademe/france-chaleur-urbaine:${SOURCE_COMMIT}-${ENV_NAME}
+    command: pnpm start:clock
+    environment:
+      DATABASE_URL: postgres://fcu:${PG_PASSWORD}@${PG_HOST}:5432/fcu_${ENV_NAME}
+      DATABASE_POOL_MAX: 10
+      MAIL_HOST: ${MAIL_HOST:?}
+      # MAIL_USER, the tag of the environment in Mailpit, is set in the image
+      MAIL_PORT: 1025
+      MAIL_PASS: unused
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
