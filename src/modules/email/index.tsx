@@ -4,11 +4,22 @@ import { businessRules } from '@/modules/app/business-rules';
 import { serverConfig } from '@/server/config';
 import { logger } from '@/server/helpers/logger';
 
+import type { EmailTraceKey } from './constants';
 import { type EmailType, renderEmail } from './email.config';
+import { type EmailTrace, recordEmailsSent } from './server/audit';
 
-type EmailUser = { id?: string; email: string };
+/** `id` is the account of the recipient: leave it out for a recipient without account (requester of a demand or of a network change request). */
+type EmailRecipient = { id?: string; email: string };
 
 type EmailParams = Parameters<typeof mailTransport.sendMail>[0];
+
+/**
+ * Every email is traced by an `email_sent` audit event attached to what it is about: `{ demandId }`, `{ userId }`…
+ * `{ trace: false }` only when the caller records the send itself: a notification traced once per demand with all its
+ * recipients, or an email that already has a dedicated event.
+ */
+type SendEmailOptions = Omit<EmailParams, 'html' | 'text' | 'to'> &
+  ((EmailTrace & { trace?: never }) | ({ trace: false } & { [Key in EmailTraceKey]?: never }));
 
 const mailTransport = nodemailer.createTransport({
   auth: {
@@ -27,20 +38,24 @@ const mailTransport = nodemailer.createTransport({
   socketTimeout: 30000,
 });
 
+/**
+ * Renders and sends a template email, then records its `email_sent` audit event on the traced context.
+ * The trace never fails a sent email: a failed record is logged.
+ */
 export async function sendEmailTemplate<Type extends EmailType>(
   type: Type,
-  recipient: EmailUser,
-  templateProps: Parameters<typeof renderEmail<Type>>[1] = {} as any,
-  { subject, from, replyTo, cc }: Omit<EmailParams, 'html' | 'text' | 'to'> = {}
+  recipient: EmailRecipient,
+  templateProps: Parameters<typeof renderEmail<Type>>[1],
+  options: SendEmailOptions
 ) {
   const { subject: defaultSubject, html, text } = await renderEmail(type, templateProps);
 
   const info = await mailTransport.sendMail({
-    cc,
-    from: from || serverConfig.MAIL_FROM,
+    cc: options.cc,
+    from: options.from || serverConfig.MAIL_FROM,
     html,
-    replyTo,
-    subject: subject ?? defaultSubject,
+    replyTo: options.replyTo,
+    subject: options.subject ?? defaultSubject,
     text,
     to: recipient.email,
   });
@@ -50,4 +65,16 @@ export async function sendEmailTemplate<Type extends EmailType>(
     recipient: recipient.id,
     type,
   });
+
+  if (options.trace !== false) {
+    await recordEmailsSent([
+      {
+        emailType: type,
+        recipient: { ...(recipient.id ? { id: recipient.id, type: 'user' } : { type: 'requester' }), message_id: info.messageId },
+        trace: options,
+      },
+    ]).catch((error) => logger.error('email audit event failed', { error, messageId: info.messageId, type }));
+  }
+
+  return { messageId: info.messageId };
 }

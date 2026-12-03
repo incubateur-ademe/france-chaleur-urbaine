@@ -39,7 +39,8 @@ export async function requestDemandTracking(email: string): Promise<void> {
     {
       demands: rows.map(({ createdAt: _createdAt, firstName: _firstName, ...row }) => row),
       firstName: rows[0].firstName,
-    }
+    },
+    { trace: false } // counted by the anonymous `demand_tracking_requested` event
   );
   logger.info('demand tracking email sent', { demands_count: demands.length, email_fingerprint: emailFingerprint(email) });
   await recordRequest('sent', demands);

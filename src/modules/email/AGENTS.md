@@ -9,7 +9,7 @@ Le rendu HTML/texte est assuré par les composants atomiques de
 ```
 src/modules/email/
 ├── email.config.tsx           # Registre central : tous les templates, leurs scénarios et métadonnées
-├── index.tsx                  # `sendEmailTemplate(...)` : rendu + envoi via nodemailer
+├── index.tsx                  # `sendEmailTemplate(...)` : rendu + envoi via nodemailer + événement d'audit `email_sent`
 ├── scenarios.ts               # Helper `defineEmailScenarios` + types associés (sans dépendance vers la config)
 ├── react-email/
 │   └── components.tsx         # Composants atomiques réutilisables
@@ -27,6 +27,7 @@ src/modules/email/
 │       ├── demandeur/
 │       └── gestionnaire/
 ├── server/
+│   ├── audit.ts                   # `recordEmailsSent(...)` : événements `email_sent` (un par contexte et par modèle, avec ses destinataires)
 │   ├── trpc-routes.ts             # Routers `email.list`, `email.preview` et `email.deliverability.*` (tous admin)
 │   ├── brevo-client.ts            # Appels HTTP à l'API Brevo (liste des bloqués, événements, déblocage)
 │   └── deliverability-service.ts  # Sync de la blocklist Brevo → `email_blocked_contacts`, statut, déblocage, events
@@ -158,12 +159,24 @@ import { sendEmailTemplate } from '@/modules/email';
 
 await sendEmailTemplate(
   'auth.utilisateur.confirmation-inscription',
-  { email: 'user@example.com' },
-  { activationToken: 'abc' }
+  { email: user.email, id: user.id },
+  { activationToken: 'abc' },
+  { userId: user.id }
 );
 ```
 
 Le typing garantit que `templateProps` correspond aux props du composant cible.
+
+### Traçabilité (obligatoire)
+
+Chaque envoi laisse un événement d'audit `email_sent`, pour qu'un admin retrouve les emails liés à une demande ou reçus par un compte. Le dernier argument désigne ce dont parle l'email par un identifiant, un seul : `{ demandId }`, `{ ccrtDemandId }`, `{ userId }` ou `{ networkChangeRequestId }` (table `emailTraceContexts` dans `constants.ts` : un nouveau type d'objet tracé = une ligne). L'événement porte le type de modèle, son libellé au moment de l'envoi (le modèle peut disparaître ensuite) et les destinataires, jamais d'adresse ni de props du modèle (jetons d'activation, données personnelles).
+
+- `recipient.id` est le compte du destinataire : ne pas le renseigner pour un destinataire sans compte (demandeur), tracé comme `requester`.
+- `trace: false` est réservé aux deux cas où l'appelant trace lui-même :
+  - **envoi groupé** (notifications de nouvelles demandes, gestionnaires et CCRT) : l'appelant collecte les envois et appelle `recordEmailsSent` (`server/audit.ts`), qui écrit un événement par demande et par modèle avec tous les comptes prévenus ;
+  - **événement dédié existant** : `demand_email_sent` / `ccrt_demand_email_sent` (message rédigé par un gestionnaire ou un CCRT), `user_particulier_deletion_announced`, `demand_tracking_requested`.
+- Les rappels des demandes en attente sont tracés sur le compte relancé, pas sur chaque demande : un événement par demande en attente et par semaine saturerait le journal.
+- Un échec d'écriture de l'événement ne fait pas échouer l'envoi : il est journalisé.
 
 ## Composants disponibles
 
@@ -191,6 +204,8 @@ d'emails mockent `sendEmailTemplate` :
 
 ```ts
 vi.mock('@/modules/email', () => ({
-  sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 ```
+
+L'événement `email_sent` d'un envoi simple est écrit par `sendEmailTemplate` : avec ce mock, vérifier le dernier argument de l'appel (`{ demandId }`…). Celui d'un envoi groupé est écrit par `recordEmailsSent`, qui n'est pas mocké : il se vérifie en base. `index.integration.spec.ts` couvre l'écriture elle-même (nodemailer mocké).

@@ -79,7 +79,7 @@ export const sendCcrtEmail = async (ctx: Context, input: z.infer<typeof zCcrtSen
   try {
     await sendEmailTemplate(
       'demands.demandeur.message-gestionnaire',
-      { email: message.to, id: demand.id },
+      { email: message.to },
       {
         content: escapeHtml(emailContent.body).replaceAll('\n', '<br />'),
         signature: emailContent.signature,
@@ -88,6 +88,7 @@ export const sendCcrtEmail = async (ctx: Context, input: z.infer<typeof zCcrtSen
         cc: emailContent.cc ? emailContent.cc.split(',').map((email) => email.trim()) : [],
         replyTo: emailContent.replyTo,
         subject: emailContent.object,
+        trace: false, // traced by the `ccrt_demand_email_sent` event, written with the email record
       }
     );
   } catch {

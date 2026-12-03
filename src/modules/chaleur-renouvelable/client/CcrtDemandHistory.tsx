@@ -116,7 +116,9 @@ const getEventLabel = (event: CcrtFollowUp['history'][number]) =>
       ? 'status' in event.data.changes
         ? 'Changement de statut'
         : 'Informations de la demande modifiées'
-      : (eventLabels[event.type] ?? 'Suivi');
+      : event.type === 'email_sent'
+        ? `Email automatique « ${event.data.email_label} »`
+        : (eventLabels[event.type] ?? 'Suivi');
 const eventLabels: Record<string, string> = {
   ccrt_demand_admin_comment_updated: 'Commentaire interne FCU modifié',
   ccrt_demand_email_sent: 'Mail envoyé',

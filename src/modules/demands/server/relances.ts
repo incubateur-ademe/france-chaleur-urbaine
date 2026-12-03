@@ -80,7 +80,7 @@ export const sendRelanceToDemandeurs = async () => {
 
     await sendEmailTemplate(
       'demands.demandeur.enquete-satisfaction',
-      { email: demand.Mail, id: demand.id },
+      { email: demand.Mail },
       {
         adresse: demand.Adresse,
         date: new Date(demand['Date de la demande']).toLocaleDateString('fr-FR', {
@@ -90,14 +90,9 @@ export const sendRelanceToDemandeurs = async () => {
         }),
         firstName: demand.Prénom ?? '',
         relanceId,
-      }
+      },
+      { demandId: demand.id }
     );
-    await createEvent({
-      context_id: demand.id,
-      context_type: 'demand',
-      data: { isSecondRelance: !!relanced },
-      type: 'demand_relance_sent',
-    });
   }
 };
 

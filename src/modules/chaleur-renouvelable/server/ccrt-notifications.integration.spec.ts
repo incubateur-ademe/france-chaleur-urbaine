@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendEmailTemplate } from '@/modules/email';
+import { emails } from '@/modules/email/email.config';
 import { defaultUserPreferences, type NotificationPreferences } from '@/modules/users/constants';
 import { type Insertable, kdb, type UserPermissions } from '@/server/db/kysely';
 import { cleanDatabase, seedDemandeChaleurRenouvelable, seedTableUser } from '@/tests/fixtures';
@@ -8,7 +9,7 @@ import { uuid } from '@/tests/helpers';
 
 import { DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT, DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS } from '../constants';
 
-vi.mock('@/modules/email', () => ({ sendEmailTemplate: vi.fn().mockResolvedValue(undefined) }));
+vi.mock('@/modules/email', () => ({ sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }) }));
 vi.mock('@/utils/network', () => ({ fetchJSON: vi.fn(), postFetchJSON: vi.fn() }));
 
 import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from './ccrt-notifications';
@@ -122,6 +123,7 @@ describe('ccrt-notifications', () => {
           pendingDemandCount: 1,
           status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
         },
+        { trace: false },
       ]);
     });
 
@@ -167,7 +169,7 @@ describe('ccrt-notifications', () => {
       expect(sentMail).not.toHaveBeenCalled();
     });
 
-    it('marque comme notifiées seulement les demandes ayant matché un destinataire, avec un événement', async () => {
+    it('marque comme notifiées seulement les demandes ayant matché un destinataire, avec un événement listant les comptes prévenus', async () => {
       const [matched, orphan] = await Promise.all([seedDemand(), seedDemand({ departement_code: '99' })]);
 
       runAt(WEDNESDAY_10H);
@@ -175,12 +177,22 @@ describe('ccrt-notifications', () => {
 
       const events = await kdb
         .selectFrom('events')
-        .select(['context_id', 'context_type'])
-        .where('type', '=', 'ccrt_demand_notification_sent')
+        .select(['context_id', 'context_type', 'data'])
+        .where('type', '=', 'email_sent')
         .execute();
       expect(await notifiedAtOf(matched.id)).toStrictEqual(WEDNESDAY_10H);
       expect(await notifiedAtOf(orphan.id)).toBeNull();
-      expect(events).toStrictEqual([{ context_id: matched.id, context_type: 'ccrt_demand' }]);
+      expect(events).toStrictEqual([
+        {
+          context_id: matched.id,
+          context_type: 'ccrt_demand',
+          data: {
+            email_label: emails['demands.ccrt.nouvelle-demande-chaleur-renouvelable'].label,
+            email_type: 'demands.ccrt.nouvelle-demande-chaleur-renouvelable',
+            recipients: [{ id: ccrtMatching, message_id: 'test-message-id', type: 'user' }],
+          },
+        },
+      ]);
     });
 
     it('hebdomadaire : rien en dehors du lundi, même pour une demande non notifiée', async () => {
@@ -217,6 +229,7 @@ describe('ccrt-notifications', () => {
             ]),
             pendingDemandCount: 3,
           },
+          { trace: false },
         ],
       ]);
       expect((callsFor(ccrtWeekly)[0][2] as { demands: unknown[] }).demands).toHaveLength(2);
@@ -260,7 +273,10 @@ describe('ccrt-notifications', () => {
           ],
           pendingDemandCount: 1,
         },
-        { subject: "[France Chaleur Urbaine] 1 demande(s) d'accompagnement en attente de traitement" },
+        {
+          subject: "[France Chaleur Urbaine] 1 demande(s) d'accompagnement en attente de traitement",
+          userId: ccrtMatching,
+        },
       ]);
     });
 
