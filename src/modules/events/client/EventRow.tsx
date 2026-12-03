@@ -28,6 +28,9 @@ const emailContextLabels: Record<Exclude<EmailTraceContextType, 'user'>, string>
   network_change_request: 'demande de modification de réseau',
 };
 
+const getEmailContextLabel = (contextType: string) =>
+  hasProperty(emailContextLabels, contextType) ? emailContextLabels[contextType] : null;
+
 const formatNetworkLabel = (data: {
   network_type: keyof typeof networkTypeLabels;
   network_id: number;
@@ -247,19 +250,23 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
       a eu <strong>{event.data.count}</strong> demande(s) liée(s) à son compte
     </span>
   ),
+  // written for both kinds of demands (`demand` and `ccrt_demand` contexts)
   demand_satisfaction_comment_submitted: (event, updateFilters) => (
     <>
-      <span>Le demandeur a ajouté un commentaire suite à la relance sur la </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
+      <span>Le demandeur a ajouté un commentaire après la vérification du contact sur la </span>
+      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: event.context_type })}>
+        {getEmailContextLabel(event.context_type) ?? 'demande'}
+      </FilterButton>
     </>
   ),
   demand_satisfaction_submitted: (event, updateFilters) => (
     <>
       <span>
-        Le demandeur a indiqué <strong>{event.data.recontacted ? 'avoir été recontacté' : 'ne pas avoir été recontacté'}</strong> suite à la
-        relance sur la{' '}
+        Le demandeur a indiqué <strong>{event.data.recontacted ? 'avoir été recontacté' : 'ne pas avoir été recontacté'}</strong> pour la{' '}
       </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
+      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: event.context_type })}>
+        {getEmailContextLabel(event.context_type) ?? 'demande'}
+      </FilterButton>
     </>
   ),
   demand_survey_submitted: (event, updateFilters) => (
@@ -315,7 +322,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ),
   email_sent: (event, updateFilters) => {
     const accounts = event.data.recipients.filter((recipient) => recipient.type === 'user');
-    const contextLabel = hasProperty(emailContextLabels, event.context_type) ? emailContextLabels[event.context_type] : null;
+    const contextLabel = getEmailContextLabel(event.context_type);
     return (
       <>
         <span>

@@ -22,12 +22,11 @@ export type LegacyDemandValues = Partial<Omit<LegacyDemand, 'id' | 'Status'>> & 
   'ID réseau le plus proche'?: string | null;
   'ID BNB'?: string;
   'Notification envoyé'?: string;
-  'Recontacté par le gestionnaire'?: 'Oui' | 'Non' | '';
-  'Relance ID'?: string;
+  /** Obsolete: send dates of the former satisfaction survey, kept as history and no longer read. */
   'Relance envoyée'?: string;
+  /** Obsolete, see `Relance envoyée`. */
   'Seconde relance envoyée'?: string;
   Sondage?: string[] | null;
-  'Commentaire relance'?: string | null;
   'Distance au réseau'?: number | null;
   'Identifiant réseau'?: string | null;
   'Nom réseau'?: string | null;
@@ -38,6 +37,7 @@ export type LegacyDemandValues = Partial<Omit<LegacyDemand, 'id' | 'Status'>> & 
   Status?: DemandStatus | '';
   Mail: string;
   Adresse: string;
+  /** Obsolete: targeted the demands of the former satisfaction survey, no longer written nor read. */
   'Relance à activer'?: boolean;
   'Gestionnaire Distance au réseau'?: number | null;
   'Gestionnaire Conso'?: number | null;
@@ -58,6 +58,9 @@ export type Demand = LegacyDemandValues & {
   lock_reason?: DemandLockReason | null;
   network_id?: number | null;
   network_type?: NetworkType | null;
+  /** Admin lists only: answer and comment of the requester to the contact check. */
+  requester_contact_comment?: string | null;
+  requester_contacted?: boolean | null;
   unrealizable_detail?: string | null;
   unrealizable_reason?: UnrealizableReason | null;
   updated_at: string;

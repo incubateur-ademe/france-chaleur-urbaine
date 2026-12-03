@@ -4,7 +4,6 @@ import { networkTypes } from '@/modules/reseaux/constants';
 import { adminRoute, authRoute, demandAccessRoute, route, router } from '@/modules/trpc/server';
 
 import {
-  zAddRelanceCommentInput,
   zAdminUpdateDemandInput,
   zCreateBatchDemandInput,
   zCreateDemandInput,
@@ -34,7 +33,6 @@ import {
 } from './gestionnaire-operations';
 import { ensureUserCanAccessDemand } from './helpers';
 import { getNetworkTracking, listNetworkTracking } from './network-tracking';
-import { updateCommentFromRelanceId } from './relances';
 import { listByUser } from './user-tracking';
 
 const zRequestAssignmentChangeInput = z
@@ -128,10 +126,6 @@ export const demandsRouter = router({
     }),
   },
   user: {
-    addRelanceComment: route.input(zAddRelanceCommentInput).mutation(async ({ input }) => {
-      const { relanceId, comment } = input;
-      return await updateCommentFromRelanceId(relanceId, comment);
-    }),
     create: route.input(zCreateDemandInput).mutation(async ({ input, ctx }) => {
       return await createDemand(input, {
         creationMethod: ctx.user?.role === 'admin' ? 'admin' : undefined,

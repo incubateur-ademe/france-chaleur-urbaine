@@ -13,6 +13,9 @@ import { selectDemandesChaleurRenouvelableForList } from './ccrt-demand-query';
  */
 export const selectCcrtDemandsForAdmin = () =>
   selectDemandesChaleurRenouvelableForList().select((expression) => [
+    // answer and comment of the requester to the contact check: admin only
+    'requester_contacted',
+    'requester_contact_comment',
     selectCcrtAccessUsers(expression),
     jsonObjectFrom(
       expression

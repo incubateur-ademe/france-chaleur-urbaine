@@ -1,4 +1,5 @@
 import { demandOriginFields, getDemandOriginValue, originChannels } from '@/modules/analytics/demand-origin';
+import { getRequesterContactedLabel } from '@/modules/demand-contact-check/constants';
 import { dayjs } from '@/utils/date';
 import type { ExportColumn } from '@/utils/export';
 
@@ -45,7 +46,10 @@ export const ccrtDemandExportColumns = [
   { accessorKey: 'simulation_url', name: 'Simulation' },
 ] satisfies ExportColumn<CcrtDemand>[];
 
-export const ccrtDemandAcquisitionExportColumns = [
+/** Columns only the admin list has: answer of the requester to the contact check, and where the demand comes from. */
+export const ccrtDemandAdminExportColumns = [
+  { accessorFn: (demand) => getRequesterContactedLabel(demand.requester_contacted), name: 'Recontacté par le conseiller' },
+  { accessorFn: (demand) => demand.requester_contact_comment ?? '', name: 'Commentaire relance' },
   { accessorFn: (demand) => (demand.origin ? originChannels[demand.origin.channel] : ''), name: 'Origine' },
   { accessorFn: (demand) => demand.origin?.detail ?? '', name: 'Détail de l’origine' },
   ...demandOriginFields.map(([key, label]) => ({

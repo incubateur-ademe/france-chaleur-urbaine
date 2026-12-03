@@ -10,20 +10,20 @@ Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccorde
     notif --> marque["Demande marquée comme notifiée"]:::db
     marque --> attente{"Toujours « À traiter » après ${businessRules.unhandledDemandReminderDays.display} ?"}
     attente -- "Oui" --> rappel["Mardi, 9h55 : « Rappel demandes en attente »"]:::email
-    relanceCheck{"Éligible + chauffage collectif + pas recontacté ?"} -- "Oui, ${businessRules.firstRelanceDelayMonths.display} après le dépôt" --> relance1["Lundi, 10h05 : « Enquête de satisfaction » (1re relance)"]:::email
-    relance1 -- "Toujours rien à ${businessRules.secondRelanceDelayDays.display} du dépôt" --> relance2["Seconde relance"]:::email
+    priseEnCharge["Premier passage au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement)"]:::db -- "${businessRules.contactCheckDelayDays.display} plus tard" --> verification["Lundi à vendredi, 10h05 : « Vérification du contact » au demandeur"]:::email
     ccrtValidee["Demande d'accompagnement CCRT validée"]:::db -- "Selon les préférences de notification" --> ccrtNotif["Lundi à vendredi, 10h10 : « Nouvelle demande d'accompagnement CCRT » (quotidien, un email par demande), ou récapitulatif du lundi (hebdomadaire)"]:::email
     ccrtNotif --> ccrtMarque["Demande marquée comme notifiée"]:::db
     ccrtMarque --> ccrtAttente{"Toujours « À traiter » après ${businessRules.unhandledDemandReminderDays.display} ?"}
     ccrtAttente -- "Oui" --> ccrtRappel["Mardi, 9h50 : « Rappel demandes CCRT en attente »"]:::email
-    relance1 --> reponse["Le demandeur répond : recontacté oui/non + commentaire"]
-    relance2 --> reponse
+    verification --> reponse["Le demandeur répond : contacté oui/non + commentaire"]
     reponse --> trace["Réponse enregistrée, visible de l'équipe FCU"]:::evt
+    reponse -- "Non" --> relanceResponsable["« Demandeur non contacté » aux gestionnaires du réseau, ou aux CCRT"]:::email
     click notif "/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily" "Voir le modèle d'email"
     click rappel "/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente" "Voir le modèle d'email"
     click ccrtNotif "/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable" "Voir le modèle d'email"
     click ccrtRappel "/admin/emails?type=demands.ccrt.rappel-demandes-en-attente" "Voir le modèle d'email"
-    click relance1 "/admin/emails?type=demands.demandeur.enquete-satisfaction" "Voir le modèle d'email"
+    click verification "/admin/emails?type=demands.demandeur.verification-contact" "Voir le modèle d'email"
+    click relanceResponsable "/admin/emails?type=demands.gestionnaire.demandeur-non-contacte" "Voir le modèle d'email"
     click trace "/admin/events?types=demand_satisfaction_submitted" "Voir dans l'activité du site"
     classDef email fill:#feecc2,stroke:#b28a00,color:#161616
     classDef evt fill:#cfe3fd,stroke:#3b74c7,color:#161616
@@ -59,15 +59,38 @@ Une demande remise à valider par un administrateur est retirée des notificatio
 
 - **Rappel des demandes en attente** (cron `notifyCcrtOfUnhandledDemands`, mardi 9h50) : email [« Rappel demandes CCRT en attente »](/admin/emails?type=demands.ccrt.rappel-demandes-en-attente) pour les demandes encore « À traiter » plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (même calcul qu'au §2), si le réglage « Rappel des demandes en attente » est actif. L'email détaille les <Rule id="ccrtReminderListedDemands" /> les plus anciennes et compte les autres.
 
-## 4. Relance des demandeurs — lundi, 10h05
+## 4. Vérification du contact auprès des demandeurs — lundi à vendredi, 10h05
 
-Email [« Enquête de satisfaction »](/admin/emails?type=demands.demandeur.enquete-satisfaction), envoyé directement au demandeur. Conditions :
+Une fois la demande prise en charge, FCU demande au demandeur s'il a bien été contacté : email [«&nbsp;Vérification du contact (raccordement)&nbsp;»](/admin/emails?type=demands.demandeur.verification-contact) pour une demande de raccordement, [«&nbsp;Vérification du contact (accompagnement)&nbsp;»](/admin/emails?type=demands.demandeur.verification-contact-chaleur-renouvelable) pour une demande d'accompagnement chaleur renouvelable (cron `sendContactChecks`).
 
-- Demande validée avec le marqueur « Relance à activer » — posé **uniquement à la création**, si la demande était éligible **et** en chauffage collectif.
-- Demandeur pas encore marqué « Recontacté par le gestionnaire ».
-- Première relance <Rule id="firstRelanceDelayMonths" /> après le dépôt, seconde à <Rule id="secondRelanceDelayDays" /> du dépôt si toujours rien.
+Quand il part :
 
-L'email contient deux boutons « Oui, j'ai été contacté(e) / Non, pas encore » qui mènent à la page publique `/satisfaction` (le lien contient un jeton propre à la demande, aucune connexion requise). La réponse écrit « Recontacté par le gestionnaire » = Oui/Non ([événement](/admin/events?types=demand_satisfaction_submitted)) et le demandeur peut ajouter un commentaire ([« Commentaire relance »](/admin/events?types=demand_satisfaction_comment_submitted)), visible dans [Gestion des demandes](/admin/demandes).
+- <Rule id="contactCheckDelayDays" /> après le **premier passage** de la demande au statut «&nbsp;Recontacté pour étude&nbsp;» (raccordement) ou «&nbsp;Recontacté pour premier échange&nbsp;» (accompagnement), quel que soit le compte qui change le statut (gestionnaire, admin, API partenaire, CCRT). Une demande qui quitte «&nbsp;À traiter&nbsp;» directement pour un autre statut ne déclenche rien.
+- **Une seule fois par demande** : un demandeur qui a déposé plusieurs demandes reçoit un email par demande.
+- Demande validée, non supprimée (raccordement) ou non archivée (accompagnement).
+
+Il ne part pas, ou pas encore :
+
+- tant que la demande est revenue à «&nbsp;À traiter&nbsp;» ;
+- si la demande est «&nbsp;Non réalisable&nbsp;» (le demandeur a déjà reçu l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable)) ou «&nbsp;Non pertinent&nbsp;» ;
+- si la demande de raccordement n'a **pas de réseau affecté** : il n'y a ni gestionnaire à nommer ni à relancer ;
+- si la demande a été déposée plus de <Rule id="contactCheckMaxDemandAgeMonths" /> avant sa prise en charge : elle est trop ancienne pour être vérifiée ;
+- si le demandeur a déjà répondu (réponse à l'ancienne enquête de satisfaction comprise).
+
+Une demande restée «&nbsp;À traiter&nbsp;» ne reçoit donc aucun email de vérification : c'est le [rappel des demandes en attente](#2-rappel-des-demandes-en-attente--mardi-9h55) qui la couvre.
+
+Ce que dit l'email : il **nomme le gestionnaire** tel qu'affiché sur la fiche du réseau (correction FCU si elle existe, sinon valeur de l'enquête FEDENE ; «&nbsp;le gestionnaire du réseau&nbsp;» si rien n'est renseigné) et le réseau. Pour une demande d'accompagnement, il nomme la **structure du compte CCRT qui a pris la demande en charge** («&nbsp;votre conseiller chaleur renouvelable&nbsp;» si elle n'est pas renseignée). Il précise que c'est à cet interlocuteur, et non à France Chaleur Urbaine, de recontacter le demandeur, et invite à vérifier les courriers indésirables avant de répondre.
+
+La réponse : deux boutons «&nbsp;Oui, j'ai été contacté(e)&nbsp;» / «&nbsp;Non, pas encore&nbsp;» mènent à la page publique `/satisfaction` (le lien contient un jeton propre à la demande, aucune connexion requise). Un «&nbsp;oui&nbsp;» est enregistré dès l'ouverture du lien. **Un «&nbsp;non&nbsp;» n'est enregistré qu'après un clic de confirmation sur la page** : il déclenche une relance, et les outils de sécurité des messageries ouvrent tous les liens d'un email (environ 4&nbsp;% des demandes ayant répondu à l'ancienne enquête portaient un «&nbsp;oui&nbsp;» et un «&nbsp;non&nbsp;» à moins de deux minutes d'écart). Ces outils peuvent donc laisser un «&nbsp;oui&nbsp;» que personne n'a donné, jusqu'à la vraie réponse du demandeur, mais jamais une relance injustifiée. Dans les deux cas, le demandeur peut ensuite laisser un commentaire facultatif. Un lien incomplet, ou dont la demande n'existe plus, affiche simplement «&nbsp;Ce lien n'est plus valide&nbsp;». La réponse est tracée ([événement](/admin/events?types=demand_satisfaction_submitted)), le commentaire aussi ([événement](/admin/events?types=demand_satisfaction_comment_submitted)), et les deux sont visibles dans [Gestion des demandes](/admin/demandes) (colonnes «&nbsp;Recontacté par le gestionnaire&nbsp;» et «&nbsp;Commentaire relance&nbsp;») et, pour une demande d'accompagnement, dans l'historique de la demande et l'export de la liste admin. Un admin peut corriger la réponse d'une demande de raccordement à la main.
+
+**Une réponse «&nbsp;Non&nbsp;» relance les responsables de la demande, une seule fois par demande** :
+
+- raccordement : email [«&nbsp;Demandeur non contacté (gestionnaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte) à tous les comptes actifs ayant une permission sur le réseau de la demande ;
+- accompagnement : email [«&nbsp;Demandeur non recontacté (CCRT)&nbsp;»](/admin/emails?type=demands.ccrt.demandeur-non-contacte) à tous les comptes CCRT actifs ayant accès à la demande.
+
+Les préférences de notification ne s'appliquent pas à cette relance. L'équipe FCU n'en est pas destinataire : elle consulte la réponse dans l'admin.
+
+Au démarrage, seules les demandes prises en charge dans les <Rule id="contactCheckDelayDays" /> précédant la mise en service sont suivies : les prises en charge plus anciennes ne reçoivent pas l'email. Les liens de l'ancienne enquête de satisfaction restent valides.
 
 **C'est la boucle qui rend l'inaction visible** : si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
 
@@ -75,7 +98,7 @@ L'email contient deux boutons « Oui, j'ai été contacté(e) / Non, pas encore 
 
 Chaque email automatique laisse un événement «&nbsp;Email automatique envoyé&nbsp;» dans l'[Activité du site](/admin/events?types=email_sent), rattaché à ce dont il parle :
 
-- **une demande** (raccordement ou accompagnement) pour les emails qui la concernent : confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, enquête de satisfaction, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires : les comptes prévenus, ou le demandeur.
+- **une demande** (raccordement ou accompagnement) pour les emails qui la concernent : confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, vérification du contact et relance des responsables, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires : les comptes prévenus, ou le demandeur.
 - **un compte** pour les emails qui lui sont propres : inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente.
 - **une demande de modification de réseau** pour l'accusé de réception et l'annonce de mise en ligne.
 

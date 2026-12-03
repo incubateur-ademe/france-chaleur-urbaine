@@ -155,6 +155,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
           )`
         ),
         pending_assignment_change: sql`pending_assignment_change || '{"comment": null}'::jsonb`,
+        requester_contact_comment: null,
         unrealizable_detail: null,
       })
       .executeTakeFirst();
@@ -169,6 +170,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
         first_name: 'Prénom',
         last_name: sql<string>`'Nom ' || left(id::text, 8)`,
         phone: sql<string>`CASE WHEN phone = '' THEN '' ELSE '0600000000' END`,
+        requester_contact_comment: null,
       })
       .executeTakeFirst();
 

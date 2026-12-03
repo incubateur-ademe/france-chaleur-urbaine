@@ -30,8 +30,9 @@ Domain code lives in self-contained modules `src/modules/<name>/`:
   server/          # server-only: <name>-service.ts, trpc-routes.ts
   client/          # client-only: hooks, components
 ```
+- **Server files of a module with several steps**: no catch-all `service.ts`. One file per step of the flow, named after who it addresses with the domain's French terms (`demandeur-contact-check.ts`, `gestionnaire-and-ccrt-reminder.ts`); helpers of a few lines are grouped in one file (`demand-state.ts`), never one tiny file each. Reference: `demand-contact-check`.
 - **Infrastructure**: trpc, auth, jobs, events, notification, security, config, optimization, app.
-- **Business**: reseaux, demands, demand-tracking (account-less demand follow-up by email), pro-eligibility-tests, tiles, map, users, data, email, ban, bdnb, geo, opendata, chaleur-renouvelable, form, analytics, diagnostic, publicodes, communes-sans-reseau, public-pages (home + landing pages, shared editorial sections).
+- **Business**: reseaux, demands, demand-tracking (account-less demand follow-up by email), demand-contact-check (asks the requester whether they were contacted once a demand is taken in charge), pro-eligibility-tests, tiles, map, users, data, email, ban, bdnb, geo, opendata, chaleur-renouvelable, form, analytics, diagnostic, publicodes, communes-sans-reseau, public-pages (home + landing pages, shared editorial sections).
 
 **Import rules**: within a module → relative; between modules → `@/modules/<other>/...`; client code **never** imports from any `server/`; server code **never** imports `@/components` or `@/pages`.
 

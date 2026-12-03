@@ -175,6 +175,46 @@ describe('demand status updates', () => {
     expect(sentEmail.mock.calls).toStrictEqual([]);
   });
 
+  it.each([
+    ['un admin', (demandId: string, Status: DEMANDE_STATUS) => updateDemandByAdmin(demandId, { Status }, adminUserId)],
+    [
+      'un gestionnaire',
+      (demandId: string, Status: DEMANDE_STATUS) =>
+        updateDemandByGestionnaire(createMockContext(testUsers.gestionnaire), demandId, { Status }),
+    ],
+  ])('date la prise en charge au premier passage à « Recontacté pour étude » par %s, et garde cette date ensuite', async (_, update) => {
+    const demand = await seedDemand();
+    const getHandledAt = async () =>
+      (await kdb.selectFrom('demands').select('handled_at').where('id', '=', demand.id).executeTakeFirstOrThrow()).handled_at;
+
+    await update(demand.id, DEMANDE_STATUS.COMMERCIAL_PROPOSAL);
+    expect(await getHandledAt()).toStrictEqual(null);
+
+    await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+    const handledAt = await getHandledAt();
+    expect(handledAt).toStrictEqual(expect.any(Date));
+
+    await update(demand.id, DEMANDE_STATUS.TO_PROCESS);
+    await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+    expect(await getHandledAt()).toStrictEqual(handledAt);
+  });
+
+  it('enregistre la réponse du demandeur corrigée par un admin, sans la montrer au gestionnaire', async () => {
+    const demand = await seedDemand();
+
+    const updated = await updateDemandByAdmin(demand.id, { requester_contacted: false }, adminUserId);
+    expect(updated.requester_contacted).toStrictEqual(false);
+
+    const listedDemand = (await listDemands(createMockContext(testUsers.gestionnaire))).find((listed) => listed.id === demand.id);
+    expect(listedDemand && 'requester_contacted' in listedDemand).toStrictEqual(false);
+    expect(listedDemand && 'requester_token' in listedDemand).toStrictEqual(false);
+
+    await updateDemandByAdmin(demand.id, { requester_contacted: null }, adminUserId);
+    expect(
+      await kdb.selectFrom('demands').select('requester_contacted').where('id', '=', demand.id).executeTakeFirstOrThrow()
+    ).toStrictEqual({ requester_contacted: null });
+  });
+
   it('verrouille la modification gestionnaire après création d’une demande chaleur renouvelable liée', async () => {
     const demand = await seedDemand(DEMANDE_STATUS.UNREALISABLE);
     await seedDemandeChaleurRenouvelable({ origin_demand_id: demand.id });

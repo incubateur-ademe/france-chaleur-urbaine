@@ -43,10 +43,10 @@ export const cronDefinitions = [
     scheduleLabel: 'Mardi, 9h50',
   },
   {
-    description: `Envoie l'enquête de satisfaction aux demandeurs non recontactés par leur gestionnaire, à ${businessRules.firstRelanceDelayMonths.display} puis ${businessRules.secondRelanceDelayDays.display} après le dépôt (demandes éligibles en chauffage collectif).`,
-    name: 'sendRelanceToDemandeurs',
-    schedule: '05 10 * * 1',
-    scheduleLabel: 'Lundi, 10h05',
+    description: `Demande aux demandeurs s'ils ont bien été contactés, ${businessRules.contactCheckDelayDays.display} après le premier passage de leur demande au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement). Un seul email par demande ; rien n'est envoyé si la demande est revenue à « À traiter », a été refusée, n'a pas de réseau affecté (raccordement), a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+    name: 'sendContactChecks',
+    schedule: '05 10 * * 1-5',
+    scheduleLabel: 'Lundi à vendredi, 10h05',
   },
   {
     description: 'Agrège les statistiques du mois précédent (Matomo + base) dans la table matomo_stats.',
