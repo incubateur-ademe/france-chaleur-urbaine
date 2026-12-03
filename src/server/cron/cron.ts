@@ -3,8 +3,8 @@ import { CronJob } from 'cron';
 
 import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from '@/modules/chaleur-renouvelable/server/ccrt-notifications';
 import { purgeOldConversionEventIps } from '@/modules/conversion-tracking/server/service';
+import { sendContactChecks } from '@/modules/demand-contact-check/server/demandeur-contact-check';
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from '@/modules/demands/server/manager-notifications';
-import { sendRelanceToDemandeurs } from '@/modules/demands/server/relances';
 import { syncBlockedContacts } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
 import { type CronName, cronDefinitions } from '@/modules/jobs/cron.config';
@@ -25,7 +25,7 @@ const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   notifyGestionnairesOfUnhandledDemands,
   purgeOldConversionEventIps: () => purgeOldConversionEventIps(),
   purgeOrphanFiles,
-  sendRelanceToDemandeurs,
+  sendContactChecks,
   syncEmailBlockedContacts: syncBlockedContacts,
 };
 

@@ -39,12 +39,13 @@ La réaffectation n'est **jamais directe** : le gestionnaire propose, l'équipe 
     nonReal -- "Oui" --> motif["Motif obligatoire"]:::db
     motif --> mailNonReal["Email « Raccordement non réalisable » au demandeur (sauf demande erronée ou doublon)"]:::email
     traite -- "Non, demande « À traiter » depuis plus de ${businessRules.unhandledDemandReminderDays.display}" --> rappel["Mardi, 9h55 : email de rappel (si option activée)"]:::email
-    statut -.-> relance["${businessRules.firstRelanceDelayMonths.display} puis ${businessRules.secondRelanceDelayDays.display} : FCU demande au demandeur s'il a été recontacté"]:::email
-    rappel -.-> relance
-    relance --> satisfaction["La réponse du demandeur (recontacté ou non, commentaire) est enregistrée et visible de l'équipe FCU"]:::evt
+    statut -.-> relance["${businessRules.contactCheckDelayDays.display} après le passage à « Recontacté pour étude » : FCU demande au demandeur s'il a été contacté"]:::email
+    relance --> satisfaction["La réponse du demandeur (contacté ou non, commentaire) est enregistrée et visible de l'équipe FCU"]:::evt
+    satisfaction -- "Non" --> nonContacte["Email « Demandeur non contacté » aux gestionnaires du réseau"]:::email
     click notif "/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily" "Voir le modèle d'email"
     click rappel "/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente" "Voir le modèle d'email"
-    click relance "/admin/emails?type=demands.demandeur.enquete-satisfaction" "Voir le modèle d'email"
+    click relance "/admin/emails?type=demands.demandeur.verification-contact" "Voir le modèle d'email"
+    click nonContacte "/admin/emails?type=demands.gestionnaire.demandeur-non-contacte" "Voir le modèle d'email"
     click mailNonReal "/admin/emails?type=demands.demandeur.raccordement-non-realisable" "Voir le modèle d'email"
     classDef email fill:#feecc2,stroke:#b28a00,color:#161616
     classDef evt fill:#cfe3fd,stroke:#3b74c7,color:#161616
@@ -57,13 +58,13 @@ Détail des quatre automatismes :
 - **Rappel des demandes en attente** (mardi, 9h55) : envoyé si le réglage « Rappel des demandes en attente » est activé, pour les demandes restées « À traiter » (ou sans statut) plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (jour de la notification quotidienne, ou lundi du récapitulatif).
 - **Motif obligatoire si le raccordement est refusé** : classer une demande en «&nbsp;Non réalisable&nbsp;» ouvre une fenêtre qui demande le motif du refus (voir [Motif de refus](/admin/doc/cycle-de-vie-demande#motif-de-refus)). Le statut ne change qu'après confirmation.
 - **Email au demandeur si le raccordement est refusé** : une fois le motif confirmé, sauf pour «&nbsp;Demande erronée ou doublon&nbsp;», le demandeur reçoit l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable), qui réoriente vers le simulateur de modes de chauffage alternatifs. La demande reste conservée. Si le demandeur crée ensuite une demande d'accompagnement chaleur renouvelable depuis ce lien, la demande de raccordement est grisée dans l'espace gestionnaire et ses actions de suivi deviennent indisponibles.
-- **Relance des demandeurs** (lundi, 10h05) : à <Rule id="firstRelanceDelayMonths" /> puis <Rule id="secondRelanceDelayDays" /> après la demande, FCU demande directement au demandeur s'il a été recontacté — uniquement pour les demandes éligibles en chauffage collectif. **La réponse du demandeur est visible de l'équipe FCU** : l'inaction d'un gestionnaire finit donc par se voir.
+- **Vérification du contact** (lundi à vendredi, 10h05) : <Rule id="contactCheckDelayDays" /> après le premier passage d'une demande à «&nbsp;Recontacté pour étude&nbsp;», FCU demande directement au demandeur s'il a été contacté, en nommant le gestionnaire. **Si le demandeur répond non, tous les comptes ayant une permission sur le réseau reçoivent l'email [«&nbsp;Demandeur non contacté&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte)**, une fois par demande et quelles que soient leurs préférences de notification. La réponse est aussi visible de l'équipe FCU.
 
 ## Déroulé type
 
 1. Lundi 10h, il reçoit « 3 nouvelles demandes à traiter » (le récapitulatif de la semaine s'il a choisi la fréquence hebdomadaire) et ouvre son espace.
 2. Il consulte les demandes (adresse, chauffage, distance au réseau), met le statut à jour et recontacte le demandeur — par téléphone, ou via l'email intégré qui garde une trace.
-3. S'il ne fait rien : rappel le mardi suivant ; après <Rule id="firstRelanceDelayMonths" /> le demandeur est interrogé par FCU, et sa réponse (« je n'ai pas été recontacté ») remonte à l'équipe.
+3. S'il ne fait rien : rappel le mardi suivant, tant que la demande reste «&nbsp;À traiter&nbsp;». S'il passe la demande à «&nbsp;Recontacté pour étude&nbsp;» sans contacter le demandeur : <Rule id="contactCheckDelayDays" /> plus tard le demandeur est interrogé par FCU, et sa réponse («&nbsp;je n'ai pas été contacté&nbsp;») lui revient par email et remonte à l'équipe.
 4. Si la demande ne relève pas de lui (mauvais réseau, hors périmètre), il demande une réaffectation que l'équipe FCU arbitre.
 
 ## Ce qu'il ne peut pas faire

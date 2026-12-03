@@ -4,7 +4,7 @@ export type CcrtDemand = RouterOutput['batEnr']['ccrt']['listDemandesChaleurReno
   Partial<
     Pick<
       RouterOutput['batEnr']['admin']['listDemandesChaleurRenouvelable']['items'][number],
-      'access_users' | 'last_ccrt_status_change' | 'origin'
+      'access_users' | 'last_ccrt_status_change' | 'origin' | 'requester_contacted' | 'requester_contact_comment'
     >
   >;
 export type CcrtDemandUpdate = RouterInput['batEnr']['ccrt']['updateDemandeChaleurRenouvelable']['values'];

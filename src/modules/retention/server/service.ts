@@ -159,6 +159,9 @@ const applyRule = async (rule: RetentionRule): Promise<number> => {
                 '{Mail}', to_jsonb(${ANONYMIZED_EMAIL_PREFIX} || id::text || ${ANONYMIZED_EMAIL_DOMAIN}), true),
               '{Téléphone}', '""'::jsonb, false),
             '{Commentaire}', '""'::jsonb, false)`,
+          // the links of the contact check email stop working with the token
+          requester_contact_comment: null,
+          requester_token: null,
           unrealizable_detail: null,
           updated_at: new Date(),
         })

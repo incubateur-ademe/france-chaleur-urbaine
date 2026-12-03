@@ -1,12 +1,14 @@
 import { TRPCError } from '@trpc/server';
 
 import type { Context } from '@/modules/config/server/context-builder';
+import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateGestionnaireDemandInput } from '@/modules/demands/constants';
 import { createUserEvent } from '@/modules/events/server/service';
 import { buildDemandAccessFilter, isUserResponsibleForDemand } from '@/modules/permissions/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
+import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import { computeNetworkDistance } from './eligibility';
 import {
@@ -87,6 +89,7 @@ export const updateDemandByGestionnaire = async (ctx: Context, demandId: string,
       .set({
         ...(comment_gestionnaire && { comment_gestionnaire }),
         ...unrealizableReasonColumns,
+        ...resolveHandledAt(values.Status === DEMANDE_STATUS.RECONTACTED),
         legacy_values: mergeLegacyValues(legacyUpdates),
         updated_at: new Date(),
       })

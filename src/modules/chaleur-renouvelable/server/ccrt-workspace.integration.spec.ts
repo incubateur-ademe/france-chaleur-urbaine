@@ -551,6 +551,32 @@ describe('CCRT email delivery', () => {
     expect(vi.mocked(sendEmailTemplate).mock.calls.length).toStrictEqual(2);
   });
 
+  it('dates the first passage to the first contact status, which starts the contact check delay, and keeps that date', async () => {
+    const demand = await seedWorkspace();
+    const caller = createTestCaller(testUsers.ccrt).batEnr.ccrt;
+    const getHandledAt = async () =>
+      (await kdb.selectFrom('demands_chaleur_renouvelable').select('handled_at').where('id', '=', demand.id).executeTakeFirstOrThrow())
+        .handled_at;
+    expect(await getHandledAt()).toStrictEqual(null);
+
+    await caller.updateDemandeChaleurRenouvelable({
+      demandId: demand.id,
+      values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT },
+    });
+    const handledAt = await getHandledAt();
+    expect(handledAt).toStrictEqual(expect.any(Date));
+
+    await caller.updateDemandeChaleurRenouvelable({
+      demandId: demand.id,
+      values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_COMPLETED },
+    });
+    await caller.updateDemandeChaleurRenouvelable({
+      demandId: demand.id,
+      values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT },
+    });
+    expect(await getHandledAt()).toStrictEqual(handledAt);
+  });
+
   it('does not overwrite a concurrently closed demand when sending', async () => {
     const demand = await seedWorkspace();
     vi.mocked(sendEmailTemplate).mockImplementationOnce(async () => {

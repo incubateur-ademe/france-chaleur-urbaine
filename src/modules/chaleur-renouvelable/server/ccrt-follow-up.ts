@@ -27,8 +27,11 @@ export const getCcrtFollowUp = async (ctx: Context, input: z.infer<typeof zCcrtF
     .leftJoin('users as author', 'author.id', 'events.author_id')
     .where('context_type', '=', 'ccrt_demand')
     .where('context_id', '=', demand.id);
+  // internal to FCU: the admin comment, and the free comment a requester leaves after the contact check
   const visibleHistoryQuery =
-    ctx.user.role === 'admin' ? historyQuery : historyQuery.where('type', '!=', 'ccrt_demand_admin_comment_updated');
+    ctx.user.role === 'admin'
+      ? historyQuery
+      : historyQuery.where('type', 'not in', ['ccrt_demand_admin_comment_updated', 'demand_satisfaction_comment_submitted']);
   const [notes, emails, users, history, count] = await Promise.all([
     kdb
       .selectFrom('ccrt_demand_notes')

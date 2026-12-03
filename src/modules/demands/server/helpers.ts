@@ -252,9 +252,20 @@ export const resolveNetworkInfo = async (
  * Enrichit une demande pour l'affichage côté gestionnaire :
  * normalisation du chauffage, historique d'éligibilité augmenté, flag `haut_potentiel`.
  * `access_counts` (compteurs d'accès par rôle, fournis par `buildDemandQuery`) est passé tel quel.
+ * Les colonnes de la vérification du contact (réponse du demandeur, jeton de ses liens) ne sont pas exposées.
  */
 export const enrichDemandForGestionnaire = <T extends Selectable<Demands>>({
-  demand: { legacy_values, access_counts, acquisition: _acquisition, ...demand },
+  demand: {
+    legacy_values,
+    access_counts,
+    acquisition: _acquisition,
+    handled_at: _handledAt,
+    requester_contact_comment: _requesterContactComment,
+    requester_contacted: _requesterContacted,
+    requester_token: _requesterToken,
+    sent_emails: _sentEmails,
+    ...demand
+  },
   testAddress,
 }: {
   demand: T & { access_counts: AccessCounts };
@@ -324,7 +335,7 @@ export const enrichDemandForGestionnaire = <T extends Selectable<Demands>>({
 
 /**
  * Enrichit une demande pour l'affichage côté admin :
- * idem gestionnaire + valeur par défaut sur `Relance à activer`.
+ * idem gestionnaire + réponse et commentaire du demandeur à la vérification du contact.
  */
 export const enrichDemandForAdmin = <T extends Selectable<Demands>>({
   demand,
@@ -333,9 +344,11 @@ export const enrichDemandForAdmin = <T extends Selectable<Demands>>({
   demand: T & { access_counts: AccessCounts };
   testAddress: DemandTestAddress | null;
 }) => {
-  const enriched = enrichDemandForGestionnaire({ demand, testAddress });
-  enriched['Relance à activer'] ??= false;
-  return enriched;
+  return {
+    ...enrichDemandForGestionnaire({ demand, testAddress }),
+    requester_contact_comment: demand.requester_contact_comment,
+    requester_contacted: demand.requester_contacted,
+  };
 };
 
 const simpleHash = (str: string): number => {

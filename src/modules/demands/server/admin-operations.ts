@@ -2,11 +2,13 @@ import { TRPCError } from '@trpc/server';
 
 import { classifyDemandOrigin, getDemandAcquisition } from '@/modules/analytics/demand-origin';
 import { getIntegrationLabels } from '@/modules/analytics/server/demand-origin';
+import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateAdminDemandInput } from '@/modules/demands/constants';
 import { createEvent, createUserEvent } from '@/modules/events/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
+import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import { computeNetworkDistance, resolveDemandAssignment } from './eligibility';
 import { buildDemandQuery, enrichDemandForAdmin, getDemandById, resolveNetworkInfo } from './helpers';
@@ -266,11 +268,11 @@ export const rejectDemandAssignmentChangeRequest = async (demandId: string, admi
 
 /**
  * Admin: generic update of demand fields from `zAdminDemandUpdateValues`.
- * Syncs column-backed fields (`validated`, `network_id`, `network_type`, `comment_fcu`)
+ * Syncs column-backed fields (`validated`, `network_id`, `network_type`, `comment_fcu`, `requester_contacted`)
  * and merges the remaining fields into `legacy_values`.
  */
 export const updateDemandByAdmin = async (demandId: string, values: UpdateAdminDemandInput, adminUserId: string) => {
-  const { comment_fcu, unrealizable_detail: _detail, unrealizable_reason: _reason, ...legacyUpdates } = values;
+  const { comment_fcu, requester_contacted, unrealizable_detail: _detail, unrealizable_reason: _reason, ...legacyUpdates } = values;
 
   const currentDemand = await kdb
     .selectFrom('demands')
@@ -284,6 +286,8 @@ export const updateDemandByAdmin = async (demandId: string, values: UpdateAdminD
     .set({
       ...(comment_fcu && { comment_fcu }),
       ...unrealizableReasonColumns,
+      ...resolveHandledAt(values.Status === DEMANDE_STATUS.RECONTACTED),
+      ...(requester_contacted !== undefined && { requester_contacted }),
       legacy_values: mergeLegacyValues(legacyUpdates),
       updated_at: new Date(),
     })

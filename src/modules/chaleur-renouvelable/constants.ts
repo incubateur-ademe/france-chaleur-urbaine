@@ -390,6 +390,7 @@ export const demandeChaleurRenouvelableStatusOptions = demandeChaleurRenouvelabl
 }));
 export const DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS = demandeChaleurRenouvelableStatuses[0].label;
 export const DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT = demandeChaleurRenouvelableStatuses[1].label;
+export const DEMANDE_CHALEUR_RENOUVELABLE_STATUS_IRRELEVANT = demandeChaleurRenouvelableStatuses[2].label;
 export const DEMANDE_CHALEUR_RENOUVELABLE_STATUS_COMPLETED = demandeChaleurRenouvelableStatuses[9].label;
 export type DemandeChaleurRenouvelableStatus = (typeof demandeChaleurRenouvelableStatuses)[number]['label'];
 
