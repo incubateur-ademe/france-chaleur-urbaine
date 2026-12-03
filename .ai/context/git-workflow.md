@@ -7,7 +7,7 @@
 ## Flow
 1. Branch from `dev`.
 2. Open PR → Scalingo spawns a review app (reuses dev DB, no migrations).
-3. CI runs (`.github/workflows/ci.yml`: audit blocking on critical vulnerabilities, lint, types, migrations, tests, build). Actions are pinned by SHA; `.github/dependabot.yml` opens npm security-update PRs as soon as a fix exists (no routine version bumps, majors are upgraded by hand) and one grouped monthly PR for the action SHAs.
+3. CI runs on pull requests and on `dev` / `main` (`.github/workflows/ci.yml`, one linear job: audit blocking on critical vulnerabilities, lint, migrations, tests, then the build of `infra/Dockerfile`, which is the build and type check). Once the Coolify server is configured, the image is published at the end of that build and deployed, so a published image is a commit that passed every step (see `infra/README.md`). Actions are pinned by SHA; `.github/dependabot.yml` opens npm security-update PRs as soon as a fix exists (no routine version bumps, majors are upgraded by hand) and one grouped monthly PR for the action SHAs.
 4. Merge PR → `dev` auto-deploys to staging.
 5. Production: fast-forward `dev` → `main` → auto-deploys.
 

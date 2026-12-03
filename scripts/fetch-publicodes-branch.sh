@@ -8,8 +8,9 @@ set -euo pipefail
 #
 # Branch resolution:
 # 1. PUBLICODES_BRANCH env var if set (the build fails if the branch does not exist)
-# 2. The current fcu branch (GITHUB_REF_NAME in GitHub Actions, the PR branch
-#    resolved from the app name via the GitHub API on review apps), if a branch
+# 2. The current fcu branch (GITHUB_HEAD_REF on a pull request or GITHUB_REF_NAME in
+#    GitHub Actions and in the image build, the PR branch resolved from the app name
+#    via the GitHub API on review apps), if a branch
 #    with the same name exists on the publicodes repository (dev/main/tags excluded)
 # Otherwise the script is a no-op and the published npm version is kept.
 
@@ -30,7 +31,8 @@ if [ -n "$branch" ]; then
 else
   candidate=""
   if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "${GITHUB_REF_TYPE:-}" = "branch" ]; then
-    candidate="${GITHUB_REF_NAME:-}"
+    # On a pull_request event GITHUB_REF_NAME is "<number>/merge": the branch name is in GITHUB_HEAD_REF
+    candidate="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
   elif [ "${IS_REVIEW_APP:-}" = "true" ] && [[ "${APP:-}" =~ -pr([0-9]+)$ ]]; then
     pr_number="${BASH_REMATCH[1]}"
     candidate=$(curl --fail --silent "https://api.github.com/repos/incubateur-ademe/france-chaleur-urbaine/pulls/$pr_number" \

@@ -1,20 +1,39 @@
 name: CI
 
-# Controls when the action will run.
-on: [push]
+# Validates every commit, then builds the image of the application, publishes it and deploys it on Coolify. The steps
+# run one after the other in a single job: an image is published, hence deployable, only once every step before it
+# succeeded. See infra/README.md.
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
 
+# A new commit on the same branch or pull request cancels the run of the previous one
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  # On a pull request, the job works on the head of the branch rather than on GitHub's merge commit: it is the commit
+  # Coolify deploys, and the first half of the tag of the image.
+  COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
 jobs:
   CI:
-    # The type of runner that the job will run on
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        node-version: [24]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     services:
       postgres:
+        # PostgreSQL 16 like production, while the local test database runs PostgreSQL 18 (see infra/README.md)
         image: postgis/postgis:16-3.5-alpine
         env:
           POSTGRES_USER: fcu
@@ -28,12 +47,26 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      NEXT_TELEMETRY_DISABLED: 1
       DATABASE_URL: postgres://fcu:fcu_pass@localhost:5432/fcu_db
-
+      IMAGE: ghcr.io/${{ github.repository }}
+      # The image is always built, which is the build and type check, but published only for an environment that
+      # exists: the preprod (dev) and the review app of a pull request, once the Coolify server is configured
+      # (ENVIRONMENTS_DOMAIN).
+      # - main: built with the arguments of dev, hence from its cache, never published.
+      # - Pull request to main: its head is the commit of the preprod, its review app would be a copy of the preprod.
+      # - Pull request from a fork or from Dependabot: read-only token.
+      PUBLISH: >-
+        ${{ vars.ENVIRONMENTS_DOMAIN != ''
+          && (github.ref == 'refs/heads/dev'
+            || (github.event_name == 'pull_request' && github.base_ref != 'main'
+              && github.event.pull_request.head.repo.full_name == github.repository
+              && github.actor != 'dependabot[bot]')) }}
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMMIT_SHA }}
+          persist-credentials: false
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -43,7 +76,7 @@ jobs:
       - name: Setup Node 🔧
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 24
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
@@ -67,5 +100,152 @@ jobs:
       - name: Test ✅
         run: pnpm test
 
-      - name: Build 📦
-        run: pnpm build
+      # The environment is named preprod for dev (and main, which is built with the same arguments), pr-<number>-<branch>
+      # for a pull request: the pull request number keeps the name unique, the branch makes it readable. The name is the
+      # first label of the URL, hence 63 characters at most, in [a-z0-9-], and the tag of the e-mails of the environment
+      # in Mailpit.
+      # The image depends on its environment (the URL is inlined at build time): its tag is the commit followed by the
+      # name Coolify gives the environment (ENV_NAME in infra/docker-compose.yml), preprod or web-pr-<number>.
+      - name: Compute the name and the URL of the environment 🔗
+        id: environment
+        env:
+          DOMAIN: ${{ vars.ENVIRONMENTS_DOMAIN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [ -z "$DOMAIN" ]; then
+            name=local
+            url=http://localhost:3000
+          elif [ -z "$PR_NUMBER" ]; then
+            name=preprod
+            url="https://$name.$DOMAIN"
+          else
+            # In the C locale, [a-z] only matches ASCII letters: an accented letter becomes a hyphen
+            export LC_ALL=C
+            slug=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed --regexp-extended 's/[^a-z0-9]+/-/g')
+            name=$(printf 'pr-%s-%s' "$PR_NUMBER" "$slug" | cut --characters=1-63 | sed --regexp-extended 's/-+$//')
+            url="https://$name.$DOMAIN"
+          fi
+          if [ -z "$PR_NUMBER" ]; then
+            tag="$COMMIT_SHA-preprod"
+          else
+            tag="$COMMIT_SHA-web-pr-$PR_NUMBER"
+          fi
+          {
+            echo "name=$name"
+            echo "url=$url"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+
+      # The publicodes step above rewrites package.json and the lockfile when a branch matches. The image is built from
+      # the commit as it is: its Dockerfile swaps the dependency itself.
+      - name: Restore the working tree 🧽
+        run: git restore .
+
+      - name: Setup Docker Buildx 🐳
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to ghcr.io 🔑
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The Next.js build cache halves the build. It lives in a BuildKit cache mount (infra/Dockerfile), which a
+      # runner loses when it stops: these two steps restore it before the build and save it afterwards.
+      - name: Restore the Next.js build cache ♻️
+        id: next-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: next-cache
+          key: next-cache-${{ github.ref }}-${{ env.COMMIT_SHA }}
+          restore-keys: |
+            next-cache-${{ github.ref }}-
+            next-cache-refs/heads/dev-
+
+      - name: Mount the Next.js build cache in the image build ♻️
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          cache-map: |
+            { "next-cache": { "target": "/app/.next/cache", "id": "next-cache", "uid": "1000", "gid": "1000" } }
+          skip-extraction: ${{ steps.next-cache.outputs.cache-hit }}
+
+      # `next build` happens here: this step is also the build and type check. It is the last validation, and the
+      # image is pushed at its end: a published tag is a commit that passed every step.
+      - name: Build and publish the image 📦
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/Dockerfile
+          push: ${{ env.PUBLISH }}
+          tags: ${{ env.IMAGE }}:${{ steps.environment.outputs.tag }}
+          # NEXT_PUBLIC_SITE_URL is inlined at build time: the image is built for the environment it will run in.
+          # GIT_BRANCH is only set on a pull request: dev and main never use a publicodes branch, and identical
+          # arguments let main reuse the layers of dev.
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ steps.environment.outputs.url }}
+            ENVIRONMENT_NAME=${{ steps.environment.outputs.name }}
+            GIT_BRANCH=${{ github.head_ref }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy the preprod 🚀
+        if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.event_name == 'push'
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 --request POST \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID"
+
+      # Coolify can only name a preview after its pull request number: the preview is created without being deployed,
+      # given its domain, then deployed. The three calls are idempotent and run on every commit. `redirect: both`
+      # serves the domain as is: a preview copies the www redirect of the application, and www.<domain> has no route.
+      - name: Deploy the review app 🚀
+        if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.event_name == 'pull_request'
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          SITE_URL: ${{ steps.environment.outputs.url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          previews="$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID/previews"
+          coolify() {
+            curl --fail-with-body --silent --show-error --retry 3 \
+              --header "Authorization: Bearer $COOLIFY_TOKEN" --header 'Content-Type: application/json' "$@"
+            echo
+          }
+          coolify --request POST "$previews" --data \
+            "{\"pull_request_id\": $PR_NUMBER, \"pull_request_html_url\": \"$PR_URL\", \"git_type\": \"github\", \"instant_deploy\": false}"
+          coolify --request PATCH "$previews/$PR_NUMBER" --data \
+            "{\"docker_compose_domains\": [{\"name\": \"web\", \"domain\": \"$SITE_URL:3000\", \"redirect\": \"both\"}]}"
+          coolify --request POST "$previews" --data \
+            "{\"pull_request_id\": $PR_NUMBER, \"git_type\": \"github\", \"commit\": \"$COMMIT_SHA\"}"
+          echo "Review app: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    name: Remove the review app
+    if: >-
+      github.event.action == 'closed' && vars.COOLIFY_URL != ''
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Remove the review app 🧹
+        # A pull request that never had a review app (Dependabot, failed checks) answers 404: nothing to remove
+        run: |
+          status=$(curl --silent --show-error --retry 3 --request DELETE --output /dev/stderr --write-out '%{http_code}' \
+            --header "Authorization: Bearer $COOLIFY_TOKEN" \
+            "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID/previews/$PR_NUMBER")
+          [ "$status" = 200 ] || [ "$status" = 404 ]

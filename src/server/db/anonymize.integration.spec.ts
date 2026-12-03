@@ -17,10 +17,18 @@ describe('assertLocalDatabase', () => {
 });
 
 describe('anonymizeDatabase', () => {
-  it('pseudonymizes personal data, keeps admin accounts and never rewrites passwords', async () => {
+  it('pseudonymizes personal data, keeps admin accounts and erases the password hash of the others', async () => {
     await cleanDatabase();
     await seedTableUser([
-      { email: 'jean.dupont@example.com', first_name: 'Jean', id: uuid(1), last_name: 'Dupont', phone: '0612345678', role: 'gestionnaire' },
+      {
+        email: 'jean.dupont@example.com',
+        first_name: 'Jean',
+        id: uuid(1),
+        last_name: 'Dupont',
+        password: 'hash-à-effacer',
+        phone: '0612345678',
+        role: 'gestionnaire',
+      },
       { email: 'marie.martin@ademe.fr', first_name: 'Marie', id: uuid(2), last_name: 'Martin', password: 'hash-inchangé', role: 'admin' },
     ]);
     await kdb
@@ -39,8 +47,6 @@ describe('anonymizeDatabase', () => {
         }),
       })
       .execute();
-
-    const seededPassword = (await kdb.selectFrom('users').select('password').where('id', '=', uuid(1)).executeTakeFirstOrThrow()).password;
 
     const report = await anonymizeDatabase(process.env.DATABASE_URL ?? 'postgres://fcu_test:fcu_test_pass@localhost:5433/fcu_test');
 
@@ -61,7 +67,7 @@ describe('anonymizeDatabase', () => {
         first_name: 'Prénom',
         id: uuid(1),
         last_name: `Nom ${uuid(1).slice(0, 8)}`,
-        password: seededPassword,
+        password: '',
         phone: null,
       },
       { email: 'marie.martin@ademe.fr', first_name: 'Marie', id: uuid(2), last_name: 'Martin', password: 'hash-inchangé', phone: null },

@@ -1,0 +1,30 @@
+# Build context of infra/Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
+# The tracked .env stays in: Next.js reads its defaults at runtime, as it does on Scalingo.
+.git
+.github
+node_modules
+.next
+coverage
+test-results
+playwright-report
+playwright/.auth
+.playwright-mcp
+docs
+infra
+docker/db
+france-chaleur-urbaine-publicodes
+private
+.ai
+.claude
+.husky
+.pnpm-store
+log-archives
+*.log
+*.zip
+.env.local
+.env.*.local
+.envrc
+.mise.toml
+.sentryclirc
+*.pem
+dump.pgsql

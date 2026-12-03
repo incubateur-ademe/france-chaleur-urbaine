@@ -14,7 +14,9 @@ services:
       - db:/var/lib/postgresql/data
 
   db_test:
-    image: postgis/postgis:16-3.5-alpine
+    # PostgreSQL 18 ahead of production (16): the tests run on 18 locally and on 16 in CI until production is upgraded.
+    # The dev `db` stays on 16 as long as it feeds `pnpm db:push:*`: a version 18 dump does not load into a version 16 server.
+    image: postgis/postgis:18-3.7
     shm_size: 256m
     platform: linux/amd64
     command: postgres -c config_file=/etc/postgresql/postgresql.conf
@@ -26,20 +28,25 @@ services:
       - '5433:5432'
     volumes:
       - ./docker/postgresql-test.conf:/etc/postgresql/postgresql.conf:ro
-      - db_test:/var/lib/postgresql/data
+      - db_test_pg18:/var/lib/postgresql
 
   mailpit:
-    image: axllent/mailpit:v1.27.10
+    image: axllent/mailpit:v1.34.0
     restart: unless-stopped
     ports:
       - 1025:1025
       - 8025:8025
     environment:
-      - MP_DATA_FILE=/data/mailpit.db
+      - MP_DATABASE=/data/mailpit.db
+      # Tags every message with the SMTP username (MAIL_USER), the way the shared Mailpit of preprod and review apps
+      # tells environments apart (see infra/README.md). Any username is accepted, over the plain local connection.
+      - MP_TAGS_USERNAME=true
+      - MP_SMTP_AUTH_ACCEPT_ANY=true
+      - MP_SMTP_AUTH_ALLOW_INSECURE=true
     volumes:
       - mailpit:/data
 
 volumes:
   db:
-  db_test:
+  db_test_pg18:
   mailpit:

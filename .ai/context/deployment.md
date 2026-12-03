@@ -34,6 +34,10 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 - Scalingo: daily automatic PostgreSQL backups (`scalingo --app france-chaleur-urbaine --addon <id> backups`).
 - Off-Scalingo encrypted copy, run manually: `pnpm backup:prod` (`scripts/backup/`, README there) — latest Scalingo DB backup, env vars + deployed git ref, all Grist docs of the org, git bundle; `age` encryption to the public key in `scripts/backup/.env`, secret key kept in a password manager and prompted only by `pnpm backup:decrypt`.
 
+## Coolify (preprod and review apps, in progress)
+- Being set up: preprod and review apps move to a Scaleway VPS driven by Coolify; production stays on Scalingo. Everything specific lives in `infra/` (Dockerfile, Compose files, shared PostgreSQL and Mailpit); `infra/README.md` (French) is the reference: dev workflow, how an environment is built and deployed, Coolify and server settings, target production setup, choices made.
+- One image per commit and environment built by the CI (tag `<commit>-<environment>`), one PostgreSQL 18 database per environment cloned from `fcu_template`, an image is published and deployed only once every CI step passed.
+
 ## Monitoring
 - **Sentry** (errors, sentry.incubateur.net, betagouv/fcu-prod): init options shared by the 3 runtimes in `src/config/sentry.ts`; `environment` is `production` only on the production site (`clientConfig.isProductionSite`, derived from `NEXT_PUBLIC_SITE_URL`), `development` everywhere else. **Matomo** (stats.beta.gouv.fr), **PostHog** (product analytics, tunneled via Next rewrites), **Winston** (structured logs via the tRPC context logger — no PII).
 - Local SQL logging: `LOG_SQL_QUERIES=true` (+ `LOG_SQL_QUERIES_PRETTY=true`).

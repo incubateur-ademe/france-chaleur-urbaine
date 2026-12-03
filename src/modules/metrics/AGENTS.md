@@ -42,7 +42,7 @@ Set on every emitted sample via `metricsRegister.setDefaultLabels`:
 | Label | Value | Purpose |
 |-------|-------|---------|
 | `instance` | `serverConfig.CONTAINER` (Scalingo `web-1`, `web-2`...) or `os.hostname()` fallback | Distinguishes dynos when running multiple instances |
-| `app` | `serverConfig.APP` (Scalingo app name, e.g. `france-chaleur-urbaine` or `france-chaleur-urbaine-pr-123`) or `'local'` fallback | Separates prod from review apps when both push to the same Grafana |
+| `app` | `serverConfig.APP` (app name: injected by Scalingo, e.g. `france-chaleur-urbaine` or `france-chaleur-urbaine-pr-123`, set by `infra/docker-compose.yml` on Coolify, e.g. `france-chaleur-urbaine-preprod`) or `'local'` fallback | Separates prod from review apps when both push to the same Grafana |
 
 ## Endpoint
 
