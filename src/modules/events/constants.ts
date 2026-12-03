@@ -12,7 +12,9 @@ export const eventTypes = [
   'ccrt_demand_note_updated',
   'ccrt_demand_note_deleted',
   'ccrt_demand_email_sent',
-  'ccrt_demand_notification_sent',
+
+  // Every template email sent by the platform, except the ones already traced by a dedicated event (see `email/AGENTS.md`).
+  'email_sent',
 
   'user_login',
   'user_activated',
@@ -50,9 +52,7 @@ export const eventTypes = [
   'demand_deleted_by_system',
   'data_retention_applied',
   'demand_email_sent',
-  'demand_unrealizable_email_sent',
   'demand_tracking_requested',
-  'demand_notification_sent',
   'demand_email_blocked',
   'demand_email_unblocked',
   'demand_linked_to_user',
@@ -60,7 +60,6 @@ export const eventTypes = [
   'demand_assignment_change_requested',
   'demand_assignment_change_request_cancelled',
   'demand_assignment_change_request_rejected',
-  'demand_relance_sent',
   'demand_validated',
   'api_demands_listed',
   'api_demand_updated',
@@ -113,7 +112,6 @@ export const eventTypeLabels: Record<EventType, string> = {
   ccrt_demand_note_created: 'Note ajoutée (CCRT)',
   ccrt_demand_note_deleted: 'Note supprimée (CCRT)',
   ccrt_demand_note_updated: 'Note modifiée (CCRT)',
-  ccrt_demand_notification_sent: 'Notification CCRT',
   ccrt_demand_updated: 'Modification de demande CCRT',
   conversion_source_archived: "Archivage d'intégration iframe",
   conversion_source_created: "Création d'intégration iframe",
@@ -133,16 +131,14 @@ export const eventTypeLabels: Record<EventType, string> = {
   demand_email_sent: 'Email envoyé (demande)',
   demand_email_unblocked: 'Emails réactivés (demande)',
   demand_linked_to_user: 'Liaison demandes → compte',
-  demand_notification_sent: 'Notification gestionnaires',
-  demand_relance_sent: 'Relance automatique',
   demand_satisfaction_comment_submitted: 'Commentaire post-satisfaction',
   demand_satisfaction_submitted: 'Réponse satisfaction',
   demand_survey_submitted: 'Réponse au sondage',
   demand_tracking_requested: 'Demande de suivi par email',
-  demand_unrealizable_email_sent: 'Email raccordement non réalisable',
   demand_updated: 'Mise à jour demande',
   demand_updated_by_system: 'Mise à jour demande (automatique)',
   demand_validated: 'Validation demande',
+  email_sent: 'Email automatique envoyé',
   fedene_survey_discrepancies_cleared: 'Écarts FEDENE en attente vidés',
   fedene_survey_imported: 'Import de la bibliothèque FEDENE',
   network_change_request_created: 'Demande de modification de réseau déposée',
@@ -209,6 +205,20 @@ export type EventNetworkSnapshot = {
   distance: number | null;
 };
 
+/**
+ * Recipient of a traced email: an account, or the person who filed the demand or the request the email is about.
+ * No address is stored: an account is resolved when the event is read, a requester is found on the event's context.
+ */
+export type EmailEventRecipient = (
+  | {
+      type: 'user';
+      id: string;
+      /** Filled when the events are listed, never stored. */
+      email?: string;
+    }
+  | { type: 'requester' }
+) & { message_id?: string };
+
 /** Payload of the events created when the Brevo sync detects a blocked contact matching a user or a demand. */
 type EmailBlockedEventData = { email: string; reason_code: string };
 /** Payload of the events created when a blocked contact is unblocked (from FCU or detected at sync time). */
@@ -254,7 +264,6 @@ export type EventDataMap = {
   ccrt_demand_note_updated: { noteId: string };
   ccrt_demand_note_deleted: { noteId: string };
   ccrt_demand_email_sent: { messageId: string; object: string; to: string };
-  ccrt_demand_notification_sent: null;
   build_tiles: { name: string };
   conversion_source_archived: { key: string; label: string };
   conversion_source_created: { key: string; label: string };
@@ -266,14 +275,11 @@ export type EventDataMap = {
   demand_email_blocked: EmailBlockedEventData;
   demand_email_unblocked: EmailUnblockedEventData;
   demand_email_sent: { key: string; object: string; to: string };
-  demand_unrealizable_email_sent: Record<string, never>;
   demand_linked_to_user: { count: number; email: string };
-  demand_notification_sent: null;
   demand_assignment_changed: { old: EventNetworkSnapshot; new: EventNetworkSnapshot };
   demand_assignment_change_requested: { old: EventNetworkSnapshot; new: EventNetworkSnapshot; comment: string | null };
   demand_assignment_change_request_cancelled: { pending: EventNetworkSnapshot; comment: string | null };
   demand_assignment_change_request_rejected: { pending: EventNetworkSnapshot; comment: string | null };
-  demand_relance_sent: { isSecondRelance: boolean };
   demand_satisfaction_comment_submitted: { comment: string };
   demand_satisfaction_submitted: { recontacted: boolean };
   demand_survey_submitted: { sondage: string[] };
@@ -286,6 +292,11 @@ export type EventDataMap = {
   demand_updated: Record<string, unknown> | null;
   demand_updated_by_system: Record<string, unknown> | null;
   demand_validated: { relance_a_activer: boolean };
+  /**
+   * `email_type` is a key of the email registry at the time of the send (the template may have been removed since), hence the stored label.
+   * `recipients` is empty for the notifications sent before recipients were recorded.
+   */
+  email_sent: { email_type: string; email_label: string; recipients: EmailEventRecipient[] };
   api_demands_listed: {
     organization_id: string;
     organization_name: string;

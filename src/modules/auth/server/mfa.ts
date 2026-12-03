@@ -169,7 +169,7 @@ export const verifyMfaCode = async (userId: string, code: string) => {
   if (isEnrollment) {
     logger.info('mfa enrolled', { user_id: userId });
     await createUserEvent({ author_id: userId, context_id: userId, context_type: 'user', type: 'user_mfa_enrolled' });
-    sendEmailTemplate('auth.utilisateur.double-authentification-activee', user).catch((error) =>
+    sendEmailTemplate('auth.utilisateur.double-authentification-activee', user, {}, { userId }).catch((error) =>
       logger.error('mfa enrollment email failed', { error, user_id: userId })
     );
   }
@@ -210,7 +210,12 @@ export const resetUserMfa = async (targetUserId: string, adminId: string) => {
     data: { user_email: target.email },
     type: 'user_mfa_reset',
   });
-  sendEmailTemplate('auth.utilisateur.double-authentification-reinitialisee', target).catch((error) =>
-    logger.error('mfa reset email failed', { error, user_id: targetUserId })
-  );
+  sendEmailTemplate(
+    'auth.utilisateur.double-authentification-reinitialisee',
+    target,
+    {},
+    {
+      userId: targetUserId,
+    }
+  ).catch((error) => logger.error('mfa reset email failed', { error, user_id: targetUserId }));
 };

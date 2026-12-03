@@ -52,7 +52,8 @@ export async function announceParticulierDeletion(deletionDate: string, adminUse
   const formattedDate = formatLongFrenchDate(new Date(deletionDate));
 
   await processInParallel(recipients, businessRules.emailSendConcurrency.value, async (account) => {
-    await sendEmailTemplate('auth.utilisateur.suppression-compte-particulier', account, { deletionDate: formattedDate });
+    // traced by the `user_particulier_deletion_announced` event below, which also drives the resume after a failure
+    await sendEmailTemplate('auth.utilisateur.suppression-compte-particulier', account, { deletionDate: formattedDate }, { trace: false });
     await createUserEvent({
       author_id: adminUserId,
       context_id: account.id,

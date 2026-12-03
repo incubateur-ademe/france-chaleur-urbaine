@@ -133,6 +133,7 @@ describe('demandTracking.request', () => {
           ],
           firstName: 'Marie',
         },
+        { trace: false },
       ],
     ]);
     expect(await listTrackingEvents()).toStrictEqual([

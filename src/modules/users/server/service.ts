@@ -108,12 +108,14 @@ export const create = async (data: CreateUserInput, context: Context): Promise<D
     context
   );
 
+  // The legacy base model returns a table definition type rather than its selectable row type.
+  const createdUserId = (record as unknown as Selectable<DB['users']>).id;
+  const recipient = { email: data.email, id: createdUserId };
   if (data.active && data.role === 'gestionnaire') {
-    await sendEmailTemplate('auth.gestionnaire.ouverture-espace', { email: data.email, id: (record as any).id });
+    await sendEmailTemplate('auth.gestionnaire.ouverture-espace', recipient, {}, { userId: createdUserId });
   }
   if (data.active && data.role === 'ccrt') {
-    // The legacy base model returns a table definition type rather than its selectable row type.
-    await sendEmailTemplate('auth.ccrt.ouverture-espace', { email: data.email, id: (record as unknown as Selectable<DB['users']>).id });
+    await sendEmailTemplate('auth.ccrt.ouverture-espace', recipient, {}, { userId: createdUserId });
   }
 
   // Hors contexte utilisateur (ex. sync API), le caller émet son propre événement.

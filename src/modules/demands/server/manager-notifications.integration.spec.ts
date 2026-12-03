@@ -2,14 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LegacyDemandValues } from '@/modules/demands/types';
 import { sendEmailTemplate } from '@/modules/email';
+import { emails } from '@/modules/email/email.config';
 import { defaultUserPreferences, type NotificationPreferences } from '@/modules/users/constants';
-import { type Demands, type Insertable, kdb, type UserPermissions } from '@/server/db/kysely';
+import { type Demands, type Insertable, kdb, sql, type UserPermissions } from '@/server/db/kysely';
 import { cleanDatabase, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 vi.mock('@/modules/email', () => ({
-  sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from './manager-notifications';
@@ -109,6 +110,43 @@ describe('manager-notifications', () => {
 
       expect(recipientIds()).toStrictEqual([userMatching]);
       expect(sentMail.mock.calls[0][0]).toBe('demands.gestionnaire.nouvelles-demandes-a-traiter-daily');
+    });
+
+    it('trace sur chaque demande les comptes prévenus, un événement par modèle d’email', async () => {
+      await seedWeeklyUser();
+      const demand = await seedDemand();
+
+      runAt(MONDAY_10H);
+      await notifyGestionnairesOfNewDemands();
+
+      const events = await kdb
+        .selectFrom('events')
+        .select(['context_id', 'context_type', 'data'])
+        .where('type', '=', 'email_sent')
+        .orderBy(sql`data->>'email_type'`)
+        .execute();
+      const daily = 'demands.gestionnaire.nouvelles-demandes-a-traiter-daily';
+      const weekly = 'demands.gestionnaire.nouvelles-demandes-a-traiter-weekly';
+      expect(events).toStrictEqual([
+        {
+          context_id: demand.id,
+          context_type: 'demand',
+          data: {
+            email_label: emails[daily].label,
+            email_type: daily,
+            recipients: [{ id: userMatching, message_id: 'test-message-id', type: 'user' }],
+          },
+        },
+        {
+          context_id: demand.id,
+          context_type: 'demand',
+          data: {
+            email_label: emails[weekly].label,
+            email_type: weekly,
+            recipients: [{ id: userWeekly, message_id: 'test-message-id', type: 'user' }],
+          },
+        },
+      ]);
     });
 
     it('passe le vrai compte de demandes par destinataire dans nbDemands', async () => {

@@ -3,12 +3,12 @@ import { Fragment, type ReactNode } from 'react';
 
 import UserRoleBadge from '@/components/Admin/UserRoleBadge';
 import Button from '@/components/ui/Button';
-import { emailUnblockSourceLabels, getEmailBlockReasonLabel } from '@/modules/email/constants';
+import { type EmailTraceContextType, emailUnblockSourceLabels, getEmailBlockReasonLabel } from '@/modules/email/constants';
 import type { EventType } from '@/modules/events/constants';
 import type { AdminEvent } from '@/modules/events/server/service';
 import { networkChangeRequestKindLabels } from '@/modules/network-change-requests/constants';
 import { type RetentionRule, retentionRuleDefinitions } from '@/modules/retention/constants';
-import { ObjectKeys } from '@/utils/typescript';
+import { hasProperty, ObjectKeys } from '@/utils/typescript';
 
 import type { EventFilters } from './types';
 
@@ -20,6 +20,13 @@ const networkTypeLabels = {
 } as const;
 
 const tagChangeLabels: Record<string, string> = { color: 'couleur', name: 'nom' };
+
+/** Name of the demand-like contexts an email can be about, as written after « pour la » (an account email is about its recipient). */
+const emailContextLabels: Record<Exclude<EmailTraceContextType, 'user'>, string> = {
+  ccrt_demand: "demande d'accompagnement",
+  demand: 'demande',
+  network_change_request: 'demande de modification de réseau',
+};
 
 const formatNetworkLabel = (data: {
   network_type: keyof typeof networkTypeLabels;
@@ -128,14 +135,6 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ccrt_demand_note_created: () => <span>a ajouté une note à une demande CCRT</span>,
   ccrt_demand_note_deleted: () => <span>a supprimé une note d'une demande CCRT</span>,
   ccrt_demand_note_updated: () => <span>a modifié une note d'une demande CCRT</span>,
-  ccrt_demand_notification_sent: (event, updateFilters) => (
-    <>
-      <span>Notification envoyée aux CCRT pour la </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'ccrt_demand' })}>
-        demande d'accompagnement
-      </FilterButton>
-    </>
-  ),
   ccrt_demand_updated: (event) => <span>a modifié une demande CCRT ({Object.keys(event.data.changes).join(', ')})</span>,
   conversion_source_archived: (event) => (
     <span>
@@ -248,18 +247,6 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
       a eu <strong>{event.data.count}</strong> demande(s) liée(s) à son compte
     </span>
   ),
-  demand_notification_sent: (event, updateFilters) => (
-    <>
-      <span>Notification envoyée aux gestionnaires pour la </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
-    </>
-  ),
-  demand_relance_sent: (event, updateFilters) => (
-    <>
-      <span>Une {event.data.isSecondRelance ? 'seconde ' : 'première '}relance a été envoyée pour la </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
-    </>
-  ),
   demand_satisfaction_comment_submitted: (event, updateFilters) => (
     <>
       <span>Le demandeur a ajouté un commentaire suite à la relance sur la </span>
@@ -290,12 +277,6 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
     ) : (
       <span>Demande de suivi sans demande associée : aucun email envoyé</span>
     ),
-  demand_unrealizable_email_sent: (event, updateFilters) => (
-    <>
-      <span>Email « Raccordement non réalisable » envoyé au demandeur pour la </span>
-      <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
-    </>
-  ),
   demand_updated: (event, updateFilters) => (
     <>
       <span>a mis à jour une </span>
@@ -332,6 +313,31 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
     </>
   ),
+  email_sent: (event, updateFilters) => {
+    const accounts = event.data.recipients.filter((recipient) => recipient.type === 'user');
+    const contextLabel = hasProperty(emailContextLabels, event.context_type) ? emailContextLabels[event.context_type] : null;
+    return (
+      <>
+        <span>
+          L'email « {event.data.email_label} » a été envoyé
+          {accounts.length > 0 ? ' à' : event.data.recipients.length > 0 ? ' au demandeur' : ''}
+        </span>
+        {accounts.map((account) => (
+          <FilterButton key={account.id} onClick={() => updateFilters({ contextId: account.id, contextType: 'user' })}>
+            {account.email ?? 'compte supprimé'}
+          </FilterButton>
+        ))}
+        {contextLabel ? (
+          <>
+            <span> pour la </span>
+            <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: event.context_type })}>
+              {contextLabel}
+            </FilterButton>
+          </>
+        ) : null}
+      </>
+    );
+  },
   fedene_survey_discrepancies_cleared: (event) => (
     <span>
       a vidé <strong>{event.data.count}</strong> écart{event.data.count > 1 ? 's' : ''} FEDENE en attente

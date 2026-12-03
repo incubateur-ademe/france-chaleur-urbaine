@@ -779,7 +779,8 @@ describe('batEnrRouter', () => {
       expect(sentEmailTemplate).toHaveBeenCalledWith(
         'demands.demandeur.confirmation-demande-chaleur-renouvelable',
         { email: 'contact@example.com' },
-        { demand: input }
+        { demand: input },
+        { ccrtDemandId: result.id }
       );
     });
 
@@ -839,7 +840,8 @@ describe('batEnrRouter', () => {
       expect(sentEmailTemplate).toHaveBeenCalledWith(
         'demands.demandeur.confirmation-demande-chaleur-renouvelable',
         { email: 'contact@example.com' },
-        { demand: expect.objectContaining({ email: 'contact@example.com' }) }
+        { demand: expect.objectContaining({ email: 'contact@example.com' }) },
+        { ccrtDemandId: result.id }
       );
     });
 

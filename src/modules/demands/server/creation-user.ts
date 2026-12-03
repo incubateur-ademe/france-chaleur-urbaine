@@ -146,7 +146,8 @@ export const createDemand = async (
           Structure: legacyValues.Structure as any,
           'Type de chauffage': legacyValues['Type de chauffage'],
         },
-      }
+      },
+      { demandId: createdDemand.id }
     ),
   ]);
 

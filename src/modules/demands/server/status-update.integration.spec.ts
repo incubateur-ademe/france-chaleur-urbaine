@@ -27,8 +27,9 @@ const unrealizableUpdate = {
 
 const unrealizableEmailCall = (demandId: string) => [
   'demands.demandeur.raccordement-non-realisable',
-  { email: 'demandeur@example.fr', id: demandId },
+  { email: 'demandeur@example.fr' },
   { address: '10 Rue de Rivoli 75001 Paris', originDemandId: demandId },
+  { demandId },
 ];
 
 const sentEmail = vi.mocked(sendEmailTemplate);
@@ -60,18 +61,6 @@ async function seedDemand(status: DEMANDE_STATUS = DEMANDE_STATUS.TO_PROCESS, un
 const getUnrealizableReason = (demandId: string) =>
   kdb.selectFrom('demands').select(['unrealizable_detail', 'unrealizable_reason']).where('id', '=', demandId).executeTakeFirstOrThrow();
 
-async function getUnrealizableEmailEventCount(demandId: string) {
-  const result = await kdb
-    .selectFrom('events')
-    .select(kdb.fn.count<number>('id').as('count'))
-    .where('context_id', '=', demandId)
-    .where('context_type', '=', 'demand')
-    .where('type', '=', 'demand_unrealizable_email_sent')
-    .executeTakeFirstOrThrow();
-
-  return result.count;
-}
-
 describe('demand status updates', () => {
   beforeEach(async () => {
     await cleanDatabase();
@@ -99,7 +88,6 @@ describe('demand status updates', () => {
     await updateDemandByAdmin(demand.id, unrealizableUpdate, adminUserId);
 
     expect(sentEmail.mock.calls).toStrictEqual([unrealizableEmailCall(demand.id)]);
-    expect(await getUnrealizableEmailEventCount(demand.id)).toStrictEqual(1);
     expect(await getUnrealizableReason(demand.id)).toStrictEqual({
       unrealizable_detail: 'Réseau à 450 m',
       unrealizable_reason: 'batiment_trop_eloigne',
@@ -118,7 +106,6 @@ describe('demand status updates', () => {
     await updateDemandByGestionnaire(createMockContext(user), demand.id, unrealizableUpdate);
 
     expect(sentEmail.mock.calls).toStrictEqual([unrealizableEmailCall(demand.id)]);
-    expect(await getUnrealizableEmailEventCount(demand.id)).toStrictEqual(1);
     expect(await getUnrealizableReason(demand.id)).toStrictEqual({
       unrealizable_detail: 'Réseau à 450 m',
       unrealizable_reason: 'batiment_trop_eloigne',
@@ -150,7 +137,6 @@ describe('demand status updates', () => {
     });
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(await getUnrealizableEmailEventCount(demand.id)).toStrictEqual(0);
     expect(await getUnrealizableReason(demand.id)).toStrictEqual({ unrealizable_detail: null, unrealizable_reason: 'demande_erronee' });
   });
 
@@ -179,7 +165,6 @@ describe('demand status updates', () => {
     await updateDemandByAdmin(demand.id, { Status: DEMANDE_STATUS.UNREALISABLE }, adminUserId);
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(await getUnrealizableEmailEventCount(demand.id)).toStrictEqual(0);
   });
 
   it('n’envoie pas d’email lors d’un autre changement de statut', async () => {
@@ -188,7 +173,6 @@ describe('demand status updates', () => {
     await updateDemandByAdmin(demand.id, { Status: DEMANDE_STATUS.RECONTACTED }, adminUserId);
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(await getUnrealizableEmailEventCount(demand.id)).toStrictEqual(0);
   });
 
   it('verrouille la modification gestionnaire après création d’une demande chaleur renouvelable liée', async () => {

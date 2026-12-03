@@ -51,6 +51,7 @@ describe('CCRT demand reopening', () => {
         code: 'CONFLICT',
         message: expect.stringContaining('email est en cours'),
       });
+      return { messageId: 'test-message-id' };
     });
     await createTestCaller(testUsers.ccrt).batEnr.ccrt.sendEmail({
       demandId: demand.id,

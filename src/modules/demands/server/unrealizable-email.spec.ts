@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fcrLegacyValueKeys } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
-import { createEvent } from '@/modules/events/server/service';
 import { uuid } from '@/tests/helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
@@ -10,15 +9,10 @@ vi.mock('@/modules/email', () => ({
   sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('@/modules/events/server/service', () => ({
-  createEvent: vi.fn().mockResolvedValue(undefined),
-}));
-
 import { sendUnrealizableDemandEmailIfNeeded } from './unrealizable-email';
 
 const demandId = uuid(301);
 const sentEmail = vi.mocked(sendEmailTemplate);
-const createdEvent = vi.mocked(createEvent);
 
 function createDemand(status?: DEMANDE_STATUS) {
   return {
@@ -36,10 +30,9 @@ function createDemand(status?: DEMANDE_STATUS) {
 describe('sendUnrealizableDemandEmailIfNeeded', () => {
   beforeEach(() => {
     sentEmail.mockClear();
-    createdEvent.mockClear();
   });
 
-  it('envoie l’email et trace l’événement lors du passage en Non réalisable', async () => {
+  it('envoie l’email, tracé sur la demande, lors du passage en Non réalisable', async () => {
     await sendUnrealizableDemandEmailIfNeeded({
       currentDemand: createDemand(DEMANDE_STATUS.TO_PROCESS),
       nextStatus: DEMANDE_STATUS.UNREALISABLE,
@@ -48,18 +41,9 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     expect(sentEmail.mock.calls).toStrictEqual([
       [
         'demands.demandeur.raccordement-non-realisable',
-        { email: 'demandeur@example.fr', id: demandId },
+        { email: 'demandeur@example.fr' },
         { address: '10 Rue de Rivoli 75001 Paris', originDemandId: demandId },
-      ],
-    ]);
-    expect(createdEvent.mock.calls).toStrictEqual([
-      [
-        {
-          context_id: demandId,
-          context_type: 'demand',
-          data: {},
-          type: 'demand_unrealizable_email_sent',
-        },
+        { demandId },
       ],
     ]);
   });
@@ -82,23 +66,14 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     expect(sentEmail.mock.calls).toStrictEqual([
       [
         'demands.demandeur.raccordement-non-realisable',
-        { email: 'demandeur@example.fr', id: demandId },
+        { email: 'demandeur@example.fr' },
         {
           address: '10 Rue de Rivoli 75001 Paris',
           alternativeHeatingSolutions: ['PAC géothermique', 'Chaudière à bois', 'PAC air-eau collective'],
           originDemandId: demandId,
           simulationUrl: '/chaleur-renouvelable/resultat?adresse=10+Rue+de+Rivoli+75001+Paris',
         },
-      ],
-    ]);
-    expect(createdEvent.mock.calls).toStrictEqual([
-      [
-        {
-          context_id: demandId,
-          context_type: 'demand',
-          data: {},
-          type: 'demand_unrealizable_email_sent',
-        },
+        { demandId },
       ],
     ]);
   });
@@ -110,7 +85,6 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     });
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(createdEvent.mock.calls).toStrictEqual([]);
   });
 
   it('n’envoie rien si la demande était déjà Non réalisable', async () => {
@@ -120,7 +94,6 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     });
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(createdEvent.mock.calls).toStrictEqual([]);
   });
 
   it('n’envoie rien si la demande est classée comme erronée ou doublon', async () => {
@@ -131,6 +104,5 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     });
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
-    expect(createdEvent.mock.calls).toStrictEqual([]);
   });
 });
