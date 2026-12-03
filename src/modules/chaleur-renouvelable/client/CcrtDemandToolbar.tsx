@@ -5,7 +5,7 @@ import Select from '@/components/form/dsfr/Select';
 
 import type { CcrtDemand } from '../types';
 import { CcrtDemandOriginFilter } from './CcrtDemandOriginFilter';
-import { ccrtDemandAcquisitionExportColumns, ccrtDemandExportColumns } from './ccrt-demand-export';
+import { ccrtDemandAdminExportColumns, ccrtDemandExportColumns } from './ccrt-demand-export';
 
 const ButtonExport = dynamic(() => import('@/components/ui/ButtonExport'), { ssr: false });
 
@@ -87,7 +87,7 @@ export function CcrtDemandToolbar({
           onExport();
           return [
             {
-              columns: [...ccrtDemandExportColumns, ...(isAdmin ? ccrtDemandAcquisitionExportColumns : [])],
+              columns: [...ccrtDemandExportColumns, ...(isAdmin ? ccrtDemandAdminExportColumns : [])],
               data: demands,
               name: 'Demandes',
             },

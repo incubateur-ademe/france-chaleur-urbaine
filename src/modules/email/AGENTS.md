@@ -74,7 +74,7 @@ Clés des templates dans `email.config.tsx` :
 - **module** : `auth` ou `demands`.
 - **destinataire** : `utilisateur`, `gestionnaire`, `demandeur`.
 - **intention** : verbe ou expression courte en kebab-case français
-  (ex: `confirmation-inscription`, `message-gestionnaire`, `enquete-satisfaction`).
+  (ex: `confirmation-inscription`, `message-gestionnaire`, `verification-contact`).
 
 L'arborescence des fichiers `templates/` reflète cette convention.
 
