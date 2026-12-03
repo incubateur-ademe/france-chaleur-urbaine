@@ -622,7 +622,7 @@ const checkDemandRecontactMismatch: IssueBuilder = async () => {
       lastSatisfactionAt(eb).as('satisfaction_at'),
     ])
     .where('demands.deleted_at', 'is', null)
-    .where((eb) => eb(eb.ref('demands.legacy_values', '->>').key('Recontacté par le gestionnaire'), '=', 'Non'))
+    .where('demands.requester_contacted', '=', false)
     .where((eb) => eb(eb.ref('demands.legacy_values', '->>').key('Status'), 'in', CONTACT_IMPLYING_STATUSES))
     // '-infinity' si aucun event de changement de statut (statut posé avant le système d'events) :
     // une réponse « Non » datée est alors forcément postérieure.
@@ -658,7 +658,7 @@ const checkDemandRecontactMismatchLegacy: IssueBuilder = async () => {
       eb.ref('demands.legacy_values', '->>').key('Status').as('status'),
     ])
     .where('demands.deleted_at', 'is', null)
-    .where((eb) => eb(eb.ref('demands.legacy_values', '->>').key('Recontacté par le gestionnaire'), '=', 'Non'))
+    .where('demands.requester_contacted', '=', false)
     .where((eb) => eb(eb.ref('demands.legacy_values', '->>').key('Status'), 'in', CONTACT_IMPLYING_STATUSES))
     .where((eb) => eb(lastSatisfactionAt(eb), 'is', null))
     .where((eb) => eb(lastStatusChangeAt(eb), 'is', null))

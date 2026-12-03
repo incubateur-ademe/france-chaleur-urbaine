@@ -2,10 +2,15 @@ import { TRPCError } from '@trpc/server';
 import type { Transaction } from 'kysely';
 
 import type { Context } from '@/modules/config/server/context-builder';
+import { resolveHandledAt } from '@/modules/demand-contact-check/server/handled-at';
 import { createUserEvent } from '@/modules/events/server/service';
 import type { DB } from '@/server/db/kysely';
 
-import { type CcrtUpdateDemandeChaleurRenouvelableInput, DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS } from '../constants';
+import {
+  type CcrtUpdateDemandeChaleurRenouvelableInput,
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT,
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
+} from '../constants';
 import { insertCcrtNote } from './ccrt-notes';
 
 type ApplyCcrtFollowUpUpdateInput = {
@@ -37,7 +42,7 @@ export const applyCcrtFollowUpUpdate = async (ctx: Context, input: ApplyCcrtFoll
   const demand = Object.keys(changes).length
     ? await transaction
         .updateTable('demands_chaleur_renouvelable')
-        .set({ status, updated_at: new Date() })
+        .set({ status, updated_at: new Date(), ...resolveHandledAt(status === DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT) })
         .where('id', '=', input.demandId)
         .returning(['id', 'status', 'project_state', 'updated_at'])
         .executeTakeFirstOrThrow()

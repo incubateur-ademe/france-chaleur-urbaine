@@ -62,6 +62,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
               '{Mail}', to_jsonb('demande-' || id::text || ${LOCAL_ACCOUNT_DOMAIN}), false),
             '{Téléphone}', '"0600000000"'::jsonb, false),
           '{Commentaire}', '""'::jsonb, false)`,
+        requester_contact_comment: null,
         unrealizable_detail: null,
       })
       .executeTakeFirst();
@@ -74,6 +75,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
         email: sql<string>`'demande-fcr-' || id::text || ${LOCAL_ACCOUNT_DOMAIN}`,
         first_name: 'Prénom',
         last_name: sql<string>`'Nom ' || left(id::text, 8)`,
+        requester_contact_comment: null,
       })
       .executeTakeFirst();
     report.demands_chaleur_renouvelable = Number(demandsChaleurRenouvelable.numUpdatedRows);

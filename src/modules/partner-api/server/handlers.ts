@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { resolveHandledAt } from '@/modules/demand-contact-check/server/handled-at';
 import { mergeLegacyValues } from '@/modules/demands/server/legacy-values';
 import { resolveUnrealizableReasonReset } from '@/modules/demands/server/unrealizable-reason';
 import { createEvent } from '@/modules/events/server/service';
@@ -7,6 +8,7 @@ import { getDemandForAccessCheck } from '@/modules/permissions/server/demand-acc
 import { buildDemandAccessFilter, isUserResponsibleForDemand } from '@/modules/permissions/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb } from '@/server/db/kysely';
+import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import { type DemandDTO, zListDemandsQuery, zPatchDemandInput } from '../schema';
 import { buildOrgAccess, type PartnerApiHandler } from './authentication';
@@ -105,6 +107,7 @@ export const patchDemand: PartnerApiHandler<void> = async (req, res, auth) => {
         ...(input.commentaire !== undefined && { comment_gestionnaire: input.commentaire }),
         ...(input.statut !== undefined && { legacy_values: mergeLegacyValues({ Status: input.statut }) }),
         ...resolveUnrealizableReasonReset(input.statut),
+        ...resolveHandledAt(input.statut === DEMANDE_STATUS.RECONTACTED),
         updated_at: new Date(),
       })
       .where('id', '=', id)

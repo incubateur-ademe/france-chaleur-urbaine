@@ -22,6 +22,7 @@ import ReinitialisationMotDePasse, {
 import SuppressionCompteParticulier, {
   scenarios as suppressionCompteParticulierScenarios,
 } from './templates/auth/utilisateur/suppression-compte-particulier';
+import DemandeurNonContacteCcrt, { scenarios as demandeurNonContacteCcrtScenarios } from './templates/demands/ccrt/demandeur-non-contacte';
 import NouvelleDemandeChaleurRenouvelable, {
   scenarios as nouvelleDemandeChaleurRenouvelableScenarios,
 } from './templates/demands/ccrt/nouvelle-demande-chaleur-renouvelable';
@@ -38,7 +39,6 @@ import ConfirmationDemande, { scenarios as confirmationDemandeScenarios } from '
 import ConfirmationDemandeChaleurRenouvelable, {
   scenarios as confirmationDemandeChaleurRenouvelableScenarios,
 } from './templates/demands/demandeur/confirmation-demande-chaleur-renouvelable';
-import EnqueteSatisfaction, { scenarios as enqueteSatisfactionScenarios } from './templates/demands/demandeur/enquete-satisfaction';
 import MessageGestionnaire, { scenarios as messageGestionnaireScenarios } from './templates/demands/demandeur/message-gestionnaire';
 import RaccordementNonRealisable, {
   scenarios as raccordementNonRealisableScenarios,
@@ -47,6 +47,11 @@ import SuiviDemande, { scenarios as suiviDemandeScenarios } from './templates/de
 import TransfertChaleurRenouvelable, {
   scenarios as transfertChaleurRenouvelableScenarios,
 } from './templates/demands/demandeur/transfert-chaleur-renouvelable';
+import VerificationContact, { scenarios as verificationContactScenarios } from './templates/demands/demandeur/verification-contact';
+import VerificationContactChaleurRenouvelable, {
+  scenarios as verificationContactChaleurRenouvelableScenarios,
+} from './templates/demands/demandeur/verification-contact-chaleur-renouvelable';
+import DemandeurNonContacte, { scenarios as demandeurNonContacteScenarios } from './templates/demands/gestionnaire/demandeur-non-contacte';
 import NouvellesDemandesATraiter, {
   dailyScenarios as nouvellesDemandesATraiterDailyScenarios,
   weeklyScenarios as nouvellesDemandesATraiterWeeklyScenarios,
@@ -192,6 +197,19 @@ export const emails = defineEmails({
       type: 'action',
     },
   },
+  'demands.ccrt.demandeur-non-contacte': {
+    Component: DemandeurNonContacteCcrt,
+    description: "Relance envoyée aux CCRT quand le demandeur d'une demande d'accompagnement répond « non » à la vérification du contact.",
+    label: 'Demandeur non recontacté (CCRT)',
+    preview: 'Un usager attend toujours votre prise de contact',
+    scenarios: demandeurNonContacteCcrtScenarios,
+    subject: '[France Chaleur Urbaine] Un usager indique ne pas avoir été recontacté',
+    trigger: {
+      description:
+        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes CCRT actifs ayant accès à la demande, quelles que soient leurs préférences de notification.",
+      type: 'action',
+    },
+  },
   'demands.ccrt.nouvelle-demande-chaleur-renouvelable': {
     Component: NouvelleDemandeChaleurRenouvelable,
     description:
@@ -269,18 +287,6 @@ export const emails = defineEmails({
       type: 'action',
     },
   },
-  'demands.demandeur.enquete-satisfaction': {
-    Component: EnqueteSatisfaction,
-    description: "Relance envoyée au demandeur pour vérifier s'il a bien été contacté par le gestionnaire et recueillir son retour.",
-    label: 'Enquête de satisfaction',
-    preview: 'Mise à jour importante concernant votre demande de raccordement',
-    scenarios: enqueteSatisfactionScenarios,
-    subject: '[France Chaleur Urbaine] Votre demande',
-    trigger: {
-      description: `Cron du lundi 10h05 — à ${businessRules.firstRelanceDelayMonths.display} puis ${businessRules.secondRelanceDelayDays.display} après le dépôt, si le demandeur n'est pas marqué comme recontacté (demandes éligibles en chauffage collectif uniquement).`,
-      type: 'cron',
-    },
-  },
   'demands.demandeur.message-gestionnaire': {
     Component: MessageGestionnaire,
     description:
@@ -330,6 +336,46 @@ export const emails = defineEmails({
     scenarios: transfertChaleurRenouvelableScenarios,
     subject: '[France Chaleur Urbaine] Votre demande a été transmise au gestionnaire du réseau de chaleur',
     trigger: { description: 'Transfert confirmé par un admin vers un réseau de chaleur.', type: 'action' },
+  },
+  'demands.demandeur.verification-contact': {
+    Component: VerificationContact,
+    description:
+      "Vérification auprès du demandeur d'une demande de raccordement qu'il a bien été contacté par le gestionnaire du réseau, une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance le gestionnaire.",
+    label: 'Vérification du contact (raccordement)',
+    preview: 'Votre gestionnaire de réseau vous a-t-il contacté ?',
+    scenarios: verificationContactScenarios,
+    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par le gestionnaire de réseau ?',
+    trigger: {
+      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour étude », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non réalisable », n'a pas de réseau affecté, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+      type: 'cron',
+    },
+  },
+  'demands.demandeur.verification-contact-chaleur-renouvelable': {
+    Component: VerificationContactChaleurRenouvelable,
+    description:
+      "Vérification auprès du demandeur d'une demande d'accompagnement chaleur renouvelable qu'il a bien été contacté par son conseiller (CCRT), une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance les CCRT.",
+    label: 'Vérification du contact (accompagnement)',
+    preview: 'Votre conseiller chaleur renouvelable vous a-t-il contacté ?',
+    scenarios: verificationContactChaleurRenouvelableScenarios,
+    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par votre conseiller chaleur renouvelable ?',
+    trigger: {
+      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour premier échange », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non pertinent », est archivée, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+      type: 'cron',
+    },
+  },
+  'demands.gestionnaire.demandeur-non-contacte': {
+    Component: DemandeurNonContacte,
+    description:
+      "Relance envoyée aux gestionnaires quand le demandeur d'une demande de raccordement répond « non » à la vérification du contact.",
+    label: 'Demandeur non contacté (gestionnaire)',
+    preview: 'Un demandeur attend toujours votre prise de contact',
+    scenarios: demandeurNonContacteScenarios,
+    subject: '[France Chaleur Urbaine] Un demandeur indique ne pas avoir été contacté',
+    trigger: {
+      description:
+        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes actifs ayant une permission sur le réseau de la demande, quelles que soient leurs préférences de notification.",
+      type: 'action',
+    },
   },
   'demands.gestionnaire.nouvelles-demandes-a-traiter-daily': {
     Component: NouvellesDemandesATraiter,
