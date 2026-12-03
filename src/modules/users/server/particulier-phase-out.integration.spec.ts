@@ -68,6 +68,7 @@ describe('users.particulierPhaseOut', () => {
         'auth.utilisateur.suppression-compte-particulier',
         expect.objectContaining({ email: 'a-prevenir@test.local' }),
         { deletionDate: '15 décembre 2026' },
+        { trace: false },
       ],
     ]);
     const events = await kdb

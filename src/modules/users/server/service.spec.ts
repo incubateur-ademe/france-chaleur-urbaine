@@ -77,7 +77,9 @@ describe('create user opening email', () => {
       )
     ).resolves.toStrictEqual(record);
 
-    expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual(expectedOutput ? [[expectedOutput, { email, id: record.id }]] : []);
+    expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual(
+      expectedOutput ? [[expectedOutput, { email, id: record.id }, {}, { userId: record.id }]] : []
+    );
   });
 
   it('does not send an opening email when the account already exists', async () => {

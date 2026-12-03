@@ -81,7 +81,12 @@ describe('mfa', () => {
         { author_id: testUsers.admin.id, data: {}, type: 'user_mfa_enrolled' },
       ]);
       expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual([
-        ['auth.utilisateur.double-authentification-activee', expect.objectContaining({ email: testUsers.admin.email })],
+        [
+          'auth.utilisateur.double-authentification-activee',
+          expect.objectContaining({ email: testUsers.admin.email }),
+          {},
+          { userId: testUsers.admin.id },
+        ],
       ]);
     });
 
@@ -184,7 +189,12 @@ describe('mfa', () => {
         { author_id: testUsers.admin.id, data: { user_email: testUsers.gestionnaire.email }, type: 'user_mfa_reset' },
       ]);
       expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual([
-        ['auth.utilisateur.double-authentification-reinitialisee', { email: testUsers.gestionnaire.email, id: testUsers.gestionnaire.id }],
+        [
+          'auth.utilisateur.double-authentification-reinitialisee',
+          { email: testUsers.gestionnaire.email, id: testUsers.gestionnaire.id },
+          {},
+          { userId: testUsers.gestionnaire.id },
+        ],
       ]);
     });
 

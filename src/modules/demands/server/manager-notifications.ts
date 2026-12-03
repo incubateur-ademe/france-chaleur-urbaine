@@ -1,6 +1,6 @@
 import { businessRules } from '@/modules/app/business-rules';
 import { sendEmailTemplate } from '@/modules/email';
-import { createEvent } from '@/modules/events/server/service';
+import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
 import type { NewDemandsNotificationFrequency } from '@/modules/users/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
@@ -66,7 +66,8 @@ export const notifyGestionnairesOfUnhandledDemands = async () => {
     .execute();
 
   await processInParallel(recipients, businessRules.emailSendConcurrency.value, async ({ id, email }) => {
-    await sendEmailTemplate('demands.gestionnaire.rappel-demandes-en-attente', { email, id });
+    // one event per reminded account: one per pending demand would flood the audit log every week
+    await sendEmailTemplate('demands.gestionnaire.rappel-demandes-en-attente', { email, id }, {}, { userId: id });
   });
 
   console.info(`${recipients.length} email(s) envoyé(s) pour les vieilles demandes.`);
@@ -80,6 +81,7 @@ export const notifyGestionnairesOfUnhandledDemands = async () => {
  *   quotidien) au cours des 7 derniers jours — chaque demande tombe ainsi dans un seul récapitulatif.
  * Marque la demande comme notifiée seulement si au moins un destinataire a été trouvé — sinon on attend
  * qu'une permission réseau soit ajoutée (idempotent, pas de boucle).
+ * Chaque demande reçoit un événement `email_sent` listant les comptes réellement prévenus.
  */
 export const notifyGestionnairesOfNewDemands = async () => {
   const now = new Date();
@@ -123,27 +125,35 @@ export const notifyGestionnairesOfNewDemands = async () => {
       })
       .where('id', 'in', newlyNotifiedDemandIds)
       .execute();
-
-    await Promise.all(
-      newlyNotifiedDemandIds.map((demandId) =>
-        createEvent({
-          context_id: demandId,
-          context_type: 'demand',
-          type: 'demand_notification_sent',
-        })
-      )
-    );
   }
 
-  await processInParallel(recipients, businessRules.emailSendConcurrency.value, async ({ id, email, frequency, demand_ids }) => {
-    await sendEmailTemplate(
-      frequency === 'weekly'
-        ? 'demands.gestionnaire.nouvelles-demandes-a-traiter-weekly'
-        : 'demands.gestionnaire.nouvelles-demandes-a-traiter-daily',
-      { email, id },
-      { frequency: frequency === 'weekly' ? 'weekly' : 'daily', nbDemands: demand_ids.length }
-    );
-  });
+  const sentEmails: SentEmail[] = [];
+  try {
+    await processInParallel(recipients, businessRules.emailSendConcurrency.value, async ({ id, email, frequency, demand_ids }) => {
+      const emailType =
+        frequency === 'weekly'
+          ? 'demands.gestionnaire.nouvelles-demandes-a-traiter-weekly'
+          : 'demands.gestionnaire.nouvelles-demandes-a-traiter-daily';
+      const sent = await sendEmailTemplate(
+        emailType,
+        { email, id },
+        { frequency: frequency === 'weekly' ? 'weekly' : 'daily', nbDemands: demand_ids.length },
+        { trace: false }
+      );
+      sentEmails.push(
+        ...demand_ids.map(
+          (demandId): SentEmail => ({
+            emailType,
+            recipient: { id, message_id: sent.messageId, type: 'user' },
+            trace: { demandId },
+          })
+        )
+      );
+    });
+  } finally {
+    // the emails already sent are traced even when a later one fails
+    await recordEmailsSent(sentEmails);
+  }
 
   console.info(`${recipients.length} email(s) envoyé(s) pour les nouvelles demandes.`);
 };

@@ -32,11 +32,17 @@ export const sendCcrtModerationEmail = async (
       await sendEmailTemplate(
         'demands.demandeur.transfert-chaleur-renouvelable',
         { email: demand.email },
-        { demand: emailDemand, network }
+        { demand: emailDemand, network },
+        { ccrtDemandId: demandId }
       );
     } else {
       const space = await findAdviceSpace(demand.commune_code, logger);
-      await sendEmailTemplate('demands.demandeur.archivage-chaleur-renouvelable', { email: demand.email }, { demand: emailDemand, space });
+      await sendEmailTemplate(
+        'demands.demandeur.archivage-chaleur-renouvelable',
+        { email: demand.email },
+        { demand: emailDemand, space },
+        { ccrtDemandId: demandId }
+      );
     }
   } catch {
     logger.error('CCRT moderation email delivery failed', { demandId });

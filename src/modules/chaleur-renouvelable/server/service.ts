@@ -697,7 +697,12 @@ const createCcrtDemand = async (input: DemandeChaleurRenouvelable) => {
   });
 
   if (!createdCcrtDemand.existingCcrtDemand) {
-    await sendEmailTemplate('demands.demandeur.confirmation-demande-chaleur-renouvelable', { email: input.email }, { demand: input });
+    await sendEmailTemplate(
+      'demands.demandeur.confirmation-demande-chaleur-renouvelable',
+      { email: input.email },
+      { demand: input },
+      { ccrtDemandId: createdCcrtDemand.id }
+    );
   }
 
   return createdCcrtDemand;

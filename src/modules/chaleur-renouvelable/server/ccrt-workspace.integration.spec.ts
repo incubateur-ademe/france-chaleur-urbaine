@@ -108,7 +108,7 @@ beforeEach(async () => {
   Object.assign(serverConfig, { tracking: { postHogApiHost: 'https://posthog.test', postHogKey: 'test' } });
   vi.mocked(postFetchJSON).mockResolvedValue(undefined);
   vi.mocked(getEligilityStatus).mockResolvedValue(heatNetworkEligibility);
-  vi.mocked(sendEmailTemplate).mockResolvedValue(undefined);
+  vi.mocked(sendEmailTemplate).mockResolvedValue({ messageId: 'test-message-id' });
   vi.mocked(fetchJSON).mockResolvedValue({
     features: [{ geometry: { coordinates: [5.37, 43.3] }, properties: { city: 'MARSEILLE', citycode: '13055', id: '13055_test' } }],
   });
@@ -510,9 +510,9 @@ describe('CCRT email delivery', () => {
     expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual([
       [
         'demands.demandeur.message-gestionnaire',
-        { email: demand.email, id: demand.id },
+        { email: demand.email },
         { content: 'Bonjour &lt;script&gt;<br />Merci', signature: emailContent.signature },
-        { cc: ['copie@example.fr'], replyTo: emailContent.replyTo, subject: emailContent.object },
+        { cc: ['copie@example.fr'], replyTo: emailContent.replyTo, subject: emailContent.object, trace: false },
       ],
     ]);
     const current = await kdb
@@ -558,6 +558,7 @@ describe('CCRT email delivery', () => {
         demandId: demand.id,
         values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_COMPLETED },
       });
+      return { messageId: 'test-message-id' };
     });
     await createTestCaller(testUsers.ccrt).batEnr.ccrt.sendEmail({ demandId: demand.id, emailContent, messageId: uuid(512) });
     const current = await kdb
@@ -627,9 +628,7 @@ describe('CCRT identity corrections', () => {
         messageId: uuid(552),
         updateStatusOnSend: false,
       });
-      expect(vi.mocked(sendEmailTemplate).mock.calls.map((call) => call[1])).toStrictEqual([
-        { email: 'corrige@example.fr', id: demand.id },
-      ]);
+      expect(vi.mocked(sendEmailTemplate).mock.calls.map((call) => call[1])).toStrictEqual([{ email: 'corrige@example.fr' }]);
       expect(await kdb.selectFrom('ccrt_demand_emails').select('to').where('demand_id', '=', demand.id).execute()).toStrictEqual([
         { to: 'corrige@example.fr' },
       ]);
@@ -756,8 +755,8 @@ describe('CCRT identity corrections', () => {
       updateStatusOnSend: false,
     });
     expect(vi.mocked(sendEmailTemplate).mock.calls.map((call) => call[1])).toStrictEqual([
-      { email: demand.email, id: demand.id },
-      { email: 'nouveau@example.fr', id: demand.id },
+      { email: demand.email },
+      { email: 'nouveau@example.fr' },
     ]);
     expect(
       await kdb.selectFrom('ccrt_demand_emails').select('to').where('demand_id', '=', demand.id).orderBy('id').execute()

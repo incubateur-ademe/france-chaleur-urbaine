@@ -42,7 +42,7 @@ Conditions communes :
 
 - Demande **validée**, non supprimée, **affectée à un réseau**, et dont le statut n'est pas « Non réalisable ».
 - Destinataires : tout compte **actif** ayant une **permission sur le réseau** de la demande. Le rôle n'est pas filtré : une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
-- La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe** : une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement « Notification gestionnaires »](/admin/events?types=demand_notification_sent)).
+- La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe** : une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus).
 
 ## 2. Rappel des demandes en attente — mardi, 9h55
 
@@ -54,7 +54,7 @@ Email [« Rappel demandes en attente »](/admin/emails?type=demands.gestionnaire
 
 Les comptes CCRT ont les mêmes réglages que les gestionnaires (« Mon compte », section Notifications, ou [Gestion des utilisateurs](/admin/users)), appliqués aux demandes d'accompagnement chaleur renouvelable **validées** sur un territoire couvert par une de leurs permissions territoriales (commune, EPCI, EPT, département, région ou [territoire personnalisé](/admin/doc/roles-permissions)). Seul le rôle CCRT est destinataire : une collectivité avec la même permission territoriale ne reçoit rien.
 
-- **Nouvelles demandes** (cron `notifyCcrtOfNewDemands`, lundi à vendredi 10h10) : en **quotidien**, un email détaillé [« Nouvelle demande d'accompagnement CCRT (quotidien) »](/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable) par demande pas encore notifiée (synthèse, solutions, nombre de demandes « À traiter » du territoire) ; en **hebdomadaire**, un seul récapitulatif [« Nouvelles demandes d'accompagnement CCRT (hebdomadaire) »](/admin/emails?type=demands.ccrt.nouvelles-demandes-a-traiter-weekly) le lundi, listant les demandes de la semaine (adresse, type, logements, première solution, date de dépôt). Même règle de marquage que pour les gestionnaires : la demande est marquée notifiée seulement si au moins un CCRT la reçoit ([événement « Notification CCRT »](/admin/events?types=ccrt_demand_notification_sent)) ; sinon elle sera signalée dès qu'une permission territoriale sera ajoutée. La validation par un admin ne déclenche plus d'email directement.
+- **Nouvelles demandes** (cron `notifyCcrtOfNewDemands`, lundi à vendredi 10h10) : en **quotidien**, un email détaillé [« Nouvelle demande d'accompagnement CCRT (quotidien) »](/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable) par demande pas encore notifiée (synthèse, solutions, nombre de demandes « À traiter » du territoire) ; en **hebdomadaire**, un seul récapitulatif [« Nouvelles demandes d'accompagnement CCRT (hebdomadaire) »](/admin/emails?type=demands.ccrt.nouvelles-demandes-a-traiter-weekly) le lundi, listant les demandes de la semaine (adresse, type, logements, première solution, date de dépôt). Même règle de marquage que pour les gestionnaires : la demande est marquée notifiée seulement si au moins un CCRT la reçoit ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus) ; sinon elle sera signalée dès qu'une permission territoriale sera ajoutée. La validation par un admin ne déclenche plus d'email directement.
 Une demande remise à valider par un administrateur est retirée des notifications et rappels pendant son examen. Après revalidation, elle est définitivement exclue des emails de nouvelle demande, quotidiens comme hebdomadaires, même si elle n’avait jamais été notifiée. Sa date de notification initiale est conservée. Les rappels habituels restent possibles pour les demandes déjà notifiées et toujours «&nbsp;À traiter&nbsp;».
 
 - **Rappel des demandes en attente** (cron `notifyCcrtOfUnhandledDemands`, mardi 9h50) : email [« Rappel demandes CCRT en attente »](/admin/emails?type=demands.ccrt.rappel-demandes-en-attente) pour les demandes encore « À traiter » plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (même calcul qu'au §2), si le réglage « Rappel des demandes en attente » est actif. L'email détaille les <Rule id="ccrtReminderListedDemands" /> les plus anciennes et compte les autres.
@@ -70,6 +70,16 @@ Email [« Enquête de satisfaction »](/admin/emails?type=demands.demandeur.enqu
 L'email contient deux boutons « Oui, j'ai été contacté(e) / Non, pas encore » qui mènent à la page publique `/satisfaction` (le lien contient un jeton propre à la demande, aucune connexion requise). La réponse écrit « Recontacté par le gestionnaire » = Oui/Non ([événement](/admin/events?types=demand_satisfaction_submitted)) et le demandeur peut ajouter un commentaire ([« Commentaire relance »](/admin/events?types=demand_satisfaction_comment_submitted)), visible dans [Gestion des demandes](/admin/demandes).
 
 **C'est la boucle qui rend l'inaction visible** : si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
+
+## Traçabilité des emails envoyés
+
+Chaque email automatique laisse un événement «&nbsp;Email automatique envoyé&nbsp;» dans l'[Activité du site](/admin/events?types=email_sent), rattaché à ce dont il parle :
+
+- **une demande** (raccordement ou accompagnement) pour les emails qui la concernent : confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, enquête de satisfaction, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires : les comptes prévenus, ou le demandeur.
+- **un compte** pour les emails qui lui sont propres : inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente.
+- **une demande de modification de réseau** pour l'accusé de réception et l'annonce de mise en ligne.
+
+L'adresse des destinataires n'est pas conservée dans l'événement. Trois emails gardent leur propre événement : les messages rédigés par un gestionnaire ou un CCRT pour un demandeur, l'annonce de suppression des comptes particuliers et l'email «&nbsp;Suivre ma demande&nbsp;».
 
 ## Ce qui n'envoie pas d'email
 

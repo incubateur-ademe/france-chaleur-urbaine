@@ -57,3 +57,16 @@ export const emailUnblockSourceLabels: Record<EmailUnblockSource, string> = {
   admin: 'par un admin',
   external: 'détecté à la synchronisation (déblocage fait hors FCU)',
 };
+
+/**
+ * What a sent email is about: each option of `sendEmailTemplate` naming it, with the context of the `email_sent` audit event
+ * it stands for. Adding a kind of traced object is adding a line here.
+ */
+export const emailTraceContexts = {
+  ccrtDemandId: 'ccrt_demand',
+  demandId: 'demand',
+  networkChangeRequestId: 'network_change_request',
+  userId: 'user',
+} as const;
+export type EmailTraceKey = keyof typeof emailTraceContexts;
+export type EmailTraceContextType = (typeof emailTraceContexts)[EmailTraceKey];
