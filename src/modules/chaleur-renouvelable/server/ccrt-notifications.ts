@@ -18,7 +18,7 @@ const WEEKLY_DIGEST_DAY = 1;
 
 const CCRT_DEMANDES_PATH = '/pro/demandes-chaleur-renouvelable';
 
-const getCcrtDemandesUrl = (demandId?: string) =>
+export const getCcrtDemandesUrl = (demandId?: string) =>
   demandId ? `${CCRT_DEMANDES_PATH}?demandes_chaleur_renouvelable_ccrt_search=${encodeURIComponent(demandId)}` : CCRT_DEMANDES_PATH;
 
 const newDemandsFrequency = sql<NewDemandsNotificationFrequency>`${sql.ref('u.preferences')}->'notifications'->>'new_demands'`;

@@ -1,6 +1,6 @@
 # Demandes de modification de réseau
 
-Les collectivités et les exploitants peuvent proposer des modifications sur un réseau : compléter sa fiche publique (informations complémentaires, documents PDF à ajouter ou à retirer), transmettre le tracé d'un réseau existant ou en construction, un périmètre de développement prioritaire, ou toute autre demande. Ces demandes sont enregistrées dans la base et traitées par l'équipe FCU depuis [Demandes de modification de réseau](/admin/modifications-reseau).
+Les collectivités et les exploitants peuvent proposer des modifications sur un réseau&nbsp;: compléter sa fiche publique (informations complémentaires, documents PDF à ajouter ou à retirer), transmettre le tracé d'un réseau existant ou en construction, un périmètre de développement prioritaire, ou toute autre demande. Ces demandes sont enregistrées dans la base et traitées par l'équipe FCU depuis [Demandes de modification de réseau](/admin/modifications-reseau).
 
 > Les deux formulaires publics (`/reseaux/modifier` pour la fiche, `/contribution` pour les tracés et périmètres) créent des demandes traitées ici.
 
@@ -23,10 +23,10 @@ Chaque demande porte le contact du déposant (collectivité, exploitant ou autre
   chart={`flowchart LR
       depot["Dépôt (formulaire public)"]:::db --> pending["À traiter"]
       depot --> mailAR["Email accusé de réception au déposant"]:::email
-      depot --> evtCree["Événement « déposée »"]:::evt
+      depot --> evtCree["Événement «&nbsp;déposée&nbsp;»"]:::evt
       depot --> parse["Tâche de conversion des fichiers géographiques (ogr2ogr)"]:::db
-      pending -->|"Bouton unique : mettre à jour / créer le réseau, ou clore sans changement"| processed["Traitée"]:::db
-      processed --> evtOk["Événement « traitée »"]:::evt
+      pending -->|"Bouton unique&nbsp;: mettre à jour / créer le réseau, ou clore sans changement"| processed["Traitée"]:::db
+      processed --> evtOk["Événement «&nbsp;traitée&nbsp;»"]:::evt
       processed --> tiles["Tracé ou périmètre appliqué, tuiles régénérées"]:::db
       processed -->|"si quelque chose est publié (fiche, tracé, périmètre)"| mailOk["Email de mise en ligne au déposant"]:::email
       click mailAR "/admin/emails?type=reseaux.demandeur.accuse-reception" "Voir le modèle d'email"

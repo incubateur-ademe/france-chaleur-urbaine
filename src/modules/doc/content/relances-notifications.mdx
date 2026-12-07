@@ -2,28 +2,28 @@ import { businessRules } from '@/modules/app/business-rules';
 
 # Relances et notifications
 
-Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccordement et d'accompagnement. Ils partagent un objectif : qu'aucune demande validée ne reste sans suite, et que l'inaction soit visible. Leur état d'exécution est consultable dans [Suivi des tâches](/admin/jobs), leur inventaire complet dans [Références](/admin/doc/references).
+Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccordement et d'accompagnement. Ils partagent un objectif&nbsp;: qu'aucune demande validée ne reste sans suite, et que l'inaction soit visible. Leur état d'exécution est consultable dans [Suivi des tâches](/admin/jobs), leur inventaire complet dans [Références](/admin/doc/references).
 
 <Mermaid
   chart={`flowchart TD
-    validee["Demande validée, affectée à un réseau"]:::db --> notif["Lundi à vendredi, 10h : « Nouvelles demandes à traiter » aux gestionnaires (quotidien), ou récapitulatif du lundi (hebdomadaire)"]:::email
+    validee["Demande validée, affectée à un réseau"]:::db --> notif["Lundi à vendredi, 10h&nbsp;: «&nbsp;Nouvelles demandes à traiter&nbsp;» aux gestionnaires (quotidien), ou récapitulatif du lundi (hebdomadaire)"]:::email
     notif --> marque["Demande marquée comme notifiée"]:::db
-    marque --> attente{"Toujours « À traiter » après ${businessRules.unhandledDemandReminderDays.display} ?"}
-    attente -- "Oui" --> rappel["Mardi, 9h55 : « Rappel demandes en attente »"]:::email
-    relanceCheck{"Éligible + chauffage collectif + pas recontacté ?"} -- "Oui, ${businessRules.firstRelanceDelayMonths.display} après le dépôt" --> relance1["Lundi, 10h05 : « Enquête de satisfaction » (1re relance)"]:::email
-    relance1 -- "Toujours rien à ${businessRules.secondRelanceDelayDays.display} du dépôt" --> relance2["Seconde relance"]:::email
-    ccrtValidee["Demande d'accompagnement CCRT validée"]:::db -- "Selon les préférences de notification" --> ccrtNotif["Lundi à vendredi, 10h10 : « Nouvelle demande d'accompagnement CCRT » (quotidien, un email par demande), ou récapitulatif du lundi (hebdomadaire)"]:::email
+    marque --> attente{"Toujours «&nbsp;À traiter&nbsp;» après ${businessRules.unhandledDemandReminderDays.display} ?"}
+    attente -- "Oui" --> rappel["Mardi, 9h55&nbsp;: «&nbsp;Rappel demandes en attente&nbsp;»"]:::email
+    priseEnCharge["Premier passage au statut «&nbsp;Recontacté pour étude&nbsp;» (raccordement) ou «&nbsp;Recontacté pour premier échange&nbsp;» (accompagnement)"]:::db -- "${businessRules.contactCheckDelayDays.display} plus tard" --> verification["Lundi à vendredi, 10h05&nbsp;: «&nbsp;Vérification du contact&nbsp;» au demandeur"]:::email
+    ccrtValidee["Demande d'accompagnement CCRT validée"]:::db -- "Selon les préférences de notification" --> ccrtNotif["Lundi à vendredi, 10h10&nbsp;: «&nbsp;Nouvelle demande d'accompagnement CCRT&nbsp;» (quotidien, un email par demande), ou récapitulatif du lundi (hebdomadaire)"]:::email
     ccrtNotif --> ccrtMarque["Demande marquée comme notifiée"]:::db
-    ccrtMarque --> ccrtAttente{"Toujours « À traiter » après ${businessRules.unhandledDemandReminderDays.display} ?"}
-    ccrtAttente -- "Oui" --> ccrtRappel["Mardi, 9h50 : « Rappel demandes CCRT en attente »"]:::email
-    relance1 --> reponse["Le demandeur répond : recontacté oui/non + commentaire"]
-    relance2 --> reponse
+    ccrtMarque --> ccrtAttente{"Toujours «&nbsp;À traiter&nbsp;» après ${businessRules.unhandledDemandReminderDays.display} ?"}
+    ccrtAttente -- "Oui" --> ccrtRappel["Mardi, 9h50&nbsp;: «&nbsp;Rappel demandes CCRT en attente&nbsp;»"]:::email
+    verification --> reponse["Le demandeur répond&nbsp;: contacté oui/non + commentaire"]
     reponse --> trace["Réponse enregistrée, visible de l'équipe FCU"]:::evt
+    reponse -- "Non" --> relanceResponsable["«&nbsp;Demandeur non contacté&nbsp;» aux gestionnaires du réseau, ou aux CCRT"]:::email
     click notif "/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily" "Voir le modèle d'email"
     click rappel "/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente" "Voir le modèle d'email"
     click ccrtNotif "/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable" "Voir le modèle d'email"
     click ccrtRappel "/admin/emails?type=demands.ccrt.rappel-demandes-en-attente" "Voir le modèle d'email"
-    click relance1 "/admin/emails?type=demands.demandeur.enquete-satisfaction" "Voir le modèle d'email"
+    click verification "/admin/emails?type=demands.demandeur.verification-contact" "Voir le modèle d'email"
+    click relanceResponsable "/admin/emails?type=demands.gestionnaire.demandeur-non-contacte" "Voir le modèle d'email"
     click trace "/admin/events?types=demand_satisfaction_submitted" "Voir dans l'activité du site"
     classDef email fill:#feecc2,stroke:#b28a00,color:#161616
     classDef evt fill:#cfe3fd,stroke:#3b74c7,color:#161616
@@ -32,71 +32,94 @@ Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccorde
 
 ## 1. Notification des nouvelles demandes — lundi à vendredi, 10h
 
-Chaque compte choisit la fréquence dans « Mon compte », section Notifications (réglage « Nouvelles demandes de raccordement », aussi modifiable par un admin dans [Gestion des utilisateurs](/admin/users)) :
+Chaque compte choisit la fréquence dans «&nbsp;Mon compte&nbsp;», section Notifications (réglage «&nbsp;Nouvelles demandes de raccordement&nbsp;», aussi modifiable par un admin dans [Gestion des utilisateurs](/admin/users))&nbsp;:
 
-- **Quotidien** (valeur par défaut) : email [« Nouvelles demandes à traiter »](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily) chaque jour ouvré à 10h, dès qu'une demande pas encore notifiée est affectée à l'un de ses réseaux.
-- **Hebdomadaire** : un seul email [« Nouvelles demandes à traiter (hebdomadaire) »](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-weekly) le lundi à 10h, tous réseaux confondus, couvrant les demandes pas encore notifiées **et** celles notifiées à un collègue quotidien depuis le lundi précédent. Chaque demande apparaît dans un seul récapitulatif. Aucun email les autres jours.
-- **Aucun email** : le compte n'est pas prévenu. À utiliser en connaissance de cause : si personne n'est abonné sur un réseau, les demandes y restent sans suite tant que le gestionnaire ne consulte pas son espace.
+- **Quotidien** (valeur par défaut)&nbsp;: email [«&nbsp;Nouvelles demandes à traiter&nbsp;»](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily) chaque jour ouvré à 10h, dès qu'une demande pas encore notifiée est affectée à l'un de ses réseaux.
+- **Hebdomadaire**&nbsp;: un seul email [«&nbsp;Nouvelles demandes à traiter (hebdomadaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-weekly) le lundi à 10h, tous réseaux confondus, couvrant les demandes pas encore notifiées **et** celles notifiées à un collègue quotidien depuis le lundi précédent. Chaque demande apparaît dans un seul récapitulatif. Aucun email les autres jours.
+- **Aucun email**&nbsp;: le compte n'est pas prévenu. À utiliser en connaissance de cause&nbsp;: si personne n'est abonné sur un réseau, les demandes y restent sans suite tant que le gestionnaire ne consulte pas son espace.
 
-Conditions communes :
+Conditions communes&nbsp;:
 
-- Demande **validée**, non supprimée, **affectée à un réseau**, et dont le statut n'est pas « Non réalisable ».
-- Destinataires : tout compte **actif** ayant une **permission sur le réseau** de la demande. Le rôle n'est pas filtré : une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
-- La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe** : une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus).
+- Demande **validée**, non supprimée, **affectée à un réseau**, et dont le statut n'est pas «&nbsp;Non réalisable&nbsp;».
+- Destinataires&nbsp;: tout compte **actif** ayant une **permission sur le réseau** de la demande. Le rôle n'est pas filtré&nbsp;: une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
+- La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe**&nbsp;: une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus).
 
 ## 2. Rappel des demandes en attente — mardi, 9h55
 
-Email [« Rappel demandes en attente »](/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente) : pour les demandes restées « À traiter » (ou sans statut) plus de <Rule id="unhandledDemandReminderDays" /> **après leur réception** par le compte : le jour de la notification pour un compte en quotidien, le lundi du récapitulatif pour un compte en hebdomadaire (une demande reçue un lundi n'est donc jamais rappelée le lendemain). Nécessite le réglage « Rappel des demandes en attente » sur le compte, indépendant du choix précédent.
+Email [«&nbsp;Rappel demandes en attente&nbsp;»](/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente)&nbsp;: pour les demandes restées «&nbsp;À traiter&nbsp;» (ou sans statut) plus de <Rule id="unhandledDemandReminderDays" /> **après leur réception** par le compte&nbsp;: le jour de la notification pour un compte en quotidien, le lundi du récapitulatif pour un compte en hebdomadaire (une demande reçue un lundi n'est donc jamais rappelée le lendemain). Nécessite le réglage «&nbsp;Rappel des demandes en attente&nbsp;» sur le compte, indépendant du choix précédent.
 
 ## 3. Demandes d'accompagnement CCRT — lundi à vendredi 10h10, et mardi 9h50
 
-**Envois actifs** : les notifications de nouvelles demandes et les rappels CCRT suivent les horaires et préférences ci-dessous. Les demandes validées pas encore notifiées, y compris celles validées pendant la suspension, sont prises en compte au prochain passage du cron correspondant (quotidien ou récapitulatif du lundi). Les emails d'ouverture des comptes créés pendant la suspension ne sont pas renvoyés automatiquement.
+**Envois actifs**&nbsp;: les notifications de nouvelles demandes et les rappels CCRT suivent les horaires et préférences ci-dessous. Les demandes validées pas encore notifiées, y compris celles validées pendant la suspension, sont prises en compte au prochain passage du cron correspondant (quotidien ou récapitulatif du lundi). Les emails d'ouverture des comptes créés pendant la suspension ne sont pas renvoyés automatiquement.
 
-Les comptes CCRT ont les mêmes réglages que les gestionnaires (« Mon compte », section Notifications, ou [Gestion des utilisateurs](/admin/users)), appliqués aux demandes d'accompagnement chaleur renouvelable **validées** sur un territoire couvert par une de leurs permissions territoriales (commune, EPCI, EPT, département, région ou [territoire personnalisé](/admin/doc/roles-permissions)). Seul le rôle CCRT est destinataire : une collectivité avec la même permission territoriale ne reçoit rien.
+Les comptes CCRT ont les mêmes réglages que les gestionnaires («&nbsp;Mon compte&nbsp;», section Notifications, ou [Gestion des utilisateurs](/admin/users)), appliqués aux demandes d'accompagnement chaleur renouvelable **validées** sur un territoire couvert par une de leurs permissions territoriales (commune, EPCI, EPT, département, région ou [territoire personnalisé](/admin/doc/roles-permissions)). Seul le rôle CCRT est destinataire&nbsp;: une collectivité avec la même permission territoriale ne reçoit rien.
 
-- **Nouvelles demandes** (cron `notifyCcrtOfNewDemands`, lundi à vendredi 10h10) : en **quotidien**, un email détaillé [« Nouvelle demande d'accompagnement CCRT (quotidien) »](/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable) par demande pas encore notifiée (synthèse, solutions, nombre de demandes « À traiter » du territoire) ; en **hebdomadaire**, un seul récapitulatif [« Nouvelles demandes d'accompagnement CCRT (hebdomadaire) »](/admin/emails?type=demands.ccrt.nouvelles-demandes-a-traiter-weekly) le lundi, listant les demandes de la semaine (adresse, type, logements, première solution, date de dépôt). Même règle de marquage que pour les gestionnaires : la demande est marquée notifiée seulement si au moins un CCRT la reçoit ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus) ; sinon elle sera signalée dès qu'une permission territoriale sera ajoutée. La validation par un admin ne déclenche plus d'email directement.
+- **Nouvelles demandes** (cron `notifyCcrtOfNewDemands`, lundi à vendredi 10h10)&nbsp;: en **quotidien**, un email détaillé [«&nbsp;Nouvelle demande d'accompagnement CCRT (quotidien)&nbsp;»](/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable) par demande pas encore notifiée (synthèse, solutions, nombre de demandes «&nbsp;À traiter&nbsp;» du territoire) ; en **hebdomadaire**, un seul récapitulatif [«&nbsp;Nouvelles demandes d'accompagnement CCRT (hebdomadaire)&nbsp;»](/admin/emails?type=demands.ccrt.nouvelles-demandes-a-traiter-weekly) le lundi, listant les demandes de la semaine (adresse, type, logements, première solution, date de dépôt). Même règle de marquage que pour les gestionnaires&nbsp;: la demande est marquée notifiée seulement si au moins un CCRT la reçoit ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus) ; sinon elle sera signalée dès qu'une permission territoriale sera ajoutée. La validation par un admin ne déclenche plus d'email directement.
 Une demande remise à valider par un administrateur est retirée des notifications et rappels pendant son examen. Après revalidation, elle est définitivement exclue des emails de nouvelle demande, quotidiens comme hebdomadaires, même si elle n’avait jamais été notifiée. Sa date de notification initiale est conservée. Les rappels habituels restent possibles pour les demandes déjà notifiées et toujours «&nbsp;À traiter&nbsp;».
 
-- **Rappel des demandes en attente** (cron `notifyCcrtOfUnhandledDemands`, mardi 9h50) : email [« Rappel demandes CCRT en attente »](/admin/emails?type=demands.ccrt.rappel-demandes-en-attente) pour les demandes encore « À traiter » plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (même calcul qu'au §2), si le réglage « Rappel des demandes en attente » est actif. L'email détaille les <Rule id="ccrtReminderListedDemands" /> les plus anciennes et compte les autres.
+- **Rappel des demandes en attente** (cron `notifyCcrtOfUnhandledDemands`, mardi 9h50)&nbsp;: email [«&nbsp;Rappel demandes CCRT en attente&nbsp;»](/admin/emails?type=demands.ccrt.rappel-demandes-en-attente) pour les demandes encore «&nbsp;À traiter&nbsp;» plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (même calcul qu'au §2), si le réglage «&nbsp;Rappel des demandes en attente&nbsp;» est actif. L'email détaille les <Rule id="ccrtReminderListedDemands" /> les plus anciennes et compte les autres.
 
-## 4. Relance des demandeurs — lundi, 10h05
+## 4. Vérification du contact auprès des demandeurs — lundi à vendredi, 10h05
 
-Email [« Enquête de satisfaction »](/admin/emails?type=demands.demandeur.enquete-satisfaction), envoyé directement au demandeur. Conditions :
+Une fois la demande prise en charge, FCU demande au demandeur s'il a bien été contacté&nbsp;: email [«&nbsp;Vérification du contact (raccordement)&nbsp;»](/admin/emails?type=demands.demandeur.verification-contact) pour une demande de raccordement, [«&nbsp;Vérification du contact (accompagnement)&nbsp;»](/admin/emails?type=demands.demandeur.verification-contact-chaleur-renouvelable) pour une demande d'accompagnement chaleur renouvelable (cron `sendContactChecks`).
 
-- Demande validée avec le marqueur « Relance à activer » — posé **uniquement à la création**, si la demande était éligible **et** en chauffage collectif.
-- Demandeur pas encore marqué « Recontacté par le gestionnaire ».
-- Première relance <Rule id="firstRelanceDelayMonths" /> après le dépôt, seconde à <Rule id="secondRelanceDelayDays" /> du dépôt si toujours rien.
+Quand il part&nbsp;:
 
-L'email contient deux boutons « Oui, j'ai été contacté(e) / Non, pas encore » qui mènent à la page publique `/satisfaction` (le lien contient un jeton propre à la demande, aucune connexion requise). La réponse écrit « Recontacté par le gestionnaire » = Oui/Non ([événement](/admin/events?types=demand_satisfaction_submitted)) et le demandeur peut ajouter un commentaire ([« Commentaire relance »](/admin/events?types=demand_satisfaction_comment_submitted)), visible dans [Gestion des demandes](/admin/demandes).
+- <Rule id="contactCheckDelayDays" /> après le **premier passage** de la demande au statut «&nbsp;Recontacté pour étude&nbsp;» (raccordement) ou «&nbsp;Recontacté pour premier échange&nbsp;» (accompagnement), quel que soit le compte qui change le statut (gestionnaire, admin, API partenaire, CCRT). Une demande qui quitte «&nbsp;À traiter&nbsp;» directement pour un autre statut ne déclenche rien.
+- **Une seule fois par demande**&nbsp;: un demandeur qui a déposé plusieurs demandes reçoit un email par demande.
+- Demande validée, non supprimée (raccordement) ou non archivée (accompagnement).
 
-**C'est la boucle qui rend l'inaction visible** : si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
+Il ne part pas, ou pas encore&nbsp;:
+
+- tant que la demande est revenue à «&nbsp;À traiter&nbsp;» ;
+- si la demande est «&nbsp;Non réalisable&nbsp;» (le demandeur a déjà reçu l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable)) ou «&nbsp;Non pertinent&nbsp;» ;
+- si la demande de raccordement n'a **pas de réseau affecté**&nbsp;: il n'y a ni gestionnaire à nommer ni à relancer ;
+- si la demande a été déposée plus de <Rule id="contactCheckMaxDemandAgeMonths" /> avant sa prise en charge&nbsp;: elle est trop ancienne pour être vérifiée ;
+- si le demandeur a déjà répondu (réponse à l'ancienne enquête de satisfaction comprise).
+
+Une demande restée «&nbsp;À traiter&nbsp;» ne reçoit donc aucun email de vérification&nbsp;: c'est le [rappel des demandes en attente](#2-rappel-des-demandes-en-attente--mardi-9h55) qui la couvre.
+
+Ce que dit l'email&nbsp;: il **nomme le gestionnaire** tel qu'affiché sur la fiche du réseau (correction FCU si elle existe, sinon valeur de l'enquête FEDENE ; «&nbsp;le gestionnaire du réseau&nbsp;» si rien n'est renseigné) et le réseau. Pour une demande d'accompagnement, il nomme la **structure du compte CCRT qui a pris la demande en charge** («&nbsp;votre conseiller chaleur renouvelable&nbsp;» si elle n'est pas renseignée). Il précise que c'est à cet interlocuteur, et non à France Chaleur Urbaine, de recontacter le demandeur, et invite à vérifier les courriers indésirables avant de répondre.
+
+La réponse&nbsp;: deux boutons «&nbsp;Oui, j'ai été contacté(e)&nbsp;» / «&nbsp;Non, pas encore&nbsp;» mènent à la page publique `/satisfaction` (le lien contient un jeton propre à la demande, aucune connexion requise). Un «&nbsp;oui&nbsp;» est enregistré dès l'ouverture du lien. **Un «&nbsp;non&nbsp;» n'est enregistré qu'après un clic de confirmation sur la page**&nbsp;: il déclenche une relance, et les outils de sécurité des messageries ouvrent tous les liens d'un email (environ 4&nbsp;% des demandes ayant répondu à l'ancienne enquête portaient un «&nbsp;oui&nbsp;» et un «&nbsp;non&nbsp;» à moins de deux minutes d'écart). Ces outils peuvent donc laisser un «&nbsp;oui&nbsp;» que personne n'a donné, jusqu'à la vraie réponse du demandeur, mais jamais une relance injustifiée. Dans les deux cas, le demandeur peut ensuite laisser un commentaire facultatif. Un lien incomplet, ou dont la demande n'existe plus, affiche simplement «&nbsp;Ce lien n'est plus valide&nbsp;». La réponse est tracée ([événement](/admin/events?types=demand_satisfaction_submitted)), le commentaire aussi ([événement](/admin/events?types=demand_satisfaction_comment_submitted)), et les deux sont visibles dans [Gestion des demandes](/admin/demandes) (colonnes «&nbsp;Recontacté par le gestionnaire&nbsp;» et «&nbsp;Commentaire relance&nbsp;») et, pour une demande d'accompagnement, dans l'historique de la demande et l'export de la liste admin. Un admin peut corriger la réponse d'une demande de raccordement à la main.
+
+**Une réponse «&nbsp;Non&nbsp;» relance les responsables de la demande, une seule fois par demande**&nbsp;:
+
+- raccordement&nbsp;: email [«&nbsp;Demandeur non contacté (gestionnaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte) à tous les comptes actifs ayant une permission sur le réseau de la demande ;
+- accompagnement&nbsp;: email [«&nbsp;Demandeur non recontacté (CCRT)&nbsp;»](/admin/emails?type=demands.ccrt.demandeur-non-contacte) à tous les comptes CCRT actifs ayant accès à la demande.
+
+Les préférences de notification ne s'appliquent pas à cette relance. L'équipe FCU n'en est pas destinataire&nbsp;: elle consulte la réponse dans l'admin.
+
+Au démarrage, seules les demandes prises en charge dans les <Rule id="contactCheckDelayDays" /> précédant la mise en service sont suivies&nbsp;: les prises en charge plus anciennes ne reçoivent pas l'email. Les liens de l'ancienne enquête de satisfaction restent valides.
+
+**C'est la boucle qui rend l'inaction visible**&nbsp;: si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
 
 ## Traçabilité des emails envoyés
 
-Chaque email automatique laisse un événement «&nbsp;Email automatique envoyé&nbsp;» dans l'[Activité du site](/admin/events?types=email_sent), rattaché à ce dont il parle :
+Chaque email automatique laisse un événement «&nbsp;Email automatique envoyé&nbsp;» dans l'[Activité du site](/admin/events?types=email_sent), rattaché à ce dont il parle&nbsp;:
 
-- **une demande** (raccordement ou accompagnement) pour les emails qui la concernent : confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, enquête de satisfaction, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires : les comptes prévenus, ou le demandeur.
-- **un compte** pour les emails qui lui sont propres : inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente.
+- **une demande** (raccordement ou accompagnement) pour les emails qui la concernent&nbsp;: confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, vérification du contact et relance des responsables, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires&nbsp;: les comptes prévenus, ou le demandeur.
+- **un compte** pour les emails qui lui sont propres&nbsp;: inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente.
 - **une demande de modification de réseau** pour l'accusé de réception et l'annonce de mise en ligne.
 
-L'adresse des destinataires n'est pas conservée dans l'événement. Trois emails gardent leur propre événement : les messages rédigés par un gestionnaire ou un CCRT pour un demandeur, l'annonce de suppression des comptes particuliers et l'email «&nbsp;Suivre ma demande&nbsp;».
+L'adresse des destinataires n'est pas conservée dans l'événement. Trois emails gardent leur propre événement&nbsp;: les messages rédigés par un gestionnaire ou un CCRT pour un demandeur, l'annonce de suppression des comptes particuliers et l'email «&nbsp;Suivre ma demande&nbsp;».
 
 ## Ce qui n'envoie pas d'email
 
-Deux cas fréquents à ne pas confondre avec les relances :
+Deux cas fréquents à ne pas confondre avec les relances&nbsp;:
 
-- Les **mises à jour d'éligibilité** des tests d'adresses en masse (réseau qui s'étend, nouveau réseau…) ne génèrent **pas d'email** : uniquement des badges dans l'espace de l'utilisateur (voir [Tests d'adresses en masse](/admin/doc/tests-adresses-pro)).
-- Les demandes de **réaffectation** ne notifient personne par email : elles apparaissent dans le filtre dédié de [Gestion des demandes](/admin/demandes) (voir [Réaffectation](/admin/doc/reaffectation-demandes)).
+- Les **mises à jour d'éligibilité** des tests d'adresses en masse (réseau qui s'étend, nouveau réseau…) ne génèrent **pas d'email**&nbsp;: uniquement des badges dans l'espace de l'utilisateur (voir [Tests d'adresses en masse](/admin/doc/tests-adresses-pro)).
+- Les demandes de **réaffectation** ne notifient personne par email&nbsp;: elles apparaissent dans le filtre dédié de [Gestion des demandes](/admin/demandes) (voir [Réaffectation](/admin/doc/reaffectation-demandes)).
 
 ## Délivrabilité des emails (Brevo)
 
-Tous les emails de l'application partent par le service Brevo. Brevo **cesse d'envoyer** à une adresse dès qu'elle est bloquée de son côté : rejet définitif par le serveur destinataire (hard bounce), désinscription, plainte pour spam ou blocage manuel. L'application ne voit pas ce blocage au moment de l'envoi : le message est accepté puis abandonné par Brevo. Deux cas fréquents : des serveurs de collectivités qui rejettent nos envois pour des raisons de politique de sécurité, et des usagers qui cliquent par erreur sur le bouton «&nbsp;Se désabonner&nbsp;» que Brevo ajoute à tous les emails, y compris transactionnels.
+Tous les emails de l'application partent par le service Brevo. Brevo **cesse d'envoyer** à une adresse dès qu'elle est bloquée de son côté&nbsp;: rejet définitif par le serveur destinataire (hard bounce), désinscription, plainte pour spam ou blocage manuel. L'application ne voit pas ce blocage au moment de l'envoi&nbsp;: le message est accepté puis abandonné par Brevo. Deux cas fréquents&nbsp;: des serveurs de collectivités qui rejettent nos envois pour des raisons de politique de sécurité, et des usagers qui cliquent par erreur sur le bouton «&nbsp;Se désabonner&nbsp;» que Brevo ajoute à tous les emails, y compris transactionnels.
 
-Pour rendre ces blocages visibles, un cron (`syncEmailBlockedContacts`, toutes les heures de 7h à 21h) recopie la liste des contacts bloqués de Brevo dans la base. À chaque apparition ou disparition d'une adresse, un événement est tracé sur le compte et sur chaque demande qui utilisent cette adresse, daté de la date Brevo du blocage : [«&nbsp;Emails bloqués (compte)&nbsp;»](/admin/events?types=user_email_blocked), [«&nbsp;Emails bloqués (demande)&nbsp;»](/admin/events?types=demand_email_blocked), [«&nbsp;Emails réactivés (compte)&nbsp;»](/admin/events?types=user_email_unblocked), [«&nbsp;Emails réactivés (demande)&nbsp;»](/admin/events?types=demand_email_unblocked).
+Pour rendre ces blocages visibles, un cron (`syncEmailBlockedContacts`, toutes les heures de 7h à 21h) recopie la liste des contacts bloqués de Brevo dans la base. À chaque apparition ou disparition d'une adresse, un événement est tracé sur le compte et sur chaque demande qui utilisent cette adresse, daté de la date Brevo du blocage&nbsp;: [«&nbsp;Emails bloqués (compte)&nbsp;»](/admin/events?types=user_email_blocked), [«&nbsp;Emails bloqués (demande)&nbsp;»](/admin/events?types=demand_email_blocked), [«&nbsp;Emails réactivés (compte)&nbsp;»](/admin/events?types=user_email_unblocked), [«&nbsp;Emails réactivés (demande)&nbsp;»](/admin/events?types=demand_email_unblocked).
 
-Où l'information apparaît :
+Où l'information apparaît&nbsp;:
 
-- **Admin** : badge «&nbsp;Emails bloqués&nbsp;» dans [Gestion des utilisateurs](/admin/users) (avec le même panneau dans la fiche) et dans [Gestion des demandes](/admin/demandes) sur le contact (filtre «&nbsp;Emails bloqués (Brevo)&nbsp;» disponible, panneau dans la fenêtre d'envoi de courriel), et dans le [Suivi des réseaux](/admin/reseaux/suivi) en face de chaque gestionnaire (filtre «&nbsp;Utilisateurs aux emails bloqués (Brevo)&nbsp;»). La page [Délivrabilité des emails](/admin/email-delivery) liste toutes les adresses bloquées avec la raison, le compte lié (actif ou désactivé) et le nombre de demandes liées, qui ouvre [Gestion des demandes](/admin/demandes) filtrée sur l'adresse&nbsp;; elle permet une synchronisation manuelle et le déblocage adresse par adresse. Les adresses de comptes désactivés sont masquées par défaut (filtre «&nbsp;Compte FCU&nbsp;»)&nbsp;: il n'y a rien à corriger pour elles.
-- **Utilisateurs et gestionnaires** : rien, l'information et le déblocage sont réservés aux admins. Personne n'est censé se désinscrire des emails transactionnels, un déblocage est toujours une correction faite par l'équipe FCU.
+- **Admin**&nbsp;: badge «&nbsp;Emails bloqués&nbsp;» dans [Gestion des utilisateurs](/admin/users) (avec le même panneau dans la fiche) et dans [Gestion des demandes](/admin/demandes) sur le contact (filtre «&nbsp;Emails bloqués (Brevo)&nbsp;» disponible, panneau dans la fenêtre d'envoi de courriel), et dans le [Suivi des réseaux](/admin/reseaux/suivi) en face de chaque gestionnaire (filtre «&nbsp;Utilisateurs aux emails bloqués (Brevo)&nbsp;»). La page [Délivrabilité des emails](/admin/email-delivery) liste toutes les adresses bloquées avec la raison, le compte lié (actif ou désactivé) et le nombre de demandes liées, qui ouvre [Gestion des demandes](/admin/demandes) filtrée sur l'adresse&nbsp;; elle permet une synchronisation manuelle et le déblocage adresse par adresse. Les adresses de comptes désactivés sont masquées par défaut (filtre «&nbsp;Compte FCU&nbsp;»)&nbsp;: il n'y a rien à corriger pour elles.
+- **Utilisateurs et gestionnaires**&nbsp;: rien, l'information et le déblocage sont réservés aux admins. Personne n'est censé se désinscrire des emails transactionnels, un déblocage est toujours une correction faite par l'équipe FCU.
 
-Le déblocage (bouton «&nbsp;Réactiver la réception des emails&nbsp;», tracé avec son auteur) supprime l'adresse de la liste de blocage Brevo : les envois reprennent au prochain email. Il n'est possible qu'en production (le compte Brevo est partagé par tous les environnements) et ne garantit rien si la cause du rejet persiste côté destinataire.
+Le déblocage (bouton «&nbsp;Réactiver la réception des emails&nbsp;», tracé avec son auteur) supprime l'adresse de la liste de blocage Brevo&nbsp;: les envois reprennent au prochain email. Il n'est possible qu'en production (le compte Brevo est partagé par tous les environnements) et ne garantit rien si la cause du rejet persiste côté destinataire.

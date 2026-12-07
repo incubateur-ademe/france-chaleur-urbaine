@@ -1,6 +1,7 @@
 import type { InsertObject, RawBuilder, Selectable } from 'kysely';
 
 import type { CreateDemandInput } from '@/modules/demands/constants';
+import type { LegacyDemandValues } from '@/modules/demands/types';
 import { createGeometryExpression } from '@/modules/geo/server/helpers';
 import type { ProEligibilityTestHistoryEntry } from '@/modules/pro-eligibility-tests/types';
 import { type DB, kdb, sql } from '@/server/db/kysely';
@@ -167,6 +168,33 @@ export async function seedTableUser(users: readonly Partial<InsertObject<DB, 'us
       })
     )
     .execute();
+}
+
+export async function seedUserPermissions(permissions: readonly InsertObject<DB, 'user_permissions'>[]) {
+  await kdb.insertInto('user_permissions').values(permissions).execute();
+}
+
+export type SeedDemandInput = Partial<Omit<InsertObject<DB, 'demands'>, 'legacy_values'>> & {
+  /** Values of `legacy_values`, merged over the defaults. */
+  legacy?: Partial<LegacyDemandValues>;
+};
+
+/** A validated connection demand without network; `legacy` overrides the values kept in `legacy_values`. */
+export async function seedDemand({ legacy, ...data }: SeedDemandInput = {}) {
+  return await kdb
+    .insertInto('demands')
+    .values({
+      legacy_values: JSON.stringify({
+        Adresse: '10 Rue de Rivoli 75001 Paris',
+        'Date de la demande': new Date().toISOString(),
+        Mail: 'demandeur@example.fr',
+        ...legacy,
+      }),
+      validated: true,
+      ...data,
+    })
+    .returningAll()
+    .executeTakeFirstOrThrow();
 }
 
 export async function seedProEligibilityTestsAddress(

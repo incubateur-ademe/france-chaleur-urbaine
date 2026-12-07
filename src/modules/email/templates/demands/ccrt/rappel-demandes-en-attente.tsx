@@ -27,8 +27,8 @@ const RappelDemandesEnAttente = ({ demands, demandListUrl, pendingDemandCount }:
       <Title>{pendingDemandCount} demande(s) d'accompagnement en attente de traitement</Title>
 
       <Text>
-        Vous avez {pendingDemandCount} demande(s) d'accompagnement au statut « À traiter » dans votre espace CCRT. Les usagers concernés
-        attendent un premier retour de votre part.
+        Vous avez {pendingDemandCount} demande(s) d'accompagnement au statut «&nbsp;À traiter&nbsp;» dans votre espace CCRT. Les usagers
+        concernés attendent un premier retour de votre part.
       </Text>
 
       <Text style={{ fontSize: '16px', fontWeight: 'bold', marginTop: '16px' }}>Demandes les plus anciennes</Text>
@@ -55,19 +55,19 @@ const RappelDemandesEnAttente = ({ demands, demandListUrl, pendingDemandCount }:
       <Section style={{ padding: '0 0 16px' }}>
         <ul style={{ margin: '0 0 0 24px', padding: 0 }}>
           <li style={{ fontSize: '16px', lineHeight: '1.5', marginBottom: '8px' }}>
-            <strong>Vous contactez l'usager :</strong> utilisez son email ou son téléphone depuis la ligne de demande. Si la demande était
-            encore « À traiter », elle passera automatiquement au statut « Recontacté pour premier échange ».
+            <strong>Vous contactez l'usager&nbsp;:</strong> utilisez son email ou son téléphone depuis la ligne de demande. Si la demande
+            était encore «&nbsp;À traiter&nbsp;», elle passera automatiquement au statut «&nbsp;Recontacté pour premier échange&nbsp;».
           </li>
           <li style={{ fontSize: '16px', lineHeight: '1.5', marginBottom: '8px' }}>
-            <strong>La demande n'est pas pertinente :</strong> passez-la au statut « Non pertinent ».
+            <strong>La demande n'est pas pertinente&nbsp;:</strong> passez-la au statut «&nbsp;Non pertinent&nbsp;».
           </li>
           <li style={{ fontSize: '16px', lineHeight: '1.5', marginBottom: '8px' }}>
-            <strong>Le suivi avance :</strong> renseignez le statut et, le cas échéant, l'état du projet.
+            <strong>Le suivi avance&nbsp;:</strong> renseignez le statut et, le cas échéant, l'état du projet.
           </li>
         </ul>
       </Section>
 
-      <Text>Une demande sortira de cette relance dès que son statut ne sera plus « À traiter ».</Text>
+      <Text>Une demande sortira de cette relance dès que son statut ne sera plus «&nbsp;À traiter&nbsp;».</Text>
       <Text>
         Ces informations nous permettent de suivre le traitement des demandes et d'améliorer le dispositif. Pour toute question, contactez
         l'équipe France Chaleur Urbaine à{' '}

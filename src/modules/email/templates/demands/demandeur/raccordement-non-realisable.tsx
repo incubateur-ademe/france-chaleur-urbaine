@@ -41,7 +41,7 @@ const RaccordementNonRealisable = ({
           <Text>
             Cependant, grâce aux informations que vous nous avez transmises sur votre bâtiment,{' '}
             <strong>nous avons pu identifier plusieurs solutions de chauffage adaptées,</strong> plus performantes et plus écologiques,
-            parmi lesquelles :
+            parmi lesquelles&nbsp;:
           </Text>
           <Section style={{ padding: '0 0 16px' }}>
             <ul style={{ margin: '0 0 0 24px', padding: 0 }}>
@@ -60,7 +60,7 @@ const RaccordementNonRealisable = ({
       ) : (
         <Text>
           <strong>Il existe cependant d'autres solutions</strong> pour vous permettre de bénéficier d'un mode de chauffage plus performant
-          et plus écologique. <strong>Découvrez notre simulateur de modes de chauffage alternatifs : en moins d'une minute</strong>,
+          et plus écologique. <strong>Découvrez notre simulateur de modes de chauffage alternatifs&nbsp;: en moins d'une minute</strong>,
           identifiez les solutions les plus adaptées à votre bâtiment et à son environnement !
         </Text>
       )}

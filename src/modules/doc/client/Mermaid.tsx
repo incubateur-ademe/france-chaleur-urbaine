@@ -1,6 +1,8 @@
 import { useIsDark } from '@codegouvfr/react-dsfr/useIsDark';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { FullscreenFigure } from './FullscreenFigure';
+
 type MermaidProps = {
   chart: string;
 };
@@ -127,11 +129,13 @@ export function Mermaid({ chart }: MermaidProps) {
   }
 
   return svg ? (
-    <div
-      ref={containerRef}
-      className="my-6 overflow-x-auto [&_svg]:max-w-full [&_svg_a]:cursor-pointer [&_svg_a:hover_rect]:filter-[brightness(0.93)] [&_svg_a:hover_.nodeLabel]:underline"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <FullscreenFigure>
+      <div
+        ref={containerRef}
+        className="overflow-x-auto [&_svg]:max-w-full [&_svg_a]:cursor-pointer [&_svg_a:hover_rect]:filter-[brightness(0.93)] [&_svg_a:hover_.nodeLabel]:underline"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </FullscreenFigure>
   ) : (
     <div className="my-6 text-sm text-faded">Chargement du diagramme…</div>
   );

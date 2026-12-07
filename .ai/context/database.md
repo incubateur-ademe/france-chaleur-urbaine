@@ -22,7 +22,7 @@ sql`ST_Contains(geom, ST_Transform(ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326
 ## Naming
 snake_case + French legacy names; some columns have spaces/caps (`nom_reseau`, `Identifiant reseau`, `created_at`). FKs `<table>_id`, geometry `geom`, enums stored as text. **Never rename existing columns — it breaks data pipelines.**
 
-**New columns that are filled together share a prefix naming the business step that fills them** (`demands.unrealizable_reason` + `unrealizable_detail`, written when a demand becomes « Non réalisable » and cleared together when it leaves that status), so that a column's purpose is readable from its name alone. Prefer such typed, prefixed columns to a new key in a JSONB blob (`demands.legacy_values` is legacy: its fields will follow this rule when they migrate).
+**New columns that are filled together share a prefix naming the business step that fills them** (`demands.unrealizable_reason` + `unrealizable_detail`, written when a demand becomes « Non réalisable » and cleared together when it leaves that status), so that a column's purpose is readable from its name alone. Prefer such typed, prefixed columns to a new key in a JSONB blob (`demands.legacy_values` is legacy: its fields will follow this rule when they migrate). One accepted exception: `sent_emails` on both demand tables, a typed JSONB (`DemandSentEmails`) holding the send date of each once-only email — a new once-only email is a new key of that type, not a new column.
 
 - Always use `.select([...])` — never rely on `selectAll()` in production queries (over-fetches columns).
 - Prevent N+1: use joins or batch queries, never loop with individual DB calls.

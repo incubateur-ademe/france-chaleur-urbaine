@@ -23,7 +23,6 @@ export const createTransferredDemand = async (transaction: Transaction<DB>, inpu
     'Date de la demande': new Date().toISOString(),
     'Identifiant réseau': input.network.sncu_id,
     'Nom réseau': input.network.nom_reseau,
-    'Relance à activer': input.values.heatingType === 'collectif',
     Status: DEMANDE_STATUS.TO_PROCESS,
   });
   const demand = await transaction

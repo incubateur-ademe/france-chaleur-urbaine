@@ -7,63 +7,64 @@ Ce qu'un gestionnaire voit, reçoit et peut faire, et ce que France Chaleur Urba
 ## Son compte
 
 - Créé **par un admin** ou **par l'API partenaire** (ENGIE) — jamais par inscription publique. Voir [Inscription et comptes](/admin/doc/inscription-comptes).
-- Son périmètre est défini par des **permissions par réseau** attribuées par un admin : il voit uniquement les demandes affectées à ces réseaux. **Sans permission, son espace est vide.**
-- Deux réglages de notification, modifiables par lui-même dans « Mon compte » ou par un admin dans [Gestion des utilisateurs](/admin/users), pilotent les emails automatiques qu'il reçoit : « Nouvelles demandes de raccordement » (quotidien, hebdomadaire ou désactivé) et « Rappel des demandes en attente » (voir [Relances et notifications](/admin/doc/relances-notifications)).
+- Son périmètre est défini par des **permissions par réseau** attribuées par un admin&nbsp;: il voit uniquement les demandes affectées à ces réseaux. **Sans permission, son espace est vide.**
+- Deux réglages de notification, modifiables par lui-même dans «&nbsp;Mon compte&nbsp;» ou par un admin dans [Gestion des utilisateurs](/admin/users), pilotent les emails automatiques qu'il reçoit&nbsp;: «&nbsp;Nouvelles demandes de raccordement&nbsp;» (quotidien, hebdomadaire ou désactivé) et «&nbsp;Rappel des demandes en attente&nbsp;» (voir [Relances et notifications](/admin/doc/relances-notifications)).
 
 ## Son espace
 
-Menu après connexion : **Demandes**, **Comparateur de coûts et CO2**, **Test d'adresses**, **Aide**.
+Menu après connexion&nbsp;: **Demandes**, **Comparateur de coûts et CO2**, **Test d'adresses**, **Aide**.
 
-La page Demandes (`/pro/demandes`) liste les demandes de son périmètre, **uniquement après validation par l'équipe FCU** — une demande fraîchement déposée n'y apparaît pas tant qu'un admin ne l'a pas validée. Des compteurs mettent en avant : les demandes à traiter en priorité, celles dont le statut a évolué, celles sans réseau affecté, les non réalisables et celles situées dans un périmètre de développement prioritaire (PDP).
+La page Demandes (`/pro/demandes`) liste les demandes de son périmètre, **uniquement après validation par l'équipe FCU** — une demande fraîchement déposée n'y apparaît pas tant qu'un admin ne l'a pas validée. Des compteurs mettent en avant&nbsp;: les demandes à traiter en priorité, celles dont le statut a évolué, celles sans réseau affecté, les non réalisables et celles situées dans un périmètre de développement prioritaire (PDP).
 
 ## Ce qu'il peut faire
 
 | Action | Effet |
 | --- | --- |
-| Mettre à jour le suivi d'une demande | Statut (« À traiter », « Recontacté pour étude », « Réalisé »…), prise de contact, son commentaire |
-| Contacter le demandeur depuis la plateforme | Email [« Message du gestionnaire »](/admin/emails?type=demands.demandeur.message-gestionnaire) envoyé au demandeur, **archivé et consultable** ensuite |
+| Mettre à jour le suivi d'une demande | Statut («&nbsp;À traiter&nbsp;», «&nbsp;Recontacté pour étude&nbsp;», «&nbsp;Réalisé&nbsp;»…), prise de contact, son commentaire |
+| Contacter le demandeur depuis la plateforme | Email [«&nbsp;Message du gestionnaire&nbsp;»](/admin/emails?type=demands.demandeur.message-gestionnaire) envoyé au demandeur, **archivé et consultable** ensuite |
 | Demander la réaffectation d'une demande | La demande reste chez lui tant que l'équipe FCU n'a pas accepté ou refusé ; il peut annuler sa demande de réaffectation |
 | Exporter ses demandes | Fichier Excel de la liste affichée |
 | Tester des adresses | Test d'éligibilité d'une adresse ou d'un fichier d'adresses, comme un professionnel |
 
-La réaffectation n'est **jamais directe** : le gestionnaire propose, l'équipe FCU dispose (via [Gestion des demandes](/admin/demandes)).
+La réaffectation n'est **jamais directe**&nbsp;: le gestionnaire propose, l'équipe FCU dispose (via [Gestion des demandes](/admin/demandes)).
 
 ## Ce que FCU automatise pour lui
 
 <Mermaid
   chart={`flowchart TD
-    depot["Une demande validée est affectée à l'un de ses réseaux"]:::db --> notif["Email « Nouvelles demandes à traiter » : chaque jour ouvré à 10h, ou récapitulatif du lundi, selon son choix"]:::email
+    depot["Une demande validée est affectée à l'un de ses réseaux"]:::db --> notif["Email «&nbsp;Nouvelles demandes à traiter&nbsp;»&nbsp;: chaque jour ouvré à 10h, ou récapitulatif du lundi, selon son choix"]:::email
     notif --> traite{"Le gestionnaire traite ?"}
     traite -- "Oui" --> statut["Suivi mis à jour, demandeur recontacté"]:::db
-    statut --> nonReal{"Statut « Non réalisable » ?"}
+    statut --> nonReal{"Statut «&nbsp;Non réalisable&nbsp;» ?"}
     nonReal -- "Oui" --> motif["Motif obligatoire"]:::db
-    motif --> mailNonReal["Email « Raccordement non réalisable » au demandeur (sauf demande erronée ou doublon)"]:::email
-    traite -- "Non, demande « À traiter » depuis plus de ${businessRules.unhandledDemandReminderDays.display}" --> rappel["Mardi, 9h55 : email de rappel (si option activée)"]:::email
-    statut -.-> relance["${businessRules.firstRelanceDelayMonths.display} puis ${businessRules.secondRelanceDelayDays.display} : FCU demande au demandeur s'il a été recontacté"]:::email
-    rappel -.-> relance
-    relance --> satisfaction["La réponse du demandeur (recontacté ou non, commentaire) est enregistrée et visible de l'équipe FCU"]:::evt
+    motif --> mailNonReal["Email «&nbsp;Raccordement non réalisable&nbsp;» au demandeur (sauf demande erronée ou doublon)"]:::email
+    traite -- "Non, demande «&nbsp;À traiter&nbsp;» depuis plus de ${businessRules.unhandledDemandReminderDays.display}" --> rappel["Mardi, 9h55&nbsp;: email de rappel (si option activée)"]:::email
+    statut -.-> relance["${businessRules.contactCheckDelayDays.display} après le passage à «&nbsp;Recontacté pour étude&nbsp;»&nbsp;: FCU demande au demandeur s'il a été contacté"]:::email
+    relance --> satisfaction["La réponse du demandeur (contacté ou non, commentaire) est enregistrée et visible de l'équipe FCU"]:::evt
+    satisfaction -- "Non" --> nonContacte["Email «&nbsp;Demandeur non contacté&nbsp;» aux gestionnaires du réseau"]:::email
     click notif "/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily" "Voir le modèle d'email"
     click rappel "/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente" "Voir le modèle d'email"
-    click relance "/admin/emails?type=demands.demandeur.enquete-satisfaction" "Voir le modèle d'email"
+    click relance "/admin/emails?type=demands.demandeur.verification-contact" "Voir le modèle d'email"
+    click nonContacte "/admin/emails?type=demands.gestionnaire.demandeur-non-contacte" "Voir le modèle d'email"
     click mailNonReal "/admin/emails?type=demands.demandeur.raccordement-non-realisable" "Voir le modèle d'email"
     classDef email fill:#feecc2,stroke:#b28a00,color:#161616
     classDef evt fill:#cfe3fd,stroke:#3b74c7,color:#161616
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
-Détail des quatre automatismes :
+Détail des quatre automatismes&nbsp;:
 
-- **Notification des nouvelles demandes** : selon le réglage « Nouvelles demandes de raccordement » qu'il choisit dans « Mon compte » (un admin peut aussi le modifier) — **quotidien** (chaque jour ouvré à 10h, valeur par défaut), **hebdomadaire** (un récapitulatif le lundi à 10h, tous réseaux confondus) ou **aucun email**. Ne concerne que les demandes validées, affectées à un réseau de son périmètre et dont le statut n'est pas « Non réalisable ». Si aucun gestionnaire n'a de permission sur le réseau, la demande n'est **pas** marquée comme notifiée — elle sera signalée dès qu'une permission sera ajoutée. Détail dans [Relances et notifications](/admin/doc/relances-notifications).
-- **Rappel des demandes en attente** (mardi, 9h55) : envoyé si le réglage « Rappel des demandes en attente » est activé, pour les demandes restées « À traiter » (ou sans statut) plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (jour de la notification quotidienne, ou lundi du récapitulatif).
-- **Motif obligatoire si le raccordement est refusé** : classer une demande en «&nbsp;Non réalisable&nbsp;» ouvre une fenêtre qui demande le motif du refus (voir [Motif de refus](/admin/doc/cycle-de-vie-demande#motif-de-refus)). Le statut ne change qu'après confirmation.
-- **Email au demandeur si le raccordement est refusé** : une fois le motif confirmé, sauf pour «&nbsp;Demande erronée ou doublon&nbsp;», le demandeur reçoit l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable), qui réoriente vers le simulateur de modes de chauffage alternatifs. La demande reste conservée. Si le demandeur crée ensuite une demande d'accompagnement chaleur renouvelable depuis ce lien, la demande de raccordement est grisée dans l'espace gestionnaire et ses actions de suivi deviennent indisponibles.
-- **Relance des demandeurs** (lundi, 10h05) : à <Rule id="firstRelanceDelayMonths" /> puis <Rule id="secondRelanceDelayDays" /> après la demande, FCU demande directement au demandeur s'il a été recontacté — uniquement pour les demandes éligibles en chauffage collectif. **La réponse du demandeur est visible de l'équipe FCU** : l'inaction d'un gestionnaire finit donc par se voir.
+- **Notification des nouvelles demandes**&nbsp;: selon le réglage «&nbsp;Nouvelles demandes de raccordement&nbsp;» qu'il choisit dans «&nbsp;Mon compte&nbsp;» (un admin peut aussi le modifier) — **quotidien** (chaque jour ouvré à 10h, valeur par défaut), **hebdomadaire** (un récapitulatif le lundi à 10h, tous réseaux confondus) ou **aucun email**. Ne concerne que les demandes validées, affectées à un réseau de son périmètre et dont le statut n'est pas «&nbsp;Non réalisable&nbsp;». Si aucun gestionnaire n'a de permission sur le réseau, la demande n'est **pas** marquée comme notifiée — elle sera signalée dès qu'une permission sera ajoutée. Détail dans [Relances et notifications](/admin/doc/relances-notifications).
+- **Rappel des demandes en attente** (mardi, 9h55)&nbsp;: envoyé si le réglage «&nbsp;Rappel des demandes en attente&nbsp;» est activé, pour les demandes restées «&nbsp;À traiter&nbsp;» (ou sans statut) plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (jour de la notification quotidienne, ou lundi du récapitulatif).
+- **Motif obligatoire si le raccordement est refusé**&nbsp;: classer une demande en «&nbsp;Non réalisable&nbsp;» ouvre une fenêtre qui demande le motif du refus (voir [Motif de refus](/admin/doc/cycle-de-vie-demande#motif-de-refus)). Le statut ne change qu'après confirmation.
+- **Email au demandeur si le raccordement est refusé**&nbsp;: une fois le motif confirmé, sauf pour «&nbsp;Demande erronée ou doublon&nbsp;», le demandeur reçoit l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable), qui réoriente vers le simulateur de modes de chauffage alternatifs. La demande reste conservée. Si le demandeur crée ensuite une demande d'accompagnement chaleur renouvelable depuis ce lien, la demande de raccordement est grisée dans l'espace gestionnaire et ses actions de suivi deviennent indisponibles.
+- **Vérification du contact** (lundi à vendredi, 10h05)&nbsp;: <Rule id="contactCheckDelayDays" /> après le premier passage d'une demande à «&nbsp;Recontacté pour étude&nbsp;», FCU demande directement au demandeur s'il a été contacté, en nommant le gestionnaire. **Si le demandeur répond non, tous les comptes ayant une permission sur le réseau reçoivent l'email [«&nbsp;Demandeur non contacté&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte)**, une fois par demande et quelles que soient leurs préférences de notification. La réponse est aussi visible de l'équipe FCU.
 
 ## Déroulé type
 
-1. Lundi 10h, il reçoit « 3 nouvelles demandes à traiter » (le récapitulatif de la semaine s'il a choisi la fréquence hebdomadaire) et ouvre son espace.
+1. Lundi 10h, il reçoit «&nbsp;3 nouvelles demandes à traiter&nbsp;» (le récapitulatif de la semaine s'il a choisi la fréquence hebdomadaire) et ouvre son espace.
 2. Il consulte les demandes (adresse, chauffage, distance au réseau), met le statut à jour et recontacte le demandeur — par téléphone, ou via l'email intégré qui garde une trace.
-3. S'il ne fait rien : rappel le mardi suivant ; après <Rule id="firstRelanceDelayMonths" /> le demandeur est interrogé par FCU, et sa réponse (« je n'ai pas été recontacté ») remonte à l'équipe.
+3. S'il ne fait rien&nbsp;: rappel le mardi suivant, tant que la demande reste «&nbsp;À traiter&nbsp;». S'il passe la demande à «&nbsp;Recontacté pour étude&nbsp;» sans contacter le demandeur&nbsp;: <Rule id="contactCheckDelayDays" /> plus tard le demandeur est interrogé par FCU, et sa réponse («&nbsp;je n'ai pas été contacté&nbsp;») lui revient par email et remonte à l'équipe.
 4. Si la demande ne relève pas de lui (mauvais réseau, hors périmètre), il demande une réaffectation que l'équipe FCU arbitre.
 
 ## Ce qu'il ne peut pas faire
@@ -85,4 +86,4 @@ Détail des quatre automatismes :
 | [Message du gestionnaire](/admin/emails?type=demands.demandeur.message-gestionnaire) | Envoyé par lui | Quand il contacte un demandeur depuis la plateforme |
 | [Raccordement non réalisable](/admin/emails?type=demands.demandeur.raccordement-non-realisable) | Envoyé automatiquement au demandeur | Quand il classe une demande en «&nbsp;Non réalisable&nbsp;», sauf avec le motif «&nbsp;Demande erronée ou doublon&nbsp;» |
 
-Ses actions émettent des événements consultables dans [Activité du site](/admin/events) : mise à jour de demande, [email envoyé au demandeur](/admin/events?types=demand_email_sent), [demande de réaffectation](/admin/events?types=demand_assignment_change_requested), ainsi que les automatismes ([emails automatiques envoyés](/admin/events?types=email_sent), [réponse du demandeur](/admin/events?types=demand_satisfaction_submitted)).
+Ses actions émettent des événements consultables dans [Activité du site](/admin/events)&nbsp;: mise à jour de demande, [email envoyé au demandeur](/admin/events?types=demand_email_sent), [demande de réaffectation](/admin/events?types=demand_assignment_change_requested), ainsi que les automatismes ([emails automatiques envoyés](/admin/events?types=email_sent), [réponse du demandeur](/admin/events?types=demand_satisfaction_submitted)).

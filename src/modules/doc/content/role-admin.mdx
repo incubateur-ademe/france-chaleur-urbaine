@@ -5,7 +5,7 @@ L'équipe France Chaleur Urbaine. Un admin voit tout et pilote l'ensemble — ut
 ## Son périmètre
 
 - Il voit **toutes** les demandes, tous les réseaux et tous les tests, sans filtre de permission (contrairement aux [rôles territoriaux](/admin/doc/roles-permissions)).
-- Mais il n'est **jamais « responsable »** d'une demande au sens du traitement : le suivi courant appartient au gestionnaire. Il peut néanmoins **changer le statut de n'importe quelle demande** depuis sa page, en plus de ses opérations propres (validation, affectation, recalcul, suppression), décrites plus bas.
+- Mais il n'est **jamais «&nbsp;responsable&nbsp;»** d'une demande au sens du traitement&nbsp;: le suivi courant appartient au gestionnaire. Il peut néanmoins **changer le statut de n'importe quelle demande** depuis sa page, en plus de ses opérations propres (validation, affectation, recalcul, suppression), décrites plus bas.
 
 ## Ce qu'il gère
 
@@ -24,33 +24,33 @@ L'équipe France Chaleur Urbaine. Un admin voit tout et pilote l'ensemble — ut
 
 <Mermaid
   chart={`flowchart TD
-    depot["Une demande arrive, non validée"] --> valide["Valider : la rend visible des gestionnaires du périmètre"]:::db
+    depot["Une demande arrive, non validée"] --> valide["Valider&nbsp;: la rend visible des gestionnaires du périmètre"]:::db
     valide --> affecte["Affecter ou réaffecter directement à un réseau"]:::db
-    depot --> arbitre["Arbitrer une réaffectation proposée : accepter ou rejeter"]:::db
+    depot --> arbitre["Arbitrer une réaffectation proposée&nbsp;: accepter ou rejeter"]:::db
     depot --> recalc["Recalculer l'éligibilité (re-géocodage)"]:::db
-    depot --> edite["Changer le statut, éditer marqueurs de relance, « Recontacté », commentaires internes FCU"]:::db
+    depot --> edite["Changer le statut, éditer marqueurs de relance, «&nbsp;Recontacté&nbsp;», commentaires internes FCU"]:::db
     depot --> suppr["Supprimer (suppression logique)"]:::db
     click valide "/admin/events?types=demand_validated" "Voir dans l'activité du site"
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
-Points à retenir :
+Points à retenir&nbsp;:
 
-- **La validation est le geste clé de l'admin** : une demande reste invisible des gestionnaires tant qu'il ne l'a pas validée (voir [Cycle de vie d'une demande](/admin/doc/cycle-de-vie-demande)).
-- Il peut **changer le statut** de n'importe quelle demande directement, mais le suivi courant reste au gestionnaire responsable : ce pouvoir sert à corriger ou clôturer, pas à traiter.
+- **La validation est le geste clé de l'admin**&nbsp;: une demande reste invisible des gestionnaires tant qu'il ne l'a pas validée (voir [Cycle de vie d'une demande](/admin/doc/cycle-de-vie-demande)).
+- Il peut **changer le statut** de n'importe quelle demande directement, mais le suivi courant reste au gestionnaire responsable&nbsp;: ce pouvoir sert à corriger ou clôturer, pas à traiter.
 - Créer un **compte gestionnaire actif** déclenche l'email [«&nbsp;Ouverture d'espace gestionnaire&nbsp;»](/admin/emails?type=auth.gestionnaire.ouverture-espace). Créer un **compte CCRT actif** déclenche la [version adaptée aux demandes d'accompagnement](/admin/emails?type=auth.ccrt.ouverture-espace). Les comptes créés inactifs et les autres rôles ne reçoivent aucun email d'ouverture ; c'est à l'admin de prévenir la personne (voir [Inscription et comptes](/admin/doc/inscription-comptes)).
 - Toute création ou modification d'un compte (hors admin et particulier) est répercutée sur le contact correspondant dans ADEME Connect, le CRM de l'ADEME. La désactivation et la suppression ne le sont pas.
 
 ## Outils spécifiques
 
-- **Impostures** : endosser n'importe quel rôle avec des permissions simulées pour voir l'application comme l'utilisateur ciblé, avec une option d'anonymisation des données personnelles pour les démonstrations. Voir [Rôles et permissions](/admin/doc/roles-permissions).
-- **Étiquettes utilisateurs** : marquage libre des comptes (nom + couleur), posé depuis la fiche d'un utilisateur ou en masse (collage d'une liste d'emails), filtrable et exportable dans [Gestion des utilisateurs](/admin/users). Purement informatif : aucun effet sur les permissions, et invisible des utilisateurs eux-mêmes. Opérations tracées ([création](/admin/events?types=user_tag_created), [modification](/admin/events?types=user_tag_updated), [suppression](/admin/events?types=user_tag_deleted) d'étiquette).
-- **Double authentification** : un compte admin exige un code d'application d'authentification en plus du mot de passe (voir [Inscription et comptes](/admin/doc/inscription-comptes)). En cas de téléphone perdu, un autre admin réinitialise le second facteur depuis [Gestion des utilisateurs](/admin/users) ; l'opération est tracée ([réinitialisation](/admin/events?types=user_mfa_reset)).
-- **Suivi des tâches** : état des tâches asynchrones et des crons (voir [Références](/admin/doc/references)).
+- **Impostures**&nbsp;: endosser n'importe quel rôle avec des permissions simulées pour voir l'application comme l'utilisateur ciblé, avec une option d'anonymisation des données personnelles pour les démonstrations. Voir [Rôles et permissions](/admin/doc/roles-permissions).
+- **Étiquettes utilisateurs**&nbsp;: marquage libre des comptes (nom + couleur), posé depuis la fiche d'un utilisateur ou en masse (collage d'une liste d'emails), filtrable et exportable dans [Gestion des utilisateurs](/admin/users). Purement informatif&nbsp;: aucun effet sur les permissions, et invisible des utilisateurs eux-mêmes. Opérations tracées ([création](/admin/events?types=user_tag_created), [modification](/admin/events?types=user_tag_updated), [suppression](/admin/events?types=user_tag_deleted) d'étiquette).
+- **Double authentification**&nbsp;: un compte admin exige un code d'application d'authentification en plus du mot de passe (voir [Inscription et comptes](/admin/doc/inscription-comptes)). En cas de téléphone perdu, un autre admin réinitialise le second facteur depuis [Gestion des utilisateurs](/admin/users) ; l'opération est tracée ([réinitialisation](/admin/events?types=user_mfa_reset)).
+- **Suivi des tâches**&nbsp;: état des tâches asynchrones et des crons (voir [Références](/admin/doc/references)).
 
 ## Tableau de bord
 
-Le [tableau de bord](/pro/tableau-de-bord) est la file de travail de l'équipe, et non une page de navigation (le menu liste les pages). Il tient sur un écran : les compteurs sur une rangée en haut, puis les anomalies relevées dans les données sur deux colonnes, «&nbsp;À corriger&nbsp;» (les erreurs) et «&nbsp;À vérifier&nbsp;» (les avertissements).
+Le [tableau de bord](/pro/tableau-de-bord) est la file de travail de l'équipe, et non une page de navigation (le menu liste les pages). Il tient sur un écran&nbsp;: les compteurs sur une rangée en haut, puis les anomalies relevées dans les données sur deux colonnes, «&nbsp;À corriger&nbsp;» (les erreurs) et «&nbsp;À vérifier&nbsp;» (les avertissements).
 
 | Affichage | Apparence | Quand il apparaît | Au clic |
 | --- | --- | --- | --- |
@@ -58,17 +58,17 @@ Le [tableau de bord](/pro/tableau-de-bord) est la file de travail de l'équipe, 
 | Erreur | Ligne dépliable de la colonne «&nbsp;À corriger&nbsp;», pastille rouge indiquant le nombre d'éléments | Seulement s'il existe au moins un élément | Déplie l'explication et la liste des éléments, chacun menant à l'écran où le corriger |
 | Avertissement | Ligne dépliable de la colonne «&nbsp;À vérifier&nbsp;», pastille orange indiquant le nombre d'éléments | Seulement s'il existe au moins un élément | Comme une erreur |
 
-Points à retenir :
+Points à retenir&nbsp;:
 
 - **Un compteur est une file que l'équipe vide elle-même** et qui retombe à zéro une fois traitée. Ce qui ne dépend pas de l'équipe, ou ne se produit qu'occasionnellement, est une erreur (donnée à corriger) ou un avertissement (point à vérifier).
 - Chaque ligne d'anomalie porte une **étiquette de thème** (réseaux et PDP, gestionnaires, comptes, technique), qui indique le domaine concerné.
-- **Les contrôles à la demande** comparent le tracé des réseaux au périmètre des PDP. Plus longs et rarement prioritaires, ils ne sont pas lancés à l'affichage : le bouton «&nbsp;Contrôler la géométrie des PDP&nbsp;», sous la colonne «&nbsp;À vérifier&nbsp;», les déclenche et leurs résultats s'ajoutent à cette colonne.
+- **Les contrôles à la demande** comparent le tracé des réseaux au périmètre des PDP. Plus longs et rarement prioritaires, ils ne sont pas lancés à l'affichage&nbsp;: le bouton «&nbsp;Contrôler la géométrie des PDP&nbsp;», sous la colonne «&nbsp;À vérifier&nbsp;», les déclenche et leurs résultats s'ajoutent à cette colonne.
 - Une colonne sans anomalie l'indique par «&nbsp;Aucune anomalie détectée&nbsp;».
 
-Ce que le tableau de bord peut afficher (liste générée depuis le code, toujours à jour) :
+Ce que le tableau de bord peut afficher (liste générée depuis le code, toujours à jour)&nbsp;:
 
 <DashboardAlertsInventory />
 
 ## Traçabilité
 
-Toutes les actions d'un admin sont tracées dans [Activité du site](/admin/events) avec leur auteur : [validation](/admin/events?types=demand_validated) et [suppression](/admin/events?types=demand_deleted) de demande, [réaffectation](/admin/events?types=demand_assignment_changed), [création](/admin/events?types=user_created_by_admin), [mise à jour](/admin/events?types=user_updated_by_admin) et [suppression](/admin/events?types=user_deleted_by_admin) d'utilisateur, [modification des permissions](/admin/events?types=user_permissions_updated), création et mise à jour d'organisations, [réactivation des emails d'un compte](/admin/events?types=user_email_unblocked) ou [d'une demande](/admin/events?types=demand_email_unblocked).
+Toutes les actions d'un admin sont tracées dans [Activité du site](/admin/events) avec leur auteur&nbsp;: [validation](/admin/events?types=demand_validated) et [suppression](/admin/events?types=demand_deleted) de demande, [réaffectation](/admin/events?types=demand_assignment_changed), [création](/admin/events?types=user_created_by_admin), [mise à jour](/admin/events?types=user_updated_by_admin) et [suppression](/admin/events?types=user_deleted_by_admin) d'utilisateur, [modification des permissions](/admin/events?types=user_permissions_updated), création et mise à jour d'organisations, [réactivation des emails d'un compte](/admin/events?types=user_email_unblocked) ou [d'une demande](/admin/events?types=demand_email_unblocked).
