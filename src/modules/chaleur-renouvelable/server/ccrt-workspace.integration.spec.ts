@@ -57,6 +57,7 @@ const addressEligibilityContext = {
   altitude: 0,
   batEnr: EMPTY_BAT_ENR_INFO,
   batEnrBatiments: [],
+  ccrtStructureNames: [],
   codeDepartement: '13',
   eligibiliteReseauChaleur: heatNetworkEligibility,
   eligibiliteReseauFroid: null,

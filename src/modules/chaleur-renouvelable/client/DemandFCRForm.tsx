@@ -157,10 +157,10 @@ function getFormTitle(isHeatNetworkEligible: boolean) {
     : 'Faites-vous recontacter par un·e conseiller·ère du service public';
 }
 
-function getFormDescription(isHeatNetworkEligible: boolean) {
+function getFormDescription(isHeatNetworkEligible: boolean, ccrtStructureNames: string[]) {
   return isHeatNetworkEligible
     ? 'Vous êtes éligible au réseau de chaleur. C’est lui qu’il faut contacter en priorité : le gestionnaire évaluera gratuitement la faisabilité technique et le coût exact du raccordement pour votre bâtiment.'
-    : 'Votre demande sera transmise à un·e conseiller·ère chaleur renouvelable compétent·e sur votre territoire pour vous accompagner dans la suite de votre projet.';
+    : `Votre demande sera transmise à un·e conseiller·ère chaleur renouvelable de votre territoire${ccrtStructureNames.length > 0 ? ` (${ccrtStructureNames.join(' / ')})` : ''} pour vous accompagner dans la suite de votre projet.`;
 }
 
 function getOccupantStatusDetailField(occupantStatus: OccupantStatus): OccupantStatusDetailField | null {
@@ -178,6 +178,7 @@ function getOccupantStatusDetailField(occupantStatus: OccupantStatus): OccupantS
 }
 
 type DemandFCRFormProps = {
+  ccrtStructureNames: string[];
   alternativeHeatingSolutionLabels: string[];
   eligibiliteReseauChaleur: HeatNetwork | null;
   geoAddress?: BANAddressFeature;
@@ -194,6 +195,7 @@ type DemandFCRFormProps = {
  * Displays the contact block matching the recommended heating solution.
  */
 export default function DemandFCRForm({
+  ccrtStructureNames,
   alternativeHeatingSolutionLabels,
   eligibiliteReseauChaleur,
   geoAddress,
@@ -211,6 +213,7 @@ export default function DemandFCRForm({
   return (
     <HeatNetworkDemandForm
       key={geoAddress?.properties.citycode}
+      ccrtStructureNames={ccrtStructureNames}
       alternativeHeatingSolutionLabels={alternativeHeatingSolutionLabels}
       eligibiliteReseauChaleur={eligibiliteReseauChaleur}
       geoAddress={geoAddress}
@@ -230,6 +233,7 @@ type HeatNetworkDemandFormProps = DemandFCRFormProps;
  * Renders the existing demand form for heat-network contact flows.
  */
 function HeatNetworkDemandForm({
+  ccrtStructureNames,
   alternativeHeatingSolutionLabels,
   eligibiliteReseauChaleur,
   geoAddress,
@@ -422,7 +426,7 @@ function HeatNetworkDemandForm({
       <p className="mb-4 max-w-5xl">
         {shouldShowFranceRenovAdvisor
           ? 'Un·e conseiller·ère du service public vous aidera à identifier la solution la plus adaptée à votre situation.'
-          : getFormDescription(isHeatNetworkEligible && !isPublicAdvisorSelected)}
+          : getFormDescription(isHeatNetworkEligible && !isPublicAdvisorSelected, ccrtStructureNames)}
       </p>
       {isHeatNetworkEligible && <ContactRecipientSelector selectedRecipientId={selectedRecipientId} onSelect={handleSelectRecipient} />}
       {shouldShowFranceRenovAdvisor ? (

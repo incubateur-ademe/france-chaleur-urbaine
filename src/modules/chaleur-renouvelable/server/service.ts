@@ -34,7 +34,13 @@ import { stripDomainFromURL } from '@/utils/url';
 import { canProposeHeatNetwork } from '../heat-network-eligibility';
 import { getSimulationPrefillFromBatEnrBatiment } from '../simulation-prefill';
 import { getAltitudeByCoordinates } from './altimetry';
-import { applyCcrtAccessFilter, ensureCcrtDemandAccess, getCcrtTerritory, hasCcrtTerritoryCoverage } from './ccrt-access';
+import {
+  applyCcrtAccessFilter,
+  ensureCcrtDemandAccess,
+  getCcrtTerritory,
+  getCcrtTerritoryCoverage,
+  hasCcrtTerritoryCoverage,
+} from './ccrt-access';
 import { selectCcrtDemandsForAdmin } from './ccrt-admin-access';
 import { selectDemandesChaleurRenouvelableForList, serializeDemandesChaleurRenouvelable } from './ccrt-demand-query';
 import { applyCcrtFollowUpUpdate } from './ccrt-demand-update';
@@ -478,9 +484,9 @@ export const getAddressEligibilityContext = async (input: AddressEligibilityCont
     getBatEnrAltitudeCoordinates(batEnrLookup.selectedBatEnrBatiment?.batiment_construction_id),
   ]);
   const altitudeCoordinates = batEnrAltitudeCoordinates ?? networkEligibilityCoordinates;
-  const [altitudeAtCoordinates, isCcrtCovered] = await Promise.all([
+  const [altitudeAtCoordinates, ccrtCoverage] = await Promise.all([
     getAltitudeByCoordinates(altitudeCoordinates),
-    getCcrtTerritory(input.cityCode, infos?.departement_id ?? null, { lat: input.lat, lon: input.lon }).then(hasCcrtTerritoryCoverage),
+    getCcrtTerritory(input.cityCode, infos?.departement_id ?? null, { lat: input.lat, lon: input.lon }).then(getCcrtTerritoryCoverage),
   ]);
   const altitude = altitudeAtCoordinates ?? infos?.altitude_moyenne ?? null;
 
@@ -488,10 +494,11 @@ export const getAddressEligibilityContext = async (input: AddressEligibilityCont
     altitude,
     batEnr: batEnrLookup.batEnr,
     batEnrBatiments: batEnrLookup.batEnrBatiments,
+    ccrtStructureNames: ccrtCoverage.ccrtStructureNames,
     codeDepartement: infos?.departement_id ?? '',
     eligibiliteReseauChaleur,
     eligibiliteReseauFroid,
-    isCcrtCovered,
+    isCcrtCovered: ccrtCoverage.isCcrtCovered,
     selectedBatEnrBatiment: batEnrLookup.selectedBatEnrBatiment,
     shouldSelectBatEnrBatiment: batEnrLookup.shouldSelectBatEnrBatiment,
     temperatureRef: infos?.temperature_ref_altitude_moyenne != null ? Number(infos.temperature_ref_altitude_moyenne) : null,

@@ -1,13 +1,75 @@
 import { beforeEach, expect, it } from 'vitest';
 
 import { kdb, sql } from '@/server/db/kysely';
-import { cleanDatabase, seedCommune, seedDepartement } from '@/tests/fixtures';
+import { cleanDatabase, seedCommune, seedDepartement, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 
-import { getCcrtTerritory } from './ccrt-access';
+import { getCcrtTerritory, getCcrtTerritoryCoverage } from './ccrt-access';
 
 beforeEach(async () => {
   await cleanDatabase();
+});
+
+it('lists unique CCRT structures with territorial access, including custom territories', async () => {
+  const accounts = [
+    { active: true, role: 'ccrt', structure_name: 'Ville', territory: '75', type: 'departement' },
+    { active: true, role: 'ccrt', structure_name: ' Agence énergie ', territory: '75', type: 'departement' },
+    { active: true, role: 'ccrt', structure_name: 'Agence énergie', territory: uuid(1), type: 'custom_territory' },
+    { active: true, role: 'ccrt', structure_name: 'Énergie locale', territory: uuid(1), type: 'custom_territory' },
+    { active: true, role: 'ccrt', structure_name: null, territory: '75', type: 'departement' },
+    { active: false, role: 'ccrt', structure_name: 'Inactive', territory: '75', type: 'departement' },
+    { active: true, role: 'alec', structure_name: 'ALEC', territory: '75', type: 'departement' },
+    { active: true, role: 'ccrt', structure_name: 'Autre territoire', territory: '13', type: 'departement' },
+    { active: true, role: 'ccrt', structure_name: 'Réseau', territory: '75', type: 'reseau_de_chaleur' },
+  ] as const;
+  await seedTableUser(
+    accounts.map((account, index) => ({
+      active: account.active,
+      id: uuid(200 + index),
+      role: account.role,
+      structure_name: account.structure_name,
+    }))
+  );
+  await kdb
+    .insertInto('user_permissions')
+    .values(
+      accounts.map((account, index) => ({
+        resource_id: account.territory,
+        type: account.type,
+        user_id: uuid(200 + index),
+      }))
+    )
+    .execute();
+
+  expect(
+    await getCcrtTerritoryCoverage({
+      commune_code: null,
+      custom_territory_ids: [uuid(1)],
+      departement_code: '75',
+      epci_code: null,
+      ept_code: null,
+      region_code: null,
+    })
+  ).toStrictEqual({ ccrtStructureNames: ['Agence énergie', 'Énergie locale', 'Ville'], isCcrtCovered: true });
+});
+
+it.each([null, ' '])('keeps CCRT coverage when the structure name is %s', async (structureName) => {
+  await seedTableUser([{ id: uuid(200), role: 'ccrt', structure_name: structureName }]);
+  await kdb
+    .insertInto('user_permissions')
+    .values({ resource_id: '75', type: 'departement', user_id: uuid(200) })
+    .execute();
+
+  expect(
+    await getCcrtTerritoryCoverage({
+      commune_code: null,
+      custom_territory_ids: [],
+      departement_code: '75',
+      epci_code: null,
+      ept_code: null,
+      region_code: null,
+    })
+  ).toStrictEqual({ ccrtStructureNames: [], isCcrtCovered: true });
 });
 
 it.each([

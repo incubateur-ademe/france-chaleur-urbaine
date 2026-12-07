@@ -248,7 +248,11 @@ export function ResultsSection({
         })}
         <div className="mt-4 flex justify-end text-sm">
           <span className="fr-icon-stack-line mr-2" aria-hidden="true" />
-          Vérifié automatiquement à partir de votre adresse et de vos paramètres
+          <span>
+            Vérifié automatiquement à partir de votre adresse et de vos paramètres.
+            <br />
+            Ces résultats sont donnés à titre indicatif et à confirmer par un expert.
+          </span>
         </div>
       </div>
     </>

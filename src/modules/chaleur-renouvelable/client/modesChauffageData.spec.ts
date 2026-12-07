@@ -674,7 +674,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Réseau de chaleur',
     overrides: { eligibiliteReseauChaleur: createHeatNetwork({ distance: 200 }) },
-    reason: 'Votre bâtiment est trop éloigné d’un réseau de chaleur',
+    reason: 'Distance au réseau > 200 m, votre bâtiment est trop éloigné d’un réseau de chaleur',
     source: 'France Chaleur Urbaine',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -682,7 +682,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'PAC géothermique',
     overrides: { geothermalCoverage: 30, hasGeothermalProbeSpace: false, modeEauChaudeSanitaire: 'Collectif' },
-    reason: 'Place insuffisante pour l’implantation de sondes ou de puits géothermiques',
+    reason: 'Place estimée insuffisante pour l’implantation de sondes ou de puits géothermiques',
     source: 'BRGM',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -706,7 +706,15 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'PAC géothermique',
     overrides: { geothermalNappeGmi: 3, geothermalSondeGmi: 3, modeEauChaudeSanitaire: 'Collectif' },
-    reason: 'Votre bâtiment est situé dans une zone défavorable au forage',
+    reason: 'Zone GMI rouge : risques géologiques élevés',
+    source: 'BRGM',
+    typeLogement: 'immeuble_chauffage_collectif',
+    usage: 'heatingAndHotWater',
+  },
+  {
+    label: 'PAC géothermique',
+    overrides: { geothermalNappeGmi: null, geothermalSondeGmi: null, modeEauChaudeSanitaire: 'Collectif' },
+    reason: 'Le zonage GMI est inconnu',
     source: 'BRGM',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -738,7 +746,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Solaire thermique',
     overrides: { modeEauChaudeSanitaire: 'Collectif', solarThermalCoverage: 79 },
-    reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+    reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
     source: 'CEREMA',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'hotWaterOnly',
@@ -778,7 +786,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Solaire thermique',
     overrides: { modeEauChaudeSanitaire: 'Collectif', solarThermalCoverage: 79 },
-    reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+    reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
     source: 'CEREMA',
     typeLogement: 'immeuble_chauffage_individuel',
     usage: 'hotWaterOnly',
@@ -786,7 +794,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'PAC géothermique',
     overrides: { geothermalCoverage: 30, hasGeothermalProbeSpace: false, modeEauChaudeSanitaire: 'Couplé au chauffage' },
-    reason: 'Place insuffisante pour l’implantation de sondes ou de puits géothermiques',
+    reason: 'Place estimée insuffisante pour l’implantation de sondes ou de puits géothermiques',
     source: 'BRGM',
     typeLogement: 'maison_individuelle',
     usage: 'heatingAndHotWater',
@@ -815,7 +823,15 @@ const incompatibilityCases: IncompatibilityCase[] = [
       geothermalSondeGmi: 3,
       modeEauChaudeSanitaire: 'Couplé au chauffage',
     },
-    reason: 'Votre bâtiment est situé dans une zone défavorable au forage',
+    reason: 'Zone GMI rouge : risques géologiques élevés',
+    source: 'BRGM',
+    typeLogement: 'maison_individuelle',
+    usage: 'heatingAndHotWater',
+  },
+  {
+    label: 'PAC géothermique',
+    overrides: { geothermalNappeGmi: null, geothermalSondeGmi: null, modeEauChaudeSanitaire: 'Couplé au chauffage' },
+    reason: 'Le zonage GMI est inconnu',
     source: 'BRGM',
     typeLogement: 'maison_individuelle',
     usage: 'heatingAndHotWater',
@@ -879,7 +895,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Solaire thermique',
     overrides: { espaceExterieur: 'terrasseBalcon', modeEauChaudeSanitaire: 'Indépendant', solarThermalCoverage: 79 },
-    reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+    reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
     source: 'CEREMA',
     typeLogement: 'maison_individuelle',
     usage: 'hotWaterOnly',
@@ -1107,7 +1123,7 @@ describe('modesDeChauffage', () => {
         .filter((row) =>
           [
             'La ressource énergétique de la parcelle est suffisante',
-            'Place suffisante pour l’implantation de sondes ou de puits géothermiques',
+            'Place estimée suffisante pour l’implantation de sondes ou de puits géothermiques',
           ].includes(String(row.label))
         )
     ).toStrictEqual([
@@ -1121,7 +1137,13 @@ describe('modesDeChauffage', () => {
           ]
         : []),
       ...(testCase.hasGeothermalProbeSpace === true
-        ? [{ label: 'Place suffisante pour l’implantation de sondes ou de puits géothermiques', source: 'BRGM', status: 'favorable' }]
+        ? [
+            {
+              label: 'Place estimée suffisante pour l’implantation de sondes ou de puits géothermiques',
+              source: 'BRGM',
+              status: 'favorable',
+            },
+          ]
         : []),
     ]);
   });
@@ -1148,6 +1170,30 @@ describe('modesDeChauffage', () => {
     expect(getIncompatibleSolutionRows(situation, testCase.typeLogement).some((row) => row.id === heatingMode.id)).toStrictEqual(
       !isExpectedCompatible
     );
+    expect(heatingMode.prerequis(situation).filter((row) => String(row.label).startsWith('Zone GMI'))).toStrictEqual([
+      ...([testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(1)
+        ? [{ label: 'Zone GMI verte : Forage soumis à une simple déclaration', source: 'BRGM', status: 'favorable' }]
+        : []),
+      ...([testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(2)
+        ? [{ label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé', source: 'BRGM', status: 'contraignant' }]
+        : []),
+    ]);
+    expect(
+      getIncompatibleSolutionRows(situation, testCase.typeLogement)
+        .flatMap((row) => row.reasons)
+        .filter((reason) => reason.reason.startsWith('Zone GMI') || reason.reason === 'Le zonage GMI est inconnu')
+    ).toStrictEqual(
+      isExpectedCompatible
+        ? []
+        : [
+            {
+              reason: [testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(3)
+                ? 'Zone GMI rouge : risques géologiques élevés'
+                : 'Le zonage GMI est inconnu',
+              source: 'BRGM',
+            },
+          ]
+    );
   });
 
   it('does not return a solar thermal incompatibility when coverage equals the threshold', () => {
@@ -1161,7 +1207,7 @@ describe('modesDeChauffage', () => {
       label: 'Solaire thermique',
       reasons: [
         {
-          reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+          reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
           source: 'CEREMA',
         },
       ],

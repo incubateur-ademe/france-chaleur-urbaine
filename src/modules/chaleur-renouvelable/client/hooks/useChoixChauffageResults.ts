@@ -41,6 +41,7 @@ export function useChoixChauffageResults() {
     batEnr,
     batEnrBatiments,
     codeDepartement,
+    ccrtStructureNames,
     isCcrtCovered,
     eligibiliteReseauChaleur,
     eligibiliteReseauFroid,
@@ -314,6 +315,7 @@ export function useChoixChauffageResults() {
 
   return {
     batEnrBatiments,
+    ccrtStructureNames,
     codeDepartement,
     contactForm,
     coutParAnGaz,

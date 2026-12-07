@@ -17,6 +17,7 @@ type EligibilityState = {
   /** The BAN returned no house number for the typed address: the results are computed without any address context. */
   isAddressNotFound: boolean;
   codeDepartement: string;
+  ccrtStructureNames: string[];
   isCcrtCovered: boolean;
   temperatureRef: number | null;
   eligibiliteReseauChaleur: HeatNetwork | null;
@@ -28,6 +29,7 @@ const emptyState: EligibilityState = {
   altitude: null,
   batEnr: EMPTY_BAT_ENR_INFO,
   batEnrBatiments: [],
+  ccrtStructureNames: [],
   codeDepartement: '',
   eligibiliteReseauChaleur: null,
   eligibiliteReseauFroid: null,
@@ -77,6 +79,7 @@ export function useAddressEligibility(
           altitude: addressEligibilityContext.altitude,
           batEnr: addressEligibilityContext.batEnr,
           batEnrBatiments: addressEligibilityContext.batEnrBatiments,
+          ccrtStructureNames: addressEligibilityContext.ccrtStructureNames,
           codeDepartement: addressEligibilityContext.codeDepartement,
           eligibiliteReseauChaleur: addressEligibilityContext.eligibiliteReseauChaleur,
           eligibiliteReseauFroid: addressEligibilityContext.eligibiliteReseauFroid,

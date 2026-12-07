@@ -24,6 +24,7 @@ export default function ChoixChauffageResults() {
   const [selectedContactRecipientId, setSelectedContactRecipientId] = useState<ContactRecipientId>('network-manager');
   const {
     batEnrBatiments,
+    ccrtStructureNames,
     contactForm,
     coutParAnGaz,
     coutParAnGazHotWaterOnly,
@@ -135,6 +136,7 @@ export default function ChoixChauffageResults() {
           />
           <IncompatibleSolutionsSection rows={incompatibleSolutionRows} typeLogement={effectiveTypeLogement} />
           <DemandeFCRForm
+            ccrtStructureNames={ccrtStructureNames}
             alternativeHeatingSolutionLabels={alternativeHeatingSolutionLabels}
             eligibiliteReseauChaleur={situation.eligibiliteReseauChaleur}
             geoAddress={geoAddress}

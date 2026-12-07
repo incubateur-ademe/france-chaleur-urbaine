@@ -1,6 +1,7 @@
 import {
   collectiveHotWaterPrerequisite,
   geothermalCoverageIncompatibilities,
+  geothermalZoningIncompatibilities,
   getArchitecturalProtectionPrerequisites,
   getColdNetworkPrerequisite,
   getGeothermalPrerequisites,
@@ -12,7 +13,6 @@ import {
   hasCompatibleRadiator,
   hasEspacePrivate,
   hasEspaceShared,
-  hasFavorableGeothermalArea,
   hasHighAltitudeWithoutAirProtectionPlan,
   hasInsufficientSolarThermalCoverage,
   hasSufficientSolarThermalCoverage,
@@ -66,7 +66,7 @@ export const modesDeChauffage = {
           isIncompatible: (situation) =>
             situation.eligibiliteReseauChaleur?.distance != null &&
             situation.eligibiliteReseauChaleur.distance >= HEAT_NETWORK_MAX_DISTANCE,
-          reason: 'Votre bâtiment est trop éloigné d’un réseau de chaleur',
+          reason: `Distance au réseau > ${HEAT_NETWORK_MAX_DISTANCE} m, votre bâtiment est trop éloigné d’un réseau de chaleur`,
           source: 'France Chaleur Urbaine',
         },
       ],
@@ -95,8 +95,8 @@ export const modesDeChauffage = {
       avantages: ['Faibles émissions de CO₂', 'Coût de la chaleur compétitif', 'Aucune unité extérieure visible'],
       description: (
         <>
-          Votre bâtiment est <strong>situé en zone favorable à la géothermie</strong>.<br /> La pompe à chaleur géothermique capte la
-          chaleur du sous-sol pour chauffer votre immeuble et produire du chauffage et de l'eau chaude :{' '}
+          Votre bâtiment <strong>pourrait être adapté à la géothermie</strong>.<br /> La pompe à chaleur géothermique capte la chaleur du
+          sous-sol pour chauffer votre immeuble et produire du chauffage et de l'eau chaude :{' '}
           <strong>l'une des solutions les plus performantes et les plus sobres en CO₂</strong>.<br /> Cette solution est plus pertinente
           avec une rénovation globale ou un bâtiment récent, car c’est dans ces configurations qu’elle sera le plus efficace et donc le plus
           rentable.
@@ -117,11 +117,7 @@ export const modesDeChauffage = {
           reason: 'Vous ne disposez pas d’espace extérieur pour disposer les sondes',
           source: 'Formulaire',
         },
-        {
-          isIncompatible: (situation) => !hasFavorableGeothermalArea(situation),
-          reason: 'Votre bâtiment est situé dans une zone défavorable au forage',
-          source: 'BRGM',
-        },
+        ...geothermalZoningIncompatibilities,
       ],
       inconvenients: ['Investissement initial important', "Travaux d'installation conséquents"],
       label: 'PAC géothermique',
@@ -324,7 +320,7 @@ export const modesDeChauffage = {
       incompatibilites: [
         {
           isIncompatible: hasInsufficientSolarThermalCoverage,
-          reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+          reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
           source: 'CEREMA',
         },
       ],
@@ -550,7 +546,7 @@ export const modesDeChauffage = {
       incompatibilites: [
         {
           isIncompatible: hasInsufficientSolarThermalCoverage,
-          reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+          reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
           source: 'CEREMA',
         },
       ],
@@ -660,7 +656,7 @@ export const modesDeChauffage = {
       classement: 3,
       description: (
         <>
-          Votre maison est <strong>située en zone favorable à la géothermie.</strong>
+          Votre bâtiment <strong>pourrait être adapté à la géothermie.</strong>
           <br /> La pompe à chaleur géothermique puise la chaleur naturelle du sol pour chauffer votre maison et votre eau chaude, avec{' '}
           <strong>un très bon rendement et sans unité extérieure visible</strong>.
         </>
@@ -680,11 +676,7 @@ export const modesDeChauffage = {
           reason: 'Vous ne disposez pas d’espace extérieur pour disposer les sondes',
           source: 'Formulaire',
         },
-        {
-          isIncompatible: (situation) => !hasFavorableGeothermalArea(situation),
-          reason: 'Votre bâtiment est situé dans une zone défavorable au forage',
-          source: 'BRGM',
-        },
+        ...geothermalZoningIncompatibilities,
         {
           isIncompatible: (situation) => situation.typeRadiateur === 'radiateur-electrique',
           reason: 'Vous ne disposez pas de radiateur à eau',
@@ -926,7 +918,7 @@ export const modesDeChauffage = {
       incompatibilites: [
         {
           isIncompatible: hasInsufficientSolarThermalCoverage,
-          reason: 'La place disponible en toiture est insuffisante ou l’orientation n’est pas idéale.',
+          reason: 'La place disponible en toiture semble insuffisante ou l’orientation peu idéale.',
           source: 'CEREMA',
         },
       ],

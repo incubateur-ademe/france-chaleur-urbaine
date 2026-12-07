@@ -72,6 +72,35 @@ const eligibleHeatNetwork = {
 
 describe('DemandFCRForm', () => {
   it.each([
+    { expectedNames: '', isHeatNetworkEligible: false, structures: [] },
+    { expectedNames: ' (Agence locale)', isHeatNetworkEligible: false, structures: ['Agence locale'] },
+    { expectedNames: ' (Agence locale / Collectivité)', isHeatNetworkEligible: false, structures: ['Agence locale', 'Collectivité'] },
+    { expectedNames: ' (Agence locale)', isHeatNetworkEligible: true, structures: ['Agence locale'] },
+  ])(
+    'shows CCRT structures $structures with heat network eligibility $isHeatNetworkEligible',
+    ({ structures, expectedNames, isHeatNetworkEligible }) => {
+      render(
+        <DemandFCRForm
+          ccrtStructureNames={structures}
+          alternativeHeatingSolutionLabels={[]}
+          eligibiliteReseauChaleur={isHeatNetworkEligible ? eligibleHeatNetwork : null}
+          isCcrtDemandEligible
+          isHeatNetworkEligible={isHeatNetworkEligible}
+          selectedRecipientId="public-advisor"
+          onSelectedRecipientChange={vi.fn()}
+          simulationId={simulationId}
+          topSolution="PAC géothermique"
+        />
+      );
+      expect(
+        screen.getByText(
+          `Votre demande sera transmise à un·e conseiller·ère chaleur renouvelable de votre territoire${expectedNames} pour vous accompagner dans la suite de votre projet.`
+        )
+      ).toBeInTheDocument();
+    }
+  );
+
+  it.each([
     { destinataire: 'rcu', isHeatNetworkEligible: true, selectedRecipientId: 'network-manager' },
     { destinataire: 'fcr', isHeatNetworkEligible: false, selectedRecipientId: 'public-advisor' },
     { destinataire: 'fcr', isHeatNetworkEligible: true, selectedRecipientId: 'public-advisor' },
@@ -81,6 +110,7 @@ describe('DemandFCRForm', () => {
       submitDemand.mockResolvedValueOnce({ demandSubmissionResult: null, id: null });
       render(
         <DemandFCRForm
+          ccrtStructureNames={[]}
           alternativeHeatingSolutionLabels={[]}
           eligibiliteReseauChaleur={isHeatNetworkEligible ? eligibleHeatNetwork : null}
           isCcrtDemandEligible
@@ -120,6 +150,7 @@ describe('DemandFCRForm', () => {
   it.each([false, true])('shows the CCRT form in a covered territory (heat network eligible: %s)', (isHeatNetworkEligible) => {
     const { container } = render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={isHeatNetworkEligible ? eligibleHeatNetwork : null}
         isCcrtDemandEligible
@@ -142,6 +173,7 @@ describe('DemandFCRForm', () => {
   ] as const)('directs %s to France Rénov without CCRT coverage', (_, isHeatNetworkEligible, selectedRecipientId) => {
     const { container } = render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={isHeatNetworkEligible ? eligibleHeatNetwork : null}
         isCcrtDemandEligible={false}
@@ -162,6 +194,7 @@ describe('DemandFCRForm', () => {
     submitDemand.mockResolvedValueOnce({ demandSubmissionResult: null, id: null });
     const { container } = render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={null}
         isCcrtDemandEligible
@@ -188,6 +221,7 @@ describe('DemandFCRForm', () => {
   it('keeps the classic connection form available without CCRT coverage', () => {
     const { container } = render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={eligibleHeatNetwork}
         isCcrtDemandEligible={false}
@@ -207,6 +241,7 @@ describe('DemandFCRForm', () => {
   it('keeps the contact recipient selector visible when the public advisor path redirects to France Rénov', () => {
     render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={eligibleHeatNetwork}
         isCcrtDemandEligible={false}
@@ -269,6 +304,7 @@ describe('DemandFCRForm simulation outcome', () => {
     submitDemand.mockResolvedValueOnce(result);
     render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={eligibleHeatNetwork}
         isCcrtDemandEligible
@@ -309,6 +345,7 @@ describe('DemandFCRForm simulation outcome', () => {
     recordOutcome.mockClear();
     render(
       <DemandFCRForm
+        ccrtStructureNames={[]}
         alternativeHeatingSolutionLabels={[]}
         eligibiliteReseauChaleur={null}
         isCcrtDemandEligible={false}

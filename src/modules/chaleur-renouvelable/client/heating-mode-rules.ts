@@ -55,12 +55,27 @@ export const geothermalCoverageIncompatibilities = [
       situation.hasGeothermalProbeSpace !== true &&
       situation.geothermalCoverage != null &&
       situation.geothermalCoverage <= businessRules.fcrGeothermalMinCoveragePercent.value,
-    reason: `Place insuffisante pour l’implantation de sondes ou de puits géothermiques`,
+    reason: 'Place estimée insuffisante pour l’implantation de sondes ou de puits géothermiques',
     source: 'BRGM',
   },
   {
     isIncompatible: (situation) => situation.hasGeothermalProbeSpace !== true && situation.geothermalCoverage == null,
     reason: 'Le taux de couverture des besoins en chaleur par les sondes géothermiques est inconnu',
+    source: 'BRGM',
+  },
+] satisfies NonNullable<ModeDeChauffage['incompatibilites']>;
+
+export const geothermalZoningIncompatibilities = [
+  {
+    isIncompatible: (situation) =>
+      !hasFavorableGeothermalArea(situation) && [situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(3),
+    reason: 'Zone GMI rouge : risques géologiques élevés',
+    source: 'BRGM',
+  },
+  {
+    isIncompatible: (situation) =>
+      !hasFavorableGeothermalArea(situation) && ![situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(3),
+    reason: 'Le zonage GMI est inconnu',
     source: 'BRGM',
   },
 ] satisfies NonNullable<ModeDeChauffage['incompatibilites']>;
@@ -164,19 +179,28 @@ export const getGeothermalPrerequisites = (situation: Situation): PrerequisiteRo
         },
       ]
     : []),
-  ...(hasFavorableGeothermalArea(situation)
+  ...([situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(1)
     ? [
         {
-          label: 'Votre bâtiment est situé dans une zone favorable au forage',
+          label: 'Zone GMI verte : Forage soumis à une simple déclaration',
           source: 'BRGM',
           status: 'favorable' as const,
+        },
+      ]
+    : []),
+  ...([situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(2)
+    ? [
+        {
+          label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé',
+          source: 'BRGM',
+          status: 'contraignant' as const,
         },
       ]
     : []),
   ...(situation.hasGeothermalProbeSpace
     ? [
         {
-          label: 'Place suffisante pour l’implantation de sondes ou de puits géothermiques',
+          label: 'Place estimée suffisante pour l’implantation de sondes ou de puits géothermiques',
           source: 'BRGM',
           status: 'favorable' as const,
         },
