@@ -28,7 +28,7 @@ function ArchivageChaleurRenouvelable({ demand, space }: ArchivageChaleurRenouve
       </Text>
       {space ? (
         <Text>
-          <strong>Votre espace conseil France Rénov’ :</strong>
+          <strong>Votre espace conseil France Rénov’&nbsp;:</strong>
           <br />
           {space.name}
           <br />
@@ -49,19 +49,19 @@ function ArchivageChaleurRenouvelable({ demand, space }: ArchivageChaleurRenouve
       <Title>Réduire vos besoins de chauffage dès maintenant</Title>
       <Text>
         Avant de changer de mode de chauffage, réduire les besoins en chaleur de votre logement permet de baisser votre facture et de mieux
-        dimensionner votre futur équipement :
+        dimensionner votre futur équipement&nbsp;:
       </Text>
       <Text>
-        • réglez la température : 19 °C dans les pièces à vivre, 17 °C dans les chambres ;<br />• programmez votre chauffage selon vos
+        • réglez la température&nbsp;: 19 °C dans les pièces à vivre, 17 °C dans les chambres ;<br />• programmez votre chauffage selon vos
         horaires de présence ;<br />• faites entretenir votre chaudière chaque année ;<br />• ne couvrez pas vos radiateurs et purgez-les
         régulièrement ;<br />• pour aller plus loin (isolation, fenêtres, ventilation), votre conseiller France Rénov’ vous aidera à
         identifier les travaux prioritaires et les aides mobilisables.
       </Text>
       <Text>
-        Plus de conseils sur le site de l’ADEME :{' '}
+        Plus de conseils sur le site de l’ADEME&nbsp;:{' '}
         <Link href="https://agirpourlatransition.ademe.fr/particuliers/">Agir pour la transition – Particuliers</Link>
       </Text>
-      <Text>Vous pouvez toujours retrouver les résultats de votre simulation :</Text>
+      <Text>Vous pouvez toujours retrouver les résultats de votre simulation&nbsp;:</Text>
       <Button href={demand.simulationUrl}>Voir ma simulation</Button>
       <Text>Bien cordialement,</Text>
       <Text>L’équipe France Chaleur Urbaine</Text>

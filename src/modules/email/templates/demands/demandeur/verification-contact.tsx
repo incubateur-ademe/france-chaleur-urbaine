@@ -30,19 +30,19 @@ const VerificationContact = ({ firstName, date, address, managerName, networkNam
         {networkName ? (
           <>
             {' '}
-            (réseau : <b>{networkName}</b>)
+            (réseau&nbsp;: <b>{networkName}</b>)
           </>
         ) : null}
         .
       </Text>
       <Text>
-        France Chaleur Urbaine met en relation, mais n'intervient pas dans le raccordement lui-même :{' '}
+        France Chaleur Urbaine met en relation, mais n'intervient pas dans le raccordement lui-même&nbsp;:{' '}
         <b>c'est {toManager} de vous contacter</b> et d'étudier votre projet. Ce gestionnaire nous a indiqué avoir pris votre demande en
         charge, et nous souhaitons nous assurer que le contact a bien eu lieu de votre côté.
       </Text>
       <Text>
-        <b>Avant de répondre, pensez à vérifier vos courriers indésirables (spams)</b> : les messages des gestionnaires de réseau y arrivent
-        parfois.
+        <b>Avant de répondre, pensez à vérifier vos courriers indésirables (spams)</b>&nbsp;: les messages des gestionnaires de réseau y
+        arrivent parfois.
       </Text>
       <Text>Avez-vous été contacté(e) au moins une fois par {manager} ?</Text>
       <Section style={{ alignItems: 'center', display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
@@ -54,8 +54,8 @@ const VerificationContact = ({ firstName, date, address, managerName, networkNam
         </Button>
       </Section>
       <Text>
-        Si vous répondez « non », nous relançons directement {manager}. Votre réponse nous permet aussi d'évaluer la qualité du service
-        rendu.
+        Si vous répondez «&nbsp;non&nbsp;», nous relançons directement {manager}. Votre réponse nous permet aussi d'évaluer la qualité du
+        service rendu.
       </Text>
       <Text>Bien cordialement,</Text>
       <Text>L'équipe France Chaleur Urbaine</Text>

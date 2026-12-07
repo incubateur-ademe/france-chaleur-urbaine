@@ -8,7 +8,7 @@ const ReinitialisationMotDePasse = ({ token }: { token: string }) => {
   return (
     <Layout>
       <Text>Bonjour,</Text>
-      <Text>Pour réinitialiser votre mot de passe, veuillez cliquer sur le bouton suivant :</Text>
+      <Text>Pour réinitialiser votre mot de passe, veuillez cliquer sur le bouton suivant&nbsp;:</Text>
       <Section style={{ padding: '8px 0' }}>
         <Button href={url} campaign="auth.utilisateur.reinitialisation-mot-de-passe">
           Réinitialiser

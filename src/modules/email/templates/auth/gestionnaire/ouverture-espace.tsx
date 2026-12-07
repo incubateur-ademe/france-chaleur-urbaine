@@ -7,7 +7,7 @@ const OuvertureEspaceGestionnaire = () => {
       <Text>Bonjour,</Text>
       <Text>
         Nous vous informons que{' '}
-        <strong>vous pouvez dès aujourd'hui accéder à votre « Espace gestionnaire » sur France Chaleur Urbaine</strong>.
+        <strong>vous pouvez dès aujourd'hui accéder à votre «&nbsp;Espace gestionnaire&nbsp;» sur France Chaleur Urbaine</strong>.
       </Text>
       <Text>
         L'Espace gestionnaire permet aux collectivités et exploitants d'accéder à l'ensemble des demandes reçues via France Chaleur Urbaine
@@ -17,7 +17,7 @@ const OuvertureEspaceGestionnaire = () => {
         Se connecter à l'espace gestionnaire
       </Button>
       <Callout style={{ marginTop: '16px' }}>
-        Lors de la première connexion, il est nécessaire de cliquer sur « Mot de passe oublié » pour définir votre mot de passe.
+        Lors de la première connexion, il est nécessaire de cliquer sur «&nbsp;Mot de passe oublié&nbsp;» pour définir votre mot de passe.
       </Callout>
       <Text style={{ marginTop: '24px' }}>
         Si vous êtes destinataire de ce message, c'est qu'au moins une demande de raccordement a été reçue à proximité de votre réseau dans
@@ -35,7 +35,7 @@ const OuvertureEspaceGestionnaire = () => {
           France Chaleur Urbaine
         </Link>{' '}
         est un <strong>service porté par l'ADEME qui vise à accélérer la dynamique de raccordement aux réseaux de chaleur</strong>. France
-        Chaleur Urbaine permet :
+        Chaleur Urbaine permet&nbsp;:
       </Text>
       <Text style={{ marginLeft: '16px' }}>
         — aux <strong>copropriétaires et gestionnaires de bâtiments tertiaires</strong> de vérifier si un réseau de chaleur passe près de

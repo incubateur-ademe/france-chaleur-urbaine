@@ -41,12 +41,13 @@ const VerificationContactChaleurRenouvelable = ({
         )}
       </Text>
       <Text>
-        France Chaleur Urbaine met en relation, mais n'assure pas l'accompagnement lui-même : <b>c'est {toAdvisor} de vous contacter</b> et
-        d'étudier votre projet avec vous. Ce conseiller nous a indiqué avoir pris votre demande en charge, et nous souhaitons nous assurer
-        que le contact a bien eu lieu de votre côté.
+        France Chaleur Urbaine met en relation, mais n'assure pas l'accompagnement lui-même&nbsp;:{' '}
+        <b>c'est {toAdvisor} de vous contacter</b> et d'étudier votre projet avec vous. Ce conseiller nous a indiqué avoir pris votre
+        demande en charge, et nous souhaitons nous assurer que le contact a bien eu lieu de votre côté.
       </Text>
       <Text>
-        <b>Avant de répondre, pensez à vérifier vos courriers indésirables (spams)</b> : les messages des conseillers y arrivent parfois.
+        <b>Avant de répondre, pensez à vérifier vos courriers indésirables (spams)</b>&nbsp;: les messages des conseillers y arrivent
+        parfois.
       </Text>
       <Text>Avez-vous été contacté(e) au moins une fois par {advisor} ?</Text>
       <Section style={{ alignItems: 'center', display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
@@ -58,8 +59,8 @@ const VerificationContactChaleurRenouvelable = ({
         </Button>
       </Section>
       <Text>
-        Si vous répondez « non », nous relançons directement {advisor}. Votre réponse nous permet aussi d'évaluer la qualité du service
-        rendu.
+        Si vous répondez «&nbsp;non&nbsp;», nous relançons directement {advisor}. Votre réponse nous permet aussi d'évaluer la qualité du
+        service rendu.
       </Text>
       <Text>Bien cordialement,</Text>
       <Text>L'équipe France Chaleur Urbaine</Text>
