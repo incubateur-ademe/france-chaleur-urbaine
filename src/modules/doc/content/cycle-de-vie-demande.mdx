@@ -2,29 +2,29 @@ import { businessRules } from '@/modules/app/business-rules';
 
 # Cycle de vie d'une demande
 
-Une « demande » est une demande de mise en relation pour un raccordement, déposée par un citoyen ou un professionnel. Cette page décrit tout ce qui lui arrive, de sa création à sa clôture.
+Une «&nbsp;demande&nbsp;» est une demande de mise en relation pour un raccordement, déposée par un citoyen ou un professionnel. Cette page décrit tout ce qui lui arrive, de sa création à sa clôture.
 
 <Mermaid
   chart={`flowchart TD
     depot["Dépôt de la demande (formulaire public, connecté ou anonyme)"] --> dedup{"Demande identique (email + adresse) depuis moins de ${businessRules.demandDedupWindowDays.display} ?"}
-    dedup -- "Oui" --> existante["Rien n'est créé : la demande existante est réaffichée"]
-    dedup -- "Non" --> enrich["Enrichissements automatiques : conso gaz, nb logements, territoire"]:::db
+    dedup -- "Oui" --> existante["Rien n'est créé&nbsp;: la demande existante est réaffichée"]
+    dedup -- "Non" --> enrich["Enrichissements automatiques&nbsp;: conso gaz, nb logements, territoire"]:::db
     enrich --> assign{"Éligible ou réseau à moins de ${businessRules.autoAssignMaxDistance.display} ?"}
     assign -- "Oui" --> reseau["Affectation automatique au réseau le plus proche"]:::db
     assign -- "Non" --> sansReseau["Pas de réseau affecté"]
-    reseau --> statutInit["Statut initial : « À traiter » si éligible, sinon « Non réalisable »"]:::db
+    reseau --> statutInit["Statut initial&nbsp;: «&nbsp;À traiter&nbsp;» si éligible, sinon «&nbsp;Non réalisable&nbsp;»"]:::db
     sansReseau --> statutInit
-    statutInit --> mailConf["Email « Confirmation de demande » avec analyse d'éligibilité"]:::email
-    statutInit --> evtCreation["Événement « Création demande »"]:::evt
+    statutInit --> mailConf["Email «&nbsp;Confirmation de demande&nbsp;» avec analyse d'éligibilité"]:::email
+    statutInit --> evtCreation["Événement «&nbsp;Création demande&nbsp;»"]:::evt
     statutInit --> gate{"Validation par l'équipe FCU"}
     gate -- "Validée" --> visible["Visible des gestionnaires et collectivités du périmètre"]:::db
     gate -- "Pas encore" --> invisible["Invisible de tous sauf admins et du demandeur"]
     visible --> notif["Notification des gestionnaires (cron, du lundi au vendredi)"]:::email
-    notif --> traitement["Traitement : statuts, contact, relances automatiques"]
-    traitement --> nonReal{"Statut changé vers « Non réalisable » depuis la plateforme ?"}
+    notif --> traitement["Traitement&nbsp;: statuts, contact, relances automatiques"]
+    traitement --> nonReal{"Statut changé vers «&nbsp;Non réalisable&nbsp;» depuis la plateforme ?"}
     nonReal -- "Oui" --> motif["Motif obligatoire, enregistré avec sa précision"]:::db
-    motif --> erronee{"Motif « Demande erronée ou doublon » ?"}
-    erronee -- "Non" --> mailNonReal["Email « Raccordement non réalisable » au demandeur"]:::email
+    motif --> erronee{"Motif «&nbsp;Demande erronée ou doublon&nbsp;» ?"}
+    erronee -- "Non" --> mailNonReal["Email «&nbsp;Raccordement non réalisable&nbsp;» au demandeur"]:::email
     mailNonReal --> fcrLiee{"Le demandeur crée une demande chaleur renouvelable liée ?"}
     fcrLiee -- "Oui" --> verrouillee["Demande grisée et non modifiable par le gestionnaire"]:::db
     click mailConf "/admin/emails?type=demands.demandeur.confirmation-demande" "Voir le modèle d'email"
@@ -36,17 +36,23 @@ Une « demande » est une demande de mise en relation pour un raccordement, dép
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
+## Les emails au fil de la demande
+
+Qui déclenche quoi, et quel email part alors. Conditions détaillées dans [Relances et notifications](/admin/doc/relances-notifications).
+
+<DemandEmailTimeline />
+
 ## Création
 
-Trois canaux créent des demandes :
+Trois canaux créent des demandes&nbsp;:
 
-- **Formulaire public** (carte, accueil, fiche réseau) : accessible sans compte. Si la personne est connectée, la demande est rattachée à son compte ; sinon elle le sera automatiquement à la première connexion avec le même email (voir [Inscription et comptes](/admin/doc/inscription-comptes)).
-- **Demandes groupées** depuis un [test d'adresses en masse](/admin/doc/tests-adresses-pro) : au maximum <Rule id="batchDemandMaxAddresses" /> à la fois, coordonnées de contact reprises du profil de l'utilisateur (un admin peut fournir un contact dédié). Une adresse ayant déjà une demande n'en recrée pas une seconde.
-- **Parcours [chaleur renouvelable](/admin/doc/chaleur-renouvelable)** : quand le réseau de chaleur est éligible et que l'usager n'a pas déjà reçu de refus, la soumission crée une demande classique, avec les mêmes enrichissements, emails et déduplication que le formulaire public. Pour un immeuble au chauffage collectif, si le réseau n'est pas éligible ou a déjà été refusé et si une permission territoriale d'un compte CCRT actif couvre l'adresse (commune, EPCI, EPT, département, région ou territoire personnalisé), la soumission crée uniquement une demande dédiée `demands_chaleur_renouvelable`, non validée tant que l'équipe FCU ne l'a pas publiée depuis [Gestion des demandes chaleur renouvelable](/admin/demandes-chaleur-renouvelable). Sans couverture CCRT ou pour un autre type de bâtiment, ces cas d'accompagnement alternatif ou de refus orientent vers l'Espace Conseil France Rénov' de la commune. La couverture est vérifiée à l'affichage et à la soumission, sans liste fixe de départements ni interrupteur de collecte.
+- **Formulaire public** (carte, accueil, fiche réseau)&nbsp;: accessible sans compte. Si la personne est connectée, la demande est rattachée à son compte ; sinon elle le sera automatiquement à la première connexion avec le même email (voir [Inscription et comptes](/admin/doc/inscription-comptes)).
+- **Demandes groupées** depuis un [test d'adresses en masse](/admin/doc/tests-adresses-pro)&nbsp;: au maximum <Rule id="batchDemandMaxAddresses" /> à la fois, coordonnées de contact reprises du profil de l'utilisateur (un admin peut fournir un contact dédié). Une adresse ayant déjà une demande n'en recrée pas une seconde.
+- **Parcours [chaleur renouvelable](/admin/doc/chaleur-renouvelable)**&nbsp;: quand le réseau de chaleur est éligible et que l'usager n'a pas déjà reçu de refus, la soumission crée une demande classique, avec les mêmes enrichissements, emails et déduplication que le formulaire public. Pour un immeuble au chauffage collectif, si le réseau n'est pas éligible ou a déjà été refusé et si une permission territoriale d'un compte CCRT actif couvre l'adresse (commune, EPCI, EPT, département, région ou territoire personnalisé), la soumission crée uniquement une demande dédiée `demands_chaleur_renouvelable`, non validée tant que l'équipe FCU ne l'a pas publiée depuis [Gestion des demandes chaleur renouvelable](/admin/demandes-chaleur-renouvelable). Sans couverture CCRT ou pour un autre type de bâtiment, ces cas d'accompagnement alternatif ou de refus orientent vers l'Espace Conseil France Rénov' de la commune. La couverture est vérifiée à l'affichage et à la soumission, sans liste fixe de départements ni interrupteur de collecte.
 
-**Déduplication** : une soumission du formulaire public avec le même email **et** la même adresse qu'une demande non supprimée de moins de <Rule id="demandDedupWindowDays" /> ne crée **rien** — ni demande, ni événement, ni email, ni conversion dans l'entonnoir : le formulaire affiche « Demande déjà enregistrée » avec le récapitulatif (adresse, date, statut) de la demande existante.
+**Déduplication**&nbsp;: une soumission du formulaire public avec le même email **et** la même adresse qu'une demande non supprimée de moins de <Rule id="demandDedupWindowDays" /> ne crée **rien** — ni demande, ni événement, ni email, ni conversion dans l'entonnoir&nbsp;: le formulaire affiche «&nbsp;Demande déjà enregistrée&nbsp;» avec le récapitulatif (adresse, date, statut) de la demande existante.
 
-À la création, la demande est **enrichie automatiquement** :
+À la création, la demande est **enrichie automatiquement**&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
@@ -56,57 +62,57 @@ Trois canaux créent des demandes :
 | Réseau affecté | `network_id`, `extension_id`, `Distance au réseau`, `Nom réseau` | Voir ci-dessous |
 | Historique d'éligibilité | ligne de test d'adresse liée | Conserve le détail du calcul au moment du dépôt |
 
-**Affectation automatique au réseau** : la demande est affectée au réseau le plus proche si l'adresse est éligible **ou** si le réseau est à moins de <Rule id="autoAssignMaxDistance" />. Au-delà, la demande reste « sans réseau affecté » — ce sont ces demandes que les collectivités peuvent trier (voir [Rôle : collectivité](/admin/doc/role-collectivite)). Quand le réseau le plus proche est une **extension liée à un réseau de chaleur**, la demande est affectée à ce réseau de chaleur, dont l'équipe traite aussi l'extension, et garde l'extension comme réseau le plus proche (`extension_id`, voir [Gestion des réseaux](/admin/doc/gestion-reseaux)).
+**Affectation automatique au réseau**&nbsp;: la demande est affectée au réseau le plus proche si l'adresse est éligible **ou** si le réseau est à moins de <Rule id="autoAssignMaxDistance" />. Au-delà, la demande reste «&nbsp;sans réseau affecté&nbsp;» — ce sont ces demandes que les collectivités peuvent trier (voir [Rôle&nbsp;: collectivité](/admin/doc/role-collectivite)). Quand le réseau le plus proche est une **extension liée à un réseau de chaleur**, la demande est affectée à ce réseau de chaleur, dont l'équipe traite aussi l'extension, et garde l'extension comme réseau le plus proche (`extension_id`, voir [Gestion des réseaux](/admin/doc/gestion-reseaux)).
 
-**Statut initial** : « À traiter » si l'adresse est éligible, « Non réalisable » sinon, avec le motif automatique «&nbsp;Bâtiment trop éloigné du réseau (FCU)&nbsp;» (voir [Motif de refus](#motif-de-refus)).
+**Statut initial**&nbsp;: «&nbsp;À traiter&nbsp;» si l'adresse est éligible, «&nbsp;Non réalisable&nbsp;» sinon, avec le motif automatique «&nbsp;Bâtiment trop éloigné du réseau (FCU)&nbsp;» (voir [Motif de refus](#motif-de-refus)).
 
-Enfin : email [« Confirmation de demande »](/admin/emails?type=demands.demandeur.confirmation-demande) au demandeur (avec analyse d'éligibilité personnalisée) et événement [« Création demande »](/admin/events?types=demand_created).
+Enfin&nbsp;: email [«&nbsp;Confirmation de demande&nbsp;»](/admin/emails?type=demands.demandeur.confirmation-demande) au demandeur (avec analyse d'éligibilité personnalisée) et événement [«&nbsp;Création demande&nbsp;»](/admin/events?types=demand_created).
 
 ## La validation par l'équipe FCU
 
-Les demandes de raccordement classiques et celles créées depuis le simulateur chaleur renouvelable utilisent la même attribution en mémoire : paramètres UTM ou anciens paramètres Matomo, sans lecture des campagnes du stockage local. Elles conservent la source, le support et la campagne bruts lorsqu’ils sont connus, dans les champs historiques «&nbsp;Campagne source&nbsp;», «&nbsp;Campagne medium&nbsp;» et «&nbsp;Campagne matomo&nbsp;». La liste d’administration ne propose pas de colonnes ou filtres d’acquisition. Une demande retrouvée par dédoublonnage conserve son attribution initiale et ne produit pas de nouvelle conversion Google Ads. Voir [le suivi publicitaire et ses limites](/admin/doc/chaleur-renouvelable#conversions-google-ads).
+Les demandes de raccordement classiques et celles créées depuis le simulateur chaleur renouvelable utilisent la même attribution en mémoire&nbsp;: paramètres UTM ou anciens paramètres Matomo, sans lecture des campagnes du stockage local. Elles conservent la source, le support et la campagne bruts lorsqu’ils sont connus, dans les champs historiques «&nbsp;Campagne source&nbsp;», «&nbsp;Campagne medium&nbsp;» et «&nbsp;Campagne matomo&nbsp;». La liste d’administration ne propose pas de colonnes ou filtres d’acquisition. Une demande retrouvée par dédoublonnage conserve son attribution initiale et ne produit pas de nouvelle conversion Google Ads. Voir [le suivi publicitaire et ses limites](/admin/doc/chaleur-renouvelable#conversions-google-ads).
 
-Une demande naît **non validée** : elle est invisible des gestionnaires et collectivités (mais visible du demandeur dans son suivi). Le filtre par défaut de [Gestion des demandes](/admin/demandes) montre justement les demandes « à valider ». La validation ([événement « Validation demande »](/admin/events?types=demand_validated)) la rend visible du périmètre et la fait entrer dans les crons de notification et de relance. Les demandes dédiées du parcours chaleur renouvelable suivent le même sas côté [Gestion des demandes chaleur renouvelable](/admin/demandes-chaleur-renouvelable) : avant validation, elles sont visibles seulement par les admins ; après validation, elles apparaissent dans l'espace CCRT. Les notifications de nouvelles demandes et les rappels CCRT sont actifs selon les préférences des destinataires et les horaires décrits dans [Relances et notifications](/admin/doc/relances-notifications). Les confirmations aux demandeurs sont envoyées à la création de la demande.
+Une demande naît **non validée**&nbsp;: elle est invisible des gestionnaires et collectivités (mais visible du demandeur dans son suivi). Le filtre par défaut de [Gestion des demandes](/admin/demandes) montre justement les demandes «&nbsp;à valider&nbsp;». La validation ([événement «&nbsp;Validation demande&nbsp;»](/admin/events?types=demand_validated)) la rend visible du périmètre et la fait entrer dans les crons de notification et de relance. Les demandes dédiées du parcours chaleur renouvelable suivent le même sas côté [Gestion des demandes chaleur renouvelable](/admin/demandes-chaleur-renouvelable)&nbsp;: avant validation, elles sont visibles seulement par les admins ; après validation, elles apparaissent dans l'espace CCRT. Les notifications de nouvelles demandes et les rappels CCRT sont actifs selon les préférences des destinataires et les horaires décrits dans [Relances et notifications](/admin/doc/relances-notifications). Les confirmations aux demandeurs sont envoyées à la création de la demande.
 
 ## Les statuts
 
-Huit statuts, du dépôt à la clôture — liste et descriptions dans [Références](/admin/doc/references). Règles importantes :
+Huit statuts, du dépôt à la clôture — liste et descriptions dans [Références](/admin/doc/references). Règles importantes&nbsp;:
 
-- **Aucun ordre n'est imposé** : le statut se change librement dans la liste, il n'y a pas de transitions contrôlées.
+- **Aucun ordre n'est imposé**&nbsp;: le statut se change librement dans la liste, il n'y a pas de transitions contrôlées.
 - Le statut est modifié par le **responsable** de la demande (gestionnaire, ou collectivité pour une demande non affectée — voir [Rôles et permissions](/admin/doc/roles-permissions)). Un **admin** peut aussi changer le statut de n'importe quelle demande depuis sa page, en plus de la validation, de l'affectation et du recalcul d'éligibilité.
-- Quand le statut est changé vers « Non réalisable » depuis la plateforme (gestionnaire, collectivité ou admin), un [motif](#motif-de-refus) est obligatoire. Sauf pour le motif «&nbsp;Demande erronée ou doublon&nbsp;», l'email [« Raccordement non réalisable »](/admin/emails?type=demands.demandeur.raccordement-non-realisable) est alors envoyé au demandeur et renvoie vers le simulateur de modes de chauffage alternatifs. Ce lien transporte l'identifiant de la demande refusée : la page de saisie préremplit l'adresse depuis cette demande, et la page de résultats ne repropose pas le réseau de chaleur dans les solutions compatibles, même si l'adresse reste techniquement éligible, puis l'affiche dans les solutions non compatibles avec une raison dédiée. La demande reste conservée : elle n'est pas supprimée par ce changement de statut.
+- Quand le statut est changé vers «&nbsp;Non réalisable&nbsp;» depuis la plateforme (gestionnaire, collectivité ou admin), un [motif](#motif-de-refus) est obligatoire. Sauf pour le motif «&nbsp;Demande erronée ou doublon&nbsp;», l'email [«&nbsp;Raccordement non réalisable&nbsp;»](/admin/emails?type=demands.demandeur.raccordement-non-realisable) est alors envoyé au demandeur et renvoie vers le simulateur de modes de chauffage alternatifs. Ce lien transporte l'identifiant de la demande refusée&nbsp;: la page de saisie préremplit l'adresse depuis cette demande, et la page de résultats ne repropose pas le réseau de chaleur dans les solutions compatibles, même si l'adresse reste techniquement éligible, puis l'affiche dans les solutions non compatibles avec une raison dédiée. La demande reste conservée&nbsp;: elle n'est pas supprimée par ce changement de statut.
 - Si le demandeur utilise ce lien d'email pour créer une demande d'accompagnement chaleur renouvelable, cette nouvelle demande est liée à la demande de raccordement refusée. La demande de raccordement reste visible mais devient grisée et non modifiable dans l'espace gestionnaire ; un admin conserve la possibilité d'agir depuis l'interface admin.
-- Côté demandeur, le statut interne n'est jamais affiché tel quel : partout où il le voit (email de suivi, écran de confirmation d'une demande déjà déposée, «&nbsp;Mes demandes&nbsp;» des comptes existants), c'est le libellé usager de la table ci-dessous qui est affiché (voir [Suivi par le demandeur](#suivi-par-le-demandeur)).
-- L'**API partenaire** peut aussi modifier le statut et le commentaire gestionnaire — rien d'autre ([événement « Mise à jour demande (API) »](/admin/events?types=api_demand_updated)). Elle ne transmet pas encore de motif : un passage en «&nbsp;Non réalisable&nbsp;» par l'API n'enregistre aucun motif et n'envoie pas d'email au demandeur.
+- Côté demandeur, le statut interne n'est jamais affiché tel quel&nbsp;: partout où il le voit (email de suivi, écran de confirmation d'une demande déjà déposée, «&nbsp;Mes demandes&nbsp;» des comptes existants), c'est le libellé usager de la table ci-dessous qui est affiché (voir [Suivi par le demandeur](#suivi-par-le-demandeur)).
+- L'**API partenaire** peut aussi modifier le statut et le commentaire gestionnaire — rien d'autre ([événement «&nbsp;Mise à jour demande (API)&nbsp;»](/admin/events?types=api_demand_updated)). Elle ne transmet pas encore de motif&nbsp;: un passage en «&nbsp;Non réalisable&nbsp;» par l'API n'enregistre aucun motif et n'envoie pas d'email au demandeur.
 
 ## Motif de refus
 
 Le statut «&nbsp;Non réalisable&nbsp;» seul ne dit pas pourquoi une demande est refusée. Un motif lui est donc associé.
 
-- **Fenêtre de motif** : choisir «&nbsp;Non réalisable&nbsp;» dans la liste des statuts ouvre une fenêtre qui demande un motif et, au besoin, une précision. Rien n'est enregistré et aucun email ne part tant que la fenêtre n'est pas confirmée ; l'annuler laisse la demande inchangée. La précision est facultative, sauf pour «&nbsp;Autre motif&nbsp;» où elle est obligatoire.
-- **Emails de refus du gestionnaire** : envoyer au demandeur l'un des modèles «&nbsp;Non réalisable – …&nbsp;» passe la demande en «&nbsp;Non réalisable&nbsp;». La même fenêtre s'ouvre donc avant l'envoi, qui est impossible sans motif. Le demandeur reçoit ensuite deux emails : celui du gestionnaire, puis l'email automatique «&nbsp;Raccordement non réalisable&nbsp;».
-- **Qui est concerné** : tout compte qui change le statut depuis la plateforme — gestionnaire, collectivité, admin. L'email automatique part quel que soit le rôle.
-- **Qui voit le motif** : le gestionnaire, la collectivité ayant accès à la demande et les admins, sous le statut dans leur liste des demandes, et dans les exports. Le demandeur ne le voit jamais.
-- **Filtre et tri** : dans [Gestion des demandes](/admin/demandes), les boutons «&nbsp;Filtres&nbsp;» et «&nbsp;Trier&nbsp;» au-dessus du tableau permettent de filtrer et de trier les demandes par motif, comme par les autres colonnes.
-- **Demandes sans motif** : les demandes classées avant la mise en place du motif, ou classées par l'API partenaire, affichent «&nbsp;Motif non renseigné&nbsp;». Elles ne sont pas à requalifier.
-- **Classement automatique** : une demande créée directement en «&nbsp;Non réalisable&nbsp;» parce que son adresse n'est pas éligible reçoit le motif «&nbsp;Bâtiment trop éloigné du réseau (FCU)&nbsp;», que les gestionnaires ne peuvent pas choisir.
-- **Sortie du statut** : si la demande reçoit un autre statut, le motif et sa précision sont effacés de la demande. Ils restent consultables dans [l'activité du site](/admin/events?types=demand_updated), sur l'événement du changement de statut.
+- **Fenêtre de motif**&nbsp;: choisir «&nbsp;Non réalisable&nbsp;» dans la liste des statuts ouvre une fenêtre qui demande un motif et, au besoin, une précision. Rien n'est enregistré et aucun email ne part tant que la fenêtre n'est pas confirmée ; l'annuler laisse la demande inchangée. La précision est facultative, sauf pour «&nbsp;Autre motif&nbsp;» où elle est obligatoire.
+- **Emails de refus du gestionnaire**&nbsp;: envoyer au demandeur l'un des modèles «&nbsp;Non réalisable – …&nbsp;» passe la demande en «&nbsp;Non réalisable&nbsp;». La même fenêtre s'ouvre donc avant l'envoi, qui est impossible sans motif. Le demandeur reçoit ensuite deux emails&nbsp;: celui du gestionnaire, puis l'email automatique «&nbsp;Raccordement non réalisable&nbsp;».
+- **Qui est concerné**&nbsp;: tout compte qui change le statut depuis la plateforme — gestionnaire, collectivité, admin. L'email automatique part quel que soit le rôle.
+- **Qui voit le motif**&nbsp;: le gestionnaire, la collectivité ayant accès à la demande et les admins, sous le statut dans leur liste des demandes, et dans les exports. Le demandeur ne le voit jamais.
+- **Filtre et tri**&nbsp;: dans [Gestion des demandes](/admin/demandes), les boutons «&nbsp;Filtres&nbsp;» et «&nbsp;Trier&nbsp;» au-dessus du tableau permettent de filtrer et de trier les demandes par motif, comme par les autres colonnes.
+- **Demandes sans motif**&nbsp;: les demandes classées avant la mise en place du motif, ou classées par l'API partenaire, affichent «&nbsp;Motif non renseigné&nbsp;». Elles ne sont pas à requalifier.
+- **Classement automatique**&nbsp;: une demande créée directement en «&nbsp;Non réalisable&nbsp;» parce que son adresse n'est pas éligible reçoit le motif «&nbsp;Bâtiment trop éloigné du réseau (FCU)&nbsp;», que les gestionnaires ne peuvent pas choisir.
+- **Sortie du statut**&nbsp;: si la demande reçoit un autre statut, le motif et sa précision sont effacés de la demande. Ils restent consultables dans [l'activité du site](/admin/events?types=demand_updated), sur l'événement du changement de statut.
 
 <UnrealizableReasons />
 
 ## Suivi par le demandeur
 
-Le demandeur n'a plus besoin de compte pour suivre ses demandes : sur la page publique [Suivre ma demande](/suivre-ma-demande) (accessible aussi depuis un bloc de la page d'accueil, le menu «&nbsp;Ressources et outils&nbsp;», le pied de page, la FAQ, les écrans et emails de confirmation de dépôt), il saisit l'adresse email utilisée lors du dépôt et reçoit l'email [«&nbsp;Suivi de demande&nbsp;»](/admin/emails?type=demands.demandeur.suivi-demande) : une ligne par demande (raccordement et accompagnement chaleur renouvelable confondus, demandes en cours d'abord puis clôturées), avec l'adresse, un libellé usager et une explication. Aucune autre donnée de la demande n'y figure (ni réseau, ni gestionnaire, ni coordonnées).
+Le demandeur n'a plus besoin de compte pour suivre ses demandes&nbsp;: sur la page publique [Suivre ma demande](/suivre-ma-demande) (accessible aussi depuis un bloc de la page d'accueil, le menu «&nbsp;Ressources et outils&nbsp;», le pied de page, la FAQ, les écrans et emails de confirmation de dépôt), il saisit l'adresse email utilisée lors du dépôt et reçoit l'email [«&nbsp;Suivi de demande&nbsp;»](/admin/emails?type=demands.demandeur.suivi-demande)&nbsp;: une ligne par demande (raccordement et accompagnement chaleur renouvelable confondus, demandes en cours d'abord puis clôturées), avec l'adresse, un libellé usager et une explication. Aucune autre donnée de la demande n'y figure (ni réseau, ni gestionnaire, ni coordonnées).
 
-Règles :
+Règles&nbsp;:
 
 - Le message affiché à l'écran est **le même** qu'une demande existe ou non pour cet email ; rien n'est révélé à l'écran, tout passe par l'email. Sans demande associée, aucun email n'est envoyé.
 - Au-delà de <Rule id="demandTrackingEmailsPerHour" /> depuis une même adresse IP (plafond en mémoire du serveur, comme les autres formulaires publics), aucun nouvel email n'est envoyé et le formulaire affiche une erreur «&nbsp;Trop de requêtes&nbsp;» ; le blocage est seulement tracé dans les logs serveur.
-- Chaque saisie acceptée est comptée par l'événement [«&nbsp;Demande de suivi par email&nbsp;»](/admin/events?types=demand_tracking_requested) (email envoyé ou aucune demande associée, nombre et types de demandes), sans aucune donnée personnelle : ni l'adresse saisie, ni les demandes concernées.
+- Chaque saisie acceptée est comptée par l'événement [«&nbsp;Demande de suivi par email&nbsp;»](/admin/events?types=demand_tracking_requested) (email envoyé ou aucune demande associée, nombre et types de demandes), sans aucune donnée personnelle&nbsp;: ni l'adresse saisie, ni les demandes concernées.
 - Les demandes supprimées ne sont pas listées ; une demande non encore validée par l'équipe FCU l'est, avec un libellé dédié.
 - Le bouton «&nbsp;Nous contacter&nbsp;» de l'email renvoie vers le formulaire de contact.
 
-Correspondance des statuts internes des demandes de raccordement :
+Correspondance des statuts internes des demandes de raccordement&nbsp;:
 
 | Statut interne | Libellé usager |
 | --- | --- |
@@ -120,22 +126,22 @@ Correspondance des statuts internes des demandes de raccordement :
 | Non réalisable | Raccordement non envisageable à ce jour (clôturée, avec un lien vers le simulateur de solutions) |
 | Projet abandonné par le prospect | Demande clôturée |
 
-Pour les demandes d'accompagnement chaleur renouvelable : non validée par l'admin (quel que soit le statut interne) → En attente de prise en charge (demande enregistrée, pas encore transmise), «&nbsp;A traiter&nbsp;» → En attente de prise en charge (transmise au conseiller), «&nbsp;Recontacté pour premier échange&nbsp;» → Prise en charge par votre conseiller chaleur renouvelable, «&nbsp;Non pertinent&nbsp;» et «&nbsp;Projet abandonné par le prospect&nbsp;» → Demande clôturée ; les autres statuts CCRT ont un libellé provisoire, reprenant leur intitulé, en attendant leur validation produit. Les libellés exacts et explications sont définis dans `src/modules/demands/constants.ts` (raccordement) et `src/modules/chaleur-renouvelable/constants.ts` (accompagnement).
+Pour les demandes d'accompagnement chaleur renouvelable&nbsp;: non validée par l'admin (quel que soit le statut interne) → En attente de prise en charge (demande enregistrée, pas encore transmise), «&nbsp;A traiter&nbsp;» → En attente de prise en charge (transmise au conseiller), «&nbsp;Recontacté pour premier échange&nbsp;» → Prise en charge par votre conseiller chaleur renouvelable, «&nbsp;Non pertinent&nbsp;» et «&nbsp;Projet abandonné par le prospect&nbsp;» → Demande clôturée ; les autres statuts CCRT ont un libellé provisoire, reprenant leur intitulé, en attendant leur validation produit. Les libellés exacts et explications sont définis dans `src/modules/demands/constants.ts` (raccordement) et `src/modules/chaleur-renouvelable/constants.ts` (accompagnement).
 
 ## Qui modifie quoi
 
 | Acteur | Peut modifier |
 | --- | --- |
 | Responsable (gestionnaire…) | Statut, nb logements, surface, conso gaz, son commentaire ; contacter le demandeur par email ; proposer une réaffectation, sauf si la demande est verrouillée par une demande chaleur renouvelable liée |
-| Admin | Validation, affectation, statut, recalcul d'éligibilité, « Recontacté par le gestionnaire » (réponse du demandeur à la vérification du contact), commentaires internes FCU, suppression |
-| Demandeur | Rien directement : il suit ses demandes par email (voir ci-dessus) et répond à la [vérification du contact](/admin/doc/relances-notifications) (contacté oui/non + commentaire) |
+| Admin | Validation, affectation, statut, recalcul d'éligibilité, «&nbsp;Recontacté par le gestionnaire&nbsp;» (réponse du demandeur à la vérification du contact), commentaires internes FCU, suppression |
+| Demandeur | Rien directement&nbsp;: il suit ses demandes par email (voir ci-dessus) et répond à la [vérification du contact](/admin/doc/relances-notifications) (contacté oui/non + commentaire) |
 | API partenaire | Statut et commentaire gestionnaire uniquement, sur les demandes de ses réseaux |
 
-Chaque email envoyé au demandeur par un gestionnaire depuis la plateforme est **archivé** et consultable sur la demande ([événement « Email envoyé (demande) »](/admin/events?types=demand_email_sent)).
+Chaque email envoyé au demandeur par un gestionnaire depuis la plateforme est **archivé** et consultable sur la demande ([événement «&nbsp;Email envoyé (demande)&nbsp;»](/admin/events?types=demand_email_sent)).
 
 ## Suppression
 
-Seul un admin peut supprimer une demande. C'est une **suppression logique** : la demande disparaît de toutes les listes (admin, gestionnaires, crons) mais la ligne et son historique d'événements sont conservés en base.
+Seul un admin peut supprimer une demande. C'est une **suppression logique**&nbsp;: la demande disparaît de toutes les listes (admin, gestionnaires, crons) mais la ligne et son historique d'événements sont conservés en base.
 
 ## Exports
 
@@ -143,7 +149,7 @@ Les gestionnaires et collectivités peuvent exporter **leurs** demandes en Excel
 
 ## Traçabilité
 
-Tout le cycle émet des événements consultables dans [Activité du site](/admin/events) : [création](/admin/events?types=demand_created), [validation](/admin/events?types=demand_validated), [mise à jour](/admin/events?types=demand_updated), [emails automatiques](/admin/events?types=email_sent) (notification des gestionnaires, raccordement non réalisable, vérification du contact), [réponse satisfaction](/admin/events?types=demand_satisfaction_submitted), [réaffectations](/admin/events?types=demand_assignment_changed), [suppression](/admin/events?types=demand_deleted), [rattachement à un compte](/admin/events?types=demand_linked_to_user).
+Tout le cycle émet des événements consultables dans [Activité du site](/admin/events)&nbsp;: [création](/admin/events?types=demand_created), [validation](/admin/events?types=demand_validated), [mise à jour](/admin/events?types=demand_updated), [emails automatiques](/admin/events?types=email_sent) (notification des gestionnaires, raccordement non réalisable, vérification du contact), [réponse satisfaction](/admin/events?types=demand_satisfaction_submitted), [réaffectations](/admin/events?types=demand_assignment_changed), [suppression](/admin/events?types=demand_deleted), [rattachement à un compte](/admin/events?types=demand_linked_to_user).
 
 ## Transfert depuis une demande d’accompagnement chaleur renouvelable
 
@@ -151,7 +157,7 @@ Un administrateur peut transférer une demande d’accompagnement en attente de 
 
 ## Origine des demandes dans l’administration
 
-La colonne «&nbsp;Origine&nbsp;» de la liste admin affiche uniquement le libellé principal du canal : intégration partenaire, assistant IA, publicité, emailing, email FCU, autre campagne, moteur de recherche, réseaux sociaux ou site référent. Les créations effectuées par un admin, les demandes groupées et les transferts CCRT disposent d’un mode de création explicite. Le filtre porte sur le canal ; l’export conserve l’origine et les éléments disponibles. Un clic dans la cellule affiche le détail de l’origine, notamment le nom de campagne ou du partenaire, puis le domaine référent, les pages d’arrivée et de formulaire sans paramètres, l’intégration, le site hôte et la campagne. Ces détails sont réservés à l’administration.
+La colonne «&nbsp;Origine&nbsp;» de la liste admin affiche uniquement le libellé principal du canal&nbsp;: intégration partenaire, assistant IA, publicité, emailing, email FCU, autre campagne, moteur de recherche, réseaux sociaux ou site référent. Les créations effectuées par un admin, les demandes groupées et les transferts CCRT disposent d’un mode de création explicite. Le filtre porte sur le canal ; l’export conserve l’origine et les éléments disponibles. Un clic dans la cellule affiche le détail de l’origine, notamment le nom de campagne ou du partenaire, puis le domaine référent, les pages d’arrivée et de formulaire sans paramètres, l’intégration, le site hôte et la campagne. Ces détails sont réservés à l’administration.
 
 Les anciennes colonnes «&nbsp;Source&nbsp;», «&nbsp;Page source&nbsp;» et «&nbsp;Site hôte&nbsp;» sont remplacées par cette colonne commune avec l’administration des demandes chaleur renouvelable. L’origine utilise en priorité le champ structuré `acquisition`. Lorsqu’il est absent, les anciens champs de page source, de site hôte et d’intégration sont utilisés à la lecture, sans réécriture de la base ni reprise des anciennes campagnes. À défaut d’un mode de création, d’une intégration, d’une campagne ou d’un référent identifiés, une page d’arrivée ou de formulaire `/carte` donne le libellé «&nbsp;Carte&nbsp;», même si l’URL initiale comportait des paramètres. Les autres pages FCU seules restent classées «&nbsp;Direct&nbsp;». Le chemin de la page est consultable dans la fenêtre de détail. Le site hôte est affiché lorsqu’il est enregistré. L’absence de preuve est affichée «&nbsp;Direct&nbsp;». Une demande dédoublonnée conserve son origine initiale. Les règles et limites de cette attribution en mémoire sont détaillées dans [Origine des demandes](/admin/doc/chaleur-renouvelable#origine-des-demandes).
 

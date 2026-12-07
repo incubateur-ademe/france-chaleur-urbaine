@@ -20,21 +20,21 @@ Un compte peut être créé de trois façons. Seule l'inscription publique passe
     pending --> valid : Réinitialisation du mot de passe`}
 />
 
-Dans les diagrammes de cette documentation, les couleurs indiquent le type d'effet : **jaune** = email envoyé, **violet** = synchronisation ADEME Connect (CRM), **bleu** = événement de traçabilité, **vert** = données modifiées en base. Les nœuds colorés sont cliquables et mènent au modèle d'email ou à l'activité correspondante.
+Dans les diagrammes de cette documentation, les couleurs indiquent le type d'effet&nbsp;: **jaune** = email envoyé, **violet** = synchronisation ADEME Connect (CRM), **bleu** = événement de traçabilité, **vert** = données modifiées en base. Les nœuds colorés sont cliquables et mènent au modèle d'email ou à l'activité correspondante.
 
 ## Les rôles
 
 | Rôle | Qui | Comment le compte est créé |
 | --- | --- | --- |
-| Particulier | Citoyen — **rôle en cours de suppression** : plus d'inscription publique, le suivi des demandes se fait [par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur) | Admin uniquement (comptes existants jusqu'à leur suppression) |
+| Particulier | Citoyen — **rôle en cours de suppression**&nbsp;: plus d'inscription publique, le suivi des demandes se fait [par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur) | Admin uniquement (comptes existants jusqu'à leur suppression) |
 | Professionnel | Bureau d'études, bailleur, syndic… | Inscription publique ou admin |
-| Gestionnaire | Exploitant de réseau (ENGIE, Dalkia…) — voir [Rôle : gestionnaire](/admin/doc/role-gestionnaire) | Admin ou API partenaire |
+| Gestionnaire | Exploitant de réseau (ENGIE, Dalkia…) — voir [Rôle&nbsp;: gestionnaire](/admin/doc/role-gestionnaire) | Admin ou API partenaire |
 | Collectivité | Commune ou EPCI qui suit son territoire | Admin |
 | ALEC | Agence locale de l'énergie et du climat | Admin |
 | CCRT | Chargé de mission compétent sur un territoire | Admin |
 | Admin | Équipe France Chaleur Urbaine | Admin |
 
-Gestionnaire, collectivité, ALEC et CCRT sont des rôles « territoriaux » : ce qu'ils voient (notamment les demandes) dépend des permissions par réseau ou territoire attribuées par un admin. Un compte de ces rôles **sans permission ne voit rien**.
+Gestionnaire, collectivité, ALEC et CCRT sont des rôles «&nbsp;territoriaux&nbsp;»&nbsp;: ce qu'ils voient (notamment les demandes) dépend des permissions par réseau ou territoire attribuées par un admin. Un compte de ces rôles **sans permission ne voit rien**.
 
 ## Parcours 1 — Inscription publique
 
@@ -43,14 +43,14 @@ Accessible sur [/inscription](/inscription), réservée au rôle **professionnel
 <Mermaid
   chart={`flowchart TD
     form["L'utilisateur remplit le formulaire /inscription"] --> verif{"Vérifications"}
-    verif -- "Email déjà utilisé" --> refus["Refus : invitation à se connecter"]
+    verif -- "Email déjà utilisé" --> refus["Refus&nbsp;: invitation à se connecter"]
     verif -- "Valide" --> compte["Compte créé, en attente de confirmation de l'email"]:::db
-    compte --> mailConfirm["Email « Confirmation d'inscription » avec lien d'activation"]:::email
+    compte --> mailConfirm["Email «&nbsp;Confirmation d'inscription&nbsp;» avec lien d'activation"]:::email
     compte --> crmContact["Contact créé dans ADEME Connect"]:::crm
-    compte --> evtInscription["Événement « Inscription utilisateur »"]:::evt
+    compte --> evtInscription["Événement «&nbsp;Inscription utilisateur&nbsp;»"]:::evt
     mailConfirm --> clic["Clic sur le lien d'activation"]
     clic --> valide["Compte valide, connexion possible"]:::db
-    clic --> evtActivation["Événement « Activation utilisateur »"]:::evt
+    clic --> evtActivation["Événement «&nbsp;Activation utilisateur&nbsp;»"]:::evt
     click mailConfirm "/admin/emails?type=auth.utilisateur.confirmation-inscription" "Voir le modèle d'email"
     click evtInscription "/admin/events?types=user_registered" "Voir dans l'activité du site"
     click evtActivation "/admin/events?types=user_activated" "Voir dans l'activité du site"
@@ -60,48 +60,48 @@ Accessible sur [/inscription](/inscription), réservée au rôle **professionnel
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
-Règles du formulaire :
+Règles du formulaire&nbsp;:
 
 - L'acceptation des CGU est obligatoire ; l'abonnement à la newsletter est optionnel.
-- Pour un professionnel, la structure et son type sont obligatoires (le type « Autre » doit être précisé). Si un SIRET est renseigné, il est vérifié auprès de l'annuaire officiel des entreprises.
+- Pour un professionnel, la structure et son type sont obligatoires (le type «&nbsp;Autre&nbsp;» doit être précisé). Si un SIRET est renseigné, il est vérifié auprès de l'annuaire officiel des entreprises.
 - Un email déjà associé à un compte est refusé, quel que soit l'état de ce compte.
-- Le mot de passe doit contenir au moins <Rule id="passwordMinLength" />, sans autre contrainte de composition : une phrase facile à retenir est conseillée. La même règle s'applique à la réinitialisation du mot de passe.
+- Le mot de passe doit contenir au moins <Rule id="passwordMinLength" />, sans autre contrainte de composition&nbsp;: une phrase facile à retenir est conseillée. La même règle s'applique à la réinitialisation du mot de passe.
 - Un mot de passe présent dans des fuites de données publiques est refusé (vérification auprès du service Have I Been Pwned, sans transmettre le mot de passe). Si ce service est indisponible, le mot de passe est accepté. Même règle à la réinitialisation.
 
-Règles à connaître :
+Règles à connaître&nbsp;:
 
 - **Tant que l'email n'est pas confirmé, la connexion est refusée** avec un message explicite.
 - Le lien d'activation n'expire pas, mais il est à usage unique.
-- Une demande de « mot de passe oublié » sur un compte en attente **active aussi le compte** (la preuve de possession de l'email est équivalente).
-- La création du contact dans ADEME Connect (CRM de l'ADEME) est silencieuse : si elle échoue, l'inscription aboutit quand même.
+- Une demande de «&nbsp;mot de passe oublié&nbsp;» sur un compte en attente **active aussi le compte** (la preuve de possession de l'email est équivalente).
+- La création du contact dans ADEME Connect (CRM de l'ADEME) est silencieuse&nbsp;: si elle échoue, l'inscription aboutit quand même.
 
-Données modifiées à l'inscription :
+Données modifiées à l'inscription&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
 | Email | Base — `users.email` | Normalisé en minuscules |
 | Mot de passe | Base — `users.password` | Stocké chiffré, jamais en clair |
 | Rôle | Base — `users.role` | `particulier` ou `professionnel` |
-| Statut du compte | Base — `users.status` | « En attente de confirmation de l'email » |
+| Statut du compte | Base — `users.status` | «&nbsp;En attente de confirmation de l'email&nbsp;» |
 | Jeton d'activation | Base — `users.activation_token` | Généré, intégré au lien de l'email |
 | Acceptation des CGU | Base — `users.accepted_cgu_at` | Horodatée si cochée |
 | Abonnement à la newsletter | Base — `users.newsletter_optin_at` | Horodaté si coché |
 | Entreprise | Base — `users.entreprise` | Fiche complète récupérée via le SIRET |
 | Contact CRM | ADEME Connect | Nom, prénom, email, téléphone, SIRET de l'entreprise si renseigné, rubriques selon rôle et type de structure, type d'organisme (uniquement pour les rôles gestionnaire et professionnel), abonnement à la newsletter avec la date du jour uniquement si la case est cochée (sinon aucune information de newsletter n'est transmise) |
 
-Données modifiées à l'activation (clic sur le lien) :
+Données modifiées à l'activation (clic sur le lien)&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
-| Statut du compte | Base — `users.status` | Passe à « valide » |
+| Statut du compte | Base — `users.status` | Passe à «&nbsp;valide&nbsp;» |
 | Date d'activation | Base — `users.activated_at` | Horodatée |
 | Jeton d'activation | Base — `users.activation_token` | Effacé (usage unique) |
 
 ### Abonnement à la newsletter
 
-L'abonnement à la newsletter n'est recueilli qu'à l'inscription publique, par la case à cocher du formulaire : si elle est cochée, l'abonnement et sa date sont transmis au contact ADEME Connect à sa création, puis ne sont plus jamais renvoyés par France Chaleur Urbaine ; si elle ne l'est pas, aucune information de newsletter n'est transmise. Ni «&nbsp;Mon compte&nbsp;» ni la gestion des utilisateurs ne permettent de s'abonner ou de se désabonner : l'API ADEME Connect ne prend pas en charge le désabonnement. `users.newsletter_optin_at` garde donc la date de l'abonnement souscrit à l'inscription, sans refléter un désabonnement ultérieur.
+L'abonnement à la newsletter n'est recueilli qu'à l'inscription publique, par la case à cocher du formulaire&nbsp;: si elle est cochée, l'abonnement et sa date sont transmis au contact ADEME Connect à sa création, puis ne sont plus jamais renvoyés par France Chaleur Urbaine ; si elle ne l'est pas, aucune information de newsletter n'est transmise. Ni «&nbsp;Mon compte&nbsp;» ni la gestion des utilisateurs ne permettent de s'abonner ou de se désabonner&nbsp;: l'API ADEME Connect ne prend pas en charge le désabonnement. `users.newsletter_optin_at` garde donc la date de l'abonnement souscrit à l'inscription, sans refléter un désabonnement ultérieur.
 
-Les événements [«&nbsp;Abonnement newsletter&nbsp;»](/admin/events?types=user_newsletter_subscribed) et [«&nbsp;Désabonnement newsletter&nbsp;»](/admin/events?types=user_newsletter_unsubscribed) ne sont plus enregistrés : ils restent consultables pour les choix faits depuis «&nbsp;Mon compte&nbsp;» avant la suppression de ce réglage.
+Les événements [«&nbsp;Abonnement newsletter&nbsp;»](/admin/events?types=user_newsletter_subscribed) et [«&nbsp;Désabonnement newsletter&nbsp;»](/admin/events?types=user_newsletter_unsubscribed) ne sont plus enregistrés&nbsp;: ils restent consultables pour les choix faits depuis «&nbsp;Mon compte&nbsp;» avant la suppression de ce réglage.
 
 ## Parcours 2 — Création par un admin
 
@@ -112,10 +112,10 @@ Depuis [Gestion des utilisateurs](/admin/users), un admin peut créer un compte 
     form["Un admin crée le compte depuis /admin/users"] --> verif{"Vérifications"}
     verif -- "Email déjà utilisé" --> refus["Refus"]
     verif -- "Valide" --> compte["Compte créé, immédiatement valide, mot de passe aléatoire"]:::db
-    compte --> evtCreation["Événement « Création utilisateur (admin) »"]:::evt
-    compte -- "Si compte actif et rôle gestionnaire" --> mailGest["Email « Ouverture de l'espace gestionnaire »"]:::email
-    compte -- "Si compte actif et rôle CCRT" --> mailCcrt["Email « Ouverture d'espace gestionnaire » adapté à l'accompagnement"]:::email
-    compte -- "Autres cas" --> noMail["Aucun email : l'admin prévient la personne"]
+    compte --> evtCreation["Événement «&nbsp;Création utilisateur (admin)&nbsp;»"]:::evt
+    compte -- "Si compte actif et rôle gestionnaire" --> mailGest["Email «&nbsp;Ouverture de l'espace gestionnaire&nbsp;»"]:::email
+    compte -- "Si compte actif et rôle CCRT" --> mailCcrt["Email «&nbsp;Ouverture d'espace gestionnaire&nbsp;» adapté à l'accompagnement"]:::email
+    compte -- "Autres cas" --> noMail["Aucun email&nbsp;: l'admin prévient la personne"]
     compte -- "Sauf rôles admin et particulier" --> crmContact["Contact créé dans ADEME Connect"]:::crm
     click mailGest "/admin/emails?type=auth.gestionnaire.ouverture-espace" "Voir le modèle d'email"
     click mailCcrt "/admin/emails?type=auth.ccrt.ouverture-espace" "Voir le modèle d'email CCRT"
@@ -126,45 +126,45 @@ Depuis [Gestion des utilisateurs](/admin/users), un admin peut créer un compte 
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
-- Un mot de passe aléatoire est généré : la personne doit utiliser « Mot de passe oublié » pour définir le sien.
+- Un mot de passe aléatoire est généré&nbsp;: la personne doit utiliser «&nbsp;Mot de passe oublié&nbsp;» pour définir le sien.
 - Un **compte gestionnaire créé actif** reçoit [«&nbsp;Ouverture de l'espace gestionnaire&nbsp;»](/admin/emails?type=auth.gestionnaire.ouverture-espace). Un **compte CCRT créé actif** reçoit la [version adaptée aux demandes d'accompagnement sur son territoire](/admin/emails?type=auth.ccrt.ouverture-espace). Les emails d'ouverture des comptes créés pendant la suspension ne sont pas renvoyés automatiquement ; l'activation ultérieure d'un compte existant ne déclenche pas cet email. Les autres rôles et les comptes créés inactifs ne reçoivent aucun email ; c'est à l'admin de prévenir la personne. Les deux modèles proposent un bouton de connexion et expliquent comment définir son mot de passe via «&nbsp;Mot de passe oublié&nbsp;».
 - Le contact ADEME Connect est créé pour tous les rôles sauf admin (les comptes de l'équipe ne sont jamais synchronisés) et particulier (rôle en cours de suppression, voir [Suppression des comptes particuliers](/admin/doc/inscription-comptes#suppression-des-comptes-particuliers)).
-- Pour un gestionnaire, l'admin choisit aussi ses notifications de demandes : fréquence des nouvelles demandes (quotidien par défaut, hebdomadaire ou aucun email) et rappel des demandes en attente. La personne peut ensuite les modifier elle-même dans « Mon compte » (voir [Rôle : gestionnaire](/admin/doc/role-gestionnaire) et [Relances et notifications](/admin/doc/relances-notifications)).
-- Événement enregistré : [« Création utilisateur (admin) »](/admin/events?types=user_created_by_admin).
+- Pour un gestionnaire, l'admin choisit aussi ses notifications de demandes&nbsp;: fréquence des nouvelles demandes (quotidien par défaut, hebdomadaire ou aucun email) et rappel des demandes en attente. La personne peut ensuite les modifier elle-même dans «&nbsp;Mon compte&nbsp;» (voir [Rôle&nbsp;: gestionnaire](/admin/doc/role-gestionnaire) et [Relances et notifications](/admin/doc/relances-notifications)).
+- Événement enregistré&nbsp;: [«&nbsp;Création utilisateur (admin)&nbsp;»](/admin/events?types=user_created_by_admin).
 
-Données modifiées :
+Données modifiées&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
-| Compte complet | Base — `users` | Email (normalisé en minuscules), rôle, structure, statut « valide », mot de passe aléatoire |
-| Préférences de notification | Base — `users.preferences.notifications` | Choisies par l'admin dans le formulaire, modifiables ensuite par la personne dans « Mon compte » |
+| Compte complet | Base — `users` | Email (normalisé en minuscules), rôle, structure, statut «&nbsp;valide&nbsp;», mot de passe aléatoire |
+| Préférences de notification | Base — `users.preferences.notifications` | Choisies par l'admin dans le formulaire, modifiables ensuite par la personne dans «&nbsp;Mon compte&nbsp;» |
 | Contact CRM | ADEME Connect | Créé pour tous les rôles sauf admin et particulier, sans aucune information de newsletter (seule l'inscription publique permet de s'abonner) |
 
 ### Modification et suppression par un admin
 
-Depuis la même page, un admin peut modifier n'importe quel compte (identité, téléphone, rôle, structure, activation) ou le supprimer. Ces actions n'envoient aucun email. L'acceptation des CGU et sa date y sont affichées en lecture seule : seule l'inscription publique la recueille, un admin ne peut pas la poser.
+Depuis la même page, un admin peut modifier n'importe quel compte (identité, téléphone, rôle, structure, activation) ou le supprimer. Ces actions n'envoient aucun email. L'acceptation des CGU et sa date y sont affichées en lecture seule&nbsp;: seule l'inscription publique la recueille, un admin ne peut pas la poser.
 
-- **Modification** : le contact ADEME Connect est resynchronisé depuis le compte (nom, prénom, téléphone, SIRET de l'entreprise si renseigné, rubriques du rôle et de la structure, type d'organisme pour les rôles gestionnaire et professionnel), sauf pour les comptes admin et particulier, qui ne sont pas synchronisés. L'abonnement à la newsletter n'est jamais transmis ni modifié. **Le changement d'email n'est pas répercuté** : le contact reste connu sous l'ancien email dans le CRM. L'état actif ou inactif du compte n'est pas transmis.
-- **Suppression** : rien n'est envoyé à ADEME Connect, le contact y reste tel quel.
-- Événements enregistrés : [«&nbsp;Mise à jour utilisateur (admin)&nbsp;»](/admin/events?types=user_updated_by_admin), [«&nbsp;Suppression utilisateur (admin)&nbsp;»](/admin/events?types=user_deleted_by_admin).
+- **Modification**&nbsp;: le contact ADEME Connect est resynchronisé depuis le compte (nom, prénom, téléphone, SIRET de l'entreprise si renseigné, rubriques du rôle et de la structure, type d'organisme pour les rôles gestionnaire et professionnel), sauf pour les comptes admin et particulier, qui ne sont pas synchronisés. L'abonnement à la newsletter n'est jamais transmis ni modifié. **Le changement d'email n'est pas répercuté**&nbsp;: le contact reste connu sous l'ancien email dans le CRM. L'état actif ou inactif du compte n'est pas transmis.
+- **Suppression**&nbsp;: rien n'est envoyé à ADEME Connect, le contact y reste tel quel.
+- Événements enregistrés&nbsp;: [«&nbsp;Mise à jour utilisateur (admin)&nbsp;»](/admin/events?types=user_updated_by_admin), [«&nbsp;Suppression utilisateur (admin)&nbsp;»](/admin/events?types=user_deleted_by_admin).
 
 ## Parcours 3 — Création automatique via l'API partenaire
 
-Seul ENGIE synchronise ses comptes gestionnaires via l'API : la synchronisation est réservée à l'organisation nommée exactement « ENGIE », le jeton d'une autre organisation est refusé (renommer l'organisation ENGIE coupe donc la synchronisation). La synchronisation est **déclarative** : le partenaire envoie la liste complète de ses contacts par réseau ; les comptes absents de la liste sont désactivés. Les permissions réseau sont **additives** : la synchronisation en ajoute, mais n'en retire jamais (y compris celles attribuées manuellement par un admin).
+Seul ENGIE synchronise ses comptes gestionnaires via l'API&nbsp;: la synchronisation est réservée à l'organisation nommée exactement «&nbsp;ENGIE&nbsp;», le jeton d'une autre organisation est refusé (renommer l'organisation ENGIE coupe donc la synchronisation). La synchronisation est **déclarative**&nbsp;: le partenaire envoie la liste complète de ses contacts par réseau ; les comptes absents de la liste sont désactivés. Les permissions réseau sont **additives**&nbsp;: la synchronisation en ajoute, mais n'en retire jamais (y compris celles attribuées manuellement par un admin).
 
 <Mermaid
   chart={`flowchart TD
     flux["Le partenaire envoie la liste de ses contacts par réseau"] --> connu{"L'email a-t-il déjà un compte ?"}
     connu -- "Non" --> compte["Compte gestionnaire créé, immédiatement valide"]:::db
-    compte --> mailGest["Email « Ouverture de l'espace gestionnaire »"]:::email
+    compte --> mailGest["Email «&nbsp;Ouverture de l'espace gestionnaire&nbsp;»"]:::email
     compte --> crmContact["Contact créé dans ADEME Connect"]:::crm
-    compte --> evtCreation["Événement « Création utilisateur (API) »"]:::evt
+    compte --> evtCreation["Événement «&nbsp;Création utilisateur (API)&nbsp;»"]:::evt
     connu -- "Oui" --> reactive["Compte réactivé s'il était désactivé"]:::db
     compte --> perms["Permissions ajoutées sur les réseaux du flux"]:::db
     reactive --> perms
-    perms --> evtPerms["Événement « Synchronisation permissions (API) »"]:::evt
+    perms --> evtPerms["Événement «&nbsp;Synchronisation permissions (API)&nbsp;»"]:::evt
     flux -- "Comptes du partenaire absents de la liste" --> desactive["Compte désactivé"]:::db
-    desactive --> evtDesactivation["Événement « Désactivation utilisateur (API) »"]:::evt
+    desactive --> evtDesactivation["Événement «&nbsp;Désactivation utilisateur (API)&nbsp;»"]:::evt
     click mailGest "/admin/emails?type=auth.gestionnaire.ouverture-espace" "Voir le modèle d'email"
     click evtCreation "/admin/events?types=user_created_by_api" "Voir dans l'activité du site"
     click evtPerms "/admin/events?types=user_permissions_synced_from_api" "Voir dans l'activité du site"
@@ -175,29 +175,29 @@ Seul ENGIE synchronise ses comptes gestionnaires via l'API : la synchronisation 
     classDef db fill:#d3f4d3,stroke:#3f9a3f,color:#161616`}
 />
 
-Règles à connaître :
+Règles à connaître&nbsp;:
 
-- Un compte créé via l'API suit le même circuit qu'une création par un admin avec le rôle gestionnaire : il reçoit l'email [« Ouverture de l'espace gestionnaire »](/admin/emails?type=auth.gestionnaire.ouverture-espace) et un contact est créé dans ADEME Connect. La désactivation et la réactivation, elles, n'envoient aucun email.
-- Les notifications de demandes sont activées d'office pour ces comptes (nouvelles demandes en quotidien, rappel des demandes en attente), modifiables ensuite par la personne dans « Mon compte ».
-- Un mot de passe aléatoire est généré : la personne passe par « Mot de passe oublié » pour définir le sien.
+- Un compte créé via l'API suit le même circuit qu'une création par un admin avec le rôle gestionnaire&nbsp;: il reçoit l'email [«&nbsp;Ouverture de l'espace gestionnaire&nbsp;»](/admin/emails?type=auth.gestionnaire.ouverture-espace) et un contact est créé dans ADEME Connect. La désactivation et la réactivation, elles, n'envoient aucun email.
+- Les notifications de demandes sont activées d'office pour ces comptes (nouvelles demandes en quotidien, rappel des demandes en attente), modifiables ensuite par la personne dans «&nbsp;Mon compte&nbsp;».
+- Un mot de passe aléatoire est généré&nbsp;: la personne passe par «&nbsp;Mot de passe oublié&nbsp;» pour définir le sien.
 
 ## Ce qui se passe à la connexion
 
 Sans lien de retour explicite, un compte CCRT arrive sur les demandes d'accompagnement chaleur renouvelable (`/pro/demandes-chaleur-renouvelable`). Les gestionnaires, collectivités et ALEC arrivent sur les demandes de raccordement (`/pro/demandes`) ; les autres rôles conservent le tableau de bord. La même orientation s'applique après une imposture, selon le rôle simulé.
 
-Chaque connexion réussie a des effets de bord :
+Chaque connexion réussie a des effets de bord&nbsp;:
 
 - Les **demandes déposées avec le même email** (y compris sans compte, via le formulaire public) sont automatiquement rattachées au compte, ce qui les fait apparaître dans «&nbsp;Mes demandes&nbsp;».
 - La date de connexion est mise à jour dans ADEME Connect, sauf pour les comptes admin et particulier.
-- Événement enregistré : [« Connexion utilisateur »](/admin/events?types=user_login).
+- Événement enregistré&nbsp;: [«&nbsp;Connexion utilisateur&nbsp;»](/admin/events?types=user_login).
 
-Cas de refus :
+Cas de refus&nbsp;:
 
 - Email non confirmé → message explicite demandant de confirmer.
-- Compte désactivé par un admin → message générique « Mauvais login/mot de passe », **identique à un mauvais mot de passe**. La personne ne sait pas que son compte est désactivé. Une personne déjà connectée perd aussi l'accès dès la désactivation (en une minute au plus) : sa session n'est plus reconnue.
-- Trop de tentatives depuis une même adresse IP : au-delà de <Rule id="loginAttemptsLimit" /> sur <Rule id="loginAttemptsWindowMinutes" /> (réussies ou non), la connexion est refusée avec le message «&nbsp;Trop de tentatives de connexion&nbsp;» jusqu'à la fin de la fenêtre. Les demandes de «&nbsp;mot de passe oublié&nbsp;» et les inscriptions ont leur propre plafond. Chaque échec de connexion est tracé dans les journaux techniques (sans l'email en clair), pas dans les événements.
+- Compte désactivé par un admin → message générique «&nbsp;Mauvais login/mot de passe&nbsp;», **identique à un mauvais mot de passe**. La personne ne sait pas que son compte est désactivé. Une personne déjà connectée perd aussi l'accès dès la désactivation (en une minute au plus)&nbsp;: sa session n'est plus reconnue.
+- Trop de tentatives depuis une même adresse IP&nbsp;: au-delà de <Rule id="loginAttemptsLimit" /> sur <Rule id="loginAttemptsWindowMinutes" /> (réussies ou non), la connexion est refusée avec le message «&nbsp;Trop de tentatives de connexion&nbsp;» jusqu'à la fin de la fenêtre. Les demandes de «&nbsp;mot de passe oublié&nbsp;» et les inscriptions ont leur propre plafond. Chaque échec de connexion est tracé dans les journaux techniques (sans l'email en clair), pas dans les événements.
 
-Données modifiées :
+Données modifiées&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
@@ -213,8 +213,8 @@ Les comptes **admin** ont un second facteur obligatoire, en plus du mot de passe
     mdp["Email + mot de passe acceptés"] --> admin{"Compte admin ?"}
     admin -- non --> ok["Session ouverte"]
     admin -- oui --> enrole{"Application déjà enregistrée ?"}
-    enrole -- non --> qr["Page de vérification : QR code à scanner avec une application d'authentification"]:::db
-    enrole -- oui --> code["Page de vérification : saisie du code à 6 chiffres"]
+    enrole -- non --> qr["Page de vérification&nbsp;: QR code à scanner avec une application d'authentification"]:::db
+    enrole -- oui --> code["Page de vérification&nbsp;: saisie du code à 6 chiffres"]
     qr --> code
     code -- code valide --> ok2["Session ouverte, second facteur valable ${businessRules.adminMfaValidityHours.display} sur ce navigateur"]:::evt
     code -- code faux ou déjà utilisé --> code
@@ -223,23 +223,23 @@ Les comptes **admin** ont un second facteur obligatoire, en plus du mot de passe
     classDef evt fill:#cfe3fd,stroke:#3a7bd5,color:#161616`}
 />
 
-- **Premier passage** : la page affiche un QR code (et la clé en clair pour une saisie manuelle). L'admin le scanne avec l'application de son choix (FreeOTP, Aegis, Google Authenticator, Microsoft Authenticator…) et saisit le code affiché, ce qui enregistre l'application. Événement : [«&nbsp;Double authentification activée&nbsp;»](/admin/events?types=user_mfa_enrolled), et email [«&nbsp;Double authentification activée&nbsp;»](/admin/emails?type=auth.utilisateur.double-authentification-activee) au compte, pour qu'un enregistrement fait par quelqu'un d'autre soit repéré.
-- **Ensuite** : le code est redemandé quand le dernier contrôle sur ce navigateur date de plus de <Rule id="adminMfaValidityHours" />, et à chaque nouvelle connexion par mot de passe. Chaque navigateur a son propre compteur.
-- Tant que le code n'est pas validé, la personne n'a **aucun accès** : ni aux pages, ni aux données. Un bouton «&nbsp;Se déconnecter&nbsp;» permet de quitter cette étape.
-- **Codes refusés** : un code déjà utilisé est refusé. Chaque code incorrect est tracé ([«&nbsp;Code de double authentification refusé&nbsp;»](/admin/events?types=user_mfa_failed)) ; au bout de <Rule id="adminMfaFailedAttemptsLimit" /> incorrects consécutifs, la vérification du compte est bloquée <Rule id="adminMfaLockMinutes" />, même avec un code valide. Les tentatives comptent aussi dans le plafond par adresse IP des tentatives de connexion.
-- **Téléphone perdu** : un autre admin réinitialise la double authentification depuis [Gestion des utilisateurs](/admin/users) (menu de l'utilisateur, visible seulement si une application est enregistrée). La personne enregistre une nouvelle application à sa prochaine connexion. Événement : [«&nbsp;Double authentification réinitialisée (admin)&nbsp;»](/admin/events?types=user_mfa_reset), et email [«&nbsp;Double authentification réinitialisée&nbsp;»](/admin/emails?type=auth.utilisateur.double-authentification-reinitialisee) à la personne concernée.
+- **Premier passage**&nbsp;: la page affiche un QR code (et la clé en clair pour une saisie manuelle). L'admin le scanne avec l'application de son choix (FreeOTP, Aegis, Google Authenticator, Microsoft Authenticator…) et saisit le code affiché, ce qui enregistre l'application. Événement&nbsp;: [«&nbsp;Double authentification activée&nbsp;»](/admin/events?types=user_mfa_enrolled), et email [«&nbsp;Double authentification activée&nbsp;»](/admin/emails?type=auth.utilisateur.double-authentification-activee) au compte, pour qu'un enregistrement fait par quelqu'un d'autre soit repéré.
+- **Ensuite**&nbsp;: le code est redemandé quand le dernier contrôle sur ce navigateur date de plus de <Rule id="adminMfaValidityHours" />, et à chaque nouvelle connexion par mot de passe. Chaque navigateur a son propre compteur.
+- Tant que le code n'est pas validé, la personne n'a **aucun accès**&nbsp;: ni aux pages, ni aux données. Un bouton «&nbsp;Se déconnecter&nbsp;» permet de quitter cette étape.
+- **Codes refusés**&nbsp;: un code déjà utilisé est refusé. Chaque code incorrect est tracé ([«&nbsp;Code de double authentification refusé&nbsp;»](/admin/events?types=user_mfa_failed)) ; au bout de <Rule id="adminMfaFailedAttemptsLimit" /> incorrects consécutifs, la vérification du compte est bloquée <Rule id="adminMfaLockMinutes" />, même avec un code valide. Les tentatives comptent aussi dans le plafond par adresse IP des tentatives de connexion.
+- **Téléphone perdu**&nbsp;: un autre admin réinitialise la double authentification depuis [Gestion des utilisateurs](/admin/users) (menu de l'utilisateur, visible seulement si une application est enregistrée). La personne enregistre une nouvelle application à sa prochaine connexion. Événement&nbsp;: [«&nbsp;Double authentification réinitialisée (admin)&nbsp;»](/admin/events?types=user_mfa_reset), et email [«&nbsp;Double authentification réinitialisée&nbsp;»](/admin/emails?type=auth.utilisateur.double-authentification-reinitialisee) à la personne concernée.
 
-Limites à connaître :
+Limites à connaître&nbsp;:
 
-- **Entre le mot de passe et l'enregistrement de l'application**, le compte n'est protégé que par le mot de passe : c'est le cas d'un admin pas encore enrôlé ou qui vient d'être réinitialisé. D'où la règle : tous les admins s'enrôlent le jour de la mise en service, et un admin réinitialisé se reconnecte dans la foulée. Les emails ci-dessus servent à détecter un enregistrement non sollicité.
-- Le secret de l'application est **chiffré en base** : cela protège une fuite de sauvegarde ou d'export, pas une compromission du serveur lui-même, qui détient aussi la clé.
+- **Entre le mot de passe et l'enregistrement de l'application**, le compte n'est protégé que par le mot de passe&nbsp;: c'est le cas d'un admin pas encore enrôlé ou qui vient d'être réinitialisé. D'où la règle&nbsp;: tous les admins s'enrôlent le jour de la mise en service, et un admin réinitialisé se reconnecte dans la foulée. Les emails ci-dessus servent à détecter un enregistrement non sollicité.
+- Le secret de l'application est **chiffré en base**&nbsp;: cela protège une fuite de sauvegarde ou d'export, pas une compromission du serveur lui-même, qui détient aussi la clé.
 
-Procédure de secours (dossier d'exploitation) :
+Procédure de secours (dossier d'exploitation)&nbsp;:
 
-- **Dernier admin sans téléphone** : réinitialisation directe en base, `UPDATE users SET totp_secret = NULL, totp_enrolled_at = NULL, totp_last_used_step = NULL, totp_failed_attempts = 0, totp_locked_until = NULL WHERE email = '…'`, puis nouvel enrôlement à la connexion suivante.
-- **Clé `ADMIN_MFA_ENCRYPTION_KEY` perdue** : tous les secrets enregistrés deviennent illisibles. Générer une nouvelle clé, la poser sur l'environnement, vider les colonnes `totp_*` de tous les admins avec la requête ci-dessus ; chacun se ré-enrôle. La clé doit donc être sauvegardée avec les autres secrets de l'environnement.
+- **Dernier admin sans téléphone**&nbsp;: réinitialisation directe en base, `UPDATE users SET totp_secret = NULL, totp_enrolled_at = NULL, totp_last_used_step = NULL, totp_failed_attempts = 0, totp_locked_until = NULL WHERE email = '…'`, puis nouvel enrôlement à la connexion suivante.
+- **Clé `ADMIN_MFA_ENCRYPTION_KEY` perdue**&nbsp;: tous les secrets enregistrés deviennent illisibles. Générer une nouvelle clé, la poser sur l'environnement, vider les colonnes `totp_*` de tous les admins avec la requête ci-dessus ; chacun se ré-enrôle. La clé doit donc être sauvegardée avec les autres secrets de l'environnement.
 
-Données modifiées :
+Données modifiées&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
@@ -254,13 +254,13 @@ Données modifiées :
 - Le lien reçu est valable <Rule id="passwordResetTokenValidityHours" /> et à usage unique.
 - Sur un compte en attente de confirmation, définir un nouveau mot de passe **active aussi le compte**.
 
-Données modifiées :
+Données modifiées&nbsp;:
 
 | Donnée | Où | Détail |
 | --- | --- | --- |
 | Jeton de réinitialisation | Base — `users.reset_token` | Généré à la demande, effacé à l'usage |
 | Mot de passe | Base — `users.password` | Remplacé à la validation du formulaire |
-| Statut du compte | Base — `users.status` | Passe à « valide » si le compte était en attente |
+| Statut du compte | Base — `users.status` | Passe à «&nbsp;valide&nbsp;» si le compte était en attente |
 
 ## Récapitulatif des emails
 
@@ -269,7 +269,7 @@ Données modifiées :
 | [Confirmation d'inscription](/admin/emails?type=auth.utilisateur.confirmation-inscription) | Le nouvel inscrit | À l'inscription publique |
 | [Ouverture de l'espace gestionnaire](/admin/emails?type=auth.gestionnaire.ouverture-espace) | Le gestionnaire | Création par un admin ou via l'API partenaire, uniquement si compte actif et rôle gestionnaire |
 | [Ouverture d'espace gestionnaire — accompagnement](/admin/emails?type=auth.ccrt.ouverture-espace) | Le CCRT | Création par un admin, uniquement si compte actif et rôle CCRT |
-| [Réinitialisation du mot de passe](/admin/emails?type=auth.utilisateur.reinitialisation-mot-de-passe) | L'utilisateur | Demande « Mot de passe oublié » (compte actif uniquement) |
+| [Réinitialisation du mot de passe](/admin/emails?type=auth.utilisateur.reinitialisation-mot-de-passe) | L'utilisateur | Demande «&nbsp;Mot de passe oublié&nbsp;» (compte actif uniquement) |
 | [Double authentification activée](/admin/emails?type=auth.utilisateur.double-authentification-activee) | L'admin | Enregistrement d'une application d'authentification sur son compte |
 | [Double authentification réinitialisée](/admin/emails?type=auth.utilisateur.double-authentification-reinitialisee) | L'admin concerné | Réinitialisation de son second facteur par un autre admin |
 
@@ -277,15 +277,15 @@ Chaque lien ouvre le modèle correspondant dans [Emails automatiques](/admin/ema
 
 ## Traçabilité
 
-Chaque étape émet un événement consultable dans [Activité du site](/admin/events) : [« Inscription utilisateur »](/admin/events?types=user_registered), [« Activation utilisateur »](/admin/events?types=user_activated), [« Connexion utilisateur »](/admin/events?types=user_login), [« Création utilisateur (admin) »](/admin/events?types=user_created_by_admin), [« Création utilisateur (API) »](/admin/events?types=user_created_by_api), [« Désactivation utilisateur (API) »](/admin/events?types=user_deactivated_by_api), [« Synchronisation permissions (API) »](/admin/events?types=user_permissions_synced_from_api), [« Demande réinitialisation mot de passe »](/admin/events?types=user_password_reset_requested), [« Double authentification activée »](/admin/events?types=user_mfa_enrolled), [« Code de double authentification refusé »](/admin/events?types=user_mfa_failed), [« Double authentification réinitialisée (admin) »](/admin/events?types=user_mfa_reset).
+Chaque étape émet un événement consultable dans [Activité du site](/admin/events)&nbsp;: [«&nbsp;Inscription utilisateur&nbsp;»](/admin/events?types=user_registered), [«&nbsp;Activation utilisateur&nbsp;»](/admin/events?types=user_activated), [«&nbsp;Connexion utilisateur&nbsp;»](/admin/events?types=user_login), [«&nbsp;Création utilisateur (admin)&nbsp;»](/admin/events?types=user_created_by_admin), [«&nbsp;Création utilisateur (API)&nbsp;»](/admin/events?types=user_created_by_api), [«&nbsp;Désactivation utilisateur (API)&nbsp;»](/admin/events?types=user_deactivated_by_api), [«&nbsp;Synchronisation permissions (API)&nbsp;»](/admin/events?types=user_permissions_synced_from_api), [«&nbsp;Demande réinitialisation mot de passe&nbsp;»](/admin/events?types=user_password_reset_requested), [«&nbsp;Double authentification activée&nbsp;»](/admin/events?types=user_mfa_enrolled), [«&nbsp;Code de double authentification refusé&nbsp;»](/admin/events?types=user_mfa_failed), [«&nbsp;Double authentification réinitialisée (admin)&nbsp;»](/admin/events?types=user_mfa_reset).
 
 ## Suppression des comptes particuliers
 
-Le compte particulier n'avait qu'un usage propre : «&nbsp;Mes demandes&nbsp;», un suivi en lecture seule. Il est remplacé par le [suivi par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur). Déroulé :
+Le compte particulier n'avait qu'un usage propre&nbsp;: «&nbsp;Mes demandes&nbsp;», un suivi en lecture seule. Il est remplacé par le [suivi par email sans compte](/admin/doc/cycle-de-vie-demande#suivi-par-le-demandeur). Déroulé&nbsp;:
 
 1. Le formulaire d'inscription ne propose plus que le rôle professionnel ; les pages de connexion et d'inscription affichent un encart «&nbsp;Compte professionnel&nbsp;» et renvoient vers [Suivre ma demande](/suivre-ma-demande). Un échec de connexion et la demande de réinitialisation de mot de passe affichent le même rappel, pour tout email, sans révéler si un compte existe.
-2. Au moins 15 jours avant la date choisie, un admin envoie depuis la page temporaire [Suppression des comptes particuliers](/admin/suppression-comptes-particuliers) l'email [«&nbsp;Suppression du compte particulier (annonce)&nbsp;»](/admin/emails?type=auth.utilisateur.suppression-compte-particulier) à chaque compte particulier actif. La page liste les comptes, leur état (déjà prévenu ou non, adresse bloquée côté Brevo) et demande la date de suppression (au moins 15 jours après l'envoi). Chaque envoi est tracé par l'événement [«&nbsp;Annonce de suppression du compte particulier&nbsp;»](/admin/events?types=user_particulier_deletion_announced) sur le compte, et un compte déjà prévenu n'est pas recontacté : relancer après un incident reprend là où l'envoi s'est arrêté.
-3. À la date annoncée, `pnpm cli users particulier:delete` supprime les comptes (identifiant, mot de passe, préférences). Les demandes sont **conservées** et restent visibles et traitables par les gestionnaires et CCRT : elles sont simplement détachées du compte. Événement : [«&nbsp;Suppression des comptes particuliers&nbsp;»](/admin/events?types=user_particulier_accounts_deleted).
+2. Au moins 15 jours avant la date choisie, un admin envoie depuis la page temporaire [Suppression des comptes particuliers](/admin/suppression-comptes-particuliers) l'email [«&nbsp;Suppression du compte particulier (annonce)&nbsp;»](/admin/emails?type=auth.utilisateur.suppression-compte-particulier) à chaque compte particulier actif. La page liste les comptes, leur état (déjà prévenu ou non, adresse bloquée côté Brevo) et demande la date de suppression (au moins 15 jours après l'envoi). Chaque envoi est tracé par l'événement [«&nbsp;Annonce de suppression du compte particulier&nbsp;»](/admin/events?types=user_particulier_deletion_announced) sur le compte, et un compte déjà prévenu n'est pas recontacté&nbsp;: relancer après un incident reprend là où l'envoi s'est arrêté.
+3. À la date annoncée, `pnpm cli users particulier:delete` supprime les comptes (identifiant, mot de passe, préférences). Les demandes sont **conservées** et restent visibles et traitables par les gestionnaires et CCRT&nbsp;: elles sont simplement détachées du compte. Événement&nbsp;: [«&nbsp;Suppression des comptes particuliers&nbsp;»](/admin/events?types=user_particulier_accounts_deleted).
 
-Dans l'attente de leur suppression, les comptes particuliers ne sont plus synchronisés avec ADEME Connect : aucun contact n'est créé ni modifié pour ce rôle, et la date de connexion n'est plus transmise. Les contacts déjà présents dans le CRM y restent tels quels, la suppression des comptes ne leur envoie rien.
+Dans l'attente de leur suppression, les comptes particuliers ne sont plus synchronisés avec ADEME Connect&nbsp;: aucun contact n'est créé ni modifié pour ce rôle, et la date de connexion n'est plus transmise. Les contacts déjà présents dans le CRM y restent tels quels, la suppression des comptes ne leur envoie rien.
 
