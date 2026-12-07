@@ -1,6 +1,8 @@
 import type { MDXComponents } from 'mdx/types';
 
 import type { DocPage } from '../doc.config';
+import { CcrtDemandEmailTimeline } from './CcrtDemandEmailTimeline';
+import { DemandEmailTimeline } from './DemandEmailTimeline';
 import { CronsInventory } from './inventories/CronsInventory';
 import { DashboardAlertsInventory } from './inventories/DashboardAlertsInventory';
 import { DemandStatuses } from './inventories/DemandStatuses';
@@ -26,8 +28,10 @@ export function DocArticle({ doc }: DocArticleProps) {
 }
 
 const mdxComponents: MDXComponents = {
+  CcrtDemandEmailTimeline,
   CronsInventory,
   DashboardAlertsInventory,
+  DemandEmailTimeline,
   DemandStatuses,
   EmailsInventory,
   EventsInventory,
