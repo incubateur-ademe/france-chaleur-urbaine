@@ -34,8 +34,8 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 - Scalingo: daily automatic PostgreSQL backups (`scalingo --app france-chaleur-urbaine --addon <id> backups`).
 - Off-Scalingo encrypted copy, run manually: `pnpm backup:prod` (`scripts/backup/`, README there) — latest Scalingo DB backup, env vars + deployed git ref, all Grist docs of the org, git bundle; `age` encryption to the public key in `scripts/backup/.env`, secret key kept in a password manager and prompted only by `pnpm backup:decrypt`.
 
-## Coolify (preprod and review apps, in progress)
-- Being set up: preprod and review apps move to a Scaleway VPS driven by Coolify; production stays on Scalingo. Everything specific lives in `infra/` (Dockerfile, Compose files, shared PostgreSQL and Mailpit); `infra/README.md` (French) is the reference: dev workflow, how an environment is built and deployed, Coolify and server settings, target production setup, choices made.
+## Coolify (preprod and review apps; production in progress)
+- Preprod and review apps run on a Scaleway VPS driven by Coolify. Production is being set up there (two single-container applications built from `infra/prod/Dockerfile`, `web` with a rolling update and `clock`, on a managed PostgreSQL); the production users reach stays on Scalingo until the cutover. Everything specific lives in `infra/` (Dockerfile, Compose files, shared PostgreSQL and Mailpit); `infra/README.md` (French) is the reference: dev workflow, how an environment is built and deployed, Coolify and server settings, target production setup, choices made.
 - One image per commit and environment built by the CI (tag `<commit>-<environment>`), one PostgreSQL 18 database per environment cloned from `fcu_template`, an image is published and deployed only once every CI step passed.
 
 ## Monitoring

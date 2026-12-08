@@ -1,6 +1,6 @@
 # Infrastructure : Scaleway + Coolify
 
-La preprod et les review apps tournent sur un VPS Scaleway piloté par [Coolify](https://coolify.io). La production est encore sur Scalingo : sa cible est décrite dans « Production (cible) ».
+La preprod et les review apps tournent sur un VPS Scaleway piloté par [Coolify](https://coolify.io). La production servie aux utilisateurs est encore sur Scalingo : sa mise en place sur Coolify est décrite dans « Production ».
 
 Pendant la transition, Scalingo continue de déployer le staging et ses propres review apps (voir `.ai/context/deployment.md`).
 
@@ -11,7 +11,7 @@ Pendant la transition, Scalingo continue de déployer le staging et ses propres 
 | PR ouverte ou nouveau commit sur une PR | Valide, construit l'image, la publie, appelle Coolify | Review app sur `https://pr-<numéro>-<branche>.fcu.incubateur.ademe.dev`, avec sa propre base, ses migrations et sa clock |
 | PR fermée ou fusionnée | Appelle Coolify | Review app supprimée |
 | Push sur `dev` | Valide, construit l'image, la publie, appelle Coolify | Preprod redéployée sur `https://preprod.fcu.incubateur.ademe.dev` |
-| Push sur `main` | Valide et construit l'image, sans la publier | Production déployée par Scalingo |
+| Push sur `main` | Valide, construit l'image de production, la publie, appelle Coolify | Production déployée par Scalingo, et sur Coolify en parallèle tant que la bascule n'est pas faite |
 
 À savoir :
 
@@ -180,29 +180,90 @@ Réglages de l'application FCU :
 
 Les services partagés sont collés dans la console pour qu'un push ne redémarre jamais Postgres. Leur fichier de référence reste dans le dépôt.
 
-## Production (cible)
+## Production
 
-Pas encore en place. La production suivra le même modèle, avec une base managée :
+**En cours de mise en place, sur le même serveur Coolify que le hors production.** Tant que la bascule n'est pas faite, la production servie aux utilisateurs reste celle de Scalingo. Elle passera ensuite sur une instance Coolify dédiée.
 
-| | Hors production (aujourd'hui) | Production (cible) |
+| | Hors production | Production |
 |---|---|---|
-| Conteneurs | Coolify : `migrate`, `web`, `clock`, une instance de chaque | Coolify, même Dockerfile : au moins deux instances `web`, une seule `clock` |
-| Mise à jour | Arrêt puis redémarrage, quelques secondes de coupure | Sans interruption |
-| Image | `<hash>-preprod`, construite sur `dev` | `<hash>-prod`, construite sur `main` avec l'URL de production et les clés de mesure d'audience et de Sentry |
-| Base | Postgres 18 en conteneur, une base clonée par environnement | PostgreSQL managé Scaleway, en version 18 : pas de `db-init`, sauvegardes gérées par Scaleway |
-| E-mails | Mailpit | Brevo |
-| Déploiement | Par la CI, après validation | Idem, avec un jeton d'API Coolify distinct |
+| Ressource Coolify | Une application Compose : `migrate`, `web`, `clock` | Deux applications à un seul conteneur, `web` et `clock`, construites depuis [`prod/Dockerfile`](prod/Dockerfile) |
+| Mise à jour | Arrêt puis redémarrage, quelques secondes de coupure | Progressive pour `web` : le nouveau conteneur démarre à côté de l'ancien, qui n'est retiré qu'une fois le nouveau sain |
+| Image | `<hash>-preprod`, construite sur `dev` | `<hash>-prod`, construite sur `main` avec l'URL de production |
+| Migrations | Service `migrate` | Étape de pré-déploiement de [`prod/Dockerfile`](prod/Dockerfile), jouée avant tout remplacement de conteneur |
+| Base | Postgres 18 en conteneur, une base clonée par environnement | PostgreSQL managé Scaleway |
+| E-mails | Mailpit | Scaleway Transactional Email, en SMTP |
 
-Ce qui l'accompagne :
+Coolify ne sait remplacer sans interruption qu'une application à un seul conteneur : c'est la raison des deux applications. [`prod/Dockerfile`](prod/Dockerfile) ne construit pas l'application : il reprend l'image publiée par la CI pour le commit déployé, joue les migrations, puis fixe le rôle du conteneur.
 
-- **Rafraîchissement hebdomadaire du hors production** : sauvegarde de la production, anonymisation, chargement dans `fcu_template`, puis recréation de `fcu_preprod` et des bases de PR.
-- **Postgres 18 partout** : la base de test locale y est déjà. La CI et la base de développement locale restent en version 16 tant que la production y est.
+À savoir :
 
-**Le déploiement sans interruption n'est exigé que pour la production** : la preprod et les review apps s'en passent. Le fichier Compose actuel ne le permet pas, sa mise en œuvre sera définie au moment de la migration.
+- **Les migrations sont une étape du build**, avec le code de la nouvelle version, pendant que les conteneurs de la précédente tournent encore. Si elles échouent, le déploiement échoue et rien n'est remplacé, ni `web` ni `clock`. La commande de pré-déploiement de Coolify ne convient pas : elle s'exécute dans le conteneur de l'ancienne version.
+- **Une migration doit rester compatible avec le code de la version précédente**, qui sert encore pendant et juste après.
+- Redéployer le même commit ne rejoue pas les migrations, l'étape étant en cache. Après une restauration de la base, forcer un build sans cache.
+- **Une seule instance `web`** pour l'instant. La seconde, permanente, attend l'instance Coolify dédiée.
+- **Jusqu'à la bascule**, `CLOCK_CRONS_ENABLE=false` : avec une copie des données réelles, les crons enverraient les relances aux utilisateurs en double de Scalingo.
 
-À décider avant la migration : serveur dédié à la production, ou partagé avec le hors production.
+### Configuration dans Coolify
 
-Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il lui faudra sans doute un environnement dédié, redéployé par un webhook du dépôt publicodes comme aujourd'hui.
+Les deux applications sont créées depuis le dépôt git, branche `main`, build pack « Dockerfile », « Base Directory » `/`, « Dockerfile Location » `/infra/prod/Dockerfile`. Déploiements automatiques et previews désactivés : c'est la CI qui déclenche.
+
+| Réglage | `web` | `clock` |
+|---|---|---|
+| Docker Build Stage Target | `web` | `clock` |
+| Domaine | `https://prod.fcu.incubateur.ademe.dev`, port exposé `3000`, sans redirection `www` | Aucun |
+| Contrôle de santé de Coolify | Désactivé : celui du Dockerfile s'applique | Désactivé |
+| Consistent Container Names | Désactivé, sinon pas de mise à jour progressive | **Activé** : l'ancienne clock est arrêtée avant la nouvelle, jamais deux en même temps |
+| Port publié sur l'hôte | Aucun | Aucun |
+| Commit transmis au build (`SOURCE_COMMIT`) | Activé | Activé |
+| Secrets de build | Activés : `DATABASE_URL` est transmise au build comme secret, pour les migrations | Idem |
+| Predefined network | Non connecté : aucun réseau partagé avec les review apps | Idem |
+
+Variables, communes aux deux applications :
+
+| Variable | Valeur |
+|---|---|
+| `APP` | `france-chaleur-urbaine` : étiquette des métriques, et rend le second facteur des administrateurs obligatoire |
+| `DATABASE_URL` | Adresse privée de la base managée, avec `?sslmode=verify-full&sslrootcert=<certificat de l'instance>`, ou à défaut `?sslmode=no-verify` |
+| `DATABASE_POOL_MAX` | Trois processus pendant une mise à jour : leur total doit rester sous le `max_connections` de l'offre |
+| `MAIL_HOST`, `MAIL_PORT` | `smtp.tem.scaleway.com`, `587` |
+| `MAIL_USER`, `MAIL_PASS` | Identifiant du projet Scaleway, et clé secrète d'API autorisée sur Transactional Email |
+| `NEXTAUTH_SECRET` | Celui de la production Scalingo, pour ne déconnecter personne à la bascule |
+| `ADMIN_MFA_ENCRYPTION_KEY` | Celle de la production |
+| `CLOCK_CRONS_ENABLE` | `false` jusqu'à la bascule |
+| `NEXT_PUBLIC_SENTRY_DSN` | Celui de la production : la clock le lit au démarrage, pas dans l'image |
+| Autres | Reprises de la production Scalingo : `MATOMO_TOKEN`, `METRICS_AUTH_TOKEN`, `GRIST_API_KEY`, `DATA_GOUV_FR_*`, `ADEME_CONNECT_*`. `GRIST_ALLOW_WRITES` seulement à la bascule |
+
+Côté Scaleway : la base est rattachée au réseau privé du serveur, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut.
+
+Réglages du dépôt GitHub :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `PRODUCTION_URL` | Variable | `https://prod.fcu.incubateur.ademe.dev`, puis l'adresse définitive à la bascule. Vide : `main` ne publie rien |
+| `PRODUCTION_BUILD_ENV` | Variable | Les `NEXT_PUBLIC_*` de la production (Matomo, PostHog, Google Tag Manager, Sentry), une ligne `CLÉ=valeur` chacune. À laisser vide avant la bascule |
+| `COOLIFY_PROD_URL` | Variable | Adresse de Coolify. Vide : rien n'est déployé |
+| `COOLIFY_PROD_WEB_UUID`, `COOLIFY_PROD_CLOCK_UUID` | Variables | Identifiants des deux applications |
+| `COOLIFY_PROD_TOKEN` | Secret | Jeton d'API Coolify propre à la production |
+
+L'URL étant inscrite au build, l'image du domaine provisoire n'est pas celle de la production : elle garde l'en-tête `noindex` et une CSP hors production. La bascule consiste à changer `PRODUCTION_URL` et le domaine de `web`, puis à repousser `main`.
+
+### À valider avant la bascule
+
+Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se répète sans toucher à `main` : une application sur la branche `dev`, cible `web`, avec la variable de build `IMAGE_ENVIRONMENT=preprod` et la base de la preprod.
+
+1. `SOURCE_COMMIT` arrive bien au build de [`prod/Dockerfile`](prod/Dockerfile), `DATABASE_URL` aussi, comme secret, et la base est joignable pendant le build.
+2. Le journal de déploiement de `web` affiche « Rolling update started », « New container is healthy », « Rolling update completed ».
+3. Aucune requête perdue pendant un déploiement :
+
+   ```bash
+   while true; do curl --silent --output /dev/null --max-time 2 --write-out '%{http_code}\n' https://prod.fcu.incubateur.ademe.dev/api/health; sleep 0.2; done | uniq --count
+   ```
+
+4. La clock est bien arrêtée avant le démarrage de la nouvelle.
+5. Connexion à la base managée avec vérification du certificat, et disponibilité de Postgres 18 chez Scaleway.
+6. Envoi d'un e-mail par Scaleway depuis le serveur.
+
+Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les écrans de délivrabilité de l'admin (branchés sur Brevo), le rafraîchissement hebdomadaire de `fcu_template` depuis la production, et l'environnement « publicodes dev », encore sur Scalingo.
 
 ## Choix
 
@@ -210,6 +271,7 @@ Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il l
 |---|---|
 | Image construite par la CI, pas par Coolify | Rien n'est déployé sans validation, une erreur de build apparaît sur la PR, et le serveur n'a pas à absorber les builds |
 | Un seul job de CI | Le découpage en jobs parallèles ne faisait pas gagner de temps. L'ordre des étapes suffit à garantir qu'une image publiée est validée |
+| Production en deux applications à un seul conteneur | Seul moyen d'obtenir une mise à jour progressive dans Coolify, qui arrête une application Compose avant de la redémarrer et y refuse les réplicas |
 | Tag `<hash>-<environnement>` | L'image dépend de son environnement. Une image générique est écartée : Next.js résout au build la différence entre production et hors production (CSP, `noindex`, `robots.txt`) |
 | Review apps déclenchées par la CI, pas par le webhook de Coolify | Au moment du webhook, l'image n'existe pas encore |
 | Un Postgres partagé, une base clonée par environnement | Un serveur Postgres par review app coûterait trop de mémoire. Le clone est instantané et ne duplique pas les données |

@@ -51,16 +51,17 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}
       # The image is always built, which is the build and type check, but published only for an environment that
       # exists: the preprod (dev) and the review app of a pull request, once the Coolify server is configured
-      # (ENVIRONMENTS_DOMAIN).
-      # - main: built with the arguments of dev, hence from its cache, never published.
+      # (ENVIRONMENTS_DOMAIN), and the production (main) once its URL is known (PRODUCTION_URL).
+      # - main without PRODUCTION_URL: built with the arguments of dev, hence from its cache, never published.
       # - Pull request to main: its head is the commit of the preprod, its review app would be a copy of the preprod.
       # - Pull request from a fork or from Dependabot: read-only token.
       PUBLISH: >-
-        ${{ vars.ENVIRONMENTS_DOMAIN != ''
-          && (github.ref == 'refs/heads/dev'
-            || (github.event_name == 'pull_request' && github.base_ref != 'main'
-              && github.event.pull_request.head.repo.full_name == github.repository
-              && github.actor != 'dependabot[bot]')) }}
+        ${{ (github.ref == 'refs/heads/main' && vars.PRODUCTION_URL != '')
+          || (vars.ENVIRONMENTS_DOMAIN != ''
+            && (github.ref == 'refs/heads/dev'
+              || (github.event_name == 'pull_request' && github.base_ref != 'main'
+                && github.event.pull_request.head.repo.full_name == github.repository
+                && github.actor != 'dependabot[bot]'))) }}
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,20 +101,25 @@ jobs:
       - name: Test ✅
         run: pnpm test
 
-      # The environment is named preprod for dev (and main, which is built with the same arguments), pr-<number>-<branch>
-      # for a pull request: the pull request number keeps the name unique, the branch makes it readable. The name is the
-      # first label of the URL, hence 63 characters at most, in [a-z0-9-], and the tag of the e-mails of the environment
-      # in Mailpit.
+      # The environment is named prod for main, preprod for dev (and for main as long as the production has no URL),
+      # pr-<number>-<branch> for a pull request: the pull request number keeps the name unique, the branch makes it
+      # readable. The name is the first label of the URL, hence 63 characters at most, in [a-z0-9-], and the tag of the
+      # e-mails of the environment in Mailpit.
       # The image depends on its environment (the URL is inlined at build time): its tag is the commit followed by the
-      # name Coolify gives the environment (ENV_NAME in infra/docker-compose.yml), preprod or web-pr-<number>.
+      # name of the environment, prod, or the one Coolify gives it (ENV_NAME in infra/docker-compose.yml): preprod or
+      # web-pr-<number>.
       - name: Compute the name and the URL of the environment 🔗
         id: environment
         env:
           DOMAIN: ${{ vars.ENVIRONMENTS_DOMAIN }}
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BRANCH: ${{ github.head_ref }}
         run: |
-          if [ -z "$DOMAIN" ]; then
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ -n "$PRODUCTION_URL" ]; then
+            name=prod
+            url="$PRODUCTION_URL"
+          elif [ -z "$DOMAIN" ]; then
             name=local
             url=http://localhost:3000
           elif [ -z "$PR_NUMBER" ]; then
@@ -126,7 +132,9 @@ jobs:
             name=$(printf 'pr-%s-%s' "$PR_NUMBER" "$slug" | cut --characters=1-63 | sed --regexp-extended 's/-+$//')
             url="https://$name.$DOMAIN"
           fi
-          if [ -z "$PR_NUMBER" ]; then
+          if [ "$name" = prod ]; then
+            tag="$COMMIT_SHA-prod"
+          elif [ -z "$PR_NUMBER" ]; then
             tag="$COMMIT_SHA-preprod"
           else
             tag="$COMMIT_SHA-web-pr-$PR_NUMBER"
@@ -141,6 +149,15 @@ jobs:
       # the commit as it is: its Dockerfile swaps the dependency itself.
       - name: Restore the working tree 🧽
         run: git restore .
+
+      # NEXT_PUBLIC_* values other than the URL (audience measurement, Sentry) are inlined at build time too. They are
+      # public, and only the production has them: PRODUCTION_BUILD_ENV holds them as KEY=value lines, written to the
+      # file `next build` reads.
+      - name: Write the build-time variables of the production 📝
+        if: env.PUBLISH == 'true' && github.ref == 'refs/heads/main'
+        env:
+          PRODUCTION_BUILD_ENV: ${{ vars.PRODUCTION_BUILD_ENV }}
+        run: printf '%s\n' "$PRODUCTION_BUILD_ENV" > .env.production
 
       - name: Setup Docker Buildx 🐳
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -182,8 +199,7 @@ jobs:
           push: ${{ env.PUBLISH }}
           tags: ${{ env.IMAGE }}:${{ steps.environment.outputs.tag }}
           # NEXT_PUBLIC_SITE_URL is inlined at build time: the image is built for the environment it will run in.
-          # GIT_BRANCH is only set on a pull request: dev and main never use a publicodes branch, and identical
-          # arguments let main reuse the layers of dev.
+          # GIT_BRANCH is only set on a pull request: dev and main never use a publicodes branch.
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ steps.environment.outputs.url }}
             ENVIRONMENT_NAME=${{ steps.environment.outputs.name }}
@@ -192,7 +208,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Deploy the preprod 🚀
-        if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.event_name == 'push'
+        if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.ref == 'refs/heads/dev'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
@@ -228,6 +244,23 @@ jobs:
           coolify --request POST "$previews" --data \
             "{\"pull_request_id\": $PR_NUMBER, \"git_type\": \"github\", \"commit\": \"$COMMIT_SHA\"}"
           echo "Review app: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      # The production is two Coolify applications built from infra/prod/Dockerfile, web and clock. Its own variables
+      # and token: it will move to a Coolify instance of its own.
+      - name: Deploy the production 🚀
+        if: env.PUBLISH == 'true' && vars.COOLIFY_PROD_URL != '' && github.ref == 'refs/heads/main'
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_PROD_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_PROD_TOKEN }}
+          WEB_UUID: ${{ vars.COOLIFY_PROD_WEB_UUID }}
+          CLOCK_UUID: ${{ vars.COOLIFY_PROD_CLOCK_UUID }}
+        run: |
+          for uuid in "$WEB_UUID" "$CLOCK_UUID"; do
+            curl --fail-with-body --silent --show-error --retry 3 --request POST \
+              --header "Authorization: Bearer $COOLIFY_TOKEN" \
+              "$COOLIFY_URL/api/v1/deploy?uuid=$uuid"
+            echo
+          done
 
   cleanup:
     name: Remove the review app
