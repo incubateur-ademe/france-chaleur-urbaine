@@ -159,14 +159,20 @@ Changer d'hébergeur pour la production revient à changer cette adresse.
 
 Sur le serveur, le script :
 
-1. Vérifie que l'image de production existe et que l'espace libre suffit (90 Go par défaut), puis fait un `pg_dump` de la production sur le volume de données.
-2. Restaure ce dump dans `fcu_template_next`, créée avec `CONNECTION LIMIT 0` : seul le superutilisateur s'y connecte, aucun environnement ne peut lire les données avant leur anonymisation. Les extensions sont créées par le superutilisateur, tout le reste appartient au rôle `fcu`.
+1. Vérifie que l'image de production existe et que l'espace libre suffit (90 Go par défaut), puis fait un `pg_dump` de la production sur le volume de données. Si un run a échoué après son dump il y a moins de 24 heures, ce dump est repris tel quel.
+2. Restaure ce dump dans `fcu_template_next`, créée avec `CONNECTION LIMIT 0` : seul le superutilisateur s'y connecte, aucun environnement ne peut lire les données avant leur anonymisation. Les extensions sont créées par le superutilisateur, tout le reste appartient au rôle `fcu`. Une extension de la production absente de l'image Postgres du serveur est ignorée, avec ses données : c'est le cas du géocodeur de PostGIS (`postgis_tiger_geocoder`), que l'application n'utilise pas.
 3. Anonymise cette base avec `pnpm cli db:anonymize`, lancé depuis l'image de production (`src/server/db/anonymize.ts`) : son code correspond au schéma restauré.
 4. Contrôle le résultat : des administrateurs, des demandes et des réseaux sont présents, aucun compte non administrateur ni aucune demande ne garde son adresse e-mail. Un contrôle en échec arrête tout.
 5. Lance `VACUUM FULL` sur les tables anonymisées, puis `VACUUM (FREEZE, ANALYZE)` sur toute la base.
 6. Renomme `fcu_template_next` en `fcu_template` et supprime l'ancienne.
 
-**Jusqu'à l'étape 6, un échec laisse `fcu_template` intacte** et supprime `fcu_template_next` et le dump. Le script se relance sans précaution.
+**Jusqu'à l'étape 6, un échec laisse `fcu_template` intacte** et supprime `fcu_template_next`. Le script se relance sans précaution.
+
+**Un dump terminé est conservé après un échec**, pour que la relance ne relise pas la production. Il contient les données de production non anonymisées, dans `refresh-template/` sur le volume de données, lisible par root seulement. Il est supprimé à la réussite suivante ; pour repartir d'un dump neuf ou ne pas le laisser sur le serveur :
+
+```bash
+ssh root@<serveur> 'rm --recursive /mnt/fcu-data/postgres/refresh-template'
+```
 
 Pourquoi les deux `VACUUM` :
 
@@ -203,7 +209,7 @@ Limites :
 - **Le rôle `fcu`, celui des environnements, est propriétaire de `fcu_template_next` et de `fcu_template`.** Il ne peut pas s'y connecter par accident, mais le code d'un environnement pourrait lever la limite de connexion ou supprimer le modèle. C'est la même convention que la séparation entre environnements.
 - **Une table sans règle d'anonymisation ne compile pas** (`AnonymizationReport` dans `anonymize.ts`). Une nouvelle colonne d'une table existante, ou une nouvelle clé dans les données d'un événement, n'est pas détectée : l'ajouter à `anonymize.ts` reste à la charge de la PR qui la crée.
 - Les adresses, les fichiers déposés (`files`) et le contenu des tests d'éligibilité sont conservés tels quels.
-- Toute erreur de `pg_dump` ou de `pg_restore` arrête le script, même bénigne.
+- Toute erreur de `pg_dump` ou de `pg_restore` arrête le script, même bénigne. Une extension ignorée dont le schéma de l'application dépend fait échouer la restauration de ce qui en dépend.
 
 ### Mailpit
 
@@ -369,6 +375,6 @@ Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les
   WHERE datname LIKE 'fcu\_web-pr-%' AND numbackends = 0 \gexec
   ```
 
-- Premier rafraîchissement de la base modèle sur le serveur. Seuls des essais locaux ont été faits (Postgres 16 vers Postgres 18, utilisateur en lecture seule, base de développement sans les grosses tables). À valider : les erreurs de `pg_restore` sur la vraie base (extensions absentes de l'image, objets propres à Scalingo), la détection du conteneur Postgres, la durée et l'espace consommé à volumétrie réelle.
+- Premier rafraîchissement de la base modèle sur le serveur : le premier essai s'est arrêté sur l'extension `postgis_tiger_geocoder`, absente de l'image Postgres, ignorée depuis. La suite n'a tourné qu'en local (Postgres 16 vers Postgres 18, base de développement sans les grosses tables, avec les extensions de la production). À valider : les autres erreurs que `pg_restore` peut rencontrer sur la vraie base, la durée et l'espace consommé à volumétrie réelle.
 - Planification du rafraîchissement (script copié sur le serveur et lancé par cron), et remise à zéro de la preprod à chaque rafraîchissement si on la souhaite.
 - À valider sur le serveur : premier passage du workflow en un seul job et du tag `<hash>-<ENV_NAME>`, suppression d'une review app à la fermeture de sa PR, clonage sans copie sur le volume Block Storage, build d'une PR qui a une branche publicodes.
