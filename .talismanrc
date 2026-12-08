@@ -5,7 +5,7 @@ fileignoreconfig:
   - filename
   - filesize
 - filename: .github/workflows/ci.yml
-  checksum: d7545ed313b0e811200e6a392d6145c8c9aefed2f31bd10ef1af994e2774009c
+  checksum: c58333a6281eaa9921c4639927c6a7ccab1bdc8b491b95886e8e8416789ccfb0
 - filename: docs/import_qpv.md
   checksum: c1d6b94bb550a972f1d97490a39dc3dc234b03c9ac5c7426cc85b5518a39966d
 - filename: docs/mise_a_jour_donnees_fcu.md

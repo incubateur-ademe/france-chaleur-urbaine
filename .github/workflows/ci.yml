@@ -62,6 +62,10 @@ jobs:
               || (github.event_name == 'pull_request' && github.base_ref != 'main'
                 && github.event.pull_request.head.repo.full_name == github.repository
                 && github.actor != 'dependabot[bot]'))) }}
+      # Only dev saves the caches of the build (layers of the image, Next.js build cache): it is the default branch, the
+      # only one whose caches every pull request and main can read. A pull request and main build from the caches of dev
+      # and save nothing: what they saved was only readable by themselves.
+      WRITE_CACHE: ${{ github.ref == 'refs/heads/dev' }}
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -171,23 +175,33 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # The Next.js build cache halves the build. It lives in a BuildKit cache mount (infra/Dockerfile), which a
-      # runner loses when it stops: these two steps restore it before the build and save it afterwards.
-      - name: Restore the Next.js build cache ♻️
+      # runner loses when it stops: the cache of the last build of dev is restored before the build, and dev saves its
+      # own afterwards. Saving is the post step of actions/cache, which runs once the post step of the mount below has
+      # extracted the cache from the builder: a separate save step would run before that extraction. Hence one action
+      # that restores and saves on dev, and one that only restores elsewhere.
+      - name: Restore the Next.js build cache, and save it after the build ♻️
         id: next-cache
+        if: env.WRITE_CACHE == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: next-cache
-          key: next-cache-${{ github.ref }}-${{ env.COMMIT_SHA }}
-          restore-keys: |
-            next-cache-${{ github.ref }}-
-            next-cache-refs/heads/dev-
+          key: next-cache-refs/heads/dev-${{ env.COMMIT_SHA }}
+          restore-keys: next-cache-refs/heads/dev-
+
+      - name: Restore the Next.js build cache ♻️
+        if: env.WRITE_CACHE != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: next-cache
+          key: next-cache-refs/heads/dev-${{ env.COMMIT_SHA }}
+          restore-keys: next-cache-refs/heads/dev-
 
       - name: Mount the Next.js build cache in the image build ♻️
         uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
         with:
           cache-map: |
             { "next-cache": { "target": "/app/.next/cache", "id": "next-cache", "uid": "1000", "gid": "1000" } }
-          skip-extraction: ${{ steps.next-cache.outputs.cache-hit }}
+          skip-extraction: ${{ env.WRITE_CACHE != 'true' || steps.next-cache.outputs.cache-hit == 'true' }}
 
       # `next build` happens here: this step is also the build and type check. It is the last validation, and the
       # image is pushed at its end: a published tag is a commit that passed every step.
@@ -205,7 +219,7 @@ jobs:
             ENVIRONMENT_NAME=${{ steps.environment.outputs.name }}
             GIT_BRANCH=${{ github.head_ref }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ env.WRITE_CACHE == 'true' && 'type=gha,mode=max' || '' }}
 
       - name: Deploy the preprod 🚀
         if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.ref == 'refs/heads/dev'

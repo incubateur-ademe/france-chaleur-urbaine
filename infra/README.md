@@ -69,7 +69,7 @@ Le `docker-compose.yml` à la racine du dépôt reste celui du développement lo
 - Pas de tag mouvant (`latest`) : un tag ne change jamais de contenu, revenir en arrière consiste à redéployer un ancien commit.
 - Sur une PR, la branche publicodes du même nom est utilisée si elle existe (`scripts/fetch-publicodes-branch.sh`).
 
-**La CI est un seul job linéaire** : installation, audit, lint, migrations, tests (sur Postgres 16, la version de la production), build de l'image, publication, appel de Coolify. Le build de l'image est aussi le contrôle du build et des types. Trois caches le raccourcissent : dépendances pnpm, couches de l'image, cache de `next build`.
+**La CI est un seul job linéaire** : installation, audit, lint, migrations, tests (sur Postgres 16, la version de la production), build de l'image, publication, appel de Coolify. Le build de l'image est aussi le contrôle du build et des types. Trois caches le raccourcissent : dépendances pnpm, couches de l'image, cache de `next build`. Seule `dev` enregistre les deux derniers, les pull requests et `main` relisent les siens sans rien écrire.
 
 Déploiement, par l'API de Coolify :
 
