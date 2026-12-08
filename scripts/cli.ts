@@ -24,7 +24,7 @@ import { registerTilesCommands } from '@/modules/tiles/commands';
 import { registerUsersCommands } from '@/modules/users/commands';
 import { serverConfig } from '@/server/config';
 import { aggregateMonthlyStats } from '@/server/cron/aggregateMonthlyStats';
-import { anonymizeDatabase } from '@/server/db/anonymize';
+import { anonymizeDatabase, isTemplateStagingDatabase } from '@/server/db/anonymize';
 import { kdb, sql } from '@/server/db/kysely';
 import { logger } from '@/server/helpers/logger';
 import { registerTestCommands } from '@/tests/commands';
@@ -39,7 +39,7 @@ import { upsertFixedSimulateurData } from './simulateur/import';
 const program = createCommand();
 
 async function warnOnProdDatabase(): Promise<void> {
-  if (process.env.DATABASE_URL?.includes('postgres_fcu@localhost')) {
+  if (process.env.DATABASE_URL?.includes('postgres_fcu@localhost') || isTemplateStagingDatabase(serverConfig.DATABASE_URL)) {
     return;
   }
   const response = await prompts({
@@ -285,13 +285,15 @@ program
 
 program
   .command('db:anonymize')
-  .description('Pseudonymise les données personnelles de la base locale (à lancer après db:bootstrap). Refuse toute base distante.')
+  .description(
+    'Pseudonymise les données personnelles de la base (à lancer après db:bootstrap). Refuse toute base déployée : seules une base locale et la base de préparation du modèle (fcu_template_next) sont acceptées.'
+  )
   .option('--yes', 'Ne demande pas de confirmation', false)
   .action(async ({ yes }) => {
     if (!yes) {
       const { confirmed } = (await prompts({
         initial: false,
-        message: 'Remplacer les identités, contacts, commentaires, emails, IP et jetons de la base locale ? (irréversible)',
+        message: 'Remplacer les identités, contacts, commentaires, emails, IP et jetons de la base ? (irréversible)',
         name: 'confirmed',
         type: 'confirm',
       })) as { confirmed: boolean };
@@ -303,7 +305,7 @@ program
     const report = await anonymizeDatabase(serverConfig.DATABASE_URL);
     console.table(report);
     console.info(
-      "Comptes non admin anonymisés en <role>-<id>@fcu.local. Les admins et les comptes @fcu.local sont conservés, aucun mot de passe n'est modifié."
+      'Comptes non admin anonymisés en <role>-<id>@fcu.local, sans mot de passe. Les admins et les comptes @fcu.local sont conservés.'
     );
   });
 
