@@ -10,7 +10,7 @@ const serverConfigSchema = {
   ADEME_CONNECT_CLIENT_SECRET: z.string().optional(),
   ADEME_CONNECT_SOURCE: z.string().default('France Chaleur Urbaine'),
   ADMIN_MFA_ENCRYPTION_KEY: z.string().optional(), // base64 32-byte key encrypting admin TOTP secrets at rest; set = second factor required for admins, unset = disabled
-  APP: z.string().optional(), // injected by Scalingo (e.g. "france-chaleur-urbaine")
+  APP: z.string().optional(), // name of the deployed app: injected by Scalingo (e.g. "france-chaleur-urbaine"), set by infra/docker-compose.yml on Coolify
   BDNB_API_BASE_URL: z.string().default('https://api.bdnb.io/v1/bdnb/donnees'),
   BREVO_ALLOW_WRITES: z.boolean().default(false), // unblocking contacts modifies the shared Brevo account: enabled on production only
   BREVO_API_KEY: z.string().optional(),
