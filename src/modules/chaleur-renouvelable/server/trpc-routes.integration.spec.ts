@@ -392,7 +392,10 @@ describe('batEnrRouter', () => {
         .insertInto('ept')
         .values({ code: 'EPT-13', membres: JSON.stringify([{ code: '13055', nom: 'Marseille' }]), nom: 'Test EPT', type: 'EPT' })
         .execute();
-      await seedTableUser([testUsers.admin, { ...testUsers.ccrt, active: input.active, role: input.role }]);
+      await seedTableUser([
+        testUsers.admin,
+        { ...testUsers.ccrt, active: input.active, role: input.role, structure_name: 'Structure CCRT' },
+      ]);
       if (input.permission) {
         await kdb
           .insertInto('user_permissions')
@@ -415,6 +418,7 @@ describe('batEnrRouter', () => {
       const result = await createTestCaller(null).batEnr.createDemandeChaleurRenouvelable(demandInput);
 
       expect(context.isCcrtCovered).toStrictEqual(expectedOutput);
+      expect(context.ccrtStructureNames).toStrictEqual(expectedOutput ? ['Structure CCRT'] : []);
       expect(result).toStrictEqual({ demandSubmissionResult: null, id: expectedOutput ? expect.any(String) : null });
       expect(await kdb.selectFrom('demands_chaleur_renouvelable').select(['id', 'validated']).execute()).toStrictEqual(
         expectedOutput ? [{ id: result.id, validated: false }] : []

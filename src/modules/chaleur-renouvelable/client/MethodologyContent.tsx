@@ -21,8 +21,8 @@ export function MethodologyContent() {
         contacter des professionnels.
       </p>
       <p>
-        <strong>Objectif</strong> : Vous montrer quelles sont les solutions ENR qui sont compatibles avec votre logement, et vous aider à
-        passer à l’action en vous outillant d’informations claires.
+        <strong>Objectif</strong> : Vous montrer quelles solutions ENR pourraient être adaptées à votre logement, et vous aider à passer à
+        l’action en vous outillant d’informations claires.
       </p>
       <hr />
       <h2>2. Comment fonctionne le simulateur ? 3 questions pour des réponses sur mesure</h2>
@@ -68,24 +68,44 @@ export function MethodologyContent() {
         <ul>
           <li>
             La première (API FCU) détermine l’éligibilité au réseau de chaleur selon la proximité et les périmètres de raccordement. Le
-            simulateur exige aussi une distance strictement inférieure à {businessRules.fcrHeatNetworkMaxDistanceMeters.display},
+            simulateur exige aussi une distance strictement inférieure à {businessRules.fcrHeatNetworkMaxDistanceMeters.display}. Au-delà de
+            cette distance, le bâtiment est considéré comme trop éloigné d’un réseau de chaleur.
           </li>
           <li>
-            La seconde (API Bat-ENR) fournit des informations sur les contraintes environnementales de la parcelle : possibilité ou non de
-            faire de la géothermie (zone favorable, intermédiaire ou défavorable), existence d’un plan de protection de l’atmosphère, ou
-            encore présence de contraintes patrimoniales.
+            La seconde (API Bat-ENR) fournit des informations sur les contraintes environnementales de la parcelle : zonages de géothermie
+            de minime importance (GMI) sur nappe et sur sondes, existence d’un plan de protection de l’atmosphère, ou encore présence de
+            contraintes patrimoniales.
           </li>
         </ul>
       </p>
       <p>
-        À partir de ces éléments, le simulateur propose les solutions les plus adaptées :
+        Ces résultats sont donnés à titre indicatif et à confirmer par un expert. Les données permettent d’estimer si votre bâtiment
+        pourrait être adapté à la géothermie, sans garantir la faisabilité du projet :
+      </p>
+      <ul>
+        <li>Zone GMI verte : forage soumis à une simple déclaration — critère favorable.</li>
+        <li>Zone GMI orange : forage conditionné à l’avis d’un géologue agréé — critère contraignant.</li>
+        <li>Zone GMI rouge : risques géologiques élevés — critère défavorable pour la technique concernée.</li>
+      </ul>
+      <p>
+        La place pour l’implantation de sondes ou de puits géothermiques est estimée à partir des données disponibles. Une place estimée
+        suffisante ou insuffisante doit être confirmée par un expert. Pour le solaire thermique, une couverture estimée insuffisante peut
+        indiquer que la place disponible en toiture semble insuffisante ou l’orientation peu idéale.
+      </p>
+      <p>
+        À partir de ces éléments, le simulateur propose les solutions à étudier :
         <ul>
           <li>
             Le raccordement au réseau de chaleur est recommandé si le bâtiment est en chauffage collectif, éligible selon FCU, équipé de
             radiateurs à eau, à moins de {businessRules.fcrHeatNetworkMaxDistanceMeters.display} du réseau et sans refus de raccordement
             identifié,
           </li>
-          <li>La géothermie n’est pas recommandée en zone défavorable,</li>
+          <li>
+            La géothermie nécessite au moins un zonage GMI vert ou orange (nappe ou sondes). Il faut également un taux de couverture des
+            besoins en chaleur par les sondes supérieur à {businessRules.fcrGeothermalMinCoveragePercent.display} ou une place estimée
+            suffisante pour deux puits sur nappe. Une zone rouge pour l’une des techniques n’exclut pas l’autre technique si son zonage est
+            vert ou orange.
+          </li>
           <li>La biomasse est écartée en cas de plan de protection de l’atmosphère,</li>
           <li>Et les contraintes patrimoniales sont signalées, notamment si une pompe à chaleur aérothermique est envisagée.</li>
         </ul>
@@ -213,7 +233,9 @@ export function MethodologyContent() {
         Le simulateur vous donne une <strong>première estimation</strong>, mais chaque projet est unique. Pour aller plus loin :
         <ul>
           <li>
-            <strong>Contactez un·e conseiller·ère France Rénov’</strong> pour une étude personnalisée et neutre.
+            <strong>Contactez un·e conseiller·ère chaleur renouvelable de votre territoire</strong> si le formulaire d’accompagnement est
+            proposé, ou un·e conseiller·ère France Rénov’ pour un conseil personnalisé et neutre. Le formulaire précise les structures des
+            conseillers de votre territoire, lorsque leurs noms sont renseignés.
           </li>
           <li>
             <strong>Comparez les devis</strong> de plusieurs professionnels qualifiés RGE.

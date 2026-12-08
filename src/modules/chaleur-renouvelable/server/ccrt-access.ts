@@ -89,9 +89,9 @@ export const getCcrtTerritory = async (
 };
 
 /**
- * Opens public accompaniment only where an active CCRT account has territorial access.
+ * Resolves public accompaniment coverage and structure names from active CCRT territorial access.
  */
-export const hasCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typeof getCcrtTerritory>>) => {
+export const getCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typeof getCcrtTerritory>>) => {
   const users = await getUsersWithAccessToDemand(
     {
       ...territory,
@@ -102,8 +102,19 @@ export const hasCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typ
     },
     'renewableHeat'
   );
-  return users.length > 0;
+  return {
+    ccrtStructureNames: [...new Set(users.map((user) => user.structure_name?.trim() ?? '').filter((name) => name.length > 0))].sort(
+      (left, right) => left.localeCompare(right, 'fr')
+    ),
+    isCcrtCovered: users.length > 0,
+  };
 };
+
+/**
+ * Opens public accompaniment only where an active CCRT account has territorial access.
+ */
+export const hasCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typeof getCcrtTerritory>>) =>
+  (await getCcrtTerritoryCoverage(territory)).isCcrtCovered;
 
 export const listCcrtUsersWithAccess = async (demand: Awaited<ReturnType<typeof ensureCcrtDemandAccess>>) =>
   demand.validated
