@@ -214,6 +214,7 @@ Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il l
 | Review apps déclenchées par la CI, pas par le webhook de Coolify | Au moment du webhook, l'image n'existe pas encore |
 | Un Postgres partagé, une base clonée par environnement | Un serveur Postgres par review app coûterait trop de mémoire. Le clone est instantané et ne duplique pas les données |
 | Postgres 18 | Seule version qui clone une base par SQL en partageant les blocs. La production reste en 16 jusqu'à sa migration, d'où les tests de la CI en 16 |
+| Image Postgres Debian, pas Alpine | Alpine (musl) trie le texte par octets, les lettres accentuées après `Z`. Même variante en local, dans la CI et sur les environnements |
 | XFS avec reflink | btrfs se fragmente sous une charge de base de données, LVM thin et DBLab demandent des scripts ou un service de plus |
 | Un Mailpit partagé | Une seule interface à surveiller, une étiquette par environnement |
 | Branche dans l'adresse d'une review app | Lisible. Le numéro de PR la garde unique |

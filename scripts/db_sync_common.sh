@@ -20,7 +20,7 @@ else
 fi
 
 
-COMMON_PG_PARAMS="-e PGUSER -e PGPASSWORD --network host -v ${DOCKER_HOST_TMP_DIR}:/tmp postgis/postgis:16-3.5-alpine"
+COMMON_PG_PARAMS="-e PGUSER -e PGPASSWORD --network host -v ${DOCKER_HOST_TMP_DIR}:/tmp postgis/postgis:16-3.5"
 
 pg_shell="docker run --rm $COMMON_PG_PARAMS sh"
 pg_dump="docker run --rm $COMMON_PG_PARAMS pg_dump"

@@ -34,7 +34,7 @@ jobs:
     services:
       postgres:
         # PostgreSQL 16 like production, while the local test database runs PostgreSQL 18 (see infra/README.md)
-        image: postgis/postgis:16-3.5-alpine
+        image: postgis/postgis:16-3.5
         env:
           POSTGRES_USER: fcu
           POSTGRES_PASSWORD: fcu_pass

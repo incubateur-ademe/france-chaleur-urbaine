@@ -20,7 +20,7 @@ else
   GDAL_IMAGE="ghcr.io/osgeo/gdal:alpine-normal-latest-amd64"
 fi
 
-psql="docker run -i --rm --network host postgis/postgis:16-3.5-alpine psql"
+psql="docker run -i --rm --network host postgis/postgis:16-3.5 psql"
 
 ogr2ogr() {
   docker run -i --rm --network host -v "$opendata_dir":/output "$GDAL_IMAGE" ogr2ogr "$@"
