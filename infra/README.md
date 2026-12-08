@@ -1,6 +1,6 @@
 # Infrastructure : Scaleway + Coolify
 
-La preprod et les review apps tournent sur un VPS Scaleway piloté par [Coolify](https://coolify.io). La production est encore sur Scalingo : sa cible est décrite dans « Production (cible) ».
+La preprod et les review apps tournent sur un VPS Scaleway piloté par [Coolify](https://coolify.io). La production servie aux utilisateurs est encore sur Scalingo : sa mise en place sur Coolify est décrite dans « Production ».
 
 Pendant la transition, Scalingo continue de déployer le staging et ses propres review apps (voir `.ai/context/deployment.md`).
 
@@ -11,7 +11,7 @@ Pendant la transition, Scalingo continue de déployer le staging et ses propres 
 | PR ouverte ou nouveau commit sur une PR | Valide, construit l'image, la publie, appelle Coolify | Review app sur `https://pr-<numéro>-<branche>.fcu.incubateur.ademe.dev`, avec sa propre base, ses migrations et sa clock |
 | PR fermée ou fusionnée | Appelle Coolify | Review app supprimée |
 | Push sur `dev` | Valide, construit l'image, la publie, appelle Coolify | Preprod redéployée sur `https://preprod.fcu.incubateur.ademe.dev` |
-| Push sur `main` | Valide et construit l'image, sans la publier | Production déployée par Scalingo |
+| Push sur `main` | Valide, construit l'image de production, la publie, appelle Coolify | Production déployée par Scalingo, et sur Coolify en parallèle tant que la bascule n'est pas faite |
 
 À savoir :
 
@@ -55,6 +55,7 @@ Fichiers :
 | [`docker-compose.yml`](docker-compose.yml) | Un environnement, lu par Coolify pour la preprod et pour chaque review app |
 | [`postgres.yml`](postgres.yml), [`postgres-init.sql`](postgres-init.sql) | Postgres partagé, rôle `fcu` et base modèle |
 | [`mailpit.yml`](mailpit.yml) | Mailpit partagé |
+| [`refresh-template.sh`](refresh-template.sh) | Remplace la base modèle par une copie anonymisée de la production |
 | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Validation, image et déploiement |
 
 Le `docker-compose.yml` à la racine du dépôt reste celui du développement local.
@@ -125,11 +126,84 @@ Limites connues :
 Un seul serveur Postgres 18 avec PostGIS 3.7 ([`postgres.yml`](postgres.yml)), sans port publié : on s'y connecte par un tunnel SSH.
 
 - **Une base par environnement, clonée par une instruction SQL** : `CREATE DATABASE … TEMPLATE fcu_template STRATEGY FILE_COPY`. Avec `file_copy_method=clone` sur XFS, le clone est instantané et ne consomme que ce qu'il modifie.
-- **`fcu_template`** est la base modèle. Elle refuse toute connexion, parce qu'une session ouverte empêche de la cloner. Tant que les données de production n'y sont pas chargées, elle ne contient que les extensions et ce sont les migrations qui construisent le schéma.
+- **`fcu_template`** est la base modèle. Elle refuse toute connexion, parce qu'une session ouverte empêche de la cloner. Tant que les données de production n'y sont pas chargées (voir « Rafraîchissement de la base modèle »), elle ne contient que les extensions et ce sont les migrations qui construisent le schéma.
 - **Un rôle `fcu`** possède toutes les bases et peut en créer. Il n'est pas superutilisateur : les extensions sont créées dans le modèle par [`postgres-init.sql`](postgres-init.sql).
 - **La séparation entre environnements est une convention, pas une barrière** : tous utilisent le même rôle et le même mot de passe. Accepté tant que le serveur ne porte que du hors production.
 - `max_connections=300` pour 9 environnements de 2 processus à 10 connexions.
 - **Les administrateurs gardent dans le modèle leur e-mail, leur mot de passe et leur second facteur de production**, pour tester comme en production. Les autres comptes sont anonymisés et perdent leur mot de passe (`pnpm cli db:anonymize`).
+
+### Rafraîchissement de la base modèle
+
+`fcu_template` est remplacée, à la demande, par une copie anonymisée de la production. Le script [`refresh-template.sh`](refresh-template.sh) tourne sur le serveur, en root, et lit lui-même la base de production :
+
+```bash
+ssh root@<serveur> 'bash -s' < infra/refresh-template.sh
+```
+
+Rien n'est installé sur le serveur, sauf sa configuration, `/etc/fcu/refresh-template.env`, réservée à root (`chmod 600`) :
+
+```bash
+SOURCE_DATABASE_URL='postgres://<utilisateur>:<mot de passe>@<hôte>:<port>/<base>?sslmode=require'
+```
+
+Changer d'hébergeur pour la production revient à changer cette adresse.
+
+À mettre en place avant le premier lancement :
+
+| Quoi | Comment |
+|---|---|
+| L'adresse de la base de production | Scalingo : celle de l'application, `scalingo --app france-chaleur-urbaine env-get SCALINGO_POSTGRESQL_URL`. Scaleway : celle de l'application avec `sslmode=require`, sans `sslrootcert` ni `sslmode=no-verify`, que `pg_dump` ne connaît pas |
+| La base joignable depuis le serveur | Scalingo : « Force TLS » puis « Internet Access » dans les réglages de la base, à refermer ensuite. « Force TLS » refuse toute connexion sans TLS, celles de l'application comprises : vérifier d'abord qu'elle se connecte en TLS. Scaleway : IP du serveur dans les adresses autorisées, ou réseau privé |
+| L'image de production | `<dernier commit de main>-prod`, publiée par la CI de `main` dès que `PRODUCTION_URL` est renseignée (voir « Production »), que le serveur doit pouvoir tirer de ghcr.io |
+| `/etc/fcu/refresh-template.env` | Ci-dessus |
+
+Sur le serveur, le script :
+
+1. Vérifie que l'image de production existe et que l'espace libre suffit (90 Go par défaut), puis fait un `pg_dump` de la production sur le volume de données.
+2. Restaure ce dump dans `fcu_template_next`, créée avec `CONNECTION LIMIT 0` : seul le superutilisateur s'y connecte, aucun environnement ne peut lire les données avant leur anonymisation. Les extensions sont créées par le superutilisateur, tout le reste appartient au rôle `fcu`.
+3. Anonymise cette base avec `pnpm cli db:anonymize`, lancé depuis l'image de production (`src/server/db/anonymize.ts`) : son code correspond au schéma restauré.
+4. Contrôle le résultat : des administrateurs, des demandes et des réseaux sont présents, aucun compte non administrateur ni aucune demande ne garde son adresse e-mail. Un contrôle en échec arrête tout.
+5. Lance `VACUUM FULL` sur les tables anonymisées, puis `VACUUM (FREEZE, ANALYZE)` sur toute la base.
+6. Renomme `fcu_template_next` en `fcu_template` et supprime l'ancienne.
+
+**Jusqu'à l'étape 6, un échec laisse `fcu_template` intacte** et supprime `fcu_template_next` et le dump. Le script se relance sans précaution.
+
+Pourquoi les deux `VACUUM` :
+
+- Un `UPDATE` laisse l'ancienne version de chaque ligne dans les fichiers de la table, et un `VACUUM` simple ne l'efface pas. Sans `VACUUM FULL`, chaque clone embarquerait les données d'origine, invisibles en SQL mais lisibles dans les fichiers.
+- Une restauration ne calcule pas les statistiques du planificateur et ne marque aucune page comme visible par tous. L'autovacuum ne le fera jamais : il n'entre pas dans une base qui refuse les connexions. Sans `VACUUM (FREEZE, ANALYZE)`, chaque clone démarre sans statistiques, et son premier `VACUUM` d'une table en réécrit toutes les pages, qu'il cesse alors de partager avec le modèle.
+
+Ce qui change pour les environnements :
+
+- **Une nouvelle review app** part des nouvelles données, puis joue les migrations de sa branche.
+- **La preprod et les review apps déjà créées gardent leur base.** Pour repartir du modèle : supprimer la base, puis redéployer l'environnement dans Coolify (`db-init` la reclone, `migrate` rejoue les migrations).
+
+  ```bash
+  ssh root@<serveur> "docker exec <conteneur postgres> psql --username=postgres --command='DROP DATABASE fcu_preprod WITH (FORCE)'"
+  ```
+
+- Une base clonée d'un ancien modèle garde les blocs de celui-ci : tant qu'il en reste une, l'espace de l'ancien modèle n'est pas rendu.
+
+Réglages facultatifs, dans le même fichier de configuration :
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `JOBS` | 4 | Processus en parallèle du dump, chacun une connexion à la production, puis de la restauration, qui occupe alors les 4 vCPU du serveur |
+| `MIN_FREE_GB` | 90 | Espace libre exigé avant de commencer : un volume plein arrête Postgres pour tous les environnements |
+| `PG_CONTAINER` | Conteneur du service `postgres` | À préciser si le script ne le trouve pas |
+
+Effet sur la production pendant le dump :
+
+- **Ne pas mettre en production pendant le dump.** `pg_dump` garde un verrou de lecture sur chaque table : une migration attend la fin du dump, et les requêtes sur la table qu'elle modifie attendent derrière elle.
+- Toute la base est lue : les requêtes ralentissent le temps du dump. À lancer de nuit.
+
+Limites :
+
+- **L'image est celle du dernier commit de `main`.** Tant que la CI ne l'a pas publiée, ou que ce commit n'est pas encore déployé en production, le script échoue sans rien casser.
+- **Le rôle `fcu`, celui des environnements, est propriétaire de `fcu_template_next` et de `fcu_template`.** Il ne peut pas s'y connecter par accident, mais le code d'un environnement pourrait lever la limite de connexion ou supprimer le modèle. C'est la même convention que la séparation entre environnements.
+- **Une table sans règle d'anonymisation ne compile pas** (`AnonymizationReport` dans `anonymize.ts`). Une nouvelle colonne d'une table existante, ou une nouvelle clé dans les données d'un événement, n'est pas détectée : l'ajouter à `anonymize.ts` reste à la charge de la PR qui la crée.
+- Les adresses, les fichiers déposés (`files`) et le contenu des tests d'éligibilité sont conservés tels quels.
+- Toute erreur de `pg_dump` ou de `pg_restore` arrête le script, même bénigne.
 
 ### Mailpit
 
@@ -180,29 +254,90 @@ Réglages de l'application FCU :
 
 Les services partagés sont collés dans la console pour qu'un push ne redémarre jamais Postgres. Leur fichier de référence reste dans le dépôt.
 
-## Production (cible)
+## Production
 
-Pas encore en place. La production suivra le même modèle, avec une base managée :
+**En cours de mise en place, sur le même serveur Coolify que le hors production.** Tant que la bascule n'est pas faite, la production servie aux utilisateurs reste celle de Scalingo. Elle passera ensuite sur une instance Coolify dédiée.
 
-| | Hors production (aujourd'hui) | Production (cible) |
+| | Hors production | Production |
 |---|---|---|
-| Conteneurs | Coolify : `migrate`, `web`, `clock`, une instance de chaque | Coolify, même Dockerfile : au moins deux instances `web`, une seule `clock` |
-| Mise à jour | Arrêt puis redémarrage, quelques secondes de coupure | Sans interruption |
-| Image | `<hash>-preprod`, construite sur `dev` | `<hash>-prod`, construite sur `main` avec l'URL de production et les clés de mesure d'audience et de Sentry |
-| Base | Postgres 18 en conteneur, une base clonée par environnement | PostgreSQL managé Scaleway, en version 18 : pas de `db-init`, sauvegardes gérées par Scaleway |
-| E-mails | Mailpit | Brevo |
-| Déploiement | Par la CI, après validation | Idem, avec un jeton d'API Coolify distinct |
+| Ressource Coolify | Une application Compose : `migrate`, `web`, `clock` | Deux applications à un seul conteneur, `web` et `clock`, construites depuis [`prod/Dockerfile`](prod/Dockerfile) |
+| Mise à jour | Arrêt puis redémarrage, quelques secondes de coupure | Progressive pour `web` : le nouveau conteneur démarre à côté de l'ancien, qui n'est retiré qu'une fois le nouveau sain |
+| Image | `<hash>-preprod`, construite sur `dev` | `<hash>-prod`, construite sur `main` avec l'URL de production |
+| Migrations | Service `migrate` | Étape de pré-déploiement de [`prod/Dockerfile`](prod/Dockerfile), jouée avant tout remplacement de conteneur |
+| Base | Postgres 18 en conteneur, une base clonée par environnement | PostgreSQL managé Scaleway |
+| E-mails | Mailpit | Scaleway Transactional Email, en SMTP |
 
-Ce qui l'accompagne :
+Coolify ne sait remplacer sans interruption qu'une application à un seul conteneur : c'est la raison des deux applications. [`prod/Dockerfile`](prod/Dockerfile) ne construit pas l'application : il reprend l'image publiée par la CI pour le commit déployé, joue les migrations, puis fixe le rôle du conteneur.
 
-- **Rafraîchissement hebdomadaire du hors production** : sauvegarde de la production, anonymisation, chargement dans `fcu_template`, puis recréation de `fcu_preprod` et des bases de PR.
-- **Postgres 18 partout** : la base de test locale y est déjà. La CI et la base de développement locale restent en version 16 tant que la production y est.
+À savoir :
 
-**Le déploiement sans interruption n'est exigé que pour la production** : la preprod et les review apps s'en passent. Le fichier Compose actuel ne le permet pas, sa mise en œuvre sera définie au moment de la migration.
+- **Les migrations sont une étape du build**, avec le code de la nouvelle version, pendant que les conteneurs de la précédente tournent encore. Si elles échouent, le déploiement échoue et rien n'est remplacé, ni `web` ni `clock`. La commande de pré-déploiement de Coolify ne convient pas : elle s'exécute dans le conteneur de l'ancienne version.
+- **Une migration doit rester compatible avec le code de la version précédente**, qui sert encore pendant et juste après.
+- Redéployer le même commit ne rejoue pas les migrations, l'étape étant en cache. Après une restauration de la base, forcer un build sans cache.
+- **Une seule instance `web`** pour l'instant. La seconde, permanente, attend l'instance Coolify dédiée.
+- **Jusqu'à la bascule**, `CLOCK_CRONS_ENABLE=false` : avec une copie des données réelles, les crons enverraient les relances aux utilisateurs en double de Scalingo.
 
-À décider avant la migration : serveur dédié à la production, ou partagé avec le hors production.
+### Configuration dans Coolify
 
-Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il lui faudra sans doute un environnement dédié, redéployé par un webhook du dépôt publicodes comme aujourd'hui.
+Les deux applications sont créées depuis le dépôt git, branche `main`, build pack « Dockerfile », « Base Directory » `/`, « Dockerfile Location » `/infra/prod/Dockerfile`. Déploiements automatiques et previews désactivés : c'est la CI qui déclenche.
+
+| Réglage | `web` | `clock` |
+|---|---|---|
+| Docker Build Stage Target | `web` | `clock` |
+| Domaine | `https://prod.fcu.incubateur.ademe.dev`, port exposé `3000`, sans redirection `www` | Aucun |
+| Contrôle de santé de Coolify | Désactivé : celui du Dockerfile s'applique | Désactivé |
+| Consistent Container Names | Désactivé, sinon pas de mise à jour progressive | **Activé** : l'ancienne clock est arrêtée avant la nouvelle, jamais deux en même temps |
+| Port publié sur l'hôte | Aucun | Aucun |
+| Commit transmis au build (`SOURCE_COMMIT`) | Activé | Activé |
+| Secrets de build | Activés : `DATABASE_URL` est transmise au build comme secret, pour les migrations | Idem |
+| Predefined network | Non connecté : aucun réseau partagé avec les review apps | Idem |
+
+Variables, communes aux deux applications :
+
+| Variable | Valeur |
+|---|---|
+| `APP` | `france-chaleur-urbaine` : étiquette des métriques, et rend le second facteur des administrateurs obligatoire |
+| `DATABASE_URL` | Adresse privée de la base managée, avec `?sslmode=verify-full&sslrootcert=<certificat de l'instance>`, ou à défaut `?sslmode=no-verify` |
+| `DATABASE_POOL_MAX` | Trois processus pendant une mise à jour : leur total doit rester sous le `max_connections` de l'offre |
+| `MAIL_HOST`, `MAIL_PORT` | `smtp.tem.scaleway.com`, `587` |
+| `MAIL_USER`, `MAIL_PASS` | Identifiant du projet Scaleway, et clé secrète d'API autorisée sur Transactional Email |
+| `NEXTAUTH_SECRET` | Celui de la production Scalingo, pour ne déconnecter personne à la bascule |
+| `ADMIN_MFA_ENCRYPTION_KEY` | Celle de la production |
+| `CLOCK_CRONS_ENABLE` | `false` jusqu'à la bascule |
+| `NEXT_PUBLIC_SENTRY_DSN` | Celui de la production : la clock le lit au démarrage, pas dans l'image |
+| Autres | Reprises de la production Scalingo : `MATOMO_TOKEN`, `METRICS_AUTH_TOKEN`, `GRIST_API_KEY`, `DATA_GOUV_FR_*`, `ADEME_CONNECT_*`. `GRIST_ALLOW_WRITES` seulement à la bascule |
+
+Côté Scaleway : la base est rattachée au réseau privé du serveur, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut.
+
+Réglages du dépôt GitHub :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `PRODUCTION_URL` | Variable | `https://prod.fcu.incubateur.ademe.dev`, puis l'adresse définitive à la bascule. Vide : `main` ne publie rien |
+| `PRODUCTION_BUILD_ENV` | Variable | Les `NEXT_PUBLIC_*` de la production (Matomo, PostHog, Google Tag Manager, Sentry), une ligne `CLÉ=valeur` chacune. À laisser vide avant la bascule |
+| `COOLIFY_PROD_URL` | Variable | Adresse de Coolify. Vide : rien n'est déployé |
+| `COOLIFY_PROD_WEB_UUID`, `COOLIFY_PROD_CLOCK_UUID` | Variables | Identifiants des deux applications |
+| `COOLIFY_PROD_TOKEN` | Secret | Jeton d'API Coolify propre à la production |
+
+L'URL étant inscrite au build, l'image du domaine provisoire n'est pas celle de la production : elle garde l'en-tête `noindex` et une CSP hors production. La bascule consiste à changer `PRODUCTION_URL` et le domaine de `web`, puis à repousser `main`.
+
+### À valider avant la bascule
+
+Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se répète sans toucher à `main` : une application sur la branche `dev`, cible `web`, avec la variable de build `IMAGE_ENVIRONMENT=preprod` et la base de la preprod.
+
+1. `SOURCE_COMMIT` arrive bien au build de [`prod/Dockerfile`](prod/Dockerfile), `DATABASE_URL` aussi, comme secret, et la base est joignable pendant le build.
+2. Le journal de déploiement de `web` affiche « Rolling update started », « New container is healthy », « Rolling update completed ».
+3. Aucune requête perdue pendant un déploiement :
+
+   ```bash
+   while true; do curl --silent --output /dev/null --max-time 2 --write-out '%{http_code}\n' https://prod.fcu.incubateur.ademe.dev/api/health; sleep 0.2; done | uniq --count
+   ```
+
+4. La clock est bien arrêtée avant le démarrage de la nouvelle.
+5. Connexion à la base managée avec vérification du certificat, et disponibilité de Postgres 18 chez Scaleway.
+6. Envoi d'un e-mail par Scaleway depuis le serveur.
+
+Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les écrans de délivrabilité de l'admin (branchés sur Brevo), la planification du rafraîchissement de `fcu_template` depuis la production (lancé à la main, voir « Rafraîchissement de la base modèle »), et l'environnement « publicodes dev », encore sur Scalingo.
 
 ## Choix
 
@@ -210,12 +345,15 @@ Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il l
 |---|---|
 | Image construite par la CI, pas par Coolify | Rien n'est déployé sans validation, une erreur de build apparaît sur la PR, et le serveur n'a pas à absorber les builds |
 | Un seul job de CI | Le découpage en jobs parallèles ne faisait pas gagner de temps. L'ordre des étapes suffit à garantir qu'une image publiée est validée |
+| Production en deux applications à un seul conteneur | Seul moyen d'obtenir une mise à jour progressive dans Coolify, qui arrête une application Compose avant de la redémarrer et y refuse les réplicas |
 | Tag `<hash>-<environnement>` | L'image dépend de son environnement. Une image générique est écartée : Next.js résout au build la différence entre production et hors production (CSP, `noindex`, `robots.txt`) |
 | Review apps déclenchées par la CI, pas par le webhook de Coolify | Au moment du webhook, l'image n'existe pas encore |
 | Un Postgres partagé, une base clonée par environnement | Un serveur Postgres par review app coûterait trop de mémoire. Le clone est instantané et ne duplique pas les données |
 | Postgres 18 | Seule version qui clone une base par SQL en partageant les blocs. La production reste en 16 jusqu'à sa migration, d'où les tests de la CI en 16 |
 | Image Postgres Debian, pas Alpine | Alpine (musl) trie le texte par octets, les lettres accentuées après `Z`. Même variante en local, dans la CI et sur les environnements |
 | XFS avec reflink | btrfs se fragmente sous une charge de base de données, LVM thin et DBLab demandent des scripts ou un service de plus |
+| Base modèle restaurée et anonymisée sur le serveur | Une seule restauration de 60 Go. Anonymiser ailleurs demanderait une seconde restauration. Un outil d'anonymisation au dump (Greenmask, PostgreSQL Anonymizer) doublerait les règles de `anonymize.ts` |
+| Dump direct de la base de production, pas l'archive d'une sauvegarde | Le même script pour Scalingo puis Scaleway : seule l'adresse de la base change. En échange, le dump charge la production et y pose des verrous, et le serveur hors production détient les identifiants de la base de production, ceux de l'application |
 | Un Mailpit partagé | Une seule interface à surveiller, une étiquette par environnement |
 | Branche dans l'adresse d'une review app | Lisible. Le numéro de PR la garde unique |
 | Identifiants de production pour les administrateurs | Tester facilement. La clé `ADMIN_MFA_ENCRYPTION_KEY` de production vit donc sur ce serveur |
@@ -231,5 +369,6 @@ Plus tard : l'environnement « publicodes dev », aujourd'hui sur Scalingo. Il l
   WHERE datname LIKE 'fcu\_web-pr-%' AND numbackends = 0 \gexec
   ```
 
-- Chargement de `fcu_template` avec les données de production anonymisées.
+- Premier rafraîchissement de la base modèle sur le serveur. Seuls des essais locaux ont été faits (Postgres 16 vers Postgres 18, utilisateur en lecture seule, base de développement sans les grosses tables). À valider : les erreurs de `pg_restore` sur la vraie base (extensions absentes de l'image, objets propres à Scalingo), la détection du conteneur Postgres, la durée et l'espace consommé à volumétrie réelle.
+- Planification du rafraîchissement (script copié sur le serveur et lancé par cron), et remise à zéro de la preprod à chaque rafraîchissement si on la souhaite.
 - À valider sur le serveur : premier passage du workflow en un seul job et du tag `<hash>-<ENV_NAME>`, suppression d'une review app à la fermeture de sa PR, clonage sans copie sur le volume Block Storage, build d'une PR qui a une branche publicodes.
