@@ -188,7 +188,7 @@ Réglages facultatifs, dans le même fichier de configuration :
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `JOBS` | 2 | Processus en parallèle du dump, chacun une connexion à la production, puis de la restauration |
+| `JOBS` | 4 | Processus en parallèle du dump, chacun une connexion à la production, puis de la restauration, qui occupe alors les 4 vCPU du serveur |
 | `MIN_FREE_GB` | 90 | Espace libre exigé avant de commencer : un volume plein arrête Postgres pour tous les environnements |
 | `PG_CONTAINER` | Conteneur du service `postgres` | À préciser si le script ne le trouve pas |
 

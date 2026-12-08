@@ -5,7 +5,7 @@
 #
 # Configuration: /etc/fcu/refresh-template.env, readable by root only, a shell file setting
 #   SOURCE_DATABASE_URL='postgres://<user>:<password>@<host>:<port>/<database>?sslmode=require'
-# and, if needed, PG_CONTAINER (the shared PostgreSQL), JOBS (2) or MIN_FREE_GB (90).
+# and, if needed, PG_CONTAINER (the shared PostgreSQL), JOBS (4) or MIN_FREE_GB (90).
 #
 # Production is dumped into a directory of the data volume, restored into fcu_template_next, which only a superuser
 # can connect to, anonymized there, then swapped with fcu_template. Until the swap, a failure leaves fcu_template
@@ -25,7 +25,7 @@ main() {
   source "$config_file"
   [[ -n "${SOURCE_DATABASE_URL:-}" ]] || die "SOURCE_DATABASE_URL manquant dans $config_file"
   # Processes of the dump, each one a connection to production, then of the restore
-  local jobs="${JOBS:-2}"
+  local jobs="${JOBS:-4}"
   # The dump of production and its restore (about 60 GB) must fit next to what is already there
   local min_free_gb="${MIN_FREE_GB:-90}"
 
