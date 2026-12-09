@@ -112,7 +112,7 @@ Variables à saisir dans Coolify. L'onglet « Production » sert à la preprod ;
 
 - **Toutes sont obligatoires, sauf la dernière ligne** : le fichier Compose refuse de démarrer sans elles. Sinon l'application démarrerait avec les valeurs de développement du `.env` suivi par git, présent dans l'image (`NEXTAUTH_SECRET=secret`, `MAIL_HOST=localhost`).
 - **Fixées par le fichier Compose** : `DATABASE_URL` (base `fcu_<ENV_NAME>`), `DATABASE_POOL_MAX=10`, `MAIL_PORT`, `MAIL_PASS`, et `APP=france-chaleur-urbaine-<ENV_NAME>`, que Scalingo injecte de son côté : elle étiquette les métriques et indique à l'application qu'elle est déployée.
-- **À ne pas saisir dans Coolify** : `SOURCE_COMMIT` et `SERVICE_NAME_WEB` (fournies par Coolify), `MAIL_USER` et `NEXTAUTH_URL` (dans l'image), `DATABASE_URL`, `BREVO_API_KEY`, `IS_REVIEW_APP`.
+- **À ne pas saisir dans Coolify** : `SOURCE_COMMIT` et `SERVICE_NAME_WEB` (fournies par Coolify), `MAIL_USER` et `NEXTAUTH_URL` (dans l'image), `DATABASE_URL`, `SCW_SECRET_KEY`, `SCW_DEFAULT_PROJECT_ID`, `SCW_TEM_DOMAIN_ID`, `IS_REVIEW_APP`.
 - Les `NEXT_PUBLIC_*` de mesure d'audience et de Sentry ne sont pas fournies au build : Matomo, PostHog et Sentry sont inactifs hors production.
 
 Limites connues :
@@ -310,6 +310,9 @@ Variables, communes aux deux applications :
 | `DATABASE_POOL_MAX` | Trois processus pendant une mise à jour : leur total doit rester sous le `max_connections` de l'offre |
 | `MAIL_HOST`, `MAIL_PORT` | `smtp.tem.scaleway.com`, `587` |
 | `MAIL_USER`, `MAIL_PASS` | Identifiant du projet Scaleway, et clé secrète d'API autorisée sur Transactional Email |
+| `SCW_DEFAULT_PROJECT_ID`, `SCW_SECRET_KEY` | Mêmes identifiants que `MAIL_USER` et `MAIL_PASS`, pour le suivi de délivrabilité |
+| `SCW_TEM_DOMAIN_ID` | Identifiant du domaine d'expédition TEM validé, rattaché à ce projet (région `fr-par`) |
+| `SCW_TEM_ALLOW_WRITES` | `false` jusqu'à la bascule, puis `true` uniquement en production pour permettre le déblocage des destinataires |
 | `NEXTAUTH_SECRET` | Celui de la production Scalingo, pour ne déconnecter personne à la bascule |
 | `ADMIN_MFA_ENCRYPTION_KEY` | Celle de la production |
 | `CLOCK_CRONS_ENABLE` | `false` jusqu'à la bascule |
@@ -318,7 +321,7 @@ Variables, communes aux deux applications :
 
 Le serveur de production construit lui-même l'image finale : il doit être connecté à ghcr.io (`docker login`), et l'enregistrement DNS du domaine doit pointer sur lui, pas sur le serveur du hors production que désigne le DNS générique.
 
-Côté Scaleway : la base est rattachée au réseau privé du serveur de production, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut.
+Côté Scaleway : la base est rattachée au réseau privé du serveur de production, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut. Sur `fcu-app`, les sorties SMTP sont autorisées dans le groupe `fcu-app-sg` (`disable-default-rules=true`, règles entrantes conservées). L’authentification TEM avec STARTTLS sur le port 587 a été vérifiée depuis le conteneur web, sans envoi de message.
 
 Réglages du dépôt GitHub :
 
@@ -381,7 +384,7 @@ Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se rép�
 6. Envoi d'un e-mail par Scaleway depuis le serveur.
 7. Copie de la production vers la base managée par [`copy-database.sh`](copy-database.sh), qui n'a tourné qu'en local, entre deux Postgres en conteneur : durée et espace à volumétrie réelle, extensions que Scaleway propose, erreurs de restauration propres à un rôle sans droits de superutilisateur.
 
-Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les écrans de délivrabilité de l'admin (branchés sur Brevo), la planification du rafraîchissement de `fcu_template` depuis la production (lancé à la main, voir « Rafraîchissement de la base modèle »), et l'environnement « publicodes dev », encore sur Scalingo.
+Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, la planification du rafraîchissement de `fcu_template` depuis la production (lancé à la main, voir « Rafraîchissement de la base modèle »), et l'environnement « publicodes dev », encore sur Scalingo.
 
 ## Choix
 

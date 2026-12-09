@@ -7,28 +7,28 @@ import { cleanDatabase, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 import { createTestCaller, forbiddenError, type TestCaseBoolean, testUsers } from '@/tests/trpc-helpers';
 
-import type { BrevoBlockedContact } from './brevo-client';
+import type { ScalewayBlockedContact } from './scaleway-client';
 
-vi.mock('./brevo-client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./brevo-client')>()),
-  isBrevoConfigured: vi.fn(() => true),
+vi.mock('./scaleway-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./scaleway-client')>()),
+  isScalewayConfigured: vi.fn(() => true),
   listAllBlockedContacts: vi.fn().mockResolvedValue([]),
   listEmailEvents: vi.fn().mockResolvedValue([]),
   unblockContact: vi.fn().mockResolvedValue(true),
 }));
 
-import { listAllBlockedContacts, unblockContact } from './brevo-client';
+import { listAllBlockedContacts, unblockContact } from './scaleway-client';
 
 const blockedUserId = uuid(300);
 const blockedUserEmail = `blocked-${blockedUserId}@test.local`;
-// Brevo returns the Paris wall-clock time with a "Z" suffix: 12:00 "Z" in September means 10:00 UTC.
-const brevoBlockedAt = '2026-09-01T12:00:00.000Z';
-const blockedAt = new Date('2026-09-01T10:00:00.000Z');
+// Scaleway timestamps are RFC 3339: a Z suffix means UTC.
+const scalewayBlockedAt = '2026-09-01T12:00:00.000Z';
+const blockedAt = new Date(scalewayBlockedAt);
 
-const brevoContact = (email: string, overrides: Partial<BrevoBlockedContact> = {}): BrevoBlockedContact => ({
-  blockedAt: brevoBlockedAt,
+const scalewayContact = (email: string, overrides: Partial<ScalewayBlockedContact> = {}): ScalewayBlockedContact => ({
+  blockedAt: scalewayBlockedAt,
   email,
-  reason: { code: 'hardBounce' },
+  reason: { code: 'mailbox_not_found' },
   ...overrides,
 });
 
@@ -71,7 +71,7 @@ describe('email.deliverability', () => {
     // The admin must exist: unblock events reference their author (FK on events.author_id).
     await seedTableUser([{ email: blockedUserEmail, id: blockedUserId }, { ...testUsers.admin }]);
     vi.mocked(listAllBlockedContacts).mockResolvedValue([]);
-    serverConfig.BREVO_ALLOW_WRITES = false;
+    serverConfig.SCW_TEM_ALLOW_WRITES = false;
   });
 
   describe('permissions', () => {
@@ -110,9 +110,9 @@ describe('email.deliverability', () => {
       await kdb
         .insertInto('email_blocked_contacts')
         .values([
-          { blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'hardBounce' },
-          { blocked_at: blockedAt, email: deactivatedEmail, reason_code: 'unsubscribedViaEmail' },
-          { blocked_at: blockedAt, email: 'nobody@test.local', reason_code: 'hardBounce' },
+          { blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'mailbox_not_found' },
+          { blocked_at: blockedAt, email: deactivatedEmail, reason_code: 'manual' },
+          { blocked_at: blockedAt, email: 'nobody@test.local', reason_code: 'mailbox_not_found' },
         ])
         .execute();
       await kdb
@@ -129,7 +129,7 @@ describe('email.deliverability', () => {
           blocked_at: blockedAt,
           demands_count: 0,
           email: blockedUserEmail,
-          reason_code: 'hardBounce',
+          reason_code: 'mailbox_not_found',
           user_active: true,
           user_id: blockedUserId,
         },
@@ -137,7 +137,7 @@ describe('email.deliverability', () => {
           blocked_at: blockedAt,
           demands_count: 0,
           email: deactivatedEmail,
-          reason_code: 'unsubscribedViaEmail',
+          reason_code: 'manual',
           user_active: false,
           user_id: uuid(60),
         },
@@ -145,7 +145,7 @@ describe('email.deliverability', () => {
           blocked_at: blockedAt,
           demands_count: 1,
           email: 'nobody@test.local',
-          reason_code: 'hardBounce',
+          reason_code: 'mailbox_not_found',
           user_active: null,
           user_id: null,
         },
@@ -154,28 +154,28 @@ describe('email.deliverability', () => {
   });
 
   describe('syncBlockedContacts', () => {
-    it('mirrors the Brevo blocklist and traces a blocked event dated with the Brevo date on the matching account', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([brevoContact(blockedUserEmail)]);
+    it('mirrors the Scaleway blocklist and traces a blocked event dated with the Scaleway date on the matching account', async () => {
+      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
 
       const result = await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
 
       expect(result).toStrictEqual({ added: 1, removed: 0, skipped: false, total: 1 });
       const rows = await kdb.selectFrom('email_blocked_contacts').select(['email', 'reason_code', 'blocked_at']).execute();
-      expect(rows).toStrictEqual([{ blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'hardBounce' }]);
+      expect(rows).toStrictEqual([{ blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'mailbox_not_found' }]);
       expect(await listEvents('user_email_blocked')).toStrictEqual([
         {
           author_id: null,
           context_id: blockedUserId,
           context_type: 'user',
           created_at: blockedAt,
-          data: { email: blockedUserEmail, reason_code: 'hardBounce' },
+          data: { email: blockedUserEmail, reason_code: 'mailbox_not_found' },
           type: 'user_email_blocked',
         },
       ]);
     });
 
     it('is replayable: a second sync with the same list creates no duplicate event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([brevoContact(blockedUserEmail)]);
+      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
       const caller = createTestCaller(testUsers.admin);
 
       await caller.email.deliverability.syncBlockedContacts();
@@ -186,7 +186,7 @@ describe('email.deliverability', () => {
     });
 
     it('removes contacts unblocked outside FCU and traces an external unblock event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([brevoContact(blockedUserEmail)]);
+      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
       const caller = createTestCaller(testUsers.admin);
       await caller.email.deliverability.syncBlockedContacts();
 
@@ -203,7 +203,7 @@ describe('email.deliverability', () => {
 
   describe('getEmailDeliverability', () => {
     it('returns the blocked status of an address (case-insensitive match)', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([brevoContact(blockedUserEmail)]);
+      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
       await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
 
       const result = await createTestCaller(testUsers.admin).email.deliverability.getEmailDeliverability({
@@ -211,7 +211,7 @@ describe('email.deliverability', () => {
       });
 
       expect(result).toMatchObject({
-        blocked: { blocked_at: blockedAt, reason_code: 'hardBounce' },
+        blocked: { blocked_at: blockedAt, reason_code: 'mailbox_not_found' },
         configured: true,
         writesEnabled: false,
       });
@@ -219,17 +219,17 @@ describe('email.deliverability', () => {
   });
 
   describe('unblockContact', () => {
-    it('refuses when Brevo writes are disabled on this instance', async () => {
+    it('refuses when Scaleway writes are disabled on this instance', async () => {
       const callRoute = () => createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail });
 
       await expect(callRoute).rejects.toMatchObject({ code: 'FORBIDDEN' });
       expect(unblockContact).not.toHaveBeenCalled();
     });
 
-    it('unblocks at Brevo, removes the mirror row and traces an admin unblock event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([brevoContact(blockedUserEmail)]);
+    it('unblocks at Scaleway, removes the mirror row and traces an admin unblock event', async () => {
+      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
       await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
-      serverConfig.BREVO_ALLOW_WRITES = true;
+      serverConfig.SCW_TEM_ALLOW_WRITES = true;
 
       const result = await createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail });
 

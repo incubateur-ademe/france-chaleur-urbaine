@@ -12,8 +12,6 @@ const serverConfigSchema = {
   ADMIN_MFA_ENCRYPTION_KEY: z.string().optional(), // base64 32-byte key encrypting admin TOTP secrets at rest; set = second factor required for admins, unset = disabled
   APP: z.string().optional(), // name of the deployed app: injected by Scalingo (e.g. "france-chaleur-urbaine"), set by infra/docker-compose.yml on Coolify
   BDNB_API_BASE_URL: z.string().default('https://api.bdnb.io/v1/bdnb/donnees'),
-  BREVO_ALLOW_WRITES: z.boolean().default(false), // unblocking contacts modifies the shared Brevo account: enabled on production only
-  BREVO_API_KEY: z.string().optional(),
   CLAMAV_HOST: z.string().default('127.0.0.1'),
   CLAMAV_PORT: z.number().default(3310),
   CLOCK_CRONS_ENABLE: z.boolean().default(true),
@@ -43,6 +41,10 @@ const serverConfigSchema = {
   PRINT_TIPPECANOE_OUTPUT_TO_LOGS: z.boolean().default(false),
   PWNED_PASSWORDS_CHECK_ENABLED: z.boolean().default(true), // rejects passwords known in public breaches (Have I Been Pwned k-anonymity API), fails open if the API is down
   RNB_API_BASE_URL: z.string().default('https://rnb-api.beta.gouv.fr/api/alpha'),
+  SCW_DEFAULT_PROJECT_ID: z.uuid().optional(),
+  SCW_SECRET_KEY: z.string().min(1).optional(),
+  SCW_TEM_ALLOW_WRITES: z.boolean().default(false), // unblocking recipients modifies the shared TEM domain: production only
+  SCW_TEM_DOMAIN_ID: z.uuid().optional(),
 };
 
 const onlyServerConfig = {
