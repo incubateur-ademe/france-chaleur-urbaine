@@ -18,7 +18,7 @@ Pendant la transition, Scalingo continue de déployer le staging et ses propres 
 - **Rien n'est déployé sans validation.** L'image est publiée par la dernière étape de la CI : un commit dont le lint, les tests ou le build échouent n'a pas d'image, donc Coolify ne peut pas le déployer.
 - Une branche poussée sans PR n'est pas validée.
 - Pas de review app pour une PR vers `main` (copie de la preprod), ni pour une PR venant d'un fork ou de Dependabot (pas d'accès aux secrets). Elles sont validées quand même.
-- L'adresse de la review app figure dans le résumé du passage de CI.
+- La PR affiche un bouton « View deployment » vers sa review app, qui répond une minute ou deux après son apparition. L'adresse figure aussi dans le résumé du passage de CI.
 - Les e-mails de la preprod et des review apps arrivent tous dans `https://mailpit.fcu.incubateur.ademe.dev`, étiquetés par environnement. Aucun ne part vers une vraie boîte.
 
 ## Vue d'ensemble
@@ -76,6 +76,7 @@ Déploiement, par l'API de Coolify :
 - **Preprod** : un appel, qui déploie le dernier commit de `dev`.
 - **Review app** : trois appels, rejoués à chaque commit. Création de la preview sans la déployer, domaine `pr-<numéro>-<branche>` (Coolify ne sait nommer une preview que par son numéro), puis déploiement du commit.
 - **Fermeture de la PR** : suppression de la preview.
+- **Lien vers l'environnement** : après l'appel à Coolify, la CI enregistre un déploiement GitHub qui porte l'adresse de l'environnement (`review-app`, `preprod` ou `prod`). Il est retiré à la fermeture de la PR.
 
 Réglages du dépôt GitHub :
 

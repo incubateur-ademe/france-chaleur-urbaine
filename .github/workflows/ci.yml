@@ -31,6 +31,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      deployments: write
     services:
       postgres:
         # PostgreSQL 16 like production, while the local test database runs PostgreSQL 18 (see infra/README.md)
@@ -222,6 +223,7 @@ jobs:
           cache-to: ${{ env.WRITE_CACHE == 'true' && 'type=gha,mode=max' || '' }}
 
       - name: Deploy the preprod 🚀
+        id: deploy-preprod
         if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.ref == 'refs/heads/dev'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
@@ -236,6 +238,7 @@ jobs:
       # given its domain, then deployed. The three calls are idempotent and run on every commit. `redirect: both`
       # serves the domain as is: a preview copies the www redirect of the application, and www.<domain> has no route.
       - name: Deploy the review app 🚀
+        id: deploy-review-app
         if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.event_name == 'pull_request'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
@@ -262,6 +265,7 @@ jobs:
       # The production is two Coolify applications built from infra/prod/Dockerfile, web and clock. They run on a
       # server of their own, driven by the same Coolify instance: only their identifiers differ from the preprod.
       - name: Deploy the production 🚀
+        id: deploy-production
         if: env.PUBLISH == 'true' && vars.COOLIFY_PROD_WEB_UUID != '' && github.ref == 'refs/heads/main'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
@@ -276,6 +280,31 @@ jobs:
             echo
           done
 
+      # A GitHub deployment carries the URL of the environment: the pull request shows it as a « View deployment »
+      # button, the home page of the repository lists the preprod and the production. It is recorded once Coolify
+      # accepted the deployment, which then runs in the background: the URL serves the commit a minute or two later.
+      # Review apps share one GitHub environment, an environment per pull request would pile up in the settings of the
+      # repository. Hence auto_inactive: by default, a deployment retires the previous ones of its environment, here
+      # those of the other pull requests. The branch as ref is how the cleanup job finds them.
+      - name: Link the environment on GitHub 🔗
+        if: >-
+          steps.deploy-preprod.outcome == 'success' || steps.deploy-review-app.outcome == 'success'
+          || steps.deploy-production.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'review-app' || steps.environment.outputs.name }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SITE_URL: ${{ steps.environment.outputs.url }}
+          AUTO_INACTIVE: ${{ github.event_name != 'pull_request' }}
+        run: |
+          deployment=$(jq --null-input --arg ref "$BRANCH" --arg environment "$ENVIRONMENT" \
+            '{ref: $ref, environment: $environment, auto_merge: false, required_contexts: []}' |
+            gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$deployment/statuses" --silent \
+            --raw-field state=success --raw-field environment_url="$SITE_URL" \
+            --raw-field log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --field auto_inactive="$AUTO_INACTIVE"
+
   cleanup:
     name: Remove the review app
     if: >-
@@ -283,6 +312,8 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      deployments: write
     env:
       COOLIFY_URL: ${{ vars.COOLIFY_URL }}
       COOLIFY_PREPROD_UUID: ${{ vars.COOLIFY_PREPROD_UUID }}
@@ -296,3 +327,14 @@ jobs:
             --header "Authorization: Bearer $COOLIFY_TOKEN" \
             "$COOLIFY_URL/api/v1/applications/$COOLIFY_PREPROD_UUID/previews/$PR_NUMBER")
           [ "$status" = 200 ] || [ "$status" = 404 ]
+
+      - name: Retire the link to the review app 🔗
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          gh api --method GET "repos/$GITHUB_REPOSITORY/deployments" --paginate \
+            --raw-field environment=review-app --raw-field ref="$BRANCH" --jq '.[].id' |
+            while read -r deployment; do
+              gh api "repos/$GITHUB_REPOSITORY/deployments/$deployment/statuses" --silent --raw-field state=inactive
+            done
