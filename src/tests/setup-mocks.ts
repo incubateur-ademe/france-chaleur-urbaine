@@ -21,7 +21,6 @@ vi.mock('@/server/config', () => ({
     linkedInUrl: 'https://www.linkedin.com/test',
     networkInfoFieldMaxCharacters: 700,
     networkSearchMinimumCharactersThreshold: 3,
-    publicodesDocumentationURL: 'https://test.example.com',
     summaryAreaSizeLimit: 5,
     tracking: {
       matomoServerURL: undefined,

@@ -17,8 +17,6 @@ export const clientConfig = {
   networkSearchMinimumCharactersThreshold: 3,
   // Adresse d'expédition des emails FCU (source unique, réutilisée par MAIL_FROM côté serveur et l'UI de confirmation)
   noReplyEmail: 'no-reply@france-chaleur-urbaine.beta.gouv.fr',
-  publicodesDocumentationURL:
-    process.env.NEXT_PUBLIC_PUBLICODES_DOCUMENTATION_URL ?? 'https://betagouv.github.io/france-chaleur-urbaine-publicodes',
   rechercheEntreprisesApiUrl: process.env.NEXT_PUBLIC_RECHERCHE_ENTREPRISES_API_URL ?? 'https://recherche-entreprises.api.gouv.fr',
   sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   summaryAreaSizeLimit: 5, // km²
