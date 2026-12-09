@@ -1,9 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import configuration from '@/modules/analytics/home-default-mode-posthog.json';
-
-import { HOME_DEFAULT_MODE_FLAG, useHomeDefaultMode } from './useHomeDefaultMode';
+import { useHomeDefaultMode } from './useHomeDefaultMode';
 
 const mocks = vi.hoisted(() => ({
   consent: true,
@@ -38,27 +36,6 @@ beforeEach(() => {
 });
 
 describe('home default mode assignment', () => {
-  it('keeps the provisioning flag and dashboard denominator aligned with the client contract', () => {
-    expect(configuration.feature_flag.key).toStrictEqual(HOME_DEFAULT_MODE_FLAG);
-    expect(
-      configuration.feature_flag.filters.multivariate.variants.map((variant) => [variant.key, variant.rollout_percentage])
-    ).toStrictEqual([
-      ['control', 50],
-      ['test', 50],
-    ]);
-    expect(configuration.insights.map((insight) => insight.query.source.series[0].event)).toStrictEqual(
-      Array.from({ length: 5 }, () => 'home:experiment_viewed')
-    );
-    expect(configuration.insights.map((insight) => insight.query.source.breakdownFilter)).toStrictEqual([
-      { breakdowns: [{ property: 'home_default_mode_variant', type: 'event' }] },
-      ...Array.from({ length: 4 }, () => ({ breakdown: 'home_default_mode_variant', breakdown_type: 'event' })),
-    ]);
-    expect(configuration.insights.slice(1).map((insight) => insight.query.source.funnelsFilter?.funnelWindowInterval)).toStrictEqual([
-      30, 30, 30, 30,
-    ]);
-    expect(configuration.insights[4].query.source.series).toHaveLength(7);
-  });
-
   it.each([
     ['control', 'raccordement'],
     ['test', 'comparateur'],

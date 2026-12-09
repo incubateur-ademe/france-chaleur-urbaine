@@ -220,4 +220,4 @@ Analytics failures are handled gracefully:
 
 ## Homepage default-mode experiment
 
-The homepage consumes multivariate flag `home-default-mode` and emits typed `home:experiment_viewed` only for consented eligible exposures before form interaction. `home_default_mode_variant` is registered on subsequent events for attribution. `home-default-mode-posthog.json` contains the inactive equal-rollout flag and five dashboard insight payloads for project 129045; `home-default-mode-posthog.md` describes provisioning, verification and activation. Existing PostHog consent and persistence remain authoritative; never count all fetched flags or unassigned pageviews as experiment exposures.
+The homepage consumes multivariate flag `home-default-mode` and emits typed `home:experiment_viewed` only for consented eligible exposures before form interaction. `home_default_mode_variant` is registered on subsequent events for attribution. `home-default-mode-posthog.md` describes provisioning, verification and activation. Existing PostHog consent and persistence remain authoritative; never count all fetched flags or unassigned pageviews as experiment exposures.
