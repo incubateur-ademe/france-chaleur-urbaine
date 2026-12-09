@@ -295,7 +295,8 @@ Les deux applications se créent comme celle de la preprod : « + New », puis l
 | Consistent Container Names | Désactivé, sinon pas de mise à jour progressive | **Activé** : l'ancienne clock est arrêtée avant la nouvelle, jamais deux en même temps |
 | Port publié sur l'hôte | Aucun | Aucun |
 | Source commit availability | « Available during build » : `SOURCE_COMMIT` désigne l'image à reprendre | Idem |
-| Build secrets | « Docker BuildKit secrets », et `DATABASE_URL` disponible au build comme à l'exécution : les migrations la lisent comme secret | Idem |
+| Build secrets | **Désactivés** : activés, Coolify transmet aussi `SOURCE_COMMIT` comme secret, illisible par le `FROM` | Idem |
+| Variables disponibles au build | `DATABASE_URL` seulement, pour les migrations. Toutes les autres : à l'exécution uniquement, sinon elles entrent dans l'historique de l'image | Idem |
 | Predefined network | Non connecté : aucun réseau partagé avec les review apps | Idem |
 
 Variables, communes aux deux applications :
@@ -331,7 +332,7 @@ L'URL étant inscrite au build, l'image du domaine provisoire n'est pas celle de
 
 Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se répète sans toucher à `main` : une application sur la branche `dev`, cible `web`, avec la variable de build `IMAGE_ENVIRONMENT=preprod` et la base de la preprod. Ou, avant toute fusion, sur la branche d'une PR, avec `IMAGE_ENVIRONMENT=web-pr-<numéro>` et la base de sa review app.
 
-1. `SOURCE_COMMIT` arrive bien au build de [`prod/Dockerfile`](prod/Dockerfile), `DATABASE_URL` aussi, comme secret, et la base est joignable pendant le build.
+1. `SOURCE_COMMIT` arrive bien au build de [`prod/Dockerfile`](prod/Dockerfile), `DATABASE_URL` aussi, et la base est joignable pendant le build.
 2. Le journal de déploiement de `web` affiche « Rolling update started », « New container is healthy », « Rolling update completed ».
 3. Aucune requête perdue pendant un déploiement :
 

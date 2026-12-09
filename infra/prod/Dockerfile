@@ -15,7 +15,12 @@ FROM ghcr.io/incubateur-ademe/france-chaleur-urbaine:${SOURCE_COMMIT}-${IMAGE_EN
 # the previous one keep running. A failure fails the build, and Coolify then replaces nothing. Both targets go through
 # it, the migrator makes the second build wait for the first.
 # Coolify's own pre-deployment command cannot do this: it runs in the container of the previous release.
-RUN --mount=type=secret,id=DATABASE_URL,env=DATABASE_URL,required=true pnpm db:migrate
+#
+# DATABASE_URL is a build argument, not a BuildKit secret: with its build secrets on, Coolify passes SOURCE_COMMIT as a
+# secret as well, which the FROM above cannot read. The value stays in the history of an image that never leaves the
+# server, where the environment of the running container already holds it.
+ARG DATABASE_URL
+RUN : "${DATABASE_URL:?}" && pnpm db:migrate
 
 FROM release AS web
 # Coolify starts the new container next to the old one, and removes the old one once this check passes
