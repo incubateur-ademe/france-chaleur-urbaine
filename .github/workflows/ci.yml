@@ -259,13 +259,13 @@ jobs:
             "{\"pull_request_id\": $PR_NUMBER, \"git_type\": \"github\", \"commit\": \"$COMMIT_SHA\"}"
           echo "Review app: $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
 
-      # The production is two Coolify applications built from infra/prod/Dockerfile, web and clock. Its own variables
-      # and token: it will move to a Coolify instance of its own.
+      # The production is two Coolify applications built from infra/prod/Dockerfile, web and clock. They run on a
+      # server of their own, driven by the same Coolify instance: only their identifiers differ from the preprod.
       - name: Deploy the production 🚀
-        if: env.PUBLISH == 'true' && vars.COOLIFY_PROD_URL != '' && github.ref == 'refs/heads/main'
+        if: env.PUBLISH == 'true' && vars.COOLIFY_PROD_WEB_UUID != '' && github.ref == 'refs/heads/main'
         env:
-          COOLIFY_URL: ${{ vars.COOLIFY_PROD_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_PROD_TOKEN }}
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           WEB_UUID: ${{ vars.COOLIFY_PROD_WEB_UUID }}
           CLOCK_UUID: ${{ vars.COOLIFY_PROD_CLOCK_UUID }}
         run: |

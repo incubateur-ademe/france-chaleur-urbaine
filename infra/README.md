@@ -84,7 +84,7 @@ Réglages du dépôt GitHub :
 | `ENVIRONMENTS_DOMAIN` | Variable | `fcu.incubateur.ademe.dev`. Vide : l'image est construite mais pas publiée |
 | `COOLIFY_URL` | Variable | Adresse de Coolify. Vide : rien n'est déployé |
 | `COOLIFY_APP_UUID` | Variable | Identifiant de l'application FCU dans Coolify |
-| `COOLIFY_TOKEN` | Secret | Jeton d'API Coolify avec droits d'écriture. Il équivaut à un accès root au serveur |
+| `COOLIFY_TOKEN` | Secret | Jeton d'API Coolify avec droits d'écriture. Il équivaut à un accès root aux serveurs que Coolify pilote, celui de la production compris |
 
 ## Un environnement
 
@@ -262,7 +262,7 @@ Les services partagés sont collés dans la console pour qu'un push ne redémarr
 
 ## Production
 
-**En cours de mise en place, sur le même serveur Coolify que le hors production.** Tant que la bascule n'est pas faite, la production servie aux utilisateurs reste celle de Scalingo. Elle passera ensuite sur une instance Coolify dédiée.
+**En cours de mise en place.** La même instance Coolify pilote deux serveurs : celui du hors production, et un serveur réservé aux conteneurs `web` et `clock` de la production. Tant que la bascule n'est pas faite, la production servie aux utilisateurs reste celle de Scalingo.
 
 | | Hors production | Production |
 |---|---|---|
@@ -280,12 +280,12 @@ Coolify ne sait remplacer sans interruption qu'une application à un seul conten
 - **Les migrations sont une étape du build**, avec le code de la nouvelle version, pendant que les conteneurs de la précédente tournent encore. Si elles échouent, le déploiement échoue et rien n'est remplacé, ni `web` ni `clock`. La commande de pré-déploiement de Coolify ne convient pas : elle s'exécute dans le conteneur de l'ancienne version.
 - **Une migration doit rester compatible avec le code de la version précédente**, qui sert encore pendant et juste après.
 - Redéployer le même commit ne rejoue pas les migrations, l'étape étant en cache. Après une restauration de la base, forcer un build sans cache.
-- **Une seule instance `web`** pour l'instant. La seconde, permanente, attend l'instance Coolify dédiée.
+- **Une seule instance `web`** pour l'instant. La seconde, permanente, reste à mettre en place sur le serveur de production.
 - **Jusqu'à la bascule**, `CLOCK_CRONS_ENABLE=false` : avec une copie des données réelles, les crons enverraient les relances aux utilisateurs en double de Scalingo.
 
 ### Configuration dans Coolify
 
-Les deux applications se créent comme celle de la preprod : « + New », puis la source git du dépôt, et non la ressource « Dockerfile », qui attend un Dockerfile collé, sans dépôt ni commit. Branche `main`, build pack « Dockerfile », « Base Directory » `/`, « Dockerfile Location » `/infra/prod/Dockerfile`. Déploiements automatiques et previews désactivés : c'est la CI qui déclenche.
+Les deux applications se créent sur le serveur de production, comme celle de la preprod : « + New », puis la source git du dépôt, et non la ressource « Dockerfile », qui attend un Dockerfile collé, sans dépôt ni commit. Branche `main`, build pack « Dockerfile », « Base Directory » `/`, « Dockerfile Location » `/infra/prod/Dockerfile`. Déploiements automatiques et previews désactivés : c'est la CI qui déclenche.
 
 | Réglage | `web` | `clock` |
 |---|---|---|
@@ -297,7 +297,7 @@ Les deux applications se créent comme celle de la preprod : « + New », puis l
 | Source commit availability | « Available during build » : `SOURCE_COMMIT` désigne l'image à reprendre | Idem |
 | Build secrets | **Désactivés** : activés, Coolify transmet aussi `SOURCE_COMMIT` comme secret, illisible par le `FROM` | Idem |
 | Variables disponibles au build | `DATABASE_URL` seulement, pour les migrations. Toutes les autres : à l'exécution uniquement, sinon elles entrent dans l'historique de l'image | Idem |
-| Predefined network | Non connecté : aucun réseau partagé avec les review apps | Idem |
+| Predefined network | Non connecté | Idem |
 
 Variables, communes aux deux applications :
 
@@ -314,7 +314,9 @@ Variables, communes aux deux applications :
 | `NEXT_PUBLIC_SENTRY_DSN` | Celui de la production : la clock le lit au démarrage, pas dans l'image |
 | Autres | Reprises de la production Scalingo : `MATOMO_TOKEN`, `METRICS_AUTH_TOKEN`, `GRIST_API_KEY`, `DATA_GOUV_FR_*`, `ADEME_CONNECT_*`. `GRIST_ALLOW_WRITES` seulement à la bascule |
 
-Côté Scaleway : la base est rattachée au réseau privé du serveur, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut.
+Le serveur de production construit lui-même l'image finale : il doit être connecté à ghcr.io (`docker login`), et l'enregistrement DNS du domaine doit pointer sur lui, pas sur le serveur du hors production que désigne le DNS générique.
+
+Côté Scaleway : la base est rattachée au réseau privé du serveur de production, sans accès public. Le domaine d'expédition `france-chaleur-urbaine.beta.gouv.fr` doit être validé dans Transactional Email (SPF, DKIM), et les ports SMTP ouverts sur le serveur, fermés par défaut.
 
 Réglages du dépôt GitHub :
 
@@ -322,9 +324,9 @@ Réglages du dépôt GitHub :
 |---|---|---|
 | `PRODUCTION_URL` | Variable | `https://prod.fcu.incubateur.ademe.dev`, puis l'adresse définitive à la bascule. Vide : `main` ne publie rien |
 | `PRODUCTION_BUILD_ENV` | Variable | Les `NEXT_PUBLIC_*` de la production (Matomo, PostHog, Google Tag Manager, Sentry), une ligne `CLÉ=valeur` chacune. À laisser vide avant la bascule |
-| `COOLIFY_PROD_URL` | Variable | Adresse de Coolify. Vide : rien n'est déployé |
-| `COOLIFY_PROD_WEB_UUID`, `COOLIFY_PROD_CLOCK_UUID` | Variables | Identifiants des deux applications |
-| `COOLIFY_PROD_TOKEN` | Secret | Jeton d'API Coolify propre à la production |
+| `COOLIFY_PROD_WEB_UUID`, `COOLIFY_PROD_CLOCK_UUID` | Variables | Identifiants des deux applications. Vides : rien n'est déployé |
+
+`COOLIFY_URL` et `COOLIFY_TOKEN` sont ceux du hors production : un jeton Coolify vaut pour toute l'instance, donc pour les deux serveurs.
 
 L'URL étant inscrite au build, l'image du domaine provisoire n'est pas celle de la production : elle garde l'en-tête `noindex` et une CSP hors production. La bascule consiste à changer `PRODUCTION_URL` et le domaine de `web`, puis à repousser `main`.
 
