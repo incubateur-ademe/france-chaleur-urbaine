@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Replaces fcu_template, the database every environment is cloned from, with an anonymized copy of production.
 # Runs on the Coolify server as root (see infra/README.md). Nothing is installed there but its configuration:
-#   ssh root@<server> 'bash -s' < infra/refresh-template.sh
+#   ssh root@preprod.fcu.incubateur.ademe.dev 'bash -s' < infra/refresh-template.sh
 #
 # Configuration: /etc/fcu/refresh-template.env, readable by root only, a shell file setting
 #   SOURCE_DATABASE_URL='postgres://<user>:<password>@<host>:<port>/<database>?sslmode=require'
