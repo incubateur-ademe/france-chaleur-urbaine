@@ -56,6 +56,7 @@ Fichiers :
 | [`postgres.yml`](postgres.yml), [`postgres-init.sql`](postgres-init.sql) | Postgres partagé, rôle `fcu` et base modèle |
 | [`mailpit.yml`](mailpit.yml) | Mailpit partagé |
 | [`refresh-template.sh`](refresh-template.sh) | Remplace la base modèle par une copie anonymisée de la production |
+| [`copy-database.sh`](copy-database.sh) | Copie une base dans une autre, pour passer la production sur la base managée |
 | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Validation, image et déploiement |
 
 Le `docker-compose.yml` à la racine du dépôt reste celui du développement local.
@@ -138,7 +139,7 @@ Un seul serveur Postgres 18 avec PostGIS 3.7 ([`postgres.yml`](postgres.yml)), s
 `fcu_template` est remplacée, à la demande, par une copie anonymisée de la production. Le script [`refresh-template.sh`](refresh-template.sh) tourne sur le serveur, en root, et lit lui-même la base de production :
 
 ```bash
-ssh root@<serveur> 'bash -s' < infra/refresh-template.sh
+ssh root@preprod.fcu.incubateur.ademe.dev 'bash -s' < infra/refresh-template.sh
 ```
 
 Rien n'est installé sur le serveur, sauf sa configuration, `/etc/fcu/refresh-template.env`, réservée à root (`chmod 600`) :
@@ -172,7 +173,7 @@ Sur le serveur, le script :
 **Un dump terminé est conservé après un échec**, pour que la relance ne relise pas la production. Il contient les données de production non anonymisées, dans `refresh-template/` sur le volume de données, lisible par root seulement. Il est supprimé à la réussite suivante ; pour repartir d'un dump neuf ou ne pas le laisser sur le serveur :
 
 ```bash
-ssh root@<serveur> 'rm --recursive /mnt/fcu-data/postgres/refresh-template'
+ssh root@preprod.fcu.incubateur.ademe.dev 'rm --recursive /mnt/fcu-data/postgres/refresh-template'
 ```
 
 Pourquoi les deux `VACUUM` :
@@ -186,7 +187,7 @@ Ce qui change pour les environnements :
 - **La preprod et les review apps déjà créées gardent leur base.** Pour repartir du modèle : supprimer la base, puis redéployer l'environnement dans Coolify (`db-init` la reclone, `migrate` rejoue les migrations).
 
   ```bash
-  ssh root@<serveur> "docker exec <conteneur postgres> psql --username=postgres --command='DROP DATABASE fcu_preprod WITH (FORCE)'"
+  ssh root@preprod.fcu.incubateur.ademe.dev "docker exec <conteneur postgres> psql --username=postgres --command='DROP DATABASE fcu_preprod WITH (FORCE)'"
   ```
 
 - Une base clonée d'un ancien modèle garde les blocs de celui-ci : tant qu'il en reste une, l'espace de l'ancien modèle n'est pas rendu.
@@ -244,7 +245,7 @@ Ressources Coolify, dans un seul projet :
 
 | Ressource | Type | Réglages |
 |---|---|---|
-| Postgres | Service « Docker Compose Empty », [`postgres.yml`](postgres.yml) collé dans la console | « Connect to predefined network ». Puis, une fois : `ssh <serveur> "docker exec --interactive <conteneur> psql --username=postgres --set=fcu_password='…'" < infra/postgres-init.sql` |
+| Postgres | Service « Docker Compose Empty », [`postgres.yml`](postgres.yml) collé dans la console | « Connect to predefined network ». Puis, une fois : `ssh root@preprod.fcu.incubateur.ademe.dev "docker exec --interactive <conteneur> psql --username=postgres --set=fcu_password='…'" < infra/postgres-init.sql` |
 | Mailpit | Service « Docker Compose Empty », [`mailpit.yml`](mailpit.yml) collé dans la console | « Connect to predefined network », variable `MAILPIT_UI_AUTH` (`utilisateur:mot-de-passe`), domaine `https://mailpit.fcu.incubateur.ademe.dev` |
 | Application FCU | Application depuis le dépôt git, branche `dev`, build pack « Docker Compose », « Docker Compose Location » `/infra/docker-compose.yml` | Voir ci-dessous |
 
@@ -331,6 +332,38 @@ Réglages du dépôt GitHub :
 
 L'URL étant inscrite au build, l'image du domaine provisoire n'est pas celle de la production : elle garde l'en-tête `noindex` et une CSP hors production. La bascule consiste à changer `PRODUCTION_URL` et le domaine de `web`, puis à repousser `main`.
 
+### Copie de la base
+
+[`copy-database.sh`](copy-database.sh) copie une base PostgreSQL dans une autre : dump de la source, restauration dans la cible, puis comparaison du nombre de lignes de chaque table. Il tourne sur toute machine qui joint les deux bases et dispose de Docker, le serveur de production en premier lieu :
+
+```bash
+ssh root@<serveur de production> 'bash -s' < infra/copy-database.sh
+```
+
+Sa configuration est `/etc/fcu/copy-database.env` (`chmod 600`), ou le fichier passé en argument quand le script est lancé sur place :
+
+```bash
+SOURCE_DATABASE_URL='postgres://<utilisateur>:<mot de passe>@<hôte>:<port>/<base>?sslmode=require'
+TARGET_DATABASE_URL='postgres://<utilisateur>:<mot de passe>@<hôte>:<port>/<base>?sslmode=require'
+```
+
+| Variable facultative | Défaut | Rôle |
+|---|---|---|
+| `IGNORED_EXTENSIONS` | Aucune | Extensions de la source que la cible ne propose pas et dont l'application ne se sert pas, séparées par des espaces. Exemple : `postgis_tiger_geocoder` |
+| `JOBS` | 4 | Processus en parallèle du dump, chacun une connexion à la source, puis de la restauration |
+| `WORK_DIR` | `/var/tmp/fcu-copy-database` | Répertoire du dump, supprimé à la fin. Il contient les données de la source telles quelles |
+
+À savoir :
+
+- **La source n'est que lue, et rien ne la fige.** Pour la bascule, arrêter d'abord ce qui y écrit (application et clock) : sinon ce qui est écrit après le début du dump manque dans la cible, et la comparaison le signale.
+- **La cible n'est jamais vidée** : une base qui contient déjà des tables est refusée. Pour rejouer, ou après une copie interrompue, la recréer vide.
+- **Le script échoue** si la restauration signale une erreur ou si une table n'a pas le même nombre de lignes des deux côtés. Les erreurs sont toutes listées, la restauration allant au bout.
+- Une extension de la source absente de la cible arrête le script avant le dump, sauf si elle figure dans `IGNORED_EXTENSIONS`.
+- **Les versions de PostgreSQL peuvent différer** : les outils utilisés sont ceux de la plus récente des deux bases. Une cible plus ancienne que la source est acceptée avec un avertissement, PostgreSQL ne garantissant pas ce sens : ce que la cible ne connaît pas échoue et figure dans les erreurs.
+- Tout est restauré au nom du rôle de l'URL cible, qui en devient propriétaire : les propriétaires et les droits de la source ne sont pas repris.
+- Seules les tables de l'application sont copiées. Celles des extensions (les systèmes de coordonnées de PostGIS, par exemple) sont créées par l'extension de la cible, sans reprise des lignes de la source : l'application n'y écrit pas.
+- Pour une source chez Scalingo, la base doit être joignable depuis la machine (voir « Rafraîchissement de la base modèle »).
+
 ### À valider avant la bascule
 
 Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se répète sans toucher à `main` : une application sur la branche `dev`, cible `web`, avec la variable de build `IMAGE_ENVIRONMENT=preprod` et la base de la preprod. Ou, avant toute fusion, sur la branche d'une PR, avec `IMAGE_ENVIRONMENT=web-pr-<numéro>` et la base de sa review app.
@@ -346,6 +379,7 @@ Ce montage repose sur la documentation de Coolify, pas sur un essai. Il se rép�
 4. La clock est bien arrêtée avant le démarrage de la nouvelle.
 5. Connexion à la base managée avec vérification du certificat, et disponibilité de Postgres 18 chez Scaleway.
 6. Envoi d'un e-mail par Scaleway depuis le serveur.
+7. Copie de la production vers la base managée par [`copy-database.sh`](copy-database.sh), qui n'a tourné qu'en local, entre deux Postgres en conteneur : durée et espace à volumétrie réelle, extensions que Scaleway propose, erreurs de restauration propres à un rôle sans droits de superutilisateur.
 
 Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les écrans de délivrabilité de l'admin (branchés sur Brevo), la planification du rafraîchissement de `fcu_template` depuis la production (lancé à la main, voir « Rafraîchissement de la base modèle »), et l'environnement « publicodes dev », encore sur Scalingo.
 
