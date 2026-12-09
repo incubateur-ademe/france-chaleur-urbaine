@@ -618,7 +618,7 @@ function DemandesAdmin(): React.ReactElement {
       },
       {
         accessorFn: (row) => (row.email_blocked_reason ? 'Oui' : 'Non'),
-        filtersDialogLabel: 'Emails bloqués (Brevo)',
+        filtersDialogLabel: 'Emails bloqués (Scaleway TEM)',
         filterType: 'Facets',
         header: 'Emails bloqués',
         id: 'email_blocked',

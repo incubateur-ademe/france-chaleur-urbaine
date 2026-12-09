@@ -25,7 +25,7 @@ const accountLabel = (contact: BlockedContact) =>
 const defaultColumnFilters: ColumnFiltersState = [{ id: 'user', value: { [accountLabels.active]: true, [accountLabels.none]: true } }];
 
 /**
- * Admin inventory of the addresses blocked by Brevo for transactional emails: reason, date, linked account
+ * Admin inventory of the addresses blocked by Scaleway TEM for transactional emails: reason, date, linked account
  * and demands, manual sync and per-address detail / unblock.
  */
 const EmailDeliverabilityPage = () => {
@@ -49,7 +49,7 @@ const EmailDeliverabilityPage = () => {
     notify(
       result.skipped ? 'error' : 'success',
       result.skipped
-        ? 'Synchronisation impossible : clé API Brevo non configurée'
+        ? 'Synchronisation impossible : suivi Scaleway TEM non configuré (clé, projet ou domaine manquant)'
         : `Synchronisation terminée : ${result.total} bloqué(s), ${result.added} nouveau(x), ${result.removed} débloqué(s)`
     );
     await utils.email.deliverability.invalidate();
@@ -138,8 +138,9 @@ const EmailDeliverabilityPage = () => {
         Délivrabilité des emails
       </Heading>
       <Text className="mb-4">
-        Adresses pour lesquelles Brevo n'envoie plus nos emails (rejet définitif, désinscription, plainte). La liste est synchronisée
-        automatiquement toutes les heures en journée. Cliquer sur une adresse affiche les événements Brevo et permet de la débloquer.
+        Adresses pour lesquelles Scaleway TEM n'envoie plus nos emails (boîte pleine, adresse inexistante, blocage manuel). La liste est
+        synchronisée automatiquement toutes les heures en journée. Cliquer sur une adresse affiche les statuts d’envoi Scaleway TEM et
+        permet de la débloquer.
       </Text>
       <div className="flex flex-wrap items-center gap-4 mb-4">
         <AsyncButton size="small" priority="secondary" iconId="ri-refresh-line" onClick={handleSync}>

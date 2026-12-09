@@ -23,7 +23,8 @@ const mailTransport = nodemailer.createTransport({
   maxMessages: 100,
   pool: true,
   port: serverConfig.MAIL_PORT,
-  secure: false, // upgrade later with STARTTLS
+  requireTLS: serverConfig.MAIL_HOST === 'smtp.tem.scaleway.com',
+  secure: [465, 2465].includes(serverConfig.MAIL_PORT),
   socketTimeout: 30000,
 });
 

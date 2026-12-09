@@ -7,23 +7,23 @@ type EmailEvent = RouterOutput['email']['deliverability']['listEmailEvents']['ev
 
 type EmailEventsListProps = {
   events: EmailEvent[];
-  /** Raw Brevo API error message, when the events could not be fetched. */
+  /** Raw Scaleway TEM API error message, when the events could not be fetched. */
   errorMessage: string | null;
 };
 
 /**
- * Timeline of the Brevo events (requests, delivered, bounces, blocked…) for one recipient over the last 90 days.
+ * Latest delivery status of recent emails for one recipient, within Scaleway TEM retention.
  */
 function EmailEventsList({ events, errorMessage }: EmailEventsListProps) {
   if (errorMessage) {
     return (
       <p className="text-sm text-faded m-0">
-        Historique Brevo indisponible : erreur lors de l'appel à l'API. <span className="wrap-break-words">{errorMessage}</span>
+        Historique Scaleway TEM indisponible : erreur lors de l'appel à l'API. <span className="wrap-break-words">{errorMessage}</span>
       </p>
     );
   }
   if (events.length === 0) {
-    return <p className="text-sm text-faded m-0">Aucun événement Brevo sur les 90 derniers jours.</p>;
+    return <p className="text-sm text-faded m-0">Aucun email dans l’historique conservé par Scaleway TEM (90 jours maximum).</p>;
   }
   return (
     <ul className="list-none p-0 m-0 flex flex-col gap-1 max-h-64 overflow-y-auto">
