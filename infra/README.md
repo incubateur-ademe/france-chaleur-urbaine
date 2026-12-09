@@ -83,7 +83,7 @@ Réglages du dépôt GitHub :
 |---|---|---|
 | `ENVIRONMENTS_DOMAIN` | Variable | `fcu.incubateur.ademe.dev`. Vide : l'image est construite mais pas publiée |
 | `COOLIFY_URL` | Variable | Adresse de Coolify. Vide : rien n'est déployé |
-| `COOLIFY_APP_UUID` | Variable | Identifiant de l'application FCU dans Coolify |
+| `COOLIFY_PREPROD_UUID` | Variable | Identifiant de l'application FCU dans Coolify |
 | `COOLIFY_TOKEN` | Secret | Jeton d'API Coolify avec droits d'écriture. Il équivaut à un accès root aux serveurs que Coolify pilote, celui de la production compris |
 
 ## Un environnement

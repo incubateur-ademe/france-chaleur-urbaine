@@ -225,12 +225,12 @@ jobs:
         if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.ref == 'refs/heads/dev'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_PREPROD_UUID: ${{ vars.COOLIFY_PREPROD_UUID }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           curl --fail-with-body --silent --show-error --retry 3 --request POST \
             --header "Authorization: Bearer $COOLIFY_TOKEN" \
-            "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_APP_UUID"
+            "$COOLIFY_URL/api/v1/deploy?uuid=$COOLIFY_PREPROD_UUID"
 
       # Coolify can only name a preview after its pull request number: the preview is created without being deployed,
       # given its domain, then deployed. The three calls are idempotent and run on every commit. `redirect: both`
@@ -239,13 +239,13 @@ jobs:
         if: env.PUBLISH == 'true' && vars.COOLIFY_URL != '' && github.event_name == 'pull_request'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_PREPROD_UUID: ${{ vars.COOLIFY_PREPROD_UUID }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           SITE_URL: ${{ steps.environment.outputs.url }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          previews="$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID/previews"
+          previews="$COOLIFY_URL/api/v1/applications/$COOLIFY_PREPROD_UUID/previews"
           coolify() {
             curl --fail-with-body --silent --show-error --retry 3 \
               --header "Authorization: Bearer $COOLIFY_TOKEN" --header 'Content-Type: application/json' "$@"
@@ -285,7 +285,7 @@ jobs:
     timeout-minutes: 5
     env:
       COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-      COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+      COOLIFY_PREPROD_UUID: ${{ vars.COOLIFY_PREPROD_UUID }}
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
@@ -294,5 +294,5 @@ jobs:
         run: |
           status=$(curl --silent --show-error --retry 3 --request DELETE --output /dev/stderr --write-out '%{http_code}' \
             --header "Authorization: Bearer $COOLIFY_TOKEN" \
-            "$COOLIFY_URL/api/v1/applications/$COOLIFY_APP_UUID/previews/$PR_NUMBER")
+            "$COOLIFY_URL/api/v1/applications/$COOLIFY_PREPROD_UUID/previews/$PR_NUMBER")
           [ "$status" = 200 ] || [ "$status" = 404 ]
