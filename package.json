@@ -42,6 +42,7 @@
     "test:coverage": "vitest run --coverage",
     "test:db:migrate": "DATABASE_URL=postgres://fcu_test:fcu_test_pass@localhost:5433/fcu_test pnpm db:migrate",
     "cli": "tsx scripts/cli.ts",
+    "bench": "tsx scripts/bench/endpoints.ts",
     "doc:build-search-index": "tsx src/modules/doc/build-search-index.ts",
     "db:migrate": "tsx src/server/db/migrations/migrator.ts up",
     "db:migrate:down": "tsx src/server/db/migrations/migrator.ts down",
