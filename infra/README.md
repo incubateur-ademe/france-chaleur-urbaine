@@ -56,6 +56,7 @@ Fichiers :
 | [`postgres.yml`](postgres.yml), [`postgres-init.sql`](postgres-init.sql) | Postgres partagé, rôle `fcu` et base modèle |
 | [`mailpit.yml`](mailpit.yml) | Mailpit partagé |
 | [`refresh-template.sh`](refresh-template.sh) | Remplace la base modèle par une copie anonymisée de la production |
+| [`cleanup-review-databases.sh`](cleanup-review-databases.sh) | Nettoyage des bases de PR fermées |
 | [`copy-database.sh`](copy-database.sh) | Copie une base dans une autre, pour passer la production sur la base managée |
 | [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Validation, image et déploiement |
 
@@ -133,6 +134,27 @@ Un seul serveur Postgres 18 avec PostGIS 3.7 ([`postgres.yml`](postgres.yml)), s
 - **La séparation entre environnements est une convention, pas une barrière** : tous utilisent le même rôle et le même mot de passe. Accepté tant que le serveur ne porte que du hors production.
 - `max_connections=300` pour 9 environnements de 2 processus à 10 connexions.
 - **Les administrateurs gardent dans le modèle leur e-mail, leur mot de passe et leur second facteur de production**, pour tester comme en production. Les autres comptes sont anonymisés et perdent leur mot de passe (`pnpm cli db:anonymize`).
+
+### Nettoyage des bases des review apps
+
+À la fermeture d'une PR, la CI supprime la review app dans Coolify, mais sa base reste dans Postgres. [`cleanup-review-databases.sh`](cleanup-review-databases.sh) supprime les bases dont le nom correspond exactement à `fcu_web-pr-<numéro>` et dont la PR est **explicitement fermée** dans GitHub (fusionnée ou non). Une PR ouverte, même inactive ou en brouillon, garde sa base. La preprod et les bases modèles sont exclues.
+
+Le script tourne en root sur le serveur **hors production**, avec Bash, Docker, `curl`, `jq` et `flock`. Il utilise le conteneur Postgres local : aucun accès à la base n'est donné à la CI, aucun port n'est publié. L'API du dépôt public est consultée sans jeton, une fois par base et une seconde fois avant chaque suppression ; sa limite anonyme peut interrompre un gros nettoyage, auquel cas il faudra le reprendre après réinitialisation du quota.
+
+Toutes les réponses GitHub sont validées avant la première suppression. Une erreur HTTP, une PR introuvable, un quota dépassé ou une réponse invalide arrête le script. L'état est revérifié juste avant chaque suppression pour conserver une PR rouverte entre-temps. Un échec pendant cette seconde passe arrête les suppressions restantes, sans annuler celles déjà faites. GitHub et Postgres ne partagent pas de transaction : éviter de rouvrir une PR pendant un nettoyage ; si sa base vient d'être supprimée, redéployer sa review app pour la recréer depuis le modèle.
+
+La suppression ne force aucune déconnexion : si une session utilise encore une base, Postgres refuse et le script sort en erreur. Vérifier alors que Coolify a bien supprimé la review app. Un verrou empêche deux nettoyages simultanés.
+
+```bash
+ssh root@preprod.fcu.incubateur.ademe.dev 'bash -s --' < infra/cleanup-review-databases.sh
+```
+
+Installation de la tâche nocturne : copier le fichiers sur le serveur hors production, puis, sur ce serveur :
+
+```bash
+install --owner=root --group=root --mode=755 cleanup-review-databases.sh /usr/local/sbin/fcu-cleanup-review-databases
+```
+Les sorties et erreurs vont dans `/var/log/fcu-cleanup-review-databases.log`, à intégrer à la rotation des journaux du serveur et à surveiller. Le conteneur est détecté comme dans `refresh-template.sh`. Les mises à jour du script doivent être recopiées dans `/usr/local/sbin/`.
 
 ### Rafraîchissement de la base modèle
 
@@ -405,13 +427,7 @@ Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, les
 
 ## Reste à faire
 
-- Tâche planifiée nocturne sur le service Postgres, qui supprime les bases des PR fermées :
-
-  ```sql
-  SELECT format('DROP DATABASE %I', datname)
-  FROM pg_stat_database
-  WHERE datname LIKE 'fcu\_web-pr-%' AND numbackends = 0 \gexec
-  ```
+- Installation et activation du nettoyage nocturne des bases de PR fermées sur le serveur hors production (voir « Nettoyage des bases des review apps »). Le script et le fichier cron sont prêts dans le dépôt.
 
 - Premier rafraîchissement de la base modèle sur le serveur : le premier essai s'est arrêté sur l'extension `postgis_tiger_geocoder`, absente de l'image Postgres, ignorée depuis. La suite n'a tourné qu'en local (Postgres 16 vers Postgres 18, base de développement sans les grosses tables, avec les extensions de la production). À valider : les autres erreurs que `pg_restore` peut rencontrer sur la vraie base, la durée et l'espace consommé à volumétrie réelle.
 - Planification du rafraîchissement (script copié sur le serveur et lancé par cron), et remise à zéro de la preprod à chaque rafraîchissement si on la souhaite.
