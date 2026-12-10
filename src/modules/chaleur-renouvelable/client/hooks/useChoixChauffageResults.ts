@@ -157,6 +157,7 @@ export function useChoixChauffageResults() {
   const isHeatNetworkEligible = canProposeHeatNetwork({
     hasAlreadyReceivedHeatNetworkRefusal: situation.hasAlreadyReceivedHeatNetworkRefusal,
     heatNetworkEligibility: situation.eligibiliteReseauChaleur,
+    housingType: effectiveTypeLogement,
     radiatorType: situation.typeRadiateur,
   });
 
