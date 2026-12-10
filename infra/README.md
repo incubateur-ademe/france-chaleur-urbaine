@@ -132,8 +132,7 @@ Un seul serveur Postgres 18 avec PostGIS 3.7 ([`postgres.yml`](postgres.yml)), s
 - **Un rôle `fcu`** possède toutes les bases et peut en créer. Il n'est pas superutilisateur : les extensions sont créées dans le modèle par [`postgres-init.sql`](postgres-init.sql).
 - **La séparation entre environnements est une convention, pas une barrière** : tous utilisent le même rôle et le même mot de passe. Accepté tant que le serveur ne porte que du hors production.
 - `max_connections=300` pour 9 environnements de 2 processus à 10 connexions.
-- **Les réglages du planificateur et de la mémoire sont ceux de la base de production** (voir « Base de données managée ») : `random_page_cost`, `effective_cache_size`, `effective_io_concurrency`, `work_mem`, `maintenance_work_mem`, `max_parallel_workers`, `max_parallel_workers_per_gather`, `jit`. Un plan de requête observé ici diffère de celui de la production par la version de PostgreSQL (18 ici, 17 en production) et par les données, pas par la configuration. `track_io_timing=on` s'y ajoute : le temps de lecture disque apparaît dans les plans relevés par `pnpm bench sql`.
-- **`max_wal_size=4GB` et `checkpoint_timeout=15min` sont propres au hors production** : ils espacent les points de contrôle pendant les gros chargements (rafraîchissement de la base modèle, import de tuiles), au prix d'un redémarrage plus long après un crash. Sans effet sur les temps de réponse.
+- **Les réglages du planificateur, de la mémoire et des points de contrôle sont ceux de la base de production** (voir « Base de données managée ») : `random_page_cost`, `effective_cache_size`, `effective_io_concurrency`, `work_mem`, `maintenance_work_mem`, `max_parallel_workers`, `max_parallel_workers_per_gather`, `jit`, `max_wal_size`, `checkpoint_timeout`. Un plan de requête observé ici diffère de celui de la production par la version de PostgreSQL (18 ici, 17 en production) et par les données, pas par la configuration. `track_io_timing=on` s'y ajoute : le temps de lecture disque apparaît dans les plans relevés par `pnpm bench sql`.
 - **Les administrateurs gardent dans le modèle leur e-mail, leur mot de passe et leur second facteur de production**, pour tester comme en production. Les autres comptes sont anonymisés et perdent leur mot de passe (`pnpm cli db:anonymize`).
 
 ### Rafraîchissement de la base modèle
@@ -361,14 +360,18 @@ Réglages avancés de l'instance. Scaleway ne laisse pas modifier `shared_buffer
 | `random_page_cost` | 1.1 | 4.0 | Stockage SSD : le défaut suppose un disque rotatif et détourne le planificateur des index |
 | `jit` | off | on | La compilation à la volée coûtait 2 s par liste de demandes (mesuré sur la production Scalingo : 2,2 s avec, 0,37 s sans) |
 | `effective_io_concurrency` | 32 | 1 | Lectures anticipées sur un stockage réseau. 32 est le maximum accepté par Scaleway |
+| `max_wal_size` | 4096 (Mo) | 1024 | Moins de points de contrôle forcés pendant les gros chargements (import de tuiles, tests d'adresses en masse), chacun étant un pic d'écritures disque |
+| `checkpoint_timeout` | 900 (s) | 30 | Un point de contrôle toutes les 15 minutes au plus tard. Avec `max_wal_size`, le prix est un redémarrage plus long après un crash : plus de journal à rejouer |
 
-Tous sont en place depuis le 2026-12-10. Les trois derniers ont été ajoutés ainsi, sans redémarrage :
+Tous sont en place depuis le 2026-12-10. Les cinq derniers ont été ajoutés ainsi, sans redémarrage :
 
 ```bash
 scw rdb setting add instance-id=<identifiant de l'instance> region=fr-par \
   settings.0.name=random_page_cost settings.0.value=1.1 \
   settings.1.name=jit settings.1.value=off \
-  settings.2.name=effective_io_concurrency settings.2.value=32
+  settings.2.name=effective_io_concurrency settings.2.value=32 \
+  settings.3.name=max_wal_size settings.3.value=4096 \
+  settings.4.name=checkpoint_timeout settings.4.value=900
 
 # Réglages en place, et réglages qu'accepte le moteur avec leurs bornes
 scw rdb instance get <identifiant de l'instance> region=fr-par -o json | jq .settings
