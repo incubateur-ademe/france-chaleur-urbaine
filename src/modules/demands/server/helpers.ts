@@ -12,7 +12,7 @@ import {
   normalizeHeatingEnergy,
   normalizeHeatingType,
 } from '@/modules/demands/constants';
-import { buildDemandForAccessQuery, permissionMatchesCustomTerritoryIds } from '@/modules/permissions/server/demand-access';
+import { buildDemandForAccessQuery, buildDemandPermissionHoldersQuery } from '@/modules/permissions/server/demand-access';
 import { canUserAccessDemand, type DemandForAccess, isUserResponsibleForDemand } from '@/modules/permissions/server/service';
 import type { ProEligibilityTestHistoryEntry } from '@/modules/pro-eligibility-tests/types';
 import type { NetworkType } from '@/modules/reseaux/constants';
@@ -107,7 +107,8 @@ export const ensureUserCanProcessDemand = async (ctx: Context, demandId: string)
  * en SQL contournerait l'impostune et donnerait des résultats incohérents.
  *
  * Perf : `access_counts` est pré-agrégé via une CTE plutôt qu'un sous-select corrélé, ce qui évite
- * que PG exécute le calcul une fois par demande (et déclenche le JIT sur un cost estimé délirant).
+ * que PG exécute le calcul une fois par demande. Les couples demande / permission viennent de
+ * `buildDemandPermissionHoldersQuery` (une jointure par type de permission).
  */
 export const buildDemandQuery = () => {
   // Extraits typés des champs JSON `pending_assignment_change` (réutilisés dans plusieurs joins).
@@ -116,64 +117,33 @@ export const buildDemandQuery = () => {
   const pendingAuthorId = sql<string>`(demands.pending_assignment_change->>'author_id')::uuid`;
 
   return kdb
+    .with('demand_permission_holders', () => buildDemandPermissionHoldersQuery())
     .with('access_counts_by_demand', (eb) =>
       eb
-        .selectFrom('demands as d')
-        .leftJoin('reseaux_de_chaleur as acc_rdc', (j) =>
-          j.onRef('acc_rdc.id_fcu', '=', 'd.network_id').on('d.network_type', '=', 'reseau_de_chaleur')
-        )
-        .leftJoin('zones_et_reseaux_en_construction as acc_zrc', (j) =>
-          j.onRef('acc_zrc.id_fcu', '=', 'd.network_id').on('d.network_type', '=', 'reseau_en_construction')
-        )
-        .innerJoin('user_permissions as up', (j) =>
-          j.on((eb) =>
-            eb.or([
-              eb.and([
-                eb('up.type', '=', 'reseau_de_chaleur'),
-                eb('d.network_type', '=', 'reseau_de_chaleur'),
-                eb('up.resource_id', '=', sql<string>`${eb.ref('d.network_id')}::text`),
-              ]),
-              eb.and([
-                eb('up.type', '=', 'reseau_en_construction'),
-                eb('d.network_type', '=', 'reseau_en_construction'),
-                eb('up.resource_id', '=', sql<string>`${eb.ref('d.network_id')}::text`),
-              ]),
-              // Org scope : la demande est affectée à un réseau rattaché à l'organisation détenue par la perm.
-              eb.and([
-                eb('up.type', '=', 'organization'),
-                eb(
-                  'up.resource_id',
-                  '=',
-                  sql<string>`coalesce(${eb.ref('acc_rdc.organization_id')}, ${eb.ref('acc_zrc.organization_id')})::text`
-                ),
-              ]),
-              eb.and([eb('up.type', '=', 'commune'), eb('up.resource_id', '=', eb.ref('d.commune_code'))]),
-              eb.and([eb('up.type', '=', 'epci'), eb('up.resource_id', '=', eb.ref('d.epci_code'))]),
-              eb.and([eb('up.type', '=', 'ept'), eb('up.resource_id', '=', eb.ref('d.ept_code'))]),
-              eb.and([eb('up.type', '=', 'departement'), eb('up.resource_id', '=', eb.ref('d.departement_code'))]),
-              eb.and([eb('up.type', '=', 'region'), eb('up.resource_id', '=', eb.ref('d.region_code'))]),
-              eb.and([
-                eb('up.type', '=', 'custom_territory'),
-                permissionMatchesCustomTerritoryIds(eb.ref('up.resource_id'), eb.ref('d.custom_territory_ids')),
-              ]),
-            ])
-          )
-        )
-        .innerJoin('users as u', 'u.id', 'up.user_id')
+        .selectFrom('demand_permission_holders as holder')
+        .innerJoin('users as u', 'u.id', 'holder.user_id')
         .where('u.active', '=', true)
         .where('u.role', 'in', userRolesWithPermissionsHeatNetwork)
-        .groupBy('d.id')
+        .groupBy('holder.demand_id')
         .select((eb) => [
-          eb.ref('d.id').as('demand_id'),
+          eb.ref('holder.demand_id').as('demand_id'),
           jsonBuildObject({
-            alec: eb.fn.countAll<number>().filterWhere('u.role', '=', 'alec'),
-            collectivite: eb.fn.countAll<number>().filterWhere('u.role', '=', 'collectivite'),
-            gestionnaire: eb.fn.countAll<number>().filterWhere('u.role', '=', 'gestionnaire'),
+            // distinct: an account holding several permissions that open the demand is one access holder
+            alec: eb.fn.count<number>('u.id').distinct().filterWhere('u.role', '=', 'alec'),
+            collectivite: eb.fn.count<number>('u.id').distinct().filterWhere('u.role', '=', 'collectivite'),
+            gestionnaire: eb.fn.count<number>('u.id').distinct().filterWhere('u.role', '=', 'gestionnaire'),
           }).as('access_counts'),
         ])
     )
     .selectFrom('demands')
-    .innerJoin('pro_eligibility_tests_addresses', 'pro_eligibility_tests_addresses.demand_id', 'demands.id')
+    .innerJoin('pro_eligibility_tests_addresses', (j) =>
+      j
+        .onRef('pro_eligibility_tests_addresses.demand_id', '=', 'demands.id')
+        // Implied by the join, stated for the planner: on a foreign key it ignores that 99.5 % of the addresses have no
+        // demand and expects 200 addresses per demand. Without it the estimated cost is 300 times too high, enough to
+        // set off the JIT compilation (2 to 3 s per call) on a database where it is enabled.
+        .on('pro_eligibility_tests_addresses.demand_id', 'is not', null)
+    )
     .leftJoin('reseaux_de_chaleur as rdc', (j) =>
       j.onRef('rdc.id_fcu', '=', 'demands.network_id').on('demands.network_type', '=', 'reseau_de_chaleur')
     )

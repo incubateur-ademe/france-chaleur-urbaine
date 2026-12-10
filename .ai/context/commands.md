@@ -45,5 +45,13 @@ pnpm cli reseaux:reassign-orphan-demands [--dry-run]          # Reassign the dem
 pnpm cli custom-territories:refresh                           # Re-resolve the custom territory recipes, then custom_territory_ids on every demand (CLI only; run after every IGN communes or `import:ept` update — the data diagnostic reports stale territories)
 ```
 
+## Endpoint benchmark
+```bash
+pnpm bench run <environment> [--runs 10] [--filter <text>]   # Time the main endpoints of an environment (first call, median, min, max), result saved in scripts/bench/results/
+pnpm bench compare <reference.json> <candidate.json>         # Median of each scenario side by side, ratio, and whether both environments answered the same body
+pnpm bench sql <environment> [--runs 3] [--filter <text>] [--set jit=off work_mem=64MB]   # Explain the SQL behind the scenarios on the database of an environment: server-side time, planning, JIT and blocks read per scenario; result comparable with `compare`, plans saved next to it
+```
+Environments (URL + `sessionToken`: the value of the `next-auth.session-token` cookie of an admin, `__Secure-next-auth.session-token` over HTTPS, copied from the browser because of the second factor) live in `scripts/bench/environments.json`, git-ignored: copy `environments.example.json`, which is read as is when the local file is missing. Without a token the scenarios that need a session are skipped; with one, the session is checked first (`/api/auth/session`) and nothing runs if it is not an admin's. Scenarios are in `scripts/bench/scenarios.ts`. `run` and `compare` are plain HTTP, sequential, with no database access. `sql` needs `databaseUrl` in the environment (open the tunnel first when the database is not reachable): it runs the services listed in `scripts/bench/sql.ts` once on that database to collect their queries, then runs each query under `EXPLAIN (ANALYZE, BUFFERS, SETTINGS)`; every session is read-only with a two-minute statement timeout.
+
 ## Email
 React Email templates in `src/modules/email/`. Mailpit UI at http://localhost:8025 (SMTP :1025), started via docker compose.
