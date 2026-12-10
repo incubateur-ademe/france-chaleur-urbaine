@@ -51,6 +51,7 @@ export const modesDeChauffage = {
         canProposeHeatNetwork({
           hasAlreadyReceivedHeatNetworkRefusal: situation.hasAlreadyReceivedHeatNetworkRefusal,
           heatNetworkEligibility: situation.eligibiliteReseauChaleur,
+          housingType: 'immeuble_chauffage_collectif',
           radiatorType: situation.typeRadiateur,
         }),
       gainClasse: 1,

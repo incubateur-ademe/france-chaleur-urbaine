@@ -169,6 +169,7 @@ const createRaccordableDemand = async (input: DemandeChaleurRenouvelable): Promi
     !canProposeHeatNetwork({
       hasAlreadyReceivedHeatNetworkRefusal: Boolean(input.originDemandId),
       heatNetworkEligibility: input.heatNetworkEligibility,
+      housingType: input.housingType,
       radiatorType: input.radiatorType,
     })
   ) {

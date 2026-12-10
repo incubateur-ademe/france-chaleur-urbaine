@@ -7,10 +7,21 @@ import { canProposeHeatNetwork } from './heat-network-eligibility';
 const eligibleParams = {
   hasAlreadyReceivedHeatNetworkRefusal: false,
   heatNetworkEligibility: { distance: 100, isEligible: true },
+  housingType: 'immeuble_chauffage_collectif',
   radiatorType: 'radiateur-eau',
 } satisfies Parameters<typeof canProposeHeatNetwork>[0];
 
 const cases: TestCase<Parameters<typeof canProposeHeatNetwork>[0], boolean>[] = [
+  {
+    expectedOutput: false,
+    input: { ...eligibleParams, housingType: 'immeuble_chauffage_individuel' },
+    label: 'apartment building with individual heating despite eligible network and water radiators',
+  },
+  {
+    expectedOutput: false,
+    input: { ...eligibleParams, housingType: 'maison_individuelle' },
+    label: 'individual house despite eligible network and water radiators',
+  },
   { expectedOutput: true, input: eligibleParams, label: 'eligible network and water radiators' },
   {
     expectedOutput: false,
