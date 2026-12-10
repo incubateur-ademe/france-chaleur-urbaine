@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BANAddressFeature } from '@/modules/ban/types';
 
@@ -31,6 +31,13 @@ const address: BANAddressFeature = {
   ...street,
   properties: { ...street.properties, housenumber: '14', label: '14 chemin des Crêtes 46100 Figeac', type: 'housenumber' },
 };
+
+const experiment = vi.hoisted(() => ({ defaultMode: 'raccordement' as 'raccordement' | 'comparateur' }));
+beforeEach(() => {
+  experiment.defaultMode = 'raccordement';
+});
+
+vi.mock('./useHomeDefaultMode', () => ({ useHomeDefaultMode: () => ({ defaultMode: experiment.defaultMode, markInteracted: vi.fn() }) }));
 
 vi.mock('next/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@react-hookz/web', () => ({ useResizeObserver: () => {} }));
@@ -75,6 +82,32 @@ describe('home comparator address validation', () => {
     await waitFor(() => expect(submit).toBeEnabled());
   });
 
+  it('preselects the comparator in variant B, then hides its fields when selecting the network test', async () => {
+    experiment.defaultMode = 'comparateur';
+    render(
+      <NuqsTestingAdapter hasMemory>
+        <HomeHeroForm />
+      </NuqsTestingAdapter>
+    );
+    expect(screen.getByRole('radio', { name: /Comparer toutes les solutions/ })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: /Type de radiateurs/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Savoir seulement si/ }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Savoir seulement si/ })).toBeChecked());
+    expect(screen.queryByRole('combobox', { name: /Type de radiateurs/ })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Espaces extérieurs disponibles/ })).toBeNull();
+  });
+
+  it('preserves an explicit network-test link in variant B', () => {
+    experiment.defaultMode = 'comparateur';
+    render(
+      <NuqsTestingAdapter hasMemory searchParams="?mode=raccordement">
+        <HomeHeroForm />
+      </NuqsTestingAdapter>
+    );
+    expect(screen.getByRole('radio', { name: /Savoir seulement si/ })).toBeChecked();
+    expect(screen.queryByRole('combobox', { name: /Type de radiateurs/ })).toBeNull();
+  });
+
   it('shows the address error when switching to the comparator after selecting a street, and clears it in eligibility mode', async () => {
     render(
       <NuqsTestingAdapter hasMemory>
@@ -88,7 +121,7 @@ describe('home comparator address validation', () => {
     expect(await screen.findByText(errorMessage)).toBeInTheDocument();
     expect(input).toHaveClass('fr-input--error');
 
-    fireEvent.click(screen.getByRole('radio', { name: /Savoir si je peux me raccorder/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Savoir seulement si je peux me raccorder/ }));
     await waitFor(() => expect(screen.queryByText(errorMessage)).toBeNull());
     expect(input).not.toHaveClass('fr-input--error');
   });

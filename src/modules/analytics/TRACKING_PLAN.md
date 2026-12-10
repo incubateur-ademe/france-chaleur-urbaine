@@ -111,6 +111,13 @@ CCRT events are captured only in the browser. Action events are captured after s
 | `ccrt_demandes:filter_applied` | `type_filtre` (`statut` / `date`), `valeur` | Status filter or date sort applied |
 | `ccrt_demandes:export_clicked` | — | Excel export requested |
 
+### Homepage — A/B default selection
+
+- Flag: `home-default-mode`, multivariate `control` (network) / `test` (comparator), equal rollout, evaluated only after PostHog consent. Assignment uses the existing PostHog identity and persistence; no extra browser storage.
+- `home:experiment_viewed` sends `default_mode` and `home_default_mode_variant` once per eligible homepage mount, only after a recognized assignment. `home_default_mode_variant` is also registered as an event super property so downstream test and contact events retain the exposed variant.
+- Explicit valid `?mode=` URLs and partner iframe auto-submission do not enter the experiment. A flag arriving after the first form interaction is ignored; unassigned visits keep the original network default and are excluded from the experiment denominator. Disabled, missing or unknown flags also fall back without an exposure.
+- The original `home:mode_selected`, `home:simulation_started`, `address_test:submitted` and contact events remain unchanged. Analyse the **exposed assignment**, not the radio ultimately selected. Funnels start with `home:experiment_viewed`, break down by `home_default_mode_variant` and use the reference insight’s 30-day conversion window and internal/test-account exclusion. The same visitor may use both paths, so their rates are not exclusive shares.
+
 ### Chaleur renouvelable - landing
 
 | Événement | Propriétés | Description |
