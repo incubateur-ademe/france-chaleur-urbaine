@@ -24,6 +24,7 @@ type ScenarioResult = {
   /** Hash of the last response body: the same data must give the same hash on every environment */
   hash: string;
   name: string;
+  /** HTTP status of the last answer, 0 when none came within the time limit */
   status: number;
   /** Duration of each run in milliseconds, in order: the first one hits whatever is cold */
   timings: number[];
@@ -64,10 +65,26 @@ const resultFilePath = async (name: string) => {
   return path.join(resultsDirectory, `${name}-${new Date().toISOString().slice(0, 19).replaceAll(':', '')}`);
 };
 
+/** A request that takes longer measures nothing useful and would hold the whole run: it is given up. */
+const requestTimeoutMs = 120_000;
+
+const isTimeout = (error: unknown) => error instanceof Error && error.name === 'TimeoutError';
+
 const request = (environment: Environment, requestPath: string, init: RequestInit) =>
-  fetch(new URL(requestPath, environment.url), init).catch((error: Error) => {
+  fetch(new URL(requestPath, environment.url), { ...init, signal: AbortSignal.timeout(requestTimeoutMs) }).catch((error: Error) => {
+    if (isTimeout(error)) {
+      throw error;
+    }
     throw new Error(`${environment.url} ne répond pas (${error.cause instanceof Error ? error.cause.message : error.message})`);
   });
+
+/** Median of a scenario, or what went wrong (status 0: no answer within the time limit). */
+const formatOutcome = (result: Pick<ScenarioResult, 'status' | 'timings'>) =>
+  result.status === 200
+    ? formatMs(median(result.timings))
+    : result.status === 0
+      ? `sans réponse en ${requestTimeoutMs / 1000} s`
+      : `HTTP ${result.status}`;
 
 /** NextAuth prefixes its session cookie with `__Secure-` when the site is served over HTTPS. */
 const sessionCookie = (environment: Environment) =>
@@ -99,15 +116,27 @@ const runScenario = async (environment: Environment, scenario: Scenario, default
 
   for (let run = 0; run < (scenario.runs ?? defaultRuns); run++) {
     const start = performance.now();
-    const response = await request(environment, scenario.path, {
+    const answer = await request(environment, scenario.path, {
       body: scenario.body === undefined ? undefined : JSON.stringify(scenario.body),
       headers: {
         ...(scenario.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(scenario.auth ? { Cookie: sessionCookie(environment) } : {}),
       },
       method: scenario.body === undefined ? 'GET' : 'POST',
-    });
-    const body = Buffer.from(await response.arrayBuffer());
+    })
+      .then(async (response) => ({ body: Buffer.from(await response.arrayBuffer()), response }))
+      .catch((error: unknown) => {
+        if (isTimeout(error)) {
+          return undefined;
+        }
+        throw error;
+      });
+    if (!answer) {
+      result.timings.push(requestTimeoutMs);
+      result.status = 0;
+      break;
+    }
+    const { body, response } = answer;
     result.timings.push(performance.now() - start);
     result.bytes = body.length;
     result.hash = createHash('sha1').update(body).digest('hex').slice(0, 12);
@@ -149,7 +178,7 @@ program
     for (const scenario of selectedScenarios) {
       const result = await runScenario(environment, scenario, Number(options.runs));
       results.push(result);
-      console.info(`${result.name}: ${result.status === 200 ? formatMs(median(result.timings)) : `HTTP ${result.status}`}`);
+      console.info(`${result.name}: ${formatOutcome(result)}`);
     }
 
     console.info('');
@@ -157,7 +186,7 @@ program
       ['Scénario', 'HTTP', 'Taille', '1er appel', 'Médiane', 'Min', 'Max'],
       ...results.map((result) => [
         result.name,
-        String(result.status),
+        result.status === 0 ? '-' : String(result.status),
         formatBytes(result.bytes),
         formatMs(result.timings[0]),
         formatMs(median(result.timings)),
@@ -203,8 +232,8 @@ program
         return [
           [
             referenceResult.name,
-            referenceResult.status === 200 ? formatMs(referenceMedian) : `HTTP ${referenceResult.status}`,
-            candidateResult.status === 200 ? formatMs(candidateMedian) : `HTTP ${candidateResult.status}`,
+            formatOutcome(referenceResult),
+            formatOutcome(candidateResult),
             failed ? '' : `×${(candidateMedian / referenceMedian).toFixed(2)}`,
             // Same size with another hash: most likely the same rows in another order (queries without ORDER BY).
             failed
