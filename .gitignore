@@ -114,3 +114,7 @@ scripts/backup/.env
 
 # Doc search index generated from the MDX pages (pnpm doc:build-search-index: postinstall, predev, prebuild)
 /src/modules/doc/search-index.generated.ts
+
+# Endpoint benchmark (pnpm bench): session cookies of each environment and local results
+scripts/bench/environments.json
+scripts/bench/results/

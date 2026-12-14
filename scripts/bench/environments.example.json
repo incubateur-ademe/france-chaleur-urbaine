@@ -1,0 +1,22 @@
+{
+  "local": {
+    "databaseUrl": "postgres://postgres:postgres_fcu@localhost:5432/postgres",
+    "sessionToken": "",
+    "url": "http://localhost:3000"
+  },
+  "preprod": {
+    "databaseUrl": "",
+    "sessionToken": "",
+    "url": "https://preprod.fcu.incubateur.ademe.dev"
+  },
+  "prod-scaleway": {
+    "databaseUrl": "",
+    "sessionToken": "",
+    "url": "https://prod.fcu.incubateur.ademe.dev"
+  },
+  "prod-scalingo": {
+    "databaseUrl": "",
+    "sessionToken": "",
+    "url": "https://france-chaleur-urbaine.beta.gouv.fr"
+  }
+}

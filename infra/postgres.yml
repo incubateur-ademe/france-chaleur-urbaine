@@ -13,6 +13,23 @@ services:
       # 9 environments × 2 processes × DATABASE_POOL_MAX (10) = 180 connections at most
       - --max_connections=300
       - --shared_buffers=2GB
+      # Planner, memory and checkpoint settings of the production instance (see "Base de données managée" in
+      # infra/README.md), so that a query plan seen here differs from production by the PostgreSQL version and the
+      # data, not by the configuration.
+      - --random_page_cost=1.1
+      - --effective_cache_size=5400MB
+      - --effective_io_concurrency=32
+      - --work_mem=12MB
+      - --maintenance_work_mem=400MB
+      - --max_parallel_workers=2
+      - --max_parallel_workers_per_gather=1
+      - --jit=off
+      # Fewer checkpoints during bulk loads (template refresh, tile imports): by default one is forced every 1 GB of
+      # WAL, each a burst of disk writes. The price is a longer recovery after a crash.
+      - --max_wal_size=4GB
+      - --checkpoint_timeout=15min
+      # Not available on the production instance: disk read time in the plans collected by `pnpm bench sql`
+      - --track_io_timing=on
     environment:
       POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
     volumes:

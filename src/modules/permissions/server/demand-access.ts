@@ -1,12 +1,15 @@
 import { type Expression, type Selectable, type SelectQueryBuilder, type SqlBool, sql } from 'kysely';
 
+import { networkTypes } from '@/modules/reseaux/constants';
 import type { DB, Demands } from '@/server/db/kysely';
 import { kdb } from '@/server/db/kysely';
 import { type UserRole, userRolesWithPermissionsHeatNetwork, userRolesWithPermissionsRenewableHeat } from '@/types/enum/UserRole';
+import { ObjectEntries } from '@/utils/typescript';
 
 import {
   customTerritoryPermissionType,
   type NetworkPermission,
+  organizationPermissionType,
   type Permission,
   type TerritoryPermissionType,
   territoryPermissionToColumn,
@@ -252,6 +255,75 @@ export const getUsersWithAccessToDemand = async (demand: DemandForAccess, demand
     .orderBy((eb) => sql<string>`split_part(${eb.ref('u.email')}, '@', 1)`);
 
   return query.execute();
+};
+
+/**
+ * One row per permission that opens a connection demand: `(demand_id, user_id)`, for every demand at once. An account
+ * appears once per permission that matches, and whatever its role or status: callers join `users` and count distinct.
+ *
+ * One branch per permission type, each joined on an equality, so that PostgreSQL can hash every branch. A single join
+ * with one `OR` per type leaves it no other choice than testing every demand against every permission when it does
+ * not pick the index on `user_permissions`: 34 million combinations and 11 s on PostgreSQL 18.
+ */
+export const buildDemandPermissionHoldersQuery = () => {
+  const networkBranches = networkTypes.map((networkType) =>
+    kdb
+      .selectFrom('demands as d')
+      .innerJoin('user_permissions as up', (join) =>
+        join
+          .on('up.type', '=', networkType)
+          .on('d.network_type', '=', networkType)
+          .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('d.network_id')}::text`))
+      )
+      .select(['d.id as demand_id', 'up.user_id'])
+  );
+
+  // Organization scope: the demand is assigned to a network attached to the organization of the permission.
+  const organizationBranches = [
+    kdb
+      .selectFrom('demands as d')
+      .innerJoin('reseaux_de_chaleur as network', (join) =>
+        join.onRef('network.id_fcu', '=', 'd.network_id').on('d.network_type', '=', 'reseau_de_chaleur')
+      )
+      .innerJoin('user_permissions as up', (join) =>
+        join
+          .on('up.type', '=', organizationPermissionType)
+          .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('network.organization_id')}::text`))
+      )
+      .select(['d.id as demand_id', 'up.user_id']),
+    kdb
+      .selectFrom('demands as d')
+      .innerJoin('zones_et_reseaux_en_construction as network', (join) =>
+        join.onRef('network.id_fcu', '=', 'd.network_id').on('d.network_type', '=', 'reseau_en_construction')
+      )
+      .innerJoin('user_permissions as up', (join) =>
+        join
+          .on('up.type', '=', organizationPermissionType)
+          .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('network.organization_id')}::text`))
+      )
+      .select(['d.id as demand_id', 'up.user_id']),
+  ];
+
+  const territoryBranches = ObjectEntries(territoryPermissionToColumn).map(([permissionType, column]) =>
+    kdb
+      .selectFrom('demands as d')
+      .innerJoin('user_permissions as up', (join) => join.on('up.type', '=', permissionType).onRef('up.resource_id', '=', `d.${column}`))
+      .select(['d.id as demand_id', 'up.user_id'])
+  );
+
+  const customTerritoryBranch = kdb
+    .selectFrom('demands as d')
+    .innerJoin('user_permissions as up', (join) =>
+      join
+        .on('up.type', '=', customTerritoryPermissionType)
+        .on((eb) => permissionMatchesCustomTerritoryIds(eb.ref('up.resource_id'), eb.ref('d.custom_territory_ids')))
+    )
+    .select(['d.id as demand_id', 'up.user_id']);
+
+  return [...networkBranches, ...organizationBranches, ...territoryBranches].reduce(
+    (query, branch) => query.unionAll(branch),
+    customTerritoryBranch
+  );
 };
 
 /**
