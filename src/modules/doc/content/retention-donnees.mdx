@@ -16,3 +16,7 @@ Ce qui n'est pas couvert par cette page : le formulaire de contact (formulaire d
 ## Traçabilité
 
 Chaque application d'une règle émet un événement [« Application d'une règle de conservation »](/admin/events?types=data_retention_applied) avec la règle et le nombre d'éléments traités. Un élément anonymisé est reconnaissable à son email commençant par `anonymise-` et n'est plus proposé à l'archivage.
+
+## Bases des environnements de test
+
+Le nettoyage des bases des environnements de test est distinct des règles de conservation ci-dessus. Un script d'infrastructure permet de supprimer la base d'une prévisualisation lorsque sa demande de fusion GitHub est fermée, après vérification auprès de GitHub. Une demande de fusion ouverte conserve sa base, même sans activité. La base de production, la préproduction et les bases modèles sont exclues de ce nettoyage. Sa planification nocturne nécessite une installation sur le serveur hors production ; elle n'est pas activée par le déploiement de l'application.
