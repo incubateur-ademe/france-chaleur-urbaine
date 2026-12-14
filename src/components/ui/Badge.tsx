@@ -42,7 +42,7 @@ const badgeLabels: Record<TypeBadge, string> = {
 const badgeTitles: Partial<Record<TypeBadge, string>> = {
   api_user: 'Utilisateur créé depuis l’API',
   email_blocked:
-    'Adresse bloquée côté Brevo : les emails ne sont plus envoyés à cette personne (rejet définitif, désinscription ou plainte)',
+    'Adresse bloquée côté Scaleway TEM : les emails ne sont plus envoyés à cette personne (boîte pleine, adresse inexistante ou blocage manuel)',
   haut_potentiel:
     'Haut potentiel. Comptabilise les demandes en chauffage collectif à moins de 100m d’un réseau (moins de 60m sur Paris), ou à plus de 100 logements, ou tertiaires.',
   warning_ville_differente: 'La ville de la demande ne correspond pas aux villes du réseau',

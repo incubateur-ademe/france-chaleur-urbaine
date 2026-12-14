@@ -1,0 +1,139 @@
+import { z } from 'zod';
+
+import { serverConfig } from '@/server/config';
+import { FetchError, fetchJSON, fetchText } from '@/utils/network';
+
+const SCALEWAY_API_BASE_URL = 'https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par';
+const PAGE_SIZE = 100;
+const EMAILS_LIMIT = 200;
+const HISTORY_DAYS = 90;
+
+// Validate the API boundary before replacing the local mirror: a malformed page must never clear it.
+const zBlocklist = z.object({
+  created_at: z.iso.datetime({ offset: true }),
+  custom: z.boolean(),
+  email: z.email(),
+  ends_at: z.iso.datetime({ offset: true }).nullable(),
+  id: z.string(),
+  type: z.string(),
+});
+const zBlocklistsResponse = z.object({ blocklists: z.array(zBlocklist), total_count: z.number().int().nonnegative() });
+const zEmailsResponse = z.object({
+  emails: z.array(
+    z.object({
+      created_at: z.iso.datetime({ offset: true }),
+      message_id: z.string(),
+      status: z.string(),
+      status_details: z.string().nullable(),
+      subject: z.string(),
+      updated_at: z.iso.datetime({ offset: true }).nullable(),
+    })
+  ),
+  total_count: z.number().int().nonnegative(),
+});
+
+export type ScalewayBlockedContact = {
+  email: string;
+  reason: { code: string };
+  blockedAt: string;
+};
+
+export const isScalewayConfigured = () =>
+  !!(serverConfig.SCW_SECRET_KEY && serverConfig.SCW_DEFAULT_PROJECT_ID && serverConfig.SCW_TEM_DOMAIN_ID);
+
+const getHeaders = (): Record<string, string> => ({
+  accept: 'application/json',
+  'X-Auth-Token': serverConfig.SCW_SECRET_KEY ?? '',
+});
+
+/** Lists every blocklist entry for the configured sending domain, including expired entries for deletion. */
+async function listBlocklists(email?: string) {
+  const blocklists: z.infer<typeof zBlocklist>[] = [];
+  let page = 1;
+  while (true) {
+    const response = zBlocklistsResponse.parse(
+      await fetchJSON<unknown>(`${SCALEWAY_API_BASE_URL}/blocklists`, {
+        headers: getHeaders(),
+        params: { domain_id: serverConfig.SCW_TEM_DOMAIN_ID, email, order_by: 'created_at_desc', page, page_size: PAGE_SIZE },
+      })
+    );
+    blocklists.push(...response.blocklists);
+    if (blocklists.length >= response.total_count) {
+      return blocklists;
+    }
+    if (response.blocklists.length === 0) {
+      throw new Error('Scaleway TEM returned an incomplete blocklist');
+    }
+    page += 1;
+  }
+}
+
+/** Mirrors only active blocks; Scaleway timestamps carry their actual UTC offset. */
+export async function listAllBlockedContacts(): Promise<ScalewayBlockedContact[]> {
+  const blocklists = await listBlocklists();
+  return blocklists
+    .filter((blocklist) => !blocklist.ends_at || new Date(blocklist.ends_at).getTime() > Date.now())
+    .map((blocklist) => ({
+      blockedAt: blocklist.created_at,
+      email: blocklist.email,
+      reason: { code: blocklist.custom ? 'manual' : blocklist.type },
+    }));
+}
+
+/** Latest known delivery status of the 200 most recent emails created in the last 90 days, within TEM retention. */
+export async function listEmailEvents(email: string) {
+  const emails: z.infer<typeof zEmailsResponse>['emails'] = [];
+  const since = new Date(Date.now() - HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  let page = 1;
+  while (emails.length < EMAILS_LIMIT) {
+    const response = zEmailsResponse.parse(
+      await fetchJSON<unknown>(`${SCALEWAY_API_BASE_URL}/emails`, {
+        headers: getHeaders(),
+        params: {
+          domain_id: serverConfig.SCW_TEM_DOMAIN_ID,
+          mail_rcpt: email,
+          order_by: 'created_at_desc',
+          page,
+          page_size: PAGE_SIZE,
+          project_id: serverConfig.SCW_DEFAULT_PROJECT_ID,
+          since,
+        },
+      })
+    );
+    emails.push(...response.emails);
+    if (emails.length >= response.total_count || response.emails.length === 0) {
+      break;
+    }
+    page += 1;
+  }
+  return emails
+    .slice(0, EMAILS_LIMIT)
+    .map((email) => ({
+      date: email.updated_at ?? email.created_at,
+      event: email.status,
+      messageId: email.message_id,
+      reason: email.status_details,
+      subject: email.subject,
+    }))
+    .sort((left, right) => new Date(right.date).getTime() - new Date(left.date).getTime());
+}
+
+/** Deletes all entries for the recipient in the configured domain; a concurrent deletion is harmless. */
+export async function unblockContact(email: string): Promise<boolean> {
+  const blocklists = await listBlocklists(email);
+  await Promise.all(
+    blocklists.map(async (blocklist) => {
+      try {
+        await fetchText(`${SCALEWAY_API_BASE_URL}/blocklists/${encodeURIComponent(blocklist.id)}`, {
+          headers: getHeaders(),
+          method: 'DELETE',
+        });
+      } catch (error) {
+        if (!(error instanceof FetchError && error.status === 404)) {
+          throw error;
+        }
+      }
+    })
+  );
+  return blocklists.length > 0;
+}

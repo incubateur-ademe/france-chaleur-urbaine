@@ -56,7 +56,7 @@ export const cronDefinitions = [
   },
   {
     description:
-      'Synchronise la liste des contacts bloqués côté Brevo (rejets définitifs, désinscriptions, plaintes) dans la base, et trace un événement sur les comptes et demandes concernés à chaque blocage ou déblocage détecté.',
+      'Synchronise la liste des contacts bloqués côté Scaleway TEM (boîtes pleines, adresses inexistantes, blocages manuels) dans la base, et trace un événement sur les comptes et demandes concernés à chaque blocage ou déblocage détecté.',
     name: 'syncEmailBlockedContacts',
     schedule: '0 7-21 * * *',
     scheduleLabel: 'Toutes les heures de 7h à 21h',

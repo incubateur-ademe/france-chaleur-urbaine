@@ -17,11 +17,15 @@ export const emailTriggerTypeBadgeClasses: Record<EmailTriggerType, string> = {
   cron: 'fr-badge--purple-glycine',
 };
 
-/** Reason codes returned by Brevo for a blocked transactional contact (`GET /v3/smtp/blockedContacts`). */
+/** Scaleway TEM reason codes and historical Brevo codes kept for existing audit events. */
 const emailBlockReasonLabels: Record<string, string> = {
   adminBlocked: 'Bloqué manuellement dans Brevo',
   contactFlaggedAsSpam: 'Signalé comme spam par le destinataire',
   hardBounce: 'Rejet définitif par le serveur destinataire (hard bounce)',
+  mailbox_full: 'Boîte du destinataire pleine',
+  mailbox_not_found: 'Adresse du destinataire inexistante',
+  manual: 'Bloqué manuellement dans Scaleway TEM',
+  unknown_type: 'Blocage automatique Scaleway TEM',
   unsubscribedViaApi: "Désinscription via l'API Brevo",
   unsubscribedViaEmail: 'Désinscription depuis un email (lien « se désabonner »)',
   unsubscribedViaMA: 'Désinscription via une automation marketing Brevo',
@@ -31,20 +35,26 @@ export const getEmailBlockReasonLabel = (code: string) => emailBlockReasonLabels
 
 type EmailEventSeverity = 'success' | 'warning' | 'error' | 'info';
 
-/** Event names returned by Brevo (`GET /v3/smtp/statistics/events`). Unknown names fall back to the raw value. */
+/** Scaleway TEM delivery statuses and historical Brevo event labels. */
 const emailEventLabels: Record<string, { label: string; severity: EmailEventSeverity }> = {
   blocked: { label: 'Bloqué (non envoyé)', severity: 'error' },
+  canceled: { label: 'Envoi annulé', severity: 'warning' },
   clicks: { label: 'Clic', severity: 'info' },
   deferred: { label: 'Différé', severity: 'warning' },
   delivered: { label: 'Délivré', severity: 'success' },
   error: { label: 'Erreur', severity: 'error' },
+  failed: { label: 'Échec de l’envoi', severity: 'error' },
   hardBounces: { label: 'Rejet définitif (hard bounce)', severity: 'error' },
   invalid: { label: 'Adresse invalide', severity: 'error' },
   loadedByProxy: { label: 'Ouvert (via proxy)', severity: 'info' },
+  new: { label: 'Envoi demandé', severity: 'info' },
   opened: { label: 'Ouvert', severity: 'info' },
   requests: { label: 'Envoi demandé', severity: 'info' },
+  sending: { label: 'Envoi en cours', severity: 'info' },
+  sent: { label: 'Envoyé', severity: 'success' },
   softBounces: { label: 'Rejet temporaire (soft bounce)', severity: 'warning' },
   spam: { label: 'Signalé comme spam', severity: 'error' },
+  unknown: { label: 'Statut inconnu', severity: 'info' },
   unsubscribed: { label: 'Désinscription', severity: 'error' },
 };
 

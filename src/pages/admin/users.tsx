@@ -363,7 +363,7 @@ export default function ManageUsers() {
       {
         accessorFn: (row) => !!row.email_blocked_reason,
         cellType: 'Boolean',
-        filtersDialogLabel: 'Emails bloqués (Brevo)',
+        filtersDialogLabel: 'Emails bloqués (Scaleway TEM)',
         filterType: 'Facets',
         header: 'Emails bloqués',
         id: 'email_blocked',
@@ -497,7 +497,7 @@ export default function ManageUsers() {
           <div className="flex flex-col gap-6">
             <section>
               <Heading as="h3" size="h6">
-                Réception des emails (Brevo)
+                Réception des emails (Scaleway TEM)
               </Heading>
               <EmailDeliverabilityPanel email={editingUser.email} />
             </section>

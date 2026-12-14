@@ -10,7 +10,7 @@ type DemandEmailModalProps = {
   demand: Demand | null;
   onClose: () => void;
   updateDemand: (demandId: string, demand: Partial<Demand>) => Promise<void>;
-  /** Shows the Brevo deliverability status of the recipient above the form (admin screens only: the query is admin-only). */
+  /** Shows the Scaleway TEM deliverability status of the recipient above the form (admin screens only: the query is admin-only). */
   showDeliverability?: boolean;
 };
 

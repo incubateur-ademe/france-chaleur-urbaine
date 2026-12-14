@@ -16,7 +16,7 @@ type EmailUnblockButtonProps = {
 };
 
 /**
- * Icon shortcut to unblock an address at Brevo, behind a confirmation.
+ * Icon shortcut to unblock an address at Scaleway TEM, behind a confirmation.
  * Disabled when writes are off on this instance (the server would refuse anyway).
  */
 function EmailUnblockButton({ email, reasonCode, size = 'sm', onUnblocked }: EmailUnblockButtonProps) {
@@ -29,7 +29,7 @@ function EmailUnblockButton({ email, reasonCode, size = 'sm', onUnblocked }: Ema
 
   const handleUnblock = toastErrors(async () => {
     const result = await unblockContact.mutateAsync({ email });
-    notify('success', result.wasBlocked ? 'Réception des emails réactivée' : "L'adresse n'était plus bloquée côté Brevo");
+    notify('success', result.wasBlocked ? 'Réception des emails réactivée' : "L'adresse n'était plus bloquée côté Scaleway TEM");
     await utils.email.deliverability.invalidate();
     await onUnblocked?.();
   });
@@ -41,7 +41,7 @@ function EmailUnblockButton({ email, reasonCode, size = 'sm', onUnblocked }: Ema
         priority="tertiary no outline"
         iconId="fr-icon-lock-unlock-line"
         className={cx(size === 'xs' && 'min-h-0! p-0.5! before:m-0!')}
-        title={canUnblock ? 'Réactiver la réception des emails côté Brevo' : 'Déblocage désactivé sur cette instance'}
+        title={canUnblock ? 'Réactiver la réception des emails côté Scaleway TEM' : 'Déblocage désactivé sur cette instance'}
         disabled={!canUnblock}
         stopPropagation
         onClick={() => confirmDialog.open()}
@@ -54,7 +54,7 @@ function EmailUnblockButton({ email, reasonCode, size = 'sm', onUnblocked }: Ema
         onConfirm={handleUnblock}
       >
         <p className="m-0">
-          Retirer <strong>{email}</strong> de la liste de blocage Brevo ? Les envois reprendront au prochain email.
+          Retirer <strong>{email}</strong> de la liste de blocage Scaleway TEM ? Les envois reprendront au prochain email.
         </p>
         <p className="m-0 mt-2 text-sm text-faded">Raison actuelle du blocage : {getEmailBlockReasonLabel(reasonCode)}.</p>
       </ConfirmDialog>

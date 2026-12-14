@@ -9,13 +9,12 @@ import { pseudonymizeEmail } from '@/utils/email';
 
 import type { EmailUnblockSource } from '../constants';
 import {
-  type BrevoBlockedContact,
-  isBrevoConfigured,
+  isScalewayConfigured,
   listAllBlockedContacts,
   listEmailEvents,
-  parseBrevoDate,
+  type ScalewayBlockedContact,
   unblockContact,
-} from './brevo-client';
+} from './scaleway-client';
 
 const UPSERT_CHUNK_SIZE = 500;
 
@@ -27,10 +26,10 @@ export type BlockedContactInput = {
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-const toBlockedContactInput = (contact: BrevoBlockedContact): BlockedContactInput => ({
-  blocked_at: parseBrevoDate(contact.blockedAt),
+const toBlockedContactInput = (contact: ScalewayBlockedContact): BlockedContactInput => ({
+  blocked_at: new Date(contact.blockedAt),
   email: normalizeEmail(contact.email),
-  reason_code: contact.reason.code, // the API message is a fixed label per code, so only the code is kept
+  reason_code: contact.reason.code, // keep provider codes for stable labels and historical audit events
 });
 
 /**
@@ -52,12 +51,12 @@ export const computeBlockedContactsDiff = (local: { email: string }[], remote: B
 };
 
 /**
- * Mirrors the Brevo transactional blocklist into `email_blocked_contacts` and traces the transitions as events
- * (blocked events are dated with the Brevo date, so the first sync rebuilds the full history).
+ * Mirrors the Scaleway transactional blocklist into `email_blocked_contacts` and traces the transitions as events
+ * (blocked events are dated with the Scaleway date, so the first sync rebuilds the full history).
  */
 export async function syncBlockedContacts() {
-  if (!isBrevoConfigured()) {
-    logger.info('brevo sync skipped: BREVO_API_KEY not configured');
+  if (!isScalewayConfigured()) {
+    logger.info('scaleway sync skipped: SCW_SECRET_KEY / SCW_DEFAULT_PROJECT_ID / SCW_TEM_DOMAIN_ID not configured');
     return { added: 0, removed: 0, skipped: true, total: 0 };
   }
   const remote = (await listAllBlockedContacts()).map(toBlockedContactInput);
@@ -87,18 +86,18 @@ export async function syncBlockedContacts() {
   await createBlockedEvents(added);
   await createUnblockedEvents(removed, { at: now, authorId: null, source: 'external' });
 
-  logger.info('brevo sync done', { added: added.length, removed: removed.length, total: upserts.length });
+  logger.info('scaleway sync done', { added: added.length, removed: removed.length, total: upserts.length });
   return { added: added.length, removed: removed.length, skipped: false, total: upserts.length };
 }
 
 /** Instance-level settings: lets the UI disable what the server would refuse anyway. */
 export const getDeliverabilitySettings = () => {
-  const configured = isBrevoConfigured();
-  return { configured, writesEnabled: configured && serverConfig.BREVO_ALLOW_WRITES };
+  const configured = isScalewayConfigured();
+  return { configured, writesEnabled: configured && serverConfig.SCW_TEM_ALLOW_WRITES };
 };
 
 /**
- * Local blocked status of one recipient (mirror table only, no Brevo call: cheap enough for every dialog open).
+ * Local blocked status of one recipient (mirror table only, no Scaleway call: cheap enough for every dialog open).
  */
 export async function getEmailDeliverability(rawEmail: string) {
   const email = normalizeEmail(rawEmail);
@@ -114,20 +113,20 @@ export async function getEmailDeliverability(rawEmail: string) {
 }
 
 /**
- * Live Brevo events (last 90 days) of one recipient, loaded on demand. An API failure is returned as `error`
- * rather than thrown, so the raw Brevo message (e.g. unauthorised IP) is shown to the admin.
+ * Latest Scaleway delivery statuses for recent emails of one recipient. An API failure is returned as `error`
+ * rather than thrown, so the raw Scaleway message (e.g. unauthorised IP) is shown to the admin.
  */
 export async function listEmailEventsForAdmin(rawEmail: string) {
   const email = normalizeEmail(rawEmail);
-  if (!isBrevoConfigured()) {
-    return { error: 'Clé API Brevo non configurée', events: [] };
+  if (!isScalewayConfigured()) {
+    return { error: 'Suivi Scaleway TEM non configuré (clé, projet ou domaine manquant)', events: [] };
   }
   try {
     const events = await listEmailEvents(email);
     return {
       error: null,
       events: events.map((event) => ({
-        date: parseBrevoDate(event.date).toISOString(),
+        date: new Date(event.date).toISOString(),
         event: event.event,
         messageId: event.messageId ?? null,
         reason: event.reason ?? null,
@@ -135,7 +134,7 @@ export async function listEmailEventsForAdmin(rawEmail: string) {
       })),
     };
   } catch (error) {
-    logger.error('brevo listEmailEvents failed', { email: pseudonymizeEmail(email), error });
+    logger.error('scaleway listEmailEvents failed', { email: pseudonymizeEmail(email), error });
     return { error: error instanceof Error ? error.message : 'unknown error', events: [] };
   }
 }
@@ -185,24 +184,24 @@ const getLastSyncAt = async () => {
 };
 
 /**
- * Admin action: removes the address from the Brevo blocklist and from the mirror, tracing who did it.
- * Guarded by BREVO_ALLOW_WRITES because the Brevo account is shared by every environment.
+ * Admin action: removes the address from the Scaleway blocklist and from the mirror, tracing who did it.
+ * Guarded by SCW_TEM_ALLOW_WRITES because the Scaleway account is shared by every environment.
  */
 export async function unblockEmail(rawEmail: string, actor: { adminUserId: string }) {
   const email = normalizeEmail(rawEmail);
-  if (!isBrevoConfigured()) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: "Le suivi de délivrabilité Brevo n'est pas configuré" });
+  if (!isScalewayConfigured()) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: "Le suivi de délivrabilité Scaleway n'est pas configuré" });
   }
-  if (!serverConfig.BREVO_ALLOW_WRITES) {
+  if (!serverConfig.SCW_TEM_ALLOW_WRITES) {
     throw new TRPCError({ code: 'FORBIDDEN', message: 'Le déblocage des emails est désactivé sur cette instance' });
   }
-  const wasBlockedAtBrevo = await unblockContact(email);
+  const wasBlockedAtScaleway = await unblockContact(email);
   const deletedRows = await kdb.deleteFrom('email_blocked_contacts').where('email', '=', email).returning('email').execute();
-  const wasBlocked = wasBlockedAtBrevo || deletedRows.length > 0;
+  const wasBlocked = wasBlockedAtScaleway || deletedRows.length > 0;
   if (wasBlocked) {
     await createUnblockedEvents([email], { at: new Date(), authorId: actor.adminUserId, source: 'admin' });
   }
-  logger.info('email unblocked', { admin_user_id: actor.adminUserId, email: pseudonymizeEmail(email), wasBlockedAtBrevo });
+  logger.info('email unblocked', { admin_user_id: actor.adminUserId, email: pseudonymizeEmail(email), wasBlockedAtScaleway });
   return { wasBlocked };
 }
 
@@ -274,7 +273,7 @@ async function createUnblockedEvents(emails: string[], options: { at: Date; auth
 }
 
 /**
- * Makes the sync replayable: a blocked event already stored for the same context and Brevo date is not re-created.
+ * Makes the sync replayable: a blocked event already stored for the same context and Scaleway date is not re-created.
  */
 async function excludeExistingEvents(candidates: (EventInput & { context_id: string; created_at: Date })[]) {
   if (candidates.length === 0) {

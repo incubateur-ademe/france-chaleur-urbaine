@@ -16,7 +16,7 @@ import {
 const zEmailType = z.enum(ObjectKeys(emails));
 
 export const emailRouter = router({
-  // Brevo deliverability (admin only): mirrored blocklist + live events, see deliverability-service.ts
+  // Scaleway TEM deliverability (admin only): mirrored blocklist + live events, see deliverability-service.ts
   deliverability: {
     getEmailDeliverability: adminRoute.input(z.object({ email: z.email() })).query(({ input }) => getEmailDeliverability(input.email)),
     getSettings: adminRoute.query(() => getDeliverabilitySettings()),

@@ -55,7 +55,7 @@ export function ParticulierPhaseOutPanel() {
     () => [
       { accessorKey: 'email', header: 'Email' },
       { accessorKey: 'announced_at', cellType: 'Date', header: 'Annonce envoyée le', width: '180px' },
-      { accessorKey: 'email_blocked_reason', header: 'Blocage Brevo', width: '220px' },
+      { accessorKey: 'email_blocked_reason', header: 'Blocage Scaleway TEM', width: '220px' },
     ],
     []
   );
@@ -71,7 +71,7 @@ export function ParticulierPhaseOutPanel() {
         prévenu(s) et <strong>{status.toAnnounceCount}</strong> à prévenir. L'email{' '}
         <Link href="/admin/emails?type=auth.utilisateur.suppression-compte-particulier">Suppression du compte particulier (annonce)</Link>{' '}
         est envoyé uniquement aux comptes pas encore prévenus : relancer après un incident reprend là où l'envoi s'est arrêté. Les adresses
-        bloquées côté Brevo ne le recevront pas.
+        bloquées côté Scaleway TEM ne le recevront pas.
       </Text>
 
       <Form form={form} className="flex flex-wrap items-end gap-4">

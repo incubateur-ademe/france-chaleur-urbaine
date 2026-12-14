@@ -220,7 +220,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ),
   demand_email_blocked: (event, updateFilters) => (
     <>
-      <span>Emails bloqués côté Brevo pour </span>
+      <span>Emails bloqués pour </span>
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>{event.data.email}</FilterButton>
       <span>
         {' '}
@@ -571,7 +571,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ),
   user_email_blocked: (event, updateFilters) => (
     <>
-      <span>Emails bloqués côté Brevo pour le compte </span>
+      <span>Emails bloqués pour le compte </span>
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'user' })}>{event.data.email}</FilterButton>
       <span>
         {' '}

@@ -121,7 +121,7 @@ const columns: ColumnDef<NetworkTrackingSummary>[] = [
   {
     accessorFn: (row) => (row.managers.some((manager) => manager.email_blocked_reason) ? 'Oui' : 'Non'),
     enableSorting: false,
-    filtersDialogLabel: 'Gestionnaires aux emails bloqués (Brevo)',
+    filtersDialogLabel: 'Gestionnaires aux emails bloqués (Scaleway TEM)',
     filterType: 'Facets',
     header: 'Emails bloqués',
     id: 'emailBlocked',

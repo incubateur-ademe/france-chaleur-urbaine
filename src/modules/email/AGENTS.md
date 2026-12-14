@@ -28,11 +28,11 @@ src/modules/email/
 │       └── gestionnaire/
 ├── server/
 │   ├── trpc-routes.ts             # Routers `email.list`, `email.preview` et `email.deliverability.*` (tous admin)
-│   ├── brevo-client.ts            # Appels HTTP à l'API Brevo (liste des bloqués, événements, déblocage)
-│   └── deliverability-service.ts  # Sync de la blocklist Brevo → `email_blocked_contacts`, statut, déblocage, events
+│   ├── scaleway-client.ts         # Appels HTTP à l'API Scaleway TEM (liste des bloqués, événements, déblocage)
+│   └── deliverability-service.ts  # Sync de la blocklist Scaleway TEM → `email_blocked_contacts`, statut, déblocage, events
 └── client/
     ├── EmailDeliverabilityPanel.tsx  # Statut de délivrabilité d'une adresse (admin) + déblocage + historique
-    ├── EmailEventsList.tsx           # Timeline des événements Brevo d'une adresse
+    ├── EmailEventsList.tsx           # Timeline des événements Scaleway TEM d'une adresse
     ├── EmailBlockedBadge.tsx         # Badge « Emails bloqués » + raccourci de déblocage (tableaux users / demandes / stats réseaux, taille `xs` pour les cellules denses)
     ├── EmailUnblockButton.tsx        # Bouton icône de déblocage avec confirmation, grisé si écritures désactivées
     └── admin/
@@ -40,27 +40,16 @@ src/modules/email/
         └── EmailDeliverabilityPage.tsx   # Inventaire des adresses bloquées dans /admin/email-delivery
 ```
 
-## Délivrabilité (Brevo)
+## Deliverability (Scaleway TEM)
 
-L'envoi SMTP réussit même quand Brevo bloque le destinataire (hard bounce, désinscription, plainte) : le blocage n'est visible que via l'API Brevo. Le module miroir la blocklist transactionnelle dans la table `email_blocked_contacts` (owned) :
-
-- **Sync** : `syncBlockedContacts()` (cron `syncEmailBlockedContacts`, `0 7-21 * * *`, et mutation admin). Remplacement complet de la table, puis événements sur transition : `user_email_blocked` / `demand_email_blocked` (datés `blocked_at` Brevo, idempotents) et `user_email_unblocked` / `demand_email_unblocked` (source `external`). Le matching se fait sur `lower(users.email)` et `lower(demands.legacy_values->>'Mail')`.
-- **Statut** : `getEmailDeliverability(email)` = ligne locale uniquement (pas d'appel Brevo). **Historique** : `listEmailEventsForAdmin(email)` = événements Brevo en direct (90 jours max), chargé au clic dans le panneau ; une erreur API est renvoyée dans `error` (message brut affiché à l'admin), jamais levée.
-- **Déblocage** (admin uniquement, pas de self-service : les utilisateurs ne sont pas censés pouvoir se désinscrire) : `unblockEmail(email, { adminUserId })` appelle `DELETE /smtp/blockedContacts/{email}`, supprime la ligne, trace `*_email_unblocked` (source `admin`). Refusé (`FORBIDDEN`) si `BREVO_ALLOW_WRITES` est faux : le compte Brevo est partagé par tous les environnements, seule la prod peut écrire.
-- **Dates Brevo** : `blockedAt` (liste des bloqués) est l'heure locale du compte (Europe/Paris) avec un suffixe `Z` trompeur, alors que les événements portent un vrai offset (`+02:00`) ; toujours passer par `parseBrevoDate()` (`brevo-client.ts`), jamais `new Date()` sur une date Brevo.
-- **Config** : `BREVO_API_KEY` (optionnelle, tout est no-op sans elle), `BREVO_ALLOW_WRITES` (défaut `false`).
-- **Listes admin** : `users.list()`, `demands.admin.list` et `demands.admin.listNetworkTracking` (par utilisateur du réseau) exposent `email_blocked_reason` (left join sur la table) pour les badges et filtres.
-
-| Procédure | Type | Auth | Description |
-|-----------|------|------|-------------|
-| `email.deliverability.getSettings` | query | admin | Clé configurée, écritures autorisées (pour griser les boutons) |
-| `email.deliverability.getEmailDeliverability` | query | admin | Statut local (bloqué ou non) d'une adresse |
-| `email.deliverability.listEmailEvents` | query | admin | Événements Brevo d'une adresse (à la demande) |
-| `email.deliverability.listBlockedContacts` | query | admin | Inventaire des bloqués (+ compte lié et son état `user_active`, nb de demandes liées) |
-| `email.deliverability.unblockContact` | mutation | admin | Réactive une adresse côté Brevo |
-| `email.deliverability.syncBlockedContacts` | mutation | admin | Lance la synchronisation |
-
-Ne pas ajouter de header `X-Mailin-Tag` aux envois (décision produit : pas de nom de template dans les entêtes reçus par les utilisateurs).
+- SMTP stays on nodemailer: `MAIL_HOST=smtp.tem.scaleway.com`, `MAIL_PORT=587`, `MAIL_USER` = Scaleway project ID, `MAIL_PASS` = API secret key. STARTTLS is mandatory for this host; ports 465/2465 use implicit TLS. Local and preview environments keep Mailpit.
+- `server/scaleway-client.ts` calls the TEM API in `fr-par`. Configuration requires `SCW_SECRET_KEY`, `SCW_DEFAULT_PROJECT_ID` and `SCW_TEM_DOMAIN_ID` (the verified sending domain in that project). Missing configuration skips sync and disables unblocking. Never enable the follow-up while SMTP still sends through another provider.
+- `syncBlockedContacts()` mirrors active blocklists for that domain into `email_blocked_contacts`, excluding expired entries. Pages are validated before replacing the mirror. Dates are RFC 3339, parsed directly as UTC/offset timestamps. Existing `user_email_blocked`, `demand_email_blocked`, `user_email_unblocked`, `demand_email_unblocked` events and idempotency are preserved.
+- Admin unblocking lists all entries for the recipient and domain, then deletes each by its blocklist ID. It requires `SCW_TEM_ALLOW_WRITES=true`, enabled only on production. All deliverability tRPC procedures remain admin-only.
+- The admin history shows the latest delivery status of up to 200 recent emails created in the last 90 days, within Scaleway retention. This is not a full transition timeline and includes no opens/clicks. Both project and domain scope the query.
+- The first TEM sync replaces the old Brevo mirror and traces missing addresses as externally unblocked. It does not import Brevo suppressions into TEM or modify Brevo. Historical Brevo reason/event labels remain readable in audit events.
+- Cron: `syncEmailBlockedContacts`, `0 7-21 * * *`, plus manual admin sync. Configure SMTP and TEM variables on both web and clock at cutover. Register and validate the sender domain (SPF/DKIM) before activation.
+- Do not add a template name to outgoing email headers (product decision).
 
 ## Convention de nommage
 
