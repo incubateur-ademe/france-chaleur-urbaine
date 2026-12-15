@@ -10,6 +10,7 @@ import { syncDemandCommuneTerritories } from './territory';
 
 type CreateTransferredDemandInput = {
   values: CreateDemandInput;
+  awareness?: Pick<Selectable<Demands>, 'awareness_source' | 'awareness_detail'>;
   territory: Pick<Selectable<Demands>, 'commune_code' | 'departement_code' | 'epci_code' | 'ept_code' | 'region_code'>;
   network: { id_fcu: number; nom_reseau: string | null; sncu_id: string | null; distance: number | null };
   adminUserId: string;
@@ -30,6 +31,8 @@ export const createTransferredDemand = async (transaction: Transaction<DB>, inpu
     .insertInto('demands')
     .values({
       acquisition: JSON.stringify({ campaign: null, medium: null, source: null, ...input.values.acquisition, creationMethod: 'transfer' }),
+      awareness_detail: input.awareness?.awareness_detail ?? null,
+      awareness_source: input.awareness?.awareness_source ?? null,
       comment_user: input.values.commentUser || null,
       commune_code: input.territory.commune_code,
       departement_code: input.territory.departement_code,

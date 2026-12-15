@@ -141,6 +141,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
     const demands = await trx
       .updateTable('demands')
       .set({
+        awareness_detail: null,
         comment_fcu: null,
         comment_gestionnaire: null,
         comment_user: null,
@@ -167,6 +168,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       .set({
         admin_comment: '',
         archive_comment: null,
+        awareness_detail: null,
         comments: null,
         email: sql<string>`'demande-fcr-' || id::text || ${LOCAL_ACCOUNT_DOMAIN}`,
         first_name: 'Prénom',

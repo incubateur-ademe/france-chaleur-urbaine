@@ -26,6 +26,7 @@ import {
   type ProjectStatus,
   zContactFormChaleurRenouvelable,
 } from '@/modules/chaleur-renouvelable/constants';
+import { AwarenessSurveyFields, awarenessSurveyFields } from '@/modules/demands/client/AwarenessSurveyFields';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 import type { DemandSubmissionResult } from '@/modules/demands/constants';
 import { Form } from '@/modules/form/Form';
@@ -75,6 +76,8 @@ type OccupantStatusDetailField = 'demandConcern' | 'housingCount' | 'surfaceArea
 
 const CONTACT_FORM_DEFAULT_VALUES: z.input<typeof zContactFormChaleurRenouvelable> = {
   annualHeatingConsumption: undefined,
+  awarenessDetail: '',
+  awarenessSource: '',
   comments: '',
   demandConcern: '',
   email: '',
@@ -306,6 +309,8 @@ function HeatNetworkDemandForm({
       annualHeatingConsumption: isCcrtDemand ? (value.annualHeatingConsumption ?? null) : null,
       averageArea,
       averageResidents: Number(params.habitantsMoyen || DEFAULT_SIMULATION_PARAMS.habitantsMoyen),
+      awarenessDetail: value.awarenessDetail,
+      awarenessSource: value.awarenessSource,
       batimentConstructionId: params.constructionId,
       comments: value.comments.trim() || null,
       demandConcern,
@@ -594,6 +599,7 @@ function HeatNetworkDemandForm({
                 />
               )}
             </form.AppField>
+            <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
             <form.SubmitButton
               disabled={submissionResult !== null || existingCcrtDemand !== null}
               iconId="fr-icon-arrow-right-line"

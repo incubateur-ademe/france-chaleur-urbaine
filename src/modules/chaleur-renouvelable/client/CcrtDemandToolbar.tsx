@@ -2,6 +2,7 @@ import SearchBar from '@codegouvfr/react-dsfr/SearchBar';
 import dynamic from 'next/dynamic';
 
 import Select from '@/components/form/dsfr/Select';
+import { awarenessSources } from '@/modules/demands/awareness-survey';
 
 import type { CcrtDemand } from '../types';
 import { CcrtDemandOriginFilter } from './CcrtDemandOriginFilter';
@@ -11,6 +12,8 @@ const ButtonExport = dynamic(() => import('@/components/ui/ButtonExport'), { ssr
 
 type CcrtDemandToolbarProps = {
   isAdmin?: boolean;
+  awareness?: string;
+  onAwarenessChange?: (value: string) => void;
   origin?: string;
   onOriginChange?: (origin: string) => void;
   search: string;
@@ -28,6 +31,8 @@ type CcrtDemandToolbarProps = {
  */
 export function CcrtDemandToolbar({
   isAdmin = false,
+  awareness,
+  onAwarenessChange,
   origin,
   onOriginChange,
   search,
@@ -75,6 +80,18 @@ export function CcrtDemandToolbar({
         <div className="lg:hidden">
           <CcrtDemandOriginFilter value={origin ?? ''} onChange={onOriginChange} />
         </div>
+      )}
+      {isAdmin && onAwarenessChange && (
+        <Select
+          className="mb-0 w-full lg:w-60"
+          label="Sondage notoriété"
+          options={[
+            { label: 'Toutes les réponses', value: '' },
+            { label: 'Non renseigné', value: 'unanswered' },
+            ...awarenessSources.map((source) => ({ label: source, value: source })),
+          ]}
+          nativeSelectProps={{ onChange: (event) => onAwarenessChange(event.target.value), value: awareness ?? '' }}
+        />
       )}
       <ButtonExport
         filename="demandes-chaleur-renouvelable-ccrt.xlsx"

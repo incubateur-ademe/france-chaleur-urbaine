@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import Button from '@/components/ui/Button';
 import { DemandOriginCell } from '@/modules/analytics/client/DemandOriginCell';
 import type { CcrtTrackingPlacement } from '@/modules/analytics/posthog.config';
+import { formatAwarenessSurvey } from '@/modules/demands/awareness-survey';
 import cx from '@/utils/cx';
 import { dayjs } from '@/utils/date';
 
@@ -160,6 +161,7 @@ export function CcrtDemandRow({
           )}
         </td>
         {onValidate && <td>{demand.origin && <DemandOriginCell origin={demand.origin} />}</td>}
+        {onValidate && <td>{formatAwarenessSurvey(demand) || 'Non renseigné'}</td>}
         {onValidate && <td>{demand.access_users && <CcrtDemandAccessColumn demandId={demand.id} users={demand.access_users} />}</td>}
         <td className="text-center!">
           {onValidate && !demand.validated ? (
@@ -181,7 +183,7 @@ export function CcrtDemandRow({
       </tr>
       {isExpanded && (
         <tr className="border-l-4 border-(--border-active-blue-france) bg-(--background-alt-blue-france)!">
-          <td colSpan={onValidate ? 9 : 7} className="p-0!">
+          <td colSpan={onValidate ? 10 : 7} className="p-0!">
             <CcrtDemandDetails
               demand={demand}
               isUpdating={isUpdating}

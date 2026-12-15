@@ -54,3 +54,7 @@ Connection requests ("demandes de raccordement") lifecycle: creation, enrichment
 - Deletion is always soft (`deleted_at`).
 
 - `server/cancel-transfer.ts` withdraws an untouched CCRT transfer inside the moderation transaction, preserving audit and demand data via soft deletion. Manager/API updates commit their audit with the write and reject deleted rows; email records are reserved under the demand lock before SMTP. These paths serialize with transfer cancellation.
+
+## Awareness survey
+
+Both public demand forms collect optional `awarenessSource` / `awarenessDetail` through the shared `demands/awareness-survey.ts` schema and `AwarenessSurveyFields`. Each demand table stores `awareness_source` / `awareness_detail` independently from acquisition. Only admin lists expose the answer, with filters and exports; deduplication preserves the initial answer, and CCRT-to-network transfers copy it to the new demand. Free text is retained only for “Autre” and cleared by local database anonymization.

@@ -59,6 +59,7 @@ export const transferCcrtDemand = async (ctx: Context, input: z.infer<typeof zCc
     const structure = getDemandStructure({ demandConcern: demand.demand_concern, occupantStatus: demand.occupant_status });
     const transferred = await createTransferredDemand(transaction, {
       adminUserId: ctx.user.id,
+      awareness: demand,
       network,
       territory: demand,
       values: {
@@ -181,7 +182,7 @@ export const updateCcrtAdminComment = async (ctx: Context, input: z.infer<typeof
 const notFound = () => new TRPCError({ code: 'NOT_FOUND', message: 'Demande chaleur renouvelable introuvable' });
 const lockPendingDemand = async (transaction: Transaction<DB>, demandId: string) => {
   const current = await selectDemandesChaleurRenouvelableForList(transaction)
-    .select('acquisition')
+    .select(['acquisition', 'awareness_source', 'awareness_detail'])
     .where('id', '=', demandId)
     .forUpdate()
     .executeTakeFirstOrThrow(notFound);

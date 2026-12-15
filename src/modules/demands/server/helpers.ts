@@ -229,6 +229,8 @@ export const enrichDemandForGestionnaire = <T extends Selectable<Demands>>({
     legacy_values,
     access_counts,
     acquisition: _acquisition,
+    awareness_source: _awarenessSource,
+    awareness_detail: _awarenessDetail,
     handled_at: _handledAt,
     requester_contact_comment: _requesterContactComment,
     requester_contacted: _requesterContacted,
@@ -316,6 +318,8 @@ export const enrichDemandForAdmin = <T extends Selectable<Demands>>({
 }) => {
   return {
     ...enrichDemandForGestionnaire({ demand, testAddress }),
+    awareness_detail: demand.awareness_detail,
+    awareness_source: demand.awareness_source,
     requester_contact_comment: demand.requester_contact_comment,
     requester_contacted: demand.requester_contacted,
   };

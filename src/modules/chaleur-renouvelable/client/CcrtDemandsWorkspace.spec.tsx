@@ -61,8 +61,17 @@ vi.mock('./hooks/useCcrtDemandActions', () => ({
   }),
 }));
 vi.mock('./CcrtDemandToolbar', () => ({
-  CcrtDemandToolbar: ({ search, onSearchChange }: ComponentProps<typeof CcrtDemandToolbar>) => (
-    <input aria-label="Rechercher" value={search} onChange={(event) => onSearchChange(event.target.value)} />
+  CcrtDemandToolbar: ({ search, onSearchChange, isAdmin, awareness, onAwarenessChange }: ComponentProps<typeof CcrtDemandToolbar>) => (
+    <>
+      <input aria-label="Rechercher" value={search} onChange={(event) => onSearchChange(event.target.value)} />
+      {isAdmin && (
+        <select aria-label="Sondage notoriété" value={awareness} onChange={(event) => onAwarenessChange?.(event.target.value)}>
+          <option value="">Toutes les réponses</option>
+          <option value="Assistant IA">Assistant IA</option>
+          <option value="unanswered">Non renseigné</option>
+        </select>
+      )}
+    </>
   ),
 }));
 vi.mock('./CcrtBuildingForm', () => ({
@@ -96,6 +105,29 @@ describe('CcrtDemandsWorkspace', () => {
         <CcrtDemandsWorkspace isAdmin={isAdmin} />
       </NuqsTestingAdapter>
     );
+
+  it('filters awareness answers and unanswered demands for admins only', async () => {
+    mocks.adminQuery.mockReturnValue({
+      data: {
+        items: [
+          { ...demand, awareness_source: 'Assistant IA' },
+          { ...demand, awareness_source: null, first_name: 'Louis', id: uuid(2) },
+        ],
+      },
+      isError: false,
+      isLoading: false,
+    });
+    const admin = renderWorkspace();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sondage notoriété' }), { target: { value: 'Assistant IA' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sondage notoriété' }), { target: { value: 'unanswered' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeInTheDocument();
+    admin.unmount();
+    renderWorkspace(false);
+    expect(screen.queryByRole('combobox', { name: 'Sondage notoriété' })).toBeNull();
+  });
 
   it('filters admin demands by origin without showing the filter to professionals', async () => {
     mocks.adminQuery.mockReturnValue({

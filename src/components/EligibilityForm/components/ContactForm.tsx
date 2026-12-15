@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import { AnalyticsFormId } from '@/modules/analytics/client';
 import useUserInfo from '@/modules/app/client/hooks/useUserInfo';
+import { AwarenessSurveyFields, awarenessSurveyFields } from '@/modules/demands/client/AwarenessSurveyFields';
 import {
   COMMENT_USER_MAX_LENGTH,
   type ContactFormInfos,
@@ -42,6 +43,8 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
   };
 
   const defaultValues: z.input<typeof zContactFormCreateDemandInput> = {
+    awarenessDetail: '',
+    awarenessSource: '',
     commentUser: '',
     company: userInfo.company ?? '',
     companyType: userInfo.companyType ?? '',
@@ -113,6 +116,7 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
           {(field) => <field.CheckboxField label="J’accepte les conditions générales d’utilisation du service." />}
         </form.AppField>
       </div>
+      <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
       <form.SubmitButton loading={isLoading}>Envoyer</form.SubmitButton>
     </Form>
   );

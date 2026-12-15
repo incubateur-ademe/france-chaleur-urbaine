@@ -112,7 +112,13 @@ describe('CCRT moderation lifecycle', () => {
   });
 
   it('transfers a reopened demand with an explicit manager message while retaining private admin comments in the original', async () => {
-    const demand = await seedDemandeChaleurRenouvelable({ admin_comment: 'Private admin', comments: 'Public comment', validated: true });
+    const demand = await seedDemandeChaleurRenouvelable({
+      admin_comment: 'Private admin',
+      awareness_detail: 'Salon',
+      awareness_source: 'Autre',
+      comments: 'Public comment',
+      validated: true,
+    });
     await seedNetwork();
     const route = createTestCaller(testUsers.admin).batEnr.admin;
     await route.reopenDemand({ demandId: demand.id, updatedAt: demand.updated_at.toISOString() });
@@ -124,10 +130,12 @@ describe('CCRT moderation lifecycle', () => {
     expect(
       await kdb
         .selectFrom('demands')
-        .select(['comment_user', 'comment_fcu', 'validated'])
+        .select(['comment_user', 'comment_fcu', 'validated', 'awareness_source', 'awareness_detail'])
         .where('id', '=', transfer.transferredDemandId)
         .executeTakeFirstOrThrow()
     ).toStrictEqual({
+      awareness_detail: 'Salon',
+      awareness_source: 'Autre',
       comment_fcu: null,
       comment_user: 'Public comment\n\nMessage de l’équipe FCU au gestionnaire :\nÉtudier le raccordement en priorité.',
       validated: true,

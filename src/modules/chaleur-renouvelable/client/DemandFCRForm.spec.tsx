@@ -147,6 +147,37 @@ describe('DemandFCRForm', () => {
     }
   );
 
+  it.each(['', 'Assistant IA', 'Autre'])('submits the optional awareness answer "%s"', async (source) => {
+    submitDemand.mockResolvedValueOnce({ demandSubmissionResult: null, id: null });
+    render(
+      <DemandFCRForm
+        ccrtStructureNames={[]}
+        alternativeHeatingSolutionLabels={[]}
+        eligibiliteReseauChaleur={null}
+        isCcrtDemandEligible
+        isHeatNetworkEligible={false}
+        selectedRecipientId="public-advisor"
+        onSelectedRecipientChange={vi.fn()}
+        simulationId={simulationId}
+        topSolution="PAC géothermique"
+      />
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: /^Nom/ }), { target: { value: 'Test' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /^Prénom/ }), { target: { value: 'Claire' } });
+    fireEvent.change(screen.getByRole('textbox', { name: /^Email/ }), { target: { value: 'claire@example.com' } });
+    fireEvent.change(screen.getByRole('combobox', { name: /Comment avez-vous connu/ }), { target: { value: source } });
+    if (source === 'Autre') {
+      fireEvent.change(screen.getByRole('textbox', { name: /Précisez/ }), { target: { value: 'Salon' } });
+    }
+    fireEvent.click(screen.getByRole('checkbox', { name: /J’accepte/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
+    await waitFor(() => expect(submitDemand).toHaveBeenCalledTimes(1));
+    expect(submitDemand.mock.calls[0][0]).toMatchObject({
+      awarenessDetail: source === 'Autre' ? 'Salon' : '',
+      awarenessSource: source,
+    });
+  });
+
   it.each([false, true])('shows the CCRT form in a covered territory (heat network eligible: %s)', (isHeatNetworkEligible) => {
     const { container } = render(
       <DemandFCRForm

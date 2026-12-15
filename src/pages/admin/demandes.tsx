@@ -24,6 +24,7 @@ import TableSimple, { type ColumnDef, type QuickFilterPreset } from '@/component
 import { DemandOriginCell } from '@/modules/analytics/client/DemandOriginCell';
 import { demandOriginFields, getDemandOriginValue, originChannels } from '@/modules/analytics/demand-origin';
 import { getRequesterContactedLabel } from '@/modules/demand-contact-check/constants';
+import { formatAwarenessSurvey } from '@/modules/demands/awareness-survey';
 import AccessCountsCell from '@/modules/demands/client/AccessCountsCell';
 import AffectedNetworkCell from '@/modules/demands/client/AffectedNetworkCell';
 import Comment from '@/modules/demands/client/Comment';
@@ -496,6 +497,14 @@ function DemandesAdmin(): React.ReactElement {
         header: 'Origine',
         id: 'origin',
         width: '180px',
+      },
+      {
+        accessorFn: (row) => row.awareness_source || 'Non renseigné',
+        cell: ({ row }) => formatAwarenessSurvey(row.original) || 'Non renseigné',
+        exportFn: (row) => formatAwarenessSurvey(row),
+        filterType: 'Facets',
+        header: 'Sondage notoriété',
+        id: 'awareness_source',
       },
       {
         accessorFn: (row) => row.origin.detail ?? '',
