@@ -104,7 +104,7 @@ function CcrtSimulationFieldsRender({ group }: CcrtSimulationFieldsRenderProps) 
         {() => <SimulationNumberField label="Surface moyenne" suffix="m²" placeholder="70" inputMode="numeric" min="0" step="1" />}
       </group.AppField>
       <group.AppField name="average_residents">
-        {() => <SimulationNumberField label="Habitants moyens" suffix="personnes" placeholder="2" inputMode="decimal" min="0" step="0.1" />}
+        {() => <SimulationNumberField label="Habitants moyens" suffix="personnes" placeholder="2" inputMode="decimal" min="0" step="0.5" />}
       </group.AppField>
       <group.AppField name="dpe">
         {(field) => <field.SelectField label="DPE" options={DPE_VALUES.map((value) => ({ label: value, value }))} />}
