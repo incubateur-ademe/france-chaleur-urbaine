@@ -366,7 +366,7 @@ export function ParamsForm({
                       suffix="personnes"
                       value={draft.habitantsMoyen}
                       placeholder="2"
-                      step="0.1"
+                      step="0.5"
                       type="number"
                       inputMode="decimal"
                       min="0"
