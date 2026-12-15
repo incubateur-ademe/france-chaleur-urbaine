@@ -14,9 +14,9 @@ const maxDescriptionLength = 160;
 
 const websiteUrl = clientConfig.websiteUrl;
 const websiteName = 'France Chaleur Urbaine';
-const defaultTitle = 'Accélérons les raccordements aux réseaux de chaleur';
+const defaultTitle = 'Trouvez votre solution de chauffage écologique';
 const defaultDescription =
-  'Une solution de chauffage écologique et économique exploitant des énergies renouvelables et de récupération locales.';
+  'Réseau de chaleur, géothermie, pompe à chaleur… Testez votre adresse et trouvez la solution de chauffage écologique adaptée à votre bâtiment.';
 const defaultType = 'website';
 const twitterUsername = 'fchaleururbaine';
 const defaultLogoPath = '/logo-fcu.png';
