@@ -41,7 +41,7 @@ const Professionnels = () => {
   return (
     <SimplePage
       title="Le chauffage urbain pour les professionels"
-      description="Gestionnaires tertiaires, bailleurs sociaux, bureaux d’études, syndics : découvrez tous nos outils pour raccorder vos bâtiments au chauffage urbain."
+      description="Gestionnaires tertiaires, bailleurs sociaux, bureaux d’études, syndics&nbsp;: découvrez tous nos outils pour raccorder vos bâtiments au chauffage urbain."
     >
       <HeadSliceForm
         checkEligibility
@@ -60,7 +60,7 @@ const Professionnels = () => {
                 <Heading as="h1" size="h2" color="blue-france" mt="1w">
                   Faites un choix d’avenir, écologique et compétitif
                 </Heading>
-                <Text mb="2w">Le bâtiment peut-il être raccordé ?</Text>
+                <Text mb="2w">Le bâtiment peut-il être raccordé&nbsp;?</Text>
                 {form}
               </Box>
             </Box>
@@ -241,7 +241,7 @@ const Professionnels = () => {
               <Image width={75} height={62} alt="" src="/icons/picto_warning_white.svg" />
               <Text size="lg" mt="2w">
                 Depuis le 1er juillet 2022, de nouvelles normes environnementales, qui visent à limiter les émissions de gaz à effet de
-                serre, sont entrées en vigueur : elles excluent l'installation de nouvelles chaudières au fioul.
+                serre, sont entrées en vigueur&nbsp;: elles excluent l'installation de nouvelles chaudières au fioul.
               </Text>
               <Text size="lg" mt="2w">
                 <Link
@@ -264,7 +264,7 @@ const Professionnels = () => {
 
       <NewsletterFollow
         title="Restez informé des actualités de France Chaleur Urbaine"
-        description="Test d'adresses en masse, comparateur de coûts, données des réseaux actualisées, évolutions réglementaires : la newsletter France Chaleur Urbaine s'adresse aux bureaux d'études, bailleurs et gestionnaires de bâtiments."
+        description="Test d'adresses en masse, comparateur de coûts, données des réseaux actualisées, évolutions réglementaires&nbsp;: la newsletter France Chaleur Urbaine s'adresse aux bureaux d'études, bailleurs et gestionnaires de bâtiments."
         source="professionnels"
       />
 

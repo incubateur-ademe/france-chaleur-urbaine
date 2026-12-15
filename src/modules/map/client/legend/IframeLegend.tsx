@@ -38,7 +38,7 @@ export function IframeLegend({ layers }: { layers: readonly LayerKey[] }) {
         })}
       </div>
       <Link href={clientConfig.websiteUrl} isExternal variant="link" className="self-start text-xs">
-        Sources : France Chaleur Urbaine
+        Sources&nbsp;: France Chaleur Urbaine
       </Link>
     </div>
   );

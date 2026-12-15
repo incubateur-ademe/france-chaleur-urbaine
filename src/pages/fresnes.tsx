@@ -24,7 +24,7 @@ function FresnesPage() {
         pageBody={`**Vous êtes copropriétaire en ville ?**
 Améliorez votre confort et baissez vos factures !
 # Le chauffage urbain, une solution écologique et économique pour votre copropriété`}
-        formLabel="Vérifiez immédiatement si votre immeuble pourrait être raccordé !"
+        formLabel="Vérifiez immédiatement si votre immeuble pourrait être raccordé&nbsp;!"
         energyInputsLabels={{
           collectif: 'Chauffage collectif',
           individuel: 'Chauffage individuel',
@@ -46,12 +46,12 @@ Améliorez votre confort et baissez vos factures !
           body={`
 Un réseau de chaleur est constitué d’un système de **canalisations** qui permettent d’acheminer vers un ensemble de **bâtiments** de la **chaleur** produite **localement**, avec des **sources d’énergies renouvelables ou de récupération**  (géothermie, biomasse, chaleur issue de l'incinération des déchets...).
 
-Une alternative écologique au fioul et au gaz !`}
+Une alternative écologique au fioul et au gaz !`}
           imgSrc="/img/rcu-illustation.svg"
         />
       </Slice>
       <Slice theme="blue-background" padding={5}>
-        <SliceForm title="Votre copropriété pourrait-elle être raccordée à un réseau de chaleur ?" colored />
+        <SliceForm title="Votre copropriété pourrait-elle être raccordée à un réseau de chaleur&nbsp;?" colored />
       </Slice>
     </SimplePage>
   );

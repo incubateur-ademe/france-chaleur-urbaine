@@ -131,7 +131,7 @@ const IframeGeneratorPage = () => {
   };
 
   const archiveIntegration = () => {
-    if (integrationId && window.confirm('Archiver cette intégration ? Les statistiques restent conservées.')) {
+    if (integrationId && window.confirm('Archiver cette intégration ? Les statistiques restent conservées.')) {
       archiveSource.mutate({ id: integrationId });
       resetIntegration();
     }
@@ -251,7 +251,7 @@ const IframeGeneratorPage = () => {
                           priority="tertiary"
                           size="small"
                           iconId="fr-icon-bar-chart-box-line"
-                          title={`Voir la conversion de l'intégration « ${row.label} »`}
+                          title={`Voir la conversion de l'intégration « ${row.label} »`}
                           linkProps={{ href: `/admin/conversion?source=${encodeURIComponent(row.id)}` }}
                         />
                       </td>
@@ -265,7 +265,7 @@ const IframeGeneratorPage = () => {
         <Input
           label="Nom de l'intégration"
           className="mb-0 max-w-md"
-          hintText="Ex : Engie — site corporate"
+          hintText="Ex&nbsp;: Engie — site corporate"
           nativeInputProps={{
             onChange: (event) => setLabel(event.target.value),
             required: true,
@@ -310,7 +310,7 @@ const IframeGeneratorPage = () => {
                 ['reseaux-de-chaleur', 'reseaux-de-froid', 'reseaux-en-construction', 'perimetres-de-developpement-prioritaire'],
                 'Saisie ou suggestions — Entrée pour ajouter.'
               )}
-              placeholder="Ex : dalkia"
+              placeholder="Ex&nbsp;: dalkia"
               values={config.gestionnaire}
               onChange={(gestionnaire) => update({ gestionnaire: [...new Set(gestionnaire.map((value) => value.toLowerCase()))] })}
               suggestions={gestionnaireSuggestions}
@@ -323,7 +323,7 @@ const IframeGeneratorPage = () => {
                 ['reseaux-de-chaleur', 'reseaux-de-froid', 'reseaux-en-construction', 'perimetres-de-developpement-prioritaire'],
                 'Saisie ou suggestions — Entrée pour ajouter.'
               )}
-              placeholder="Ex : Métropole de Lyon"
+              placeholder="Ex&nbsp;: Métropole de Lyon"
               values={config.maitreOuvrage}
               onChange={(maitreOuvrage) => update({ maitreOuvrage })}
               fetchFn={fetchMaitresOuvrage}
@@ -335,7 +335,7 @@ const IframeGeneratorPage = () => {
                 ['reseaux-de-chaleur', 'reseaux-de-froid', 'reseaux-en-construction', 'perimetres-de-developpement-prioritaire'],
                 'Isole ces réseaux, ainsi que leurs extensions et PDP portant le même identifiant. Entrée pour ajouter.'
               )}
-              placeholder="Ex : 7412C"
+              placeholder="Ex&nbsp;: 7412C"
               values={config.reseaux}
               onChange={(reseaux) => update({ reseaux })}
             />
@@ -416,8 +416,8 @@ const IframeGeneratorPage = () => {
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-bold mb-0">Centrage et limites</h3>
           <p className="mb-0 text-sm text-(--text-mention-grey)">
-            Réglez la position et le zoom de l'aperçu plus bas, puis capturez-les : «&nbsp;Utiliser le centrage de l'aperçu&nbsp;» fixe la
-            vue d'ouverture de l'iframe ; «&nbsp;Limiter le déplacement à l'aperçu&nbsp;» empêche l'utilisateur de sortir de la zone
+            Réglez la position et le zoom de l'aperçu plus bas, puis capturez-les&nbsp;: «&nbsp;Utiliser le centrage de l'aperçu&nbsp;» fixe
+            la vue d'ouverture de l'iframe&nbsp;; «&nbsp;Limiter le déplacement à l'aperçu&nbsp;» empêche l'utilisateur de sortir de la zone
             visible.
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -441,8 +441,8 @@ const IframeGeneratorPage = () => {
           </div>
           <span className="text-xs text-(--text-mention-grey)">
             {config.center
-              ? `Centrage : ${config.center[0]}, ${config.center[1]} · zoom ${config.zoom}`
-              : 'Centrage : France entière (défaut)'}
+              ? `Centrage : ${config.center[0]}, ${config.center[1]} · zoom ${config.zoom}`
+              : 'Centrage : France entière (défaut)'}
             {config.maxBounds ? ' · déplacement limité' : ''}
           </span>
         </div>
@@ -464,8 +464,8 @@ const IframeGeneratorPage = () => {
 
       <Section title="Code à intégrer (formulaire de test d'adresse)">
         <p className="mb-0 text-sm text-(--text-mention-grey)">
-          Variante légère sans carte : un mini-formulaire (adresse + chauffage) qui redirige vers le site FCU pour réaliser le test. Le test
-          et la demande restent attribués à la source de l'intégration sélectionnée ci-dessus.
+          Variante légère sans carte&nbsp;: un mini-formulaire (adresse + chauffage) qui redirige vers le site FCU pour réaliser le test. Le
+          test et la demande restent attribués à la source de l'intégration sélectionnée ci-dessus.
         </p>
         {integrationId ? (
           <>

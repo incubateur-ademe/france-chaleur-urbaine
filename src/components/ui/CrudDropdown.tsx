@@ -136,7 +136,7 @@ function CrudDropdown<T extends CrudResponse<keyof DB, any>>({
   const handleSave = async (itemId: string) => updateCrud(itemId, { ...data });
 
   const handleDelete = async (itemId: string) => {
-    if (window.confirm('Êtes-vous certain de vouloir supprimer cet item ?')) {
+    if (window.confirm('Êtes-vous certain de vouloir supprimer cet item ?')) {
       await deleteCrud(itemId);
     }
   };

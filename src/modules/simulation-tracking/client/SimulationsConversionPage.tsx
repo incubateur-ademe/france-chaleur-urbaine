@@ -96,7 +96,7 @@ const SimulationsConversionPage = () => {
   return (
     <SimplePage
       title="Conversion du simulateur chaleur renouvelable"
-      description="Flux des simulations : page d’arrivée → contact proposé → issue"
+      description="Flux des simulations&nbsp;: page d’arrivée → contact proposé → issue"
       mode="authenticated"
       layout="center"
       className="flex flex-col gap-6"
@@ -114,8 +114,8 @@ const SimulationsConversionPage = () => {
       </div>
       <p className="mb-0 text-sm text-(--text-mention-grey)">
         Une simulation par adresse testée sur la page de résultats. Les demandes sont rapportées aux seules simulations où elles étaient
-        proposées ; les simulations des IP bannies sont exclues. Un clic sur une case du flux filtre sur cette valeur. Les affichages des
-        pages restent sur <Link href="/admin/conversion">Conversion par source</Link>.
+        proposées&nbsp;; les simulations des IP bannies sont exclues. Un clic sur une case du flux filtre sur cette valeur. Les affichages
+        des pages restent sur <Link href="/admin/conversion">Conversion par source</Link>.
       </p>
 
       <div className="flex flex-wrap items-end gap-4">
@@ -188,7 +188,7 @@ const SimulationsConversionPage = () => {
 
 export default SimulationsConversionPage;
 
-const formatRate = (numerator: number, denominator: number) => (denominator > 0 ? `${Math.round((numerator / denominator) * 100)} %` : '—');
+const formatRate = (numerator: number, denominator: number) => (denominator > 0 ? `${Math.round((numerator / denominator) * 100)} %` : '—');
 
 type FunnelFilterTagsProps = {
   filters: FunnelFilters;
@@ -210,7 +210,7 @@ function FunnelFilterTags({ filters, sourceLabels, onRemove }: FunnelFilterTagsP
       {activeFilters.map(({ column, key }) => (
         <li key={column} className="p-0">
           <Tag dismissible small nativeButtonProps={{ onClick: () => onRemove(column), title: 'Retirer ce filtre' }}>
-            {FUNNEL_COLUMN_LABELS[column]} : {funnelNodeName(column, key, sourceLabels)}
+            {FUNNEL_COLUMN_LABELS[column]}&nbsp;: {funnelNodeName(column, key, sourceLabels)}
           </Tag>
         </li>
       ))}
@@ -239,7 +239,7 @@ function SimulationIndicatorTiles({ indicators }: SimulationIndicatorTilesProps)
       value: formatRate(indicators.ccrtDemands, indicators.ccrtAvailable),
     },
     {
-      detail: `${indicators.franceRenovOrientations} clics « prendre rendez-vous » · ${indicators.withoutOutcome} simulations sans suite`,
+      detail: `${indicators.franceRenovOrientations} clics « prendre rendez-vous » · ${indicators.withoutOutcome} simulations sans suite`,
       label: 'Orientations France Rénov’',
       value: formatRate(indicators.franceRenovOrientations, indicators.simulations),
     },

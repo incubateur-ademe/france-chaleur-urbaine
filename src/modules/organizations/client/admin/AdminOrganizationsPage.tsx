@@ -102,7 +102,7 @@ const AdminOrganizationsPage = () => {
           notify('success', 'Organisation supprimée');
         }}
       >
-        Êtes-vous sûr de vouloir supprimer <strong>{deleteDialog.data?.name}</strong> ? Les réseaux et utilisateurs rattachés seront
+        Êtes-vous sûr de vouloir supprimer <strong>{deleteDialog.data?.name}</strong>&nbsp;? Les réseaux et utilisateurs rattachés seront
         dé-rattachés et les tokens API supprimés.
       </ConfirmDialog>
 

@@ -78,7 +78,7 @@ const PermissionsEditor = ({ userId }: PermissionsEditorProps) => {
                 type: 'button',
               }}
             >
-              {permissionTypeLabels[p.type]} : {p.label}
+              {permissionTypeLabels[p.type]}&nbsp;: {p.label}
             </Tag>
           ))}
         </div>
@@ -92,7 +92,7 @@ const PermissionsEditor = ({ userId }: PermissionsEditorProps) => {
         {permissions && permissions.length > 0 ? (
           confirmingClear ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm">Supprimer les {permissions.length} permissions ?</span>
+              <span className="text-sm">Supprimer les {permissions.length} permissions&nbsp;?</span>
               <Button type="button" priority="tertiary" size="small" onClick={handleClearAll}>
                 Confirmer
               </Button>

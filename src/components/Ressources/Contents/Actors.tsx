@@ -15,7 +15,7 @@ const Actors = () => {
       <br />
       <br />
       Dans tous les cas, il s’agit d’une compétence optionnelle des collectivités, c’est-à-dire qu’elles n’ont aucune obligation de créer un
-      réseau de chaleur sur leur territoire. Il s’agit également d’une compétence non exclusive : des réseaux peuvent être créés par
+      réseau de chaleur sur leur territoire. Il s’agit également d’une compétence non exclusive&nbsp;: des réseaux peuvent être créés par
       d’autres acteurs, y compris des acteurs privés.
       <br />
       <br />
@@ -32,7 +32,7 @@ const Actors = () => {
       service public. La gestion du réseau en régie par la collectivité suppose en effet qu’elle dispose au sein de ses services de moyens
       techniques et humains qui lui permettent d’assurer le fonctionnement et l’entretien des installations.
       <Source>
-        Source : CEREMA{' '}
+        Source&nbsp;: CEREMA{' '}
         <Link
           href="https://reseaux-chaleur.cerema.fr/espace-documentaire/cadre-dintervention-des-collectivites-en-matiere-reseaux-chaleur"
           isExternal
@@ -44,7 +44,7 @@ const Actors = () => {
       <br />
       <Subtitle>Les syndicats, fédérations et associations d’acteurs</Subtitle>
       <b>Le SNCU, Syndicat national du chauffage urbain et de la climatisation urbaine</b>, regroupe des gestionnaires publics et privés de
-      réseaux de chaleur et de froid. Ses adhérents sont en charge de plus de 90 % de l’activité du secteur. Le SNCU est membre de la
+      réseaux de chaleur et de froid. Ses adhérents sont en charge de plus de 90&nbsp;% de l’activité du secteur. Le SNCU est membre de la
       Fédération des services énergie environnement (FEDENE). Il a pour mission la promotion des réseaux de chaleur et de froid ainsi que le
       développement et la représentation des intérêts de la profession auprès des décideurs, des acteurs institutionnels et des parties
       prenantes. Le SNCU réalise une enquête annuelle sur les réseaux de chaleur et de froid pour le compte du ministère de la transition

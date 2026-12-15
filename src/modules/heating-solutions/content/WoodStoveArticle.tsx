@@ -63,7 +63,7 @@ function OverviewSection() {
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un espace suffisant pour stocker le combustible</SolutionListItem>
             <SolutionListItem>un accès permettant les livraisons de bois</SolutionListItem>
@@ -136,7 +136,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d’engager le projet, il est recommandé de vérifier le niveau de performance énergétique du logement.{' '}
@@ -144,11 +144,11 @@ function SuitabilitySection() {
           Un logement bien isolé permet de limiter les besoins de chauffage et de dimensionner l’appareil au plus près des besoins.
         </strong>
       </p>
-      <p>Cette solution est particulièrement adaptée lorsque :</p>
+      <p>Cette solution est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
-        <SolutionListItem>le logement dispose d’un conduit de fumée adapté ou qu’il est possible d’en créer un ;</SolutionListItem>
-        <SolutionListItem>un emplacement est disponible pour installer l’appareil ;</SolutionListItem>
-        <SolutionListItem>le stockage du combustible est possible ;</SolutionListItem>
+        <SolutionListItem>le logement dispose d’un conduit de fumée adapté ou qu’il est possible d’en créer un&nbsp;;</SolutionListItem>
+        <SolutionListItem>un emplacement est disponible pour installer l’appareil&nbsp;;</SolutionListItem>
+        <SolutionListItem>le stockage du combustible est possible&nbsp;;</SolutionListItem>
         <SolutionListItem>la configuration du logement permet une bonne diffusion de la chaleur.</SolutionListItem>
       </ul>
       <p>
@@ -181,18 +181,18 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>Avant d'installer un poêle, un insert ou un foyer fermé au bois, plusieurs éléments sont à prendre en compte :</p>
+      <p>Avant d'installer un poêle, un insert ou un foyer fermé au bois, plusieurs éléments sont à prendre en compte&nbsp;:</p>
       <ul>
-        <SolutionListItem>L’existence ou la possibilité de créer un conduit d’évacuation des fumées adapté ;</SolutionListItem>
-        <SolutionListItem>L’espace disponible pour installer l’appareil et stocker le combustible ;</SolutionListItem>
-        <SolutionListItem>Les possibilités d’approvisionnement en bûches ou granulés, selon le type d’appareil ;</SolutionListItem>
-        <SolutionListItem>Les éventuelles contraintes locales liées aux émissions de polluants atmosphériques ;</SolutionListItem>
+        <SolutionListItem>L’existence ou la possibilité de créer un conduit d’évacuation des fumées adapté&nbsp;;</SolutionListItem>
+        <SolutionListItem>L’espace disponible pour installer l’appareil et stocker le combustible&nbsp;;</SolutionListItem>
+        <SolutionListItem>Les possibilités d’approvisionnement en bûches ou granulés, selon le type d’appareil&nbsp;;</SolutionListItem>
+        <SolutionListItem>Les éventuelles contraintes locales liées aux émissions de polluants atmosphériques&nbsp;;</SolutionListItem>
         <SolutionListItem>
-          L'obligation de faire entretenir l'appareil et ramoner le conduit par un professionnel qualifié ;
+          L'obligation de faire entretenir l'appareil et ramoner le conduit par un professionnel qualifié&nbsp;;
         </SolutionListItem>
         <SolutionListItem>
           Le chargement manuel et la présence régulière de l'utilisateur pour les appareils à bûches, qui ne sont ni automatiques ni
-          programmables ;
+          programmables&nbsp;;
         </SolutionListItem>
         <SolutionListItem>L'absence de production d'eau chaude sanitaire.</SolutionListItem>
       </ul>
@@ -212,12 +212,12 @@ function ProjectStepsSection() {
     <SolutionSection id="etapes">
       <SolutionSteps
         steps={[
-          { title: 'Étude des besoins de chauffage du logement et vérification de la faisabilité de l’installation ;' },
-          { title: 'Choix de l’appareil et du combustible (bûches ou granulés), du modèle et de sa puissance ;' },
-          { title: 'Recherche des financements mobilisables ;' },
+          { title: 'Étude des besoins de chauffage du logement et vérification de la faisabilité de l’installation ;' },
+          { title: 'Choix de l’appareil et du combustible (bûches ou granulés), du modèle et de sa puissance ;' },
+          { title: 'Recherche des financements mobilisables ;' },
           {
             title:
-              'Installation de l’appareil par un professionnel qualifié et, si nécessaire, création ou adaptation du conduit de fumée ;',
+              'Installation de l’appareil par un professionnel qualifié et, si nécessaire, création ou adaptation du conduit de fumée ;',
           },
           {
             title:
@@ -239,26 +239,26 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Un poêle à bois peut-il chauffer toute une maison ?'}>
+      <SolutionFaqItem question={'Un poêle à bois peut-il chauffer toute une maison ?'}>
         <p>
           Oui, dans certains cas. Cela dépend notamment de la performance énergétique du logement, de sa configuration et de la puissance de
           l’appareil. Selon les situations, un système de chauffage complémentaire peut rester nécessaire.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Quelle est la différence entre un poêle, un insert et un foyer fermé ?'}>
+      <SolutionFaqItem question={'Quelle est la différence entre un poêle, un insert et un foyer fermé ?'}>
         <p>
           Le poêle est un appareil de chauffage indépendant. L’insert est installé dans une cheminée existante, tandis que le foyer fermé
           est intégré à une cheminée conçue autour de l’appareil. Dans les trois cas, la chaleur produite par la combustion du bois est
           diffusée directement dans le logement.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il obligatoirement disposer d’un conduit de fumée ?'}>
+      <SolutionFaqItem question={'Faut-il obligatoirement disposer d’un conduit de fumée ?'}>
         <p>
           Oui. L’appareil doit être raccordé à un conduit permettant l’évacuation des fumées. Si le logement n’en dispose pas, la création
           d’un conduit peut être envisagée sous réserve de la faisabilité technique et des règles applicables.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Bûches ou granulés : que choisir ?'}>
+      <SolutionFaqItem question={'Bûches ou granulés : que choisir ?'}>
         <p>
           Les deux solutions présentent des caractéristiques différentes. Les appareils à granulés permettent généralement une alimentation
           automatisée et une régulation plus précise, tandis que les appareils à bûches nécessitent l’action de l’utilisateur pour l’un
@@ -281,8 +281,8 @@ function CostSection() {
         éventuels travaux nécessaires pour le conduit de fumée.
       </p>
       <p>
-        À titre indicatif, le coût d’installation (matériel + pose) est généralement compris entre <strong>4 800 et 7 800 €</strong>, avant
-        déduction des aides financières.
+        À titre indicatif, le coût d’installation (matériel + pose) est généralement compris entre <strong>4 800 et 7 800&nbsp;€</strong>,
+        avant déduction des aides financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l'installation.</p>
       <p>
@@ -304,7 +304,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L'installation peut bénéficier de plusieurs dispositifs d'aide, sous réserve de respecter les critères d'éligibilité.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="cee">
           les <strong>Certificats d'économies d'énergie (CEE)</strong>
@@ -334,7 +334,7 @@ function ResourcesSection() {
         isPrimary
       >
         <p>Le simulateur réalisé par France Chaleur Urbaine vous permet d'évaluer la pertinence.</p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

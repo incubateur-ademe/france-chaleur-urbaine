@@ -247,7 +247,7 @@ const mergeBlockers = (table: MergeableNetworkTable, candidates: NetworkMergeCan
   const blockers: string[] = [];
   const documents = candidates.reduce((total, candidate) => total + candidate.impacts.documents, 0);
   if (documents > MAX_NETWORK_DOCUMENTS) {
-    blockers.push(`${documents} documents publiés au total, ${MAX_NETWORK_DOCUMENTS} maximum par réseau : retirez-en avant la fusion`);
+    blockers.push(`${documents} documents publiés au total, ${MAX_NETWORK_DOCUMENTS} maximum par réseau : retirez-en avant la fusion`);
   }
   if (table === 'zones_et_reseaux_en_construction' && new Set(candidates.map((candidate) => candidate.is_zone)).size > 1) {
     blockers.push('Une zone et un tracé en construction ne se fusionnent pas');
@@ -296,7 +296,7 @@ const chosenRecord = (input: MergeNetworksInput, records: NetworkRecord[], field
   const id = input.choices[field] ?? input.keptId;
   const record = records.find((candidate) => candidate.id_fcu === id);
   if (!record) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `Le réseau choisi pour « ${field} » ne fait pas partie de la fusion` });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `Le réseau choisi pour « ${field} » ne fait pas partie de la fusion` });
   }
   return record;
 };
@@ -316,11 +316,11 @@ export const mergeNetworks = async (input: MergeNetworksInput, context: { userId
     (field) => !networkMergeFields[input.table].some((definition) => definition.key === field)
   );
   if (unknownField) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `Champ inconnu : ${unknownField}` });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `Champ inconnu : ${unknownField}` });
   }
   const preview = await getNetworkMergePreview({ ids, table: input.table });
   if (preview.blockers.length > 0) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: preview.blockers.join(' ; ') });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: preview.blockers.join(' ; ') });
   }
   const records = await loadRecords(input.table, ids);
   const kept = records[0];

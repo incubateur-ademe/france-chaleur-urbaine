@@ -59,8 +59,8 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            <strong>8 000 à 11 000 €/logement</strong>, pour le captage géothermique et la pompe à chaleur, hors éventuelles adaptations du
-            système de chauffage du bâtiment. Ce montant peut être réduit grâce aux aides financières.
+            <strong>8 000 à 11 000&nbsp;€/logement</strong>, pour le captage géothermique et la pompe à chaleur, hors éventuelles
+            adaptations du système de chauffage du bâtiment. Ce montant peut être réduit grâce aux aides financières.
           </p>
           <p>
             Malgré un investissement initial important, la géothermie peut être économiquement intéressante sur le long terme, grâce à ses
@@ -68,7 +68,7 @@ function OverviewSection() {
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>
               un terrain ou une ressource en eau souterraine compatible avec le système de captage envisagé
@@ -87,9 +87,9 @@ function OverviewSection() {
             long de l'année.
           </p>
           <p>
-            La géothermie permet également de réaliser des économies d'énergie importantes : une pompe à chaleur géothermique consomme 70 à
-            80 % d'énergie en moins qu'un chauffage classique au gaz ou au fioul. L'énergie puisée dans le sol est gratuite et permet de
-            limiter l'exposition aux fluctuations des prix des énergies fossiles.
+            La géothermie permet également de réaliser des économies d'énergie importantes&nbsp;: une pompe à chaleur géothermique consomme
+            70 à 80&nbsp;% d'énergie en moins qu'un chauffage classique au gaz ou au fioul. L'énergie puisée dans le sol est gratuite et
+            permet de limiter l'exposition aux fluctuations des prix des énergies fossiles.
           </p>
           <p>
             Elle peut aussi permettre de rafraîchir les bâtiments, à condition de disposer d'équipements adaptés (plancher rafraîchissant,
@@ -112,7 +112,7 @@ function DefinitionSection() {
         chauffer un bâtiment.
       </p>
       <p>
-        Selon la configuration du site, cette chaleur peut être captée grâce à différents systèmes de captage : dans le sol à l’aide de
+        Selon la configuration du site, cette chaleur peut être captée grâce à différents systèmes de captage&nbsp;: dans le sol à l’aide de
         sondes géothermiques verticales ou d’échangeurs compacts (corbeilles géothermiques), ou encore dans l’eau d’une nappe souterraine
         grâce à des forages.
       </p>
@@ -137,7 +137,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une PAC géothermique est composée de deux principaux éléments :</p>
+      <p>Une PAC géothermique est composée de deux principaux éléments&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>Un système de captage géothermique</strong>, qui récupère la chaleur du sous-sol. Selon le projet, il peut s’agir de
@@ -153,7 +153,7 @@ function OperationSection() {
         La chaleur est ensuite distribuée vers les radiateurs, les planchers chauffants ou le système de production d'eau chaude sanitaire
         de l'immeuble.
       </p>
-      <p>Selon les besoins, l'installation peut assurer :</p>
+      <p>Selon les besoins, l'installation peut assurer&nbsp;:</p>
       <ul>
         <SolutionListItem>le chauffage du bâtiment</SolutionListItem>
         <SolutionListItem>la production d'eau chaude sanitaire</SolutionListItem>
@@ -196,7 +196,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que le bâtiment présente un niveau de performance énergétique satisfaisant
@@ -207,7 +207,7 @@ function SuitabilitySection() {
         besoins de chauffage et au potentiel géothermique de la parcelle.
       </p>
       <p>
-        <strong>La PAC géothermique est particulièrement adaptée lorsque :</strong>
+        <strong>La PAC géothermique est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>le bâtiment est équipé d’un chauffage collectif à eau</SolutionListItem>
@@ -232,7 +232,7 @@ function BenefitsSection() {
     <SolutionSection id="avantages">
       <ul>
         <SolutionListItem>Ne nécessite pas d'unité extérieure générant des nuisances sonores</SolutionListItem>
-        <SolutionListItem>Utilise une énergie renouvelable disponible localement : la chaleur du sous-sol</SolutionListItem>
+        <SolutionListItem>Utilise une énergie renouvelable disponible localement&nbsp;: la chaleur du sous-sol</SolutionListItem>
         <SolutionListItem>Réduit fortement les émissions de gaz à effet de serre liées au chauffage</SolutionListItem>
         <SolutionListItem>Offre des performances stables, peu dépendantes de la température extérieure</SolutionListItem>
         <SolutionListItem>Peut assurer le chauffage et la production d'eau chaude sanitaire avec une seule installation</SolutionListItem>
@@ -252,7 +252,7 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>La PAC géothermique eau/eau collective est particulièrement adaptée lorsque :</p>
+      <p>La PAC géothermique eau/eau collective est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>le bâtiment dispose d’un chauffage collectif à eau</SolutionListItem>
         <SolutionListItem>le site présente un potentiel géothermique compatible avec le projet</SolutionListItem>
@@ -305,35 +305,35 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={"Une pompe à chaleur géothermique fonctionne-t-elle lorsqu'il fait froid ?"}>
+      <SolutionFaqItem question={"Une pompe à chaleur géothermique fonctionne-t-elle lorsqu'il fait froid ?"}>
         <p>
           Oui. Elle capte la chaleur du sous-sol, dont la température est relativement stable au cours de l'année. Ses performances sont
           donc très peu dépendantes de la température extérieure.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={"Une pompe à chaleur géothermique fonctionne-t-elle lorsqu'il fait très chaud ?"}>
+      <SolutionFaqItem question={"Une pompe à chaleur géothermique fonctionne-t-elle lorsqu'il fait très chaud ?"}>
         <p>
           Oui. La température du sous-sol reste relativement stable tout au long de l'année, même lorsqu'il fait très chaud. La pompe à
           chaleur géothermique peut donc continuer à fonctionner indépendamment des fortes chaleurs extérieures.
         </p>
         <p>Selon l'installation et les équipements du bâtiment, elle peut également permettre de le rafraîchir en été.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
+      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
         <p>Oui. Selon la configuration retenue, elle peut assurer à la fois le chauffage et la production d'eau chaude sanitaire.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il obligatoirement réaliser des forages ?'}>
+      <SolutionFaqItem question={'Faut-il obligatoirement réaliser des forages ?'}>
         <p>
           Pas nécessairement. Le système de captage dépend des caractéristiques du site. La chaleur peut notamment être récupérée à l’aide
           de <strong>sondes géothermiques</strong> ou par <strong>captage sur une nappe souterraine</strong>. Une étude préalable permet de
           déterminer la solution la plus adaptée au bâtiment et au potentiel géothermique du site.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une pompe à chaleur géothermique est-elle bruyante ?'}>
+      <SolutionFaqItem question={'Une pompe à chaleur géothermique est-elle bruyante ?'}>
         <p>
           Elle ne nécessite pas d'unité extérieure comme une PAC air/eau, il n’y a donc aucune nuisance sonore à l'extérieur du bâtiment.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Toutes les copropriétés peuvent-elles installer une PAC géothermique ?'}>
+      <SolutionFaqItem question={'Toutes les copropriétés peuvent-elles installer une PAC géothermique ?'}>
         <p>
           Non. La faisabilité dépend du potentiel géothermique de la parcelle, de l'espace disponible, de son accessibilité et des
           contraintes techniques ou réglementaires.
@@ -354,7 +354,7 @@ function CostSection() {
         PAC, du <strong>système de captage retenu</strong>, des caractéristiques du sous-sol et des éventuels travaux nécessaires.
       </p>
       <p>
-        À titre indicatif, le coût d’installation est généralement compris entre <strong>8 000 et 11 000 € par logement</strong>, avant
+        À titre indicatif, le coût d’installation est généralement compris entre <strong>8 000 et 11 000&nbsp;€ par logement</strong>, avant
         déduction des aides financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l’installation.</p>
@@ -377,7 +377,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L'installation peut bénéficier de plusieurs dispositifs d'aide et de mobiliser des professionnels compétents et qualifiés.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="cee">les Certificats d'économies d'énergie (CEE)</SolutionFundingCard>
         <SolutionFundingCard kind="heatFund">le Fonds Chaleur de l'ADEME</SolutionFundingCard>
@@ -404,7 +404,7 @@ function ResourcesSection() {
           Le simulateur réalisé par <strong>France Chaleur</strong> <strong>Urbaine</strong> vous permet d'évaluer la pertinence d'une PAC
           géothermique pour votre bâtiment.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

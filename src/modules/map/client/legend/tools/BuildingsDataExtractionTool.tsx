@@ -246,9 +246,9 @@ export function BuildingsDataExtractionTool() {
           small
           description={
             <>
-              La zone définie est trop grande ({areaSize.toFixed(2)} km²), veuillez réduire la taille de recherche (maximum{' '}
-              {clientConfig.summaryAreaSizeLimit} km²). Si vous avez besoin de statistiques sur une zone élargie ou plus précise, n'hésitez
-              pas à <Link href="/contact">nous contacter</Link>.
+              La zone définie est trop grande ({areaSize.toFixed(2)}&nbsp;km²), veuillez réduire la taille de recherche (maximum{' '}
+              {clientConfig.summaryAreaSizeLimit}&nbsp;km²). Si vous avez besoin de statistiques sur une zone élargie ou plus précise,
+              n'hésitez pas à <Link href="/contact">nous contacter</Link>.
             </>
           }
         />
@@ -336,7 +336,7 @@ export function BuildingsDataExtractionTool() {
 function formatConso(consos: { conso_nb: number }[]) {
   const sum = consos.reduce((acc, current) => acc + current.conso_nb, 0);
   if (sum > 1000) {
-    return `${(sum / 1000).toFixed(2)} GWh`;
+    return `${(sum / 1000).toFixed(2)} GWh`;
   }
-  return `${sum.toFixed(2)} MWh`;
+  return `${sum.toFixed(2)} MWh`;
 }

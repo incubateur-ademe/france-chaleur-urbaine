@@ -104,7 +104,7 @@ function Simulator({ children, withTitle }: { children?: ReactNode; withTitle?: 
     ? `Le réseau de chaleur "${networkName}" est situé à proximité de votre adresse.${
         isEfficientNetwork
           ? " Il est considéré comme efficace car il utilise au moins 50% d'énergie renouvelable."
-          : " Comme il utilise moins de 50% d'énergie renouvelable, il n'est pas éligible au Coup de pouce « Chauffage des bâtiments résidentiels collectifs et tertiaires » mais reste éligible à cette fiche CEE."
+          : " Comme il utilise moins de 50% d'énergie renouvelable, il n'est pas éligible au Coup de pouce « Chauffage des bâtiments résidentiels collectifs et tertiaires » mais reste éligible à cette fiche CEE."
       }`
     : null;
   const getRuleNoteUrl = (ruleName: RuleName) => {
@@ -146,8 +146,8 @@ function Simulator({ children, withTitle }: { children?: ReactNode; withTitle?: 
     <div className={cx('bg-[#4550e5] text-black', withTitle && 'p-4 my-3')}>
       {withTitle && (
         <div className="mx-auto mb-4 max-w-237.5 text-[20px] font-bold leading-6.25 text-white">
-          Estimer le montant du Coup de pouce « Chauffage des bâtiments résidentiels collectifs et tertiaires » pour le raccordement de mon
-          bâtiment
+          Estimer le montant du Coup de pouce «&nbsp;Chauffage des bâtiments résidentiels collectifs et tertiaires&nbsp;» pour le
+          raccordement de mon bâtiment
         </div>
       )}
       <div className={cx('flex flex-wrap items-start justify-center gap-8', withTitle && 'm-8 ')}>
@@ -233,7 +233,7 @@ function SimulatorResult({
       </div>
       <div className="[&_div]:text-sm [&>div]:my-2 text-white">
         <div>
-          Montant du certificat :{' '}
+          Montant du certificat&nbsp;:{' '}
           <strong>
             {helpCumac.toLocaleString('fr-FR', {
               maximumFractionDigits: 0,

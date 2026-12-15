@@ -26,7 +26,7 @@ const DistrictHeating = ({
 }) => {
   return (
     <Container>
-      <Subtitle ref={chauffageUrbainRef}>Qu’est-ce que le chauffage urbain ?</Subtitle>
+      <Subtitle ref={chauffageUrbainRef}>Qu’est-ce que le chauffage urbain&nbsp;?</Subtitle>
       <WithVideo>
         <div>
           <b>Une installation de chauffage urbain</b>, aussi appelée <b>réseau de chaleur</b>, est constituée de{' '}
@@ -38,22 +38,22 @@ const DistrictHeating = ({
           bâtiments et besoins en chaleur existe.
           <br />
           <br />
-          Concrètement, le réseau de chaleur comprend :
+          Concrètement, le réseau de chaleur comprend&nbsp;:
           <br />
           <br />
           <ul>
             <li>
-              <b>une unité de production de chaleur :</b> il s’agit d’installations robustes et fiables, surveillées en permanence et
+              <b>une unité de production de chaleur&nbsp;:</b> il s’agit d’installations robustes et fiables, surveillées en permanence et
               entretenues par des professionnels. Elles exploitent{' '}
               <Link href="/ressources/energies-vertes#contenu">différents types d’énergie</Link>
               {' '}:{' '}
               <ul>
                 <li>
-                  des <b>énergies de récupération</b>, en particulier la chaleur issue de l’incinération des ordures ménagères ;
+                  des <b>énergies de récupération</b>, en particulier la chaleur issue de l’incinération des ordures ménagères&nbsp;;
                 </li>
                 <li>
-                  des <b>énergies renouvelables</b> : combustion de la biomasse dans une chaufferie collective, installation de géothermie
-                  profonde pour extraire la chaleur du sous-sol…
+                  des <b>énergies renouvelables</b>&nbsp;: combustion de la biomasse dans une chaufferie collective, installation de
+                  géothermie profonde pour extraire la chaleur du sous-sol…
                 </li>
                 <li>
                   des <b>énergies fossiles</b> telles le gaz ou le fioul, qui sont le plus souvent utilisées <b>en renfort</b> pendant les
@@ -69,52 +69,52 @@ const DistrictHeating = ({
       </WithVideo>
       <ul>
         <li>
-          <b>un réseau de distribution dit « primaire » :</b> il est composé de canalisations qui transportent la chaleur sous forme d’un
-          fluide caloporteur (eau chaude en général, plus rarement vapeur d’eau). Ce réseau comprend un circuit aller qui achemine vers les
-          bâtiments le fluide chaud issu de l’unité de production, et un circuit retour qui rapporte le fluide refroidi vers la chaufferie
-          centrale, où il est à nouveau réchauffé et renvoyé dans le circuit.
+          <b>un réseau de distribution dit «&nbsp;primaire&nbsp;»&nbsp;:</b> il est composé de canalisations qui transportent la chaleur
+          sous forme d’un fluide caloporteur (eau chaude en général, plus rarement vapeur d’eau). Ce réseau comprend un circuit aller qui
+          achemine vers les bâtiments le fluide chaud issu de l’unité de production, et un circuit retour qui rapporte le fluide refroidi
+          vers la chaufferie centrale, où il est à nouveau réchauffé et renvoyé dans le circuit.
         </li>
         <br />
         <li>
-          <b>les sous-stations d’échange :</b> situées en pied d’immeuble, elles permettent de transférer la chaleur du circuit primaire
-          vers un réseau dit « secondaire », interne au bâtiment à chauffer. Le réseau secondaire est géré par le bâtiment et non par le
-          gestionnaire du réseau de chaleur. La sous-station comprend généralement un échangeur ainsi qu’un compteur de la chaleur
-          transférée, qui permet de connaître la consommation d’énergie du bâtiment (nécessaire pour la facturation).
+          <b>les sous-stations d’échange&nbsp;:</b> situées en pied d’immeuble, elles permettent de transférer la chaleur du circuit
+          primaire vers un réseau dit «&nbsp;secondaire&nbsp;», interne au bâtiment à chauffer. Le réseau secondaire est géré par le
+          bâtiment et non par le gestionnaire du réseau de chaleur. La sous-station comprend généralement un échangeur ainsi qu’un compteur
+          de la chaleur transférée, qui permet de connaître la consommation d’énergie du bâtiment (nécessaire pour la facturation).
         </li>
       </ul>
       <br />
       <br />
-      <Subtitle ref={avantagesRef}>Quels sont les avantages du chauffage urbain ?</Subtitle>
+      <Subtitle ref={avantagesRef}>Quels sont les avantages du chauffage urbain&nbsp;?</Subtitle>
       <WithImage>
         <div>
           Le chauffage urbain permet de mobiliser des énergies renouvelables et de récupération locales. En 2023, les réseaux de chaleur
-          français sont alimentés à plus de 66 % par celles-ci, un pourcentage qui ne cesse d'augmenter. Le recours à ces énergies locales
-          et décarbonées permet au chauffage urbain d'afficher des{' '}
+          français sont alimentés à plus de 66&nbsp;% par celles-ci, un pourcentage qui ne cesse d'augmenter. Le recours à ces énergies
+          locales et décarbonées permet au chauffage urbain d'afficher des{' '}
           <Link href="/ressources/reseau-de-chaleur-quels-avantages-par-rapport-a-un-chauffage-collectif-au-gaz-ou-au-fioul#contenu">
             atouts de natures différentes
-          </Link>{' '}
-          :
+          </Link>
+          &nbsp;:
           <ul>
             <br />
             <li>
-              <b>Un mode de chauffage écologique et propre :</b> en moyenne, le chauffage urbain émet 2 à 3 fois moins de gaz à effet de
-              serre qu'un chauffage purement fossile (gaz ou fioul), et contribue ainsi à la lutte contre le changement climatique. Le
-              chauffage urbain a également un impact positif sur la qualité de l'air : il émet 18 fois moins de particules fines qu'un
-              chauffage au fioul !
+              <b>Un mode de chauffage écologique et propre&nbsp;:</b> en moyenne, le chauffage urbain émet 2 à 3 fois moins de gaz à effet
+              de serre qu'un chauffage purement fossile (gaz ou fioul), et contribue ainsi à la lutte contre le changement climatique. Le
+              chauffage urbain a également un impact positif sur la qualité de l'air&nbsp;: il émet 18 fois moins de particules fines qu'un
+              chauffage au fioul&nbsp;!
             </li>
             <br />
             <li>
-              <b>Un mode de chauffage économique :</b> la part d'énergies renouvelables et de récupération locales qui alimente les réseaux
-              de chaleur leur permet d'afficher des tarifs beaucoup plus stables que ceux du gaz, du fioul ou de l'électricité, qui sont
-              notamment soumis à des fluctuations en fonction du contexte géopolitique. Entre 2015 et 2021, le coût du chauffage urbain a
-              augmenté en moyenne de 5 % seulement, contre 26 % pour l'électricité, 29 % pour le gaz et 71 % pour le fioul ! Le chauffage
-              urbain offre également des tarifs compétitifs, grâce à un taux de TVA réduit à 5.5 % sur l'ensemble de la facture pour tous
-              les réseaux majoritairement alimentés par des énergies renouvelables et de récupération (taux le plus bas du marché).
-              L'enquête annuelle sur le prix de la chaleur réalisée par l'association Amorce montre qu'il s'agit du mode de chauffage le
-              plus économique pour les immeubles de logements collectifs et tertiaires, loin devant toutes les autres solutions de
-              chauffage. Enfin, les aides financières mises en place récemment au titre du « Coup de pouce chauffage des bâtiments
-              résidentiels collectifs et tertiaires » permettent de réduire significativement le coût des travaux pour le raccordement au
-              chauffage urbain. Un{' '}
+              <b>Un mode de chauffage économique&nbsp;:</b> la part d'énergies renouvelables et de récupération locales qui alimente les
+              réseaux de chaleur leur permet d'afficher des tarifs beaucoup plus stables que ceux du gaz, du fioul ou de l'électricité, qui
+              sont notamment soumis à des fluctuations en fonction du contexte géopolitique. Entre 2015 et 2021, le coût du chauffage urbain
+              a augmenté en moyenne de 5&nbsp;% seulement, contre 26&nbsp;% pour l'électricité, 29&nbsp;% pour le gaz et 71&nbsp;% pour le
+              fioul&nbsp;! Le chauffage urbain offre également des tarifs compétitifs, grâce à un taux de TVA réduit à 5.5&nbsp;% sur
+              l'ensemble de la facture pour tous les réseaux majoritairement alimentés par des énergies renouvelables et de récupération
+              (taux le plus bas du marché). L'enquête annuelle sur le prix de la chaleur réalisée par l'association Amorce montre qu'il
+              s'agit du mode de chauffage le plus économique pour les immeubles de logements collectifs et tertiaires, loin devant toutes
+              les autres solutions de chauffage. Enfin, les aides financières mises en place récemment au titre du «&nbsp;Coup de pouce
+              chauffage des bâtiments résidentiels collectifs et tertiaires&nbsp;» permettent de réduire significativement le coût des
+              travaux pour le raccordement au chauffage urbain. Un{' '}
               <Link href="/ressources/combien-coute-un-raccordement-a-un-reseau-de-chaleur">simulateur des coûts de raccordement</Link>,
               avant et après déduction du coup de pouce, et un{' '}
               <Link href="/comparateur-couts-performances">comparateur des coûts et émissions de CO2 des modes de chauffage</Link> sont
@@ -127,15 +127,15 @@ const DistrictHeating = ({
       <ul>
         <br />
         <li>
-          <b>Un mode de chauffage fiable :</b> se raccorder à un réseau de chaleur permet de bénéficier de la garantie d’un service public
-          pour son chauffage. Un autre avantage majeur est la suppression des chaudières en bas d’immeuble, et des risques et nuisances qui
-          leur sont associés.
+          <b>Un mode de chauffage fiable&nbsp;:</b> se raccorder à un réseau de chaleur permet de bénéficier de la garantie d’un service
+          public pour son chauffage. Un autre avantage majeur est la suppression des chaudières en bas d’immeuble, et des risques et
+          nuisances qui leur sont associés.
         </li>
         <br />
         <li>
-          <b>Une source d’emploi locale :</b> la création, le développement et l’exploitation d’un réseau de chauffage urbain constituent
-          une source d’emplois locaux, non délocalisables. Aujourd’hui, la filière recrute pour répondre au regain d’intérêt pour ce mode de
-          chauffage écologique et économique.
+          <b>Une source d’emploi locale&nbsp;:</b> la création, le développement et l’exploitation d’un réseau de chauffage urbain
+          constituent une source d’emplois locaux, non délocalisables. Aujourd’hui, la filière recrute pour répondre au regain d’intérêt
+          pour ce mode de chauffage écologique et économique.
         </li>
       </ul>
       <br />
@@ -143,20 +143,20 @@ const DistrictHeating = ({
       <TrackedVideo width="100%" src="/videos/FCU-accueil.mp4" poster="/videos/FCU-accueil.jpg" />
       <br />
       <br />
-      <Subtitle ref={chargeRef}>Qui est en charge du chauffage urbain ?</Subtitle>
+      <Subtitle ref={chargeRef}>Qui est en charge du chauffage urbain&nbsp;?</Subtitle>
       Les réseaux de chaleur sont le plus souvent créés{' '}
       <b>
         <Link href="/ressources/quels-sont-les-principaux-acteurs-de-la-filiere-des-reseaux-de-chaleur#contenu">
           à l’initiative de collectivités
         </Link>
       </b>
-      , pour chauffer les bâtiments publics et privés de leur territoire. Il s’agit toutefois d’une compétence optionnelle : les
+      , pour chauffer les bâtiments publics et privés de leur territoire. Il s’agit toutefois d’une compétence optionnelle&nbsp;: les
       collectivités n’ont aucune obligation d’équiper leur territoire du chauffage urbain. Il s’agit également d’une compétence non
-      exclusive : des réseaux de chaleur peuvent être créés par d’autres acteurs, y compris des acteurs privés.
+      exclusive&nbsp;: des réseaux de chaleur peuvent être créés par d’autres acteurs, y compris des acteurs privés.
       <br />
       <br />
       La collectivité (ou groupement de collectivités) peut par ailleurs{' '}
-      <b>déléguer une part plus ou moins grande de ses responsabilités à un opérateur</b>, aussi qualifié d’exploitant : Engie, Dalkia,
+      <b>déléguer une part plus ou moins grande de ses responsabilités à un opérateur</b>, aussi qualifié d’exploitant&nbsp;: Engie, Dalkia,
       Idex, Coriance, ou tout autre. La collectivité reste toutefois responsable du contrôle du service assuré par l’opérateur. Ainsi, si
       l’opérateur a pris des engagements sur les tarifs de la chaleur ou sur la proportion d’énergies renouvelables utilisées (par exemple),
       il appartient à la collectivité de s’assurer qu’ils sont bien respectés.
@@ -176,37 +176,37 @@ const DistrictHeating = ({
       <br />
       Le fait qu’il existe différents modes de gestion et de nombreux acteurs impliqués peut rendre difficile l’accès à l’information.{' '}
       <b>
-        Comment savoir si mon territoire est équipé du chauffage urbain et à qui m’adresser pour me raccorder ? C’est ce que vous propose
-        France Chaleur Urbaine
+        Comment savoir si mon territoire est équipé du chauffage urbain et à qui m’adresser pour me raccorder&nbsp;? C’est ce que vous
+        propose France Chaleur Urbaine
       </b>
       , qui vous offre la possibilité de tester votre adresse et d’être mis en relation avec le gestionnaire du réseau de chaleur le plus
       proche.
       <br />
       <br />
       <br />
-      <Subtitle ref={critereRef}>Quels critères faut-il satisfaire pour être raccordable ?</Subtitle>
+      <Subtitle ref={critereRef}>Quels critères faut-il satisfaire pour être raccordable&nbsp;?</Subtitle>
       La{' '}
       <Link href="/ressources/qu-est-ce-qui-determine-la-faisabilite-du-raccordement-aux-reseaux-de-chaleur#contenu">
         faisabilité d’un raccordement
       </Link>{' '}
-      au chauffage urbain dépend des critères suivants :
+      au chauffage urbain dépend des critères suivants&nbsp;:
       <ul>
         <br />
         <li>
-          <b>La distance au réseau :</b>
+          <b>La distance au réseau&nbsp;:</b>
         </li>
       </ul>
       Pour se raccorder au chauffage urbain, il faut avant tout être <b>situé à proximité de l'un des 1000 réseaux de chaleur français</b>.
       Il est difficile de définir un seuil de distance exact à respecter pour être raccordable. Celui-ci dépend du niveau de consommation
       énergétique du bâtiment à raccorder, et varie également selon chaque réseau. Sur France Chaleur Urbaine, nous considérons que le
-      bâtiment a de fortes chances d’être raccordable s’il est à moins de 100 m du réseau, et que le raccordement reste envisageable pour
-      des distances comprises entre 100 et 200 m. Toutefois, seul le gestionnaire du réseau pourra confirmer la faisabilité du raccordement,
-      en fonction des caractéristiques du bâtiment et de celles du réseau.
+      bâtiment a de fortes chances d’être raccordable s’il est à moins de 100&nbsp;m du réseau, et que le raccordement reste envisageable
+      pour des distances comprises entre 100 et 200&nbsp;m. Toutefois, seul le gestionnaire du réseau pourra confirmer la faisabilité du
+      raccordement, en fonction des caractéristiques du bâtiment et de celles du réseau.
       <br />
       <br />
       <ul>
         <li>
-          <b>Le type de bâtiment :</b>
+          <b>Le type de bâtiment&nbsp;:</b>
         </li>
       </ul>
       Le raccordement s’envisage surtout pour des{' '}
@@ -217,7 +217,7 @@ const DistrictHeating = ({
       <br />
       <ul>
         <li>
-          <b>Le mode de chauffage actuel :</b>
+          <b>Le mode de chauffage actuel&nbsp;:</b>
         </li>
       </ul>
       Les <b>bâtiments déjà équipés d’un chauffage collectif (gaz ou fioul)</b> sont les plus faciles à raccorder au chauffage urbain. En
@@ -230,7 +230,7 @@ const DistrictHeating = ({
       <br />
       <br />
       <br />
-      <Subtitle ref={obligationRef}>Existe-t-il des obligations de raccordement au chauffage urbain ?</Subtitle>
+      <Subtitle ref={obligationRef}>Existe-t-il des obligations de raccordement au chauffage urbain&nbsp;?</Subtitle>
       <WithImage>
         <div>
           Il existe une{' '}
@@ -244,18 +244,18 @@ const DistrictHeating = ({
           <br />
           <ul>
             <li>
-              <b>Quels sont les réseaux de chaleur concernés ?</b>
+              <b>Quels sont les réseaux de chaleur concernés&nbsp;?</b>
             </li>
           </ul>
           La loi Énergie Climat de 2019 et la loi Climat et Résilience de 2021 ont instauré le classement automatique des réseaux de
           chaleur.{' '}
           <b>
-            Tous les réseaux de service public sont désormais automatiquement classés dès lors qu’ils répondent aux trois critères suivants
-            :
+            Tous les réseaux de service public sont désormais automatiquement classés dès lors qu’ils répondent aux trois critères
+            suivants&nbsp;:
           </b>
           <ul>
             <ul>
-              <li>un taux d’énergies renouvelables et de récupération supérieur à 50 %,</li>
+              <li>un taux d’énergies renouvelables et de récupération supérieur à 50&nbsp;%,</li>
               <li> un comptage de la chaleur livrée par point de livraison,</li>
               <li> un équilibre financier assuré.</li>
             </ul>
@@ -273,14 +273,14 @@ const DistrictHeating = ({
       <br />
       <ul>
         <li>
-          <b>Où s’applique l’obligation de raccordement ?</b>
+          <b>Où s’applique l’obligation de raccordement&nbsp;?</b>
         </li>
       </ul>
       L’obligation de raccordement s’applique{' '}
-      <b>dans une certaine zone autour du réseau de chaleur qualifiée de « périmètre de développement prioritaire ».</b> Les collectivités
-      ont jusqu'au 1er juillet de l'année suivant le classement pour définir ce périmètre, par délibération. Au-delà de cette date, un
-      périmètre par défaut s'appliquera, qui correspond au périmètre du contrat de concession, ou en l'absence de concession au périmètre du
-      territoire de la ou des communes desservies par le réseau.
+      <b>dans une certaine zone autour du réseau de chaleur qualifiée de «&nbsp;périmètre de développement prioritaire&nbsp;».</b> Les
+      collectivités ont jusqu'au 1er juillet de l'année suivant le classement pour définir ce périmètre, par délibération. Au-delà de cette
+      date, un périmètre par défaut s'appliquera, qui correspond au périmètre du contrat de concession, ou en l'absence de concession au
+      périmètre du territoire de la ou des communes desservies par le réseau.
       <br />
       La <Link href="/carte">cartographie France Chaleur Urbaine</Link> permet de visualiser les réseaux répondant aux critères du
       classement, et leur périmètre de développement prioritaire dès lors que celui-ci a été transmis par la collectivité.
@@ -288,44 +288,45 @@ const DistrictHeating = ({
       <br />
       <ul>
         <li>
-          <b>Quels sont les bâtiments concernés ?</b>
+          <b>Quels sont les bâtiments concernés&nbsp;?</b>
         </li>
       </ul>
-      Sont <Link href="/ressources/obligations-raccordement#contenu">concernés par l’obligation</Link> de raccordement au chauffage urbain :
+      Sont <Link href="/ressources/obligations-raccordement#contenu">concernés par l’obligation</Link> de raccordement au chauffage
+      urbain&nbsp;:
       <ul>
         <ul>
           <li>
-            tout <b>bâtiment neuf</b> dont les besoins de chauffage sont supérieurs à une puissance de 30 kW ;
+            tout <b>bâtiment neuf</b> dont les besoins de chauffage sont supérieurs à une puissance de 30&nbsp;kW&nbsp;;
           </li>
           <li>
-            tout <b>bâtiment renouvelant son installation de chauffage</b> au-dessus d’une puissance de 30 kW.
+            tout <b>bâtiment renouvelant son installation de chauffage</b> au-dessus d’une puissance de 30&nbsp;kW.
           </li>
         </ul>
       </ul>
       <br />
-      La collectivité peut choisir de relever le seuil de puissance au-dessus de 30 kW.
+      La collectivité peut choisir de relever le seuil de puissance au-dessus de 30&nbsp;kW.
       <br />
       <br />
-      Des dérogations peuvent être sollicitées dans les cas suivants uniquement :
+      Des dérogations peuvent être sollicitées dans les cas suivants uniquement&nbsp;:
       <ul>
         <ul>
-          <li>besoins de chaleur ou de froid incompatibles avec les caractéristiques techniques du réseau ;</li>
-          <li>installation qui ne peut être alimentée par le réseau dans les délais nécessaires ;</li>
+          <li>besoins de chaleur ou de froid incompatibles avec les caractéristiques techniques du réseau&nbsp;;</li>
+          <li>installation qui ne peut être alimentée par le réseau dans les délais nécessaires&nbsp;;</li>
           <li>
             solution mise en œuvre alimentée par des énergies renouvelables et de récupération à un taux supérieur à celui du réseau
-            classé ;
+            classé&nbsp;;
           </li>
           <li>coût manifestement disproportionné pour le raccordement et l’utilisation du réseau.</li>
         </ul>
       </ul>
       <br />
       <br />
-      <Subtitle ref={accompagnementRef}>Comment être accompagné dans mon projet de raccordement ?</Subtitle>
+      <Subtitle ref={accompagnementRef}>Comment être accompagné dans mon projet de raccordement&nbsp;?</Subtitle>
       La première question à se poser avant le changement d’un mode de chauffage est celle de l’isolation du bâtiment.{' '}
       <b>La rénovation thermique d’un bâtiment énergivore est le premier réflexe à avoir</b> pour réduire son impact écologique et ses
       factures d’énergie. Il convient de réaliser les travaux nécessaires avant de souscrire un contrat pour une puissance de chauffage
       donnée, qui pourrait s’avérer surestimée suite à la rénovation du bâtiment.{' '}
-      <b>Les conseiller·ères France Rénov’ accompagnent l’ensemble des projets de rénovation de l’habitat</b> :{' '}
+      <b>Les conseiller·ères France Rénov’ accompagnent l’ensemble des projets de rénovation de l’habitat</b>&nbsp;:{' '}
       <Link href="https://france-renov.gouv.fr/" isExternal>
         https://france-renov.gouv.fr/
       </Link>
@@ -342,21 +343,21 @@ const DistrictHeating = ({
       <br />
       <br />
       <br />
-      <Subtitle ref={aidesRef}>Quelles sont les aides financières disponibles ?</Subtitle>
+      <Subtitle ref={aidesRef}>Quelles sont les aides financières disponibles&nbsp;?</Subtitle>
       La principale aide pour se raccorder au chauffage urbain est le «{' '}
       <b>
         <Link href="/ressources/coup-de-pouce-chauffage-des-batiments-residentiels-collectifs-et-tertiaires-une-aide-consequente-pour-se-raccorder-a-un-reseau-de-chaleur#contenu">
           Coup de pouce chauffage des bâtiments résidentiels collectifs et tertiaires
         </Link>
       </b>{' '}
-       », mis en place dans le cadre du dispositif des certificats d’économie d’énergie. Le montant de cette prime est fonction du nombre de
-      logements du bâtiment pour de l’habitat collectif, et de la surface pour un bâtiment tertiaire. À titre d’exemple, une aide de plus de
-      50 000 € peut être perçue par une copropriété d’une centaine de lots, permettant ainsi de réduire le coût par logement du raccordement
-      au chauffage urbain à quelques centaines d’euros seulement.
+      &nbsp;», mis en place dans le cadre du dispositif des certificats d’économie d’énergie. Le montant de cette prime est fonction du
+      nombre de logements du bâtiment pour de l’habitat collectif, et de la surface pour un bâtiment tertiaire. À titre d’exemple, une aide
+      de plus de 50 000&nbsp;€ peut être perçue par une copropriété d’une centaine de lots, permettant ainsi de réduire le coût par logement
+      du raccordement au chauffage urbain à quelques centaines d’euros seulement.
       <br />
       <br />
-      La prime peut être sollicitée auprès des différents signataires de la charte « coup de pouce chauffage des bâtiments résidentiels,
-      collectifs et tertiaires » (une seule prime par opération), dont la liste est accessible{' '}
+      La prime peut être sollicitée auprès des différents signataires de la charte «&nbsp;coup de pouce chauffage des bâtiments
+      résidentiels, collectifs et tertiaires&nbsp;» (une seule prime par opération), dont la liste est accessible{' '}
       <a
         href="https://www.ecologie.gouv.fr/sites/default/files/CdP%20Chauffage%20B%C3%A2timents%20r%C3%A9sidentiels%20collectifs%20et%20tertiaires%20-%20Les%20offres%20Coup%20de%20pouce.pdf"
         target="_blank"
@@ -367,7 +368,7 @@ const DistrictHeating = ({
       .{' '}
       <b>
         Son montant est fortement variable d’un signataire à l’autre, il est donc primordial de solliciter plusieurs devis pour comparer les
-        offres !
+        offres&nbsp;!
       </b>
       <br />
       <br />
@@ -375,9 +376,9 @@ const DistrictHeating = ({
         D’autres aides peuvent être mobilisées
       </Link>{' '}
       <b>lorsque le raccordement au chauffage urbain s’inscrit dans le cadre d’une rénovation plus globale</b>, par exemple
-      MaPrimeRénov’Copropriétés, MaPrimeRénov’Sérénité pour les ménages modestes, ou encore le « coup de pouce rénovation performante de
-      bâtiment résidentiel collectif ». Le raccordement au chauffage urbain est obligatoire pour bénéficier de ce dernier, dès lors qu’il
-      est techniquement possible.
+      MaPrimeRénov’Copropriétés, MaPrimeRénov’Sérénité pour les ménages modestes, ou encore le «&nbsp;coup de pouce rénovation performante
+      de bâtiment résidentiel collectif&nbsp;». Le raccordement au chauffage urbain est obligatoire pour bénéficier de ce dernier, dès lors
+      qu’il est techniquement possible.
       <br />
       <br />
     </Container>

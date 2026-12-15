@@ -315,7 +315,7 @@ export type TypeRadiateur = (typeof TYPE_RADIATEUR_VALUES)[number];
 export const typeRadiateurOptions = [
   { icone: '/img/icon-goutte.svg', label: 'Radiateur ou plancher chauffant à eau', value: 'radiateur-eau' },
   { icone: '/img/icon-eclair.svg', label: 'Radiateur ou plancher chauffant électrique', value: 'radiateur-electrique' },
-  { icone: '/img/icon-clim.svg', label: 'Autre : climatiseur, ...', value: 'none' },
+  { icone: '/img/icon-clim.svg', label: 'Autre : climatiseur, ...', value: 'none' },
 ] satisfies readonly {
   label: string;
   icone?: string;
@@ -452,7 +452,7 @@ export const demandeChaleurRenouvelableStatusDisplays: Record<DemandeChaleurReno
   },
   'Réorienté vers France Rénov’': {
     explanation:
-      "Votre projet relève de l'accompagnement France Rénov’ : votre conseiller vous a orienté vers l'Espace Conseil France Rénov’ de votre territoire.",
+      "Votre projet relève de l'accompagnement France Rénov’ : votre conseiller vous a orienté vers l'Espace Conseil France Rénov’ de votre territoire.",
     label: 'Demande réorientée vers France Rénov’',
     phase: 'cloturee',
   },
@@ -478,7 +478,7 @@ export const DEFAULT_SIMULATION_PARAMS = {
 };
 
 export const zContactFormChaleurRenouvelable = z.object({
-  annualHeatingConsumption: z.number().positive('Veuillez renseigner une consommation annuelle supérieure à 0 MWh').optional(),
+  annualHeatingConsumption: z.number().positive('Veuillez renseigner une consommation annuelle supérieure à 0 MWh').optional(),
   comments: z.string().default(''),
   demandConcern: z.enum(DEMAND_CONCERN_VALUES).or(z.literal('')).default(''),
   email: z.string().trim().email("Votre adresse email n'est pas valide").min(1, 'Veuillez renseigner votre adresse email'),
@@ -520,7 +520,7 @@ export const zDemandeChaleurRenouvelable = z.object({
   alternativeHeatingSolutions: z.array(z.string().trim().min(1).max(120)).max(3).optional(),
   annualHeatingConsumption: z
     .number()
-    .positive('Veuillez renseigner une consommation annuelle supérieure à 0 MWh')
+    .positive('Veuillez renseigner une consommation annuelle supérieure à 0 MWh')
     .nullable()
     .default(null),
   averageArea: z.number(),

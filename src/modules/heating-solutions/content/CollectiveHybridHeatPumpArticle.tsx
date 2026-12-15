@@ -60,11 +60,11 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            <strong>3 000 à 5 000 € par logement</strong>
+            <strong>3 000 à 5 000&nbsp;€ par logement</strong>
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un chauffage collectif avec réseau d’eau</SolutionListItem>
             <SolutionListItem>un espace extérieur suffisant pour installer les unités de PAC</SolutionListItem>
@@ -80,8 +80,8 @@ function OverviewSection() {
             notamment lors des périodes les plus froides.
           </p>
           <p>
-            Cette configuration permet de réduire l’investissement et les contraintes d’intégration par rapport à une installation 100 %
-            PAC, mais le bâtiment reste partiellement dépendant du gaz.
+            Cette configuration permet de réduire l’investissement et les contraintes d’intégration par rapport à une installation
+            100&nbsp;% PAC, mais le bâtiment reste partiellement dépendant du gaz.
           </p>
         </SolutionSummaryCard>
       </div>
@@ -107,7 +107,7 @@ function DefinitionSection() {
         froid ou lorsque des températures d’eau élevées sont nécessaires.
       </p>
       <p>L’objectif est donc de bénéficier des performances d’une PAC tout en conservant la chaudière gaz comme appoint.</p>
-      <p>Cette configuration permet d’installer une PAC moins puissante qu'avec une solution 100 % thermodynamique.</p>
+      <p>Cette configuration permet d’installer une PAC moins puissante qu'avec une solution 100&nbsp;% thermodynamique.</p>
     </SolutionSection>
   );
 }
@@ -124,7 +124,7 @@ function OperationSection() {
         Lorsque les besoins deviennent trop importants ou que les conditions extérieures réduisent ses performances, la chaudière gaz assure
         l’appoint.
       </p>
-      <p>Deux configurations sont possibles :</p>
+      <p>Deux configurations sont possibles&nbsp;:</p>
       <ul>
         <SolutionListItem>
           la PAC et la chaudière gaz assurent ensemble <strong>le chauffage et l’eau chaude sanitaire</strong>
@@ -166,16 +166,16 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
-      <p>La solution hybride est particulièrement adaptée lorsque :</p>
+      <p>La solution hybride est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>
           le bâtiment dispose d’un <strong>chauffage collectif à eau</strong>
         </SolutionListItem>
         <SolutionListItem>il est actuellement chauffé avec une énergie fossile</SolutionListItem>
         <SolutionListItem>
-          l’espace disponible ne permet pas facilement d’installer la puissance nécessaire pour une solution 100 % PAC
+          l’espace disponible ne permet pas facilement d’installer la puissance nécessaire pour une solution 100&nbsp;% PAC
         </SolutionListItem>
         <SolutionListItem>le bâtiment présente des besoins importants lors des périodes les plus froides</SolutionListItem>
         <SolutionListItem>les émetteurs nécessitent ponctuellement des températures d’eau élevées</SolutionListItem>
@@ -220,26 +220,27 @@ function CautionsSection() {
     <SolutionSection id="vigilance">
       <ul>
         <SolutionListItem>
-          <strong>Le gaz reste nécessaire :</strong> contrairement à une solution 100 % PAC, le bâtiment reste partiellement dépendant d’une
-          énergie fossile.
+          <strong>Le gaz reste nécessaire&nbsp;:</strong> contrairement à une solution 100&nbsp;% PAC, le bâtiment reste partiellement
+          dépendant d’une énergie fossile.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Émissions de CO₂ :</strong> elles restent supérieures à celles d’une installation 100 % thermodynamique.
+          <strong>Émissions de CO₂&nbsp;:</strong> elles restent supérieures à celles d’une installation 100&nbsp;% thermodynamique.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Double système :</strong> la présence d’une PAC et d’une chaudière implique deux équipements à exploiter et entretenir.
+          <strong>Double système&nbsp;:</strong> la présence d’une PAC et d’une chaudière implique deux équipements à exploiter et
+          entretenir.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Coûts d’exploitation :</strong> deux énergies restent utilisées, avec les abonnements associés.
+          <strong>Coûts d’exploitation&nbsp;:</strong> deux énergies restent utilisées, avec les abonnements associés.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Espace extérieur :</strong> il faut disposer d’un emplacement suffisant pour les unités extérieures de la PAC.
+          <strong>Espace extérieur&nbsp;:</strong> il faut disposer d’un emplacement suffisant pour les unités extérieures de la PAC.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Acoustique :</strong> l’implantation des unités extérieures doit tenir compte des nuisances sonores.
+          <strong>Acoustique&nbsp;:</strong> l’implantation des unités extérieures doit tenir compte des nuisances sonores.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Raccordement électrique :</strong> la capacité du réseau électrique doit être vérifiée.
+          <strong>Raccordement électrique&nbsp;:</strong> la capacité du réseau électrique doit être vérifiée.
         </SolutionListItem>
       </ul>
     </SolutionSection>
@@ -317,31 +318,31 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Pourquoi conserver une chaudière gaz avec une PAC ?'}>
+      <SolutionFaqItem question={'Pourquoi conserver une chaudière gaz avec une PAC ?'}>
         <p>
           La chaudière permet d’assurer l’appoint lorsque les besoins de chauffage sont importants, notamment pendant les périodes les plus
           froides. Cela permet de limiter la puissance de PAC à installer.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'La PAC fonctionne-t-elle en priorité ?'}>
+      <SolutionFaqItem question={'La PAC fonctionne-t-elle en priorité ?'}>
         <p>
           Oui. Dans le principe retenu pour cette solution, la PAC assure la production de chaleur en base et la chaudière gaz intervient en
           appoint.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Pourquoi ne pas installer uniquement une PAC ?'}>
+      <SolutionFaqItem question={'Pourquoi ne pas installer uniquement une PAC ?'}>
         <p>
-          Une installation 100 % PAC peut nécessiter davantage de puissance électrique et d’espace extérieur pas toujours disponible.
+          Une installation 100&nbsp;% PAC peut nécessiter davantage de puissance électrique et d’espace extérieur pas toujours disponible.
           L’hybridation permet de réduire ces contraintes et peut donc faciliter l’installation dans certains bâtiments.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'La solution peut-elle produire l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'La solution peut-elle produire l’eau chaude sanitaire ?'}>
         <p>
           Oui, selon la configuration. La PAC et la chaudière peuvent assurer ensemble le chauffage et l’ECS. Il est également possible de
           les utiliser uniquement pour le chauffage et de produire l’ECS avec un autre système.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-ce une solution entièrement renouvelable ?'}>
+      <SolutionFaqItem question={'Est-ce une solution entièrement renouvelable ?'}>
         <p>
           Non. La PAC utilise principalement les calories présentes dans l’air extérieur et de l’électricité, mais la chaudière d’appoint
           continue à consommer du gaz. Le bâtiment reste donc partiellement dépendant d'une énergie fossile.
@@ -357,9 +358,9 @@ function FaqSection() {
 function CostSection() {
   return (
     <SolutionSection id="cout">
-      <p>Le coût d’investissement :</p>
+      <p>Le coût d’investissement&nbsp;:</p>
       <p>
-        <strong>3 000 à 5 000 €</strong>
+        <strong>3 000 à 5 000&nbsp;€</strong>
       </p>
       <p>
         Le coût réel dépend notamment de la puissance de PAC nécessaire, des équipements existants et des contraintes d’intégration au
@@ -415,7 +416,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d'évaluer la pertinence d'une solution hybride associant une PAC
           air/eau collective et une chaudière gaz pour votre bâtiment.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

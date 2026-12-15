@@ -17,7 +17,7 @@ export function ExistingCcrtDemandPanel({ demand }: ExistingCcrtDemandPanelProps
         {businessRules.demandDedupWindowDays.value} derniers jours.
       </p>
       <p className="mb-0">
-        Cette nouvelle demande n’a pas été prise en compte. Votre demande initiale est conservée : inutile de la renvoyer.
+        Cette nouvelle demande n’a pas été prise en compte. Votre demande initiale est conservée&nbsp;: inutile de la renvoyer.
       </p>
       <dl>
         <dt className="font-bold">Adresse</dt>

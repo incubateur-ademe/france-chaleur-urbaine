@@ -59,11 +59,11 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            Environ <strong>6 000 à 8 000 €/logement</strong>, avant déduction des aides financières.
+            Environ <strong>6 000 à 8 000&nbsp;€/logement</strong>, avant déduction des aides financières.
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un local technique adapté</SolutionListItem>
             <SolutionListItem>un espace suffisant pour stocker le combustible</SolutionListItem>
@@ -112,7 +112,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une installation biomasse collective est principalement composée de :</p>
+      <p>Une installation biomasse collective est principalement composée de&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>Une chaudière à bois ou biomasse</strong>, qui brûle le bois et transmet la chaleur produite à l'eau du circuit de
@@ -129,7 +129,7 @@ function OperationSection() {
         </SolutionListItem>
       </ul>
       <p>La chaleur produite est ensuite distribuée dans le bâtiment grâce au réseau de chauffage collectif existant.</p>
-      <p>Selon les besoins, l'installation peut assurer :</p>
+      <p>Selon les besoins, l'installation peut assurer&nbsp;:</p>
       <ul>
         <SolutionListItem>le chauffage du bâtiment</SolutionListItem>
         <SolutionListItem>la production d'eau chaude sanitaire.</SolutionListItem>
@@ -166,7 +166,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que le bâtiment présente un niveau de performance énergétique satisfaisant
@@ -178,7 +178,7 @@ function SuitabilitySection() {
         d'approvisionnement.
       </p>
       <p>
-        <strong>La chaudière à bois ou biomasse est particulièrement adaptée lorsque :</strong>
+        <strong>La chaudière à bois ou biomasse est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>le bâtiment est équipé d'un chauffage collectif à eau</SolutionListItem>
@@ -189,8 +189,8 @@ function SuitabilitySection() {
         <SolutionListItem>une filière d'approvisionnement en bois est disponible à proximité</SolutionListItem>
       </ul>
       <p>
-        Les bâtiments actuellement chauffés au fioul peuvent présenter une configuration particulièrement favorable : ils disposent souvent
-        déjà d'un espace de stockage et d'un accès prévu pour les livraisons.
+        Les bâtiments actuellement chauffés au fioul peuvent présenter une configuration particulièrement favorable&nbsp;: ils disposent
+        souvent déjà d'un espace de stockage et d'un accès prévu pour les livraisons.
       </p>
     </SolutionSection>
   );
@@ -225,7 +225,7 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>Avant d'engager un projet, vérifier :</p>
+      <p>Avant d'engager un projet, vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>la place disponible dans la chaufferie</SolutionListItem>
         <SolutionListItem>l'espace nécessaire au silo de stockage</SolutionListItem>
@@ -236,7 +236,8 @@ function CautionsSection() {
         <SolutionListItem>les conditions d'exploitation et de maintenance de l'installation</SolutionListItem>
       </ul>
       <p>
-        Le besoin de stockage constitue une contrainte importante : les plaquettes de bois nécessitent davantage de place que les granulés.
+        Le besoin de stockage constitue une contrainte importante&nbsp;: les plaquettes de bois nécessitent davantage de place que les
+        granulés.
       </p>
       <p>
         La combustion du bois génère également des émissions de particules. La qualité du combustible, les performances de la chaudière et
@@ -276,34 +277,34 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Quelle différence entre une chaudière à granulés et une chaudière à bois déchiqueté ?'}>
+      <SolutionFaqItem question={'Quelle différence entre une chaudière à granulés et une chaudière à bois déchiqueté ?'}>
         <p>
           Les granulés sont standardisés, plus denses et plus faciles à transporter et à stocker. Le bois déchiqueté nécessite davantage
           d’espace de stockage et une logistique de livraison plus contraignante. Il est plutôt adapté aux projets de grande taille et aux
           bâtiments proches des zones de production.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il prévoir un espace de stockage pour le bois ?'}>
+      <SolutionFaqItem question={'Faut-il prévoir un espace de stockage pour le bois ?'}>
         <p>
           Oui. Le combustible doit être stocké dans un silo à proximité de la chaufferie. L’espace nécessaire dépend notamment du type de
-          combustible : le bois déchiqueté nécessite un volume de stockage plus important que les granulés.
+          combustible&nbsp;: le bois déchiqueté nécessite un volume de stockage plus important que les granulés.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Comment le combustible est-il livré ?'}>
+      <SolutionFaqItem question={'Comment le combustible est-il livré ?'}>
         <p>
-          Pour les granulés, la livraison peut être réalisée par soufflage : le camion doit pouvoir s'approcher à environ 20 mètres maximum
-          du silo. Pour le bois déchiqueté, le camion doit pouvoir accéder directement au silo pour décharger, ce qui nécessite une voirie
-          adaptée.
+          Pour les granulés, la livraison peut être réalisée par soufflage&nbsp;: le camion doit pouvoir s'approcher à environ
+          20&nbsp;mètres maximum du silo. Pour le bois déchiqueté, le camion doit pouvoir accéder directement au silo pour décharger, ce qui
+          nécessite une voirie adaptée.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une chaudière à bois ou biomasse est-elle adaptée à une copropriété actuellement chauffée au fioul ?'}>
+      <SolutionFaqItem question={'Une chaudière à bois ou biomasse est-elle adaptée à une copropriété actuellement chauffée au fioul ?'}>
         <p>
           C'est une configuration particulièrement favorable. Les bâtiments chauffées au fioul disposent souvent déjà d'un espace de
           stockage et d'un accès permettant les livraisons par camion, ce qui facilite l'installation d'une chaudière à granulés.
         </p>
       </SolutionFaqItem>
       <SolutionFaqItem
-        question={'Une chaudière à bois ou biomasse peut-elle chauffer un bâtiment qui nécessite une eau à haute température ?'}
+        question={'Une chaudière à bois ou biomasse peut-elle chauffer un bâtiment qui nécessite une eau à haute température ?'}
       >
         <p>
           Oui. Une chaudière biomasse peut répondre à des besoins de chauffage à haute température, y compris dans un bâtiment non isolé. En
@@ -326,7 +327,7 @@ function CostSection() {
         type de combustible, de la création ou de l'adaptation du silo et des éventuels travaux dans la chaufferie.
       </p>
       <p>
-        À titre indicatif, il est généralement compris entre <strong>6 000 et 8 000 € par logement</strong>, avant déduction des aides
+        À titre indicatif, il est généralement compris entre <strong>6 000 et 8 000&nbsp;€ par logement</strong>, avant déduction des aides
         financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l'installation.</p>
@@ -349,7 +350,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L'installation peut bénéficier de plusieurs dispositifs d'aide, sous réserve de respecter les critères d'éligibilité.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="cee">
           les <strong>Certificats d'économies d'énergie (CEE)</strong>
@@ -382,7 +383,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d'évaluer la pertinence d'une chaudière à bois ou biomasse pour votre
           bâtiment.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>
@@ -393,7 +394,7 @@ function ResourcesSection() {
       <SolutionResourceCard title="En savoir plus sur la biomasse" icon="📚">
         <p>
           <SolutionContentLink href="https://agirpourlatransition.ademe.fr/particuliers/amenager-maison/chauffer/chauffage-bois-moins-consommer-moins-polluer">
-            Se chauffer au bois : les bons gestes pour moins consommer et moins polluer{' '}
+            Se chauffer au bois&nbsp;: les bons gestes pour moins consommer et moins polluer{' '}
           </SolutionContentLink>
         </p>
         <p>

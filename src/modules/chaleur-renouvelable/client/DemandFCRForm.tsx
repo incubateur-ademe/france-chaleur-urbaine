@@ -43,7 +43,7 @@ import { ProjectStatusSelect } from './ProjectStatusSelect';
 
 const contactRecipients = [
   {
-    description: 'Première démarche : votre demande sera transmise au gestionnaire de réseau',
+    description: 'Première démarche : votre demande sera transmise au gestionnaire de réseau',
     id: 'network-manager',
     label: 'Je n’ai pas encore contacté le gestionnaire',
   },
@@ -55,8 +55,8 @@ const contactRecipients = [
 ] as const;
 
 const refusalPeriodOptions = [
-  { label: 'Il y a moins de 3 mois', value: 'Il y a moins de 3 mois' },
-  { label: 'Il y a 3 à 12 mois', value: 'Il y a 3 à 12 mois' },
+  { label: 'Il y a moins de 3 mois', value: 'Il y a moins de 3 mois' },
+  { label: 'Il y a 3 à 12 mois', value: 'Il y a 3 à 12 mois' },
   { label: 'Il y a plus d’un an', value: 'Il y a plus d’un an' },
 ];
 
@@ -112,7 +112,7 @@ function ContactRecipientSelector({
 }) {
   return (
     <div className="mb-4">
-      <p className="mb-4 text-lg font-bold">Où en êtes-vous avec le réseau de chaleur ?</p>
+      <p className="mb-4 text-lg font-bold">Où en êtes-vous avec le réseau de chaleur&nbsp;?</p>
 
       <div className="grid gap-4 md:grid-cols-2">
         {contactRecipients.map((recipient) => {
@@ -159,7 +159,7 @@ function getFormTitle(isHeatNetworkEligible: boolean) {
 
 function getFormDescription(isHeatNetworkEligible: boolean, ccrtStructureNames: string[]) {
   return isHeatNetworkEligible
-    ? 'Vous êtes éligible au réseau de chaleur. C’est lui qu’il faut contacter en priorité : le gestionnaire évaluera gratuitement la faisabilité technique et le coût exact du raccordement pour votre bâtiment.'
+    ? 'Vous êtes éligible au réseau de chaleur. C’est lui qu’il faut contacter en priorité : le gestionnaire évaluera gratuitement la faisabilité technique et le coût exact du raccordement pour votre bâtiment.'
     : `Votre demande sera transmise à un·e conseiller·ère chaleur renouvelable de votre territoire${ccrtStructureNames.length > 0 ? ` (${ccrtStructureNames.join(' / ')})` : ''} pour vous accompagner dans la suite de votre projet.`;
 }
 
@@ -443,8 +443,7 @@ function HeatNetworkDemandForm({
                   Votre demande sera transmise au gestionnaire du réseau de chaleur
                   {networkManager && (
                     <>
-                      {' : '}
-                      <strong>{networkManager}</strong>
+                      &nbsp;: <strong>{networkManager}</strong>
                     </>
                   )}
                 </>
@@ -554,14 +553,14 @@ function HeatNetworkDemandForm({
               {isPublicAdvisorSelected && (
                 <>
                   <RichSelect
-                    label="Quand avez-vous reçu la réponse négative du réseau de chaleur ?"
+                    label="Quand avez-vous reçu la réponse négative du réseau de chaleur&nbsp;?"
                     value={refusalPeriod || undefined}
                     onChange={setRefusalPeriod}
                     options={refusalPeriodOptions}
                     placeholder="Sélectionner une période"
                   />
                   <RichSelect
-                    label="Quel était le motif principal ?"
+                    label="Quel était le motif principal&nbsp;?"
                     value={refusalReason || undefined}
                     onChange={(reason) => {
                       trackPostHogEvent('fcr_contact:non_raccordable_reason_selected', { reason });

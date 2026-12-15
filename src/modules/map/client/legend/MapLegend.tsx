@@ -221,7 +221,7 @@ function ReseauxTabIndex({ onShowFilters }: { onShowFilters: () => void }) {
         </Link>
       </div>
 
-      <CallOut title="Vous êtes professionnel ?" variant="info" size="md" className="mt-3!" image="/icons/picto-compte-pro.svg">
+      <CallOut title="Vous êtes professionnel&nbsp;?" variant="info" size="md" className="mt-3!" image="/icons/picto-compte-pro.svg">
         <ul>
           <li>Retrouvez vos listes d'adresses</li>
           <li>Comparez les coûts et les émissions de CO2</li>

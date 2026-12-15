@@ -28,9 +28,9 @@ export function TestimonialsSection({ variant }: TestimonialsSectionProps) {
           <CardFrame className="flex h-full flex-col">
             <CardImage src={`/img/${testimonial.image}`} alt="" />
             <h3 className="fr-h4">{testimonial.title}</h3>
-            <p className="mb-2">Type de chauffage : collectif</p>
-            <p className="mb-2">Année de construction : {testimonial.year}</p>
-            <p className="mb-2">Nombre de logements : {testimonial.nbLogement}</p>
+            <p className="mb-2">Type de chauffage&nbsp;: collectif</p>
+            <p className="mb-2">Année de construction&nbsp;: {testimonial.year}</p>
+            <p className="mb-2">Nombre de logements&nbsp;: {testimonial.nbLogement}</p>
             <Link
               postHogEventKey={`${source}:testimonial_clicked`}
               postHogEventProps={{ element_name: testimonial.title, testimonial_title: testimonial.title }}

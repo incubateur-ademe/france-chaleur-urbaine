@@ -14,8 +14,8 @@ function PolitiqueDeConfidentialitePage() {
         <h2 id="origine-demandes">Provenance de votre demande</h2>
         <p>
           Pour comprendre quels canaux permettent de découvrir le service, l’équipe France Chaleur Urbaine conserve avec votre demande des
-          informations sur sa provenance : domaine du site référent, pages d’arrivée et du formulaire sans paramètres d’URL, campagne et, le
-          cas échéant, site partenaire intégrant le service. Ces informations sont réservées à l’administration du service.
+          informations sur sa provenance&nbsp;: domaine du site référent, pages d’arrivée et du formulaire sans paramètres d’URL, campagne
+          et, le cas échéant, site partenaire intégrant le service. Ces informations sont réservées à l’administration du service.
         </p>
         <p>
           Cette attribution utilise uniquement la mémoire de la page pendant votre navigation. Elle ne dépose aucun cookie, n’utilise aucun
@@ -32,7 +32,7 @@ function PolitiqueDeConfidentialitePage() {
             category: 'Mesure d’audience anonymisée',
             destination: 'France',
             editor: 'Matomo & ADEME',
-            expiration: '13 mois',
+            expiration: '13 mois',
             finalities: 'Mesure d’audience',
             name: 'Matomo',
           },

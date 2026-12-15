@@ -101,7 +101,7 @@ const NetworkPanel = ({
             </Alert>
           )}
           <Text mt="1w" size="sm">
-            Vous êtes le maître d’ouvrage ou l’exploitant de ce réseau et vous souhaitez ajouter des informations complémentaires ?
+            Vous êtes le maître d’ouvrage ou l’exploitant de ce réseau et vous souhaitez ajouter des informations complémentaires&nbsp;?
             <Link href={`/reseaux/modifier?reseau=${network['Identifiant reseau']}`} className="fr-ml-1w">
               Cliquez ici
             </Link>
@@ -134,7 +134,7 @@ const NetworkPanel = ({
                   label="Contenu CO2 ACV"
                   value={network['contenu CO2 ACV']}
                   formatter={formatCO2}
-                  tooltip="ACV : en analyse du cycle de vie (émissions directes et indirectes)."
+                  tooltip="ACV&nbsp;: en analyse du cycle de vie (émissions directes et indirectes)."
                 />
                 <Property label="Contenu CO2" value={network['contenu CO2']} formatter={formatCO2} tooltip="Émissions directes" />
                 <Property
@@ -422,7 +422,7 @@ const NetworkPanel = ({
                       value={prixCommunique(network.PM_L)}
                       unit={prixUnit(network.PM_L)}
                       round
-                      tooltip="Prix moyen pour une copropriété de 30 lots avec une consommation de 300 MWh/an"
+                      tooltip="Prix moyen pour une copropriété de 30 lots avec une consommation de 300&nbsp;MWh/an"
                       emptyValueText="NC"
                     />
                     <Property
@@ -430,7 +430,7 @@ const NetworkPanel = ({
                       value={prixCommunique(network.PM_T)}
                       unit={prixUnit(network.PM_T)}
                       round
-                      tooltip="Prix moyen pour une surface de 1000m² avec une consommation de 1500 MWh/an"
+                      tooltip="Prix moyen pour une surface de 1000m² avec une consommation de 1500&nbsp;MWh/an"
                       emptyValueText="NC"
                     />
                     <br />
@@ -564,7 +564,7 @@ const NetworkPanel = ({
             )}
             {(!displayBlocks || displayBlocks.includes('communes')) && (
               <Box fontStyle="italic" fontSize="12px">
-                Commune{(network.communes ?? []).length > 1 ? 's' : ''} d'implantation : {(network.communes ?? []).join(', ')}
+                Commune{(network.communes ?? []).length > 1 ? 's' : ''} d'implantation&nbsp;: {(network.communes ?? []).join(', ')}
               </Box>
             )}
           </Box>
@@ -574,7 +574,7 @@ const NetworkPanel = ({
       {(!displayBlocks || displayBlocks.includes('sources')) && (
         <div className="fr-mt-4w">
           <p className="fr-hint-text">
-            Sources : Les données sont issues des enquêtes réalisées par la Fedene Réseaux de chaleur et de froid avec le concours de
+            Sources&nbsp;: Les données sont issues des enquêtes réalisées par la Fedene Réseaux de chaleur et de froid avec le concours de
             l’association AMORCE, sous tutelle du service des données et études statistiques (SDES) du ministère de la transition
             écologique, et des informations reçues par France Chaleur Urbaine.
           </p>

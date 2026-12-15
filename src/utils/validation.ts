@@ -84,7 +84,7 @@ export const zPassword = z
   .max(100, 'Le mot de passe ne peut pas dépasser 100 caractères.');
 
 // Shown under the password field of creation forms (registration, reset): passphrases over forced symbols
-export const passwordHint = `${businessRules.passwordMinLength.display} minimum, sans autre contrainte. Conseil : une phrase facile à retenir, par exemple plusieurs mots sans lien entre eux.`;
+export const passwordHint = `${businessRules.passwordMinLength.display} minimum, sans autre contrainte. Conseil : une phrase facile à retenir, par exemple plusieurs mots sans lien entre eux.`;
 
 export const emailSchema = z.string().trim().toLowerCase().email('Invalid email address');
 

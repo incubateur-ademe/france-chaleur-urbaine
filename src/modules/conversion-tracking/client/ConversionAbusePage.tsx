@@ -125,7 +125,7 @@ const ConversionAbusePage = () => {
     });
     notify(
       'success',
-      `Règle « ${result.disposition} » enregistrée pour ${result.ip} — ${result.changedEvents} enregistrement(s) recomptés (événements et simulations).`
+      `Règle « ${result.disposition} » enregistrée pour ${result.ip} — ${result.changedEvents} enregistrement(s) recomptés (événements et simulations).`
     );
   };
   const confirmRemove = async () => {
@@ -342,8 +342,8 @@ const ConversionAbusePage = () => {
       </div>
 
       <p className="fr-hint-text mb-0">
-        Les IP sont conservées {CONVERSION_IP_RETENTION_DAYS} jours (purge RGPD) : la détection et le bannissement ne portent que sur cette
-        fenêtre ; au-delà, les statistiques sont figées et ne peuvent plus être corrigées.
+        Les IP sont conservées {CONVERSION_IP_RETENTION_DAYS}&nbsp;jours (purge RGPD)&nbsp;: la détection et le bannissement ne portent que
+        sur cette fenêtre&nbsp;; au-delà, les statistiques sont figées et ne peuvent plus être corrigées.
       </p>
 
       <div className="flex flex-wrap items-end gap-4">
@@ -400,10 +400,10 @@ const ConversionAbusePage = () => {
           IP suspectes
         </Heading>
         <p className="fr-hint-text mb-0">
-          Un ratio Test/Affichage élevé, des simulations en rafale, une seule route et 0 demande signalent un robot. « Bannir » retire des
-          statistiques les événements et simulations de l'IP des {CONVERSION_IP_RETENTION_DAYS} derniers jours ; « Conserver » marque une IP
-          légitime connue (elle ne sera plus proposée au bannissement). Le globe ouvre le détail de l'IP (pays, hébergeur/ASN) sur
-          ipinfo.io.
+          Un ratio Test/Affichage élevé, des simulations en rafale, une seule route et 0 demande signalent un robot. «&nbsp;Bannir&nbsp;»
+          retire des statistiques les événements et simulations de l'IP des {CONVERSION_IP_RETENTION_DAYS} derniers jours&nbsp;;
+          «&nbsp;Conserver&nbsp;» marque une IP légitime connue (elle ne sera plus proposée au bannissement). Le globe ouvre le détail de
+          l'IP (pays, hébergeur/ASN) sur ipinfo.io.
         </p>
         <TableSimple
           columns={suspiciousColumns}
@@ -486,8 +486,8 @@ const ConversionAbusePage = () => {
         onConfirm={confirmRemove}
       >
         <p className="mb-0">
-          Les événements de cette IP redeviendront comptés dans les statistiques, sauf s'ils restent couverts par une autre règle « exclude
-          ».
+          Les événements de cette IP redeviendront comptés dans les statistiques, sauf s'ils restent couverts par une autre règle
+          «&nbsp;exclude &nbsp;».
         </p>
       </ConfirmDialog>
     </SimplePage>

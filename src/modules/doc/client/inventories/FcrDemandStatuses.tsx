@@ -7,7 +7,7 @@ type FcrStatusValue = (typeof demandeChaleurRenouvelableStatuses)[number]['value
 // Authored descriptions; the Record forces a description for any new status added to the list.
 const statusDescriptions: Record<FcrStatusValue, string> = {
   abandoned_by_prospect: 'Le prospect a abandonné le projet avant la phase de validation.',
-  installation_done: 'L’installation est réalisée ; la demande figure dans l’onglet Réalisées.',
+  installation_done: 'L’installation est réalisée ; la demande figure dans l’onglet Réalisées.',
   irrelevant: 'La demande ne donne pas lieu à un accompagnement chaleur renouvelable.',
   opportunity_study_done: "L'étude d'opportunité a été finalisée.",
   opportunity_study_in_progress: "L'étude d'opportunité est en cours.",

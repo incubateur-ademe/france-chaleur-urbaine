@@ -198,7 +198,7 @@ export default function ManageUsers() {
 
   const resetUserMfa = trpc.auth.resetUserMfa.useMutation({
     onSuccess: () => {
-      notify('success', 'Double authentification réinitialisée : un nouvel enrôlement sera demandé à la prochaine connexion');
+      notify('success', 'Double authentification réinitialisée : un nouvel enrôlement sera demandé à la prochaine connexion');
       void refetchUsers();
     },
   });
@@ -414,7 +414,7 @@ export default function ManageUsers() {
                     onClick: () => {
                       if (
                         window.confirm(
-                          'Réinitialiser la double authentification de cet utilisateur ? Il devra enregistrer à nouveau son application à sa prochaine connexion.'
+                          'Réinitialiser la double authentification de cet utilisateur ? Il devra enregistrer à nouveau son application à sa prochaine connexion.'
                         )
                       ) {
                         void toastErrors(() => resetUserMfa.mutateAsync({ userId: row.original.id }))();
@@ -440,7 +440,7 @@ export default function ManageUsers() {
               onClick: () => {
                 if (
                   window.confirm(
-                    `Voulez-vous vraiment supprimer cet utilisateur et toutes ses données associées ? Cette action est irréversible et supprimera :
+                    `Voulez-vous vraiment supprimer cet utilisateur et toutes ses données associées ? Cette action est irréversible et supprimera :
 - Les tests d'éligibilité et leurs adresses
 - Les configurations du comparateur
 - Les jobs associés
@@ -520,10 +520,10 @@ export default function ManageUsers() {
         </Heading>
         {usersStats && (
           <>
-            <Text>Utilisateurs (excepté administrateurs) actifs au cours :</Text>
-            <Box>- des 3 dernières heures : {usersStats.last3h}</Box>
-            <Box>- des 24 dernières heures : {usersStats.last24h}</Box>
-            <Box>- des 7 derniers jours : {usersStats.last7d}</Box>
+            <Text>Utilisateurs (excepté administrateurs) actifs au cours&nbsp;:</Text>
+            <Box>- des 3 dernières heures&nbsp;: {usersStats.last3h}</Box>
+            <Box>- des 24 dernières heures&nbsp;: {usersStats.last24h}</Box>
+            <Box>- des 7 derniers jours&nbsp;: {usersStats.last7d}</Box>
           </>
         )}
 

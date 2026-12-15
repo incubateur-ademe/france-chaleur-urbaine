@@ -17,7 +17,7 @@ export const zAddressesFile = z
     error: `La taille du fichier doit être inférieure à ${formatFileSize(filesLimits.maxFileSize)}.`,
   })
   .refine((file) => allowedExtensions.some((extension) => file.name.endsWith(extension)), {
-    error: `Le format du fichier n'est pas supporté (attendu : ${allowedExtensions.join(', ')})`,
+    error: `Le format du fichier n'est pas supporté (attendu : ${allowedExtensions.join(', ')})`,
   });
 
 export const zColumnMapping = z

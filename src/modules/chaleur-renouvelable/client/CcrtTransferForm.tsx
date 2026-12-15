@@ -68,7 +68,7 @@ export function CcrtTransferForm({ demandId, onClose }: CcrtTransferFormProps) {
           className="border border-(--border-active-blue-france) p-3"
           options={[
             {
-              hintText: `SNCU : ${network.sncu_id ?? 'Non renseigné'} · ${network.distance === null ? 'Distance inconnue' : `${network.distance} m`}`,
+              hintText: `SNCU : ${network.sncu_id ?? 'Non renseigné'} · ${network.distance === null ? 'Distance inconnue' : `${network.distance} m`}`,
               label: network.nom_reseau ?? 'Réseau sans nom',
               nativeInputProps: {
                 checked: true,

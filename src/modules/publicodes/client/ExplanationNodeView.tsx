@@ -219,7 +219,7 @@ function ReferenceRow({ node, engine }: ReferenceRowProps) {
           <button
             type="button"
             onClick={() => navigateToRule(node.dottedName)}
-            title={`Ouvrir « ${node.dottedName} »`}
+            title={`Ouvrir « ${node.dottedName} »`}
             className="flex shrink-0 cursor-pointer items-center border border-gray-200 bg-white px-1.5 text-blue-600 transition-colors hover:border-blue-400 hover:bg-blue-50"
           >
             <Icon name="fr-icon-arrow-right-line" size="sm" />
@@ -234,7 +234,7 @@ function ReferenceRow({ node, engine }: ReferenceRowProps) {
             <p className="mb-0 text-sm text-gray-600">
               {expandedExplanation.overriddenModelValue !== undefined ? (
                 <>
-                  Valeur saisie — remplace la valeur du modèle :{' '}
+                  Valeur saisie — remplace la valeur du modèle&nbsp;:{' '}
                   <ValueChip value={expandedExplanation.overriddenModelValue} unit={expandedExplanation.unit} />
                 </>
               ) : (

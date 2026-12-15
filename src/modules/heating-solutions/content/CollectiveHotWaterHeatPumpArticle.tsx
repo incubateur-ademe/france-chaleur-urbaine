@@ -61,7 +61,7 @@ function OverviewSection() {
           <p>2000 à 3000 euros</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Sa mise en œuvre nécessite :</p>
+          <p className="mb-0">Sa mise en œuvre nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un espace extérieur suffisant pour installer les unités de PAC</SolutionListItem>
             <SolutionListItem>un local technique pour les ballons de stockage</SolutionListItem>
@@ -102,7 +102,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une PAC air/eau collective est composée de trois principaux éléments :</p>
+      <p>Une PAC air/eau collective est composée de trois principaux éléments&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>Une ou plusieurs unités extérieures</strong>, installées en toiture, dans les garages ou au sol, qui captent les calories
@@ -153,14 +153,14 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Une étude de faisabilité est indispensable pour confirmer que cette solution est adaptée aux caractéristiques du bâtiment, aux
         besoins en eau chaude sanitaire et aux équipements existants.
       </p>
       <p>
-        <strong>La PAC air/eau collective dédiée à l’ECS est particulièrement adaptée lorsque :</strong>
+        <strong>La PAC air/eau collective dédiée à l’ECS est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>le bâtiment est équipé d'un circuit d’ECS collectif</SolutionListItem>
@@ -192,7 +192,7 @@ function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
       <p>Comme toute solution de production d’ECS, une pompe à chaleur collective présente certaines contraintes.</p>
-      <p>Avant d'engager un projet, il convient notamment de vérifier :</p>
+      <p>Avant d'engager un projet, il convient notamment de vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>la place disponible pour installer les unités extérieures</SolutionListItem>
         <SolutionListItem>les contraintes acoustiques liées au fonctionnement des équipements</SolutionListItem>
@@ -210,7 +210,7 @@ function CautionsSection() {
 function ProjectStepsSection() {
   return (
     <SolutionSection id="etapes">
-      <p>Un projet de pompe à chaleur collective comprend plusieurs étapes :</p>
+      <p>Un projet de pompe à chaleur collective comprend plusieurs étapes&nbsp;:</p>
       <SolutionSteps
         steps={[
           { title: 'Recherche d’un AMO (assistant à maitrise d’ouvrage), non obligatoire mais fortement conseillé' },
@@ -235,19 +235,19 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Une PAC air/eau collective pour l’ECS fonctionne-t-elle lorsqu’il fait froid ?'}>
+      <SolutionFaqItem question={'Une PAC air/eau collective pour l’ECS fonctionne-t-elle lorsqu’il fait froid ?'}>
         <p>
           Oui. Elle peut produire de l’eau chaude sanitaire toute l’année, mais ses performances varient en fonction de la température
           extérieure. Son dimensionnement doit donc être adapté aux besoins en eau chaude sanitaire du bâtiment.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
+      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
         <p>
           Les unités extérieures produisent du bruit, qu’il convient de prendre en compte dès la conception du projet. Leur implantation
           doit être étudiée afin de limiter les nuisances.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Tous les bâtiments collectifs peuvent-ils installer une PAC pour l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'Tous les bâtiments collectifs peuvent-ils installer une PAC pour l’eau chaude sanitaire ?'}>
         <p>
           Non. La faisabilité dépend notamment des besoins en eau chaude sanitaire, des équipements existants, de l’espace disponible pour
           installer la PAC et les ballons de stockage, ainsi que des contraintes techniques du bâtiment.
@@ -267,7 +267,7 @@ function CostSection() {
         Le coût dépend de la taille du bâtiment, des besoins en eau chaude sanitaire, des équipements existants et des éventuels travaux.
       </p>
       <p>
-        À titre indicatif, il est généralement compris entre <strong>2</strong> <strong>000 et 3 000 € par logement</strong>, avant
+        À titre indicatif, il est généralement compris entre <strong>2</strong> <strong>000 et 3 000&nbsp;€ par logement</strong>, avant
         déduction des aides financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l’installation.</p>
@@ -290,10 +290,10 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L’installation peut bénéficier de plusieurs dispositifs d’aide, sous réserve de respecter les critères d’éligibilité.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">
-          MaPrimeRénov’ Copropriété : la PAC peut être financée lorsqu’elle s’intègre dans un projet de rénovation énergétique de la
+          MaPrimeRénov’ Copropriété&nbsp;: la PAC peut être financée lorsqu’elle s’intègre dans un projet de rénovation énergétique de la
           copropriété répondant aux conditions du dispositif
         </SolutionFundingCard>
         <SolutionFundingCard kind="local">dans certains cas des aides locales</SolutionFundingCard>
@@ -319,7 +319,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d'évaluer la pertinence d'une PAC air/eau collective dédiée à la
           production d'eau chaude sanitaire pour votre bâtiment.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

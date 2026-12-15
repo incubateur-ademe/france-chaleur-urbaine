@@ -45,14 +45,15 @@ const citiesData: Record<City, CityData> = {
     description: (
       <>
         <strong>
-          Le réseau de chaleur d’Aix-en-Provence permet d’éviter le rejet de 18 750 tonnes de CO2 par an grâce au recours à la biomasse.
+          Le réseau de chaleur d’Aix-en-Provence permet d’éviter le rejet de 18 750&nbsp;tonnes de CO2 par an grâce au recours à la
+          biomasse.
         </strong>
         <br />
         <br />
         C’est en 1967 que le réseau de chaleur aixois est né, initialement pour chauffer les habitants d’Encagnane par une petite chaufferie
         installée dans le quartier qui fonctionnait alors au fioul. Celle-ci a progressivement laissé place en 2014 à une chaufferie
-        biomasse qui fournit aujourd’hui, grâce à deux chaudières bois de 8,8 MWh et 111 GWh consommés, le chauffage et l’eau chaude
-        sanitaire de 9500 foyers, soit un peu plus de 28 000 Aixois.
+        biomasse qui fournit aujourd’hui, grâce à deux chaudières bois de 8,8&nbsp;MWh et 111&nbsp;GWh consommés, le chauffage et l’eau
+        chaude sanitaire de 9500 foyers, soit un peu plus de 28 000 Aixois.
         <br />
         <br />
         La chaufferie bois aixoise ayant atteint sa capacité maximale de production, un nouveau schéma directeur a été validé en 2021. Il
@@ -61,7 +62,8 @@ const citiesData: Record<City, CityData> = {
           extension du réseau de chaleur urbain à l’ensemble de la ville ainsi que sur la possibilité d’implanter une nouvelle unité de
           production, à l’ouest
         </strong>
-        . Cette dernière comprendrait une chaufferie biomasse et une centrale solaire thermique : le Jas de Bouffan serait ainsi décarboné.
+        . Cette dernière comprendrait une chaufferie biomasse et une centrale solaire thermique&nbsp;: le Jas de Bouffan serait ainsi
+        décarboné.
         <br />
         <br />
         <strong>
@@ -105,9 +107,9 @@ const citiesData: Record<City, CityData> = {
         <br />
         <br />
         La chaleur distribuée par les réseaux de la métropole est <strong>produite sur différents sites</strong>, à partir de différentes
-        sources d’énergie : des chaufferies biomasse, des forages géothermiques (par exemple sur le réseau de Plaine de Garonne énergies ou
-        à Mériadeck), la chaleur récupérée de l’incinération des ordures ménagères comme à Cenon ou Bègles, ou encore la récupération des
-        calories issues des eaux usées, comme au niveau de la station d’épuration Louis Fargue.
+        sources d’énergie&nbsp;: des chaufferies biomasse, des forages géothermiques (par exemple sur le réseau de Plaine de Garonne
+        énergies ou à Mériadeck), la chaleur récupérée de l’incinération des ordures ménagères comme à Cenon ou Bègles, ou encore la
+        récupération des calories issues des eaux usées, comme au niveau de la station d’épuration Louis Fargue.
         <br />
         <br />
         La métropole bordelaise souhaite <strong>doubler le nombre d’habitants raccordés aux divers réseaux de chaleur d’ici 2035</strong>.
@@ -120,9 +122,9 @@ const citiesData: Record<City, CityData> = {
         description: (
           <ArrowItem color="white">
             <Text>
-              <strong>Bordeaux Métropole vous accompagne dans la rénovation énergétique de votre logement.</strong> Obtenez jusqu'à 50 %
-              d'aides pour la réalisation du Diagnostic Technique Général de votre copropriété et d'une assistance à la maîtrise d'ouvrage
-              jusqu'à la réception des travaux.
+              <strong>Bordeaux Métropole vous accompagne dans la rénovation énergétique de votre logement.</strong> Obtenez jusqu'à
+              50&nbsp;% d'aides pour la réalisation du Diagnostic Technique Général de votre copropriété et d'une assistance à la maîtrise
+              d'ouvrage jusqu'à la réception des travaux.
             </Text>
           </ArrowItem>
         ),
@@ -155,10 +157,10 @@ const citiesData: Record<City, CityData> = {
     coord: [5.034852, 47.331938],
     description: (
       <>
-        Dijon comporte <strong>2 réseaux de chaleur interconnectés</strong> :
+        Dijon comporte <strong>2 réseaux de chaleur interconnectés</strong>&nbsp;:
         <ul>
           <li>
-            l’un est géré par Dijon énergies (Dalkia) et alimenté à 76% par des énergies renouvelables et de récupération locales :
+            l’un est géré par Dijon énergies (Dalkia) et alimenté à 76% par des énergies renouvelables et de récupération locales&nbsp;:
             chaufferies bois , unité de valorisation des déchets
           </li>
           <li>
@@ -166,8 +168,8 @@ const citiesData: Record<City, CityData> = {
             renouvelables de l’ordre de 60%.
           </li>
         </ul>
-        <strong>Le raccordement au réseau de chaleur se substitue progressivement aux chaufferies collectives gaz et fioul</strong> : 33 %
-        de l’énergie que la ville consomme est aujourd’hui issue de ces réseaux de chaleur, contre 6 % il y a 10 ans.{' '}
+        <strong>Le raccordement au réseau de chaleur se substitue progressivement aux chaufferies collectives gaz et fioul</strong>&nbsp;:
+        33&nbsp;% de l’énergie que la ville consomme est aujourd’hui issue de ces réseaux de chaleur, contre 6&nbsp;% il y a 10&nbsp;ans.{' '}
         <strong>55 000 équivalent-logements sont aujourd’hui raccordés.</strong> Les réseaux de chaleur alimentent des bâtiments
         résidentiels, mais également la Cité internationale de la gastronomie et du vin, le CHU, le campus de l’université de Bourgogne, la
         gendarmerie Deflandre, les quatre piscines (Olympique, Carrousel, Fontaine-d’Ouche et Grésilles), le stade Gaston-Gérard,
@@ -194,7 +196,7 @@ const citiesData: Record<City, CityData> = {
       <>
         Le réseau de chauffage urbain de Grenoble-Alpes Métropole est l’un des réseaux les plus importants en France et présente un taux
         d’énergies renouvelables et de récupération particulièrement élevé (proche de 80%). Il alimente en chaleur et en eau chaude
-        sanitaire des bâtiments collectifs publics ou privés, à usage résidentiel, tertiaire ou industriel de 7 villes :{' '}
+        sanitaire des bâtiments collectifs publics ou privés, à usage résidentiel, tertiaire ou industriel de 7 villes&nbsp;:{' '}
         <strong>
           Grenoble,{' '}
           <Link href="https://collectivite.fr/echirolles" isExternal>
@@ -211,9 +213,9 @@ const citiesData: Record<City, CityData> = {
           , La Tronche, Pont-de-Claix, Saint-Martin-d’Hères
         </strong>
         . Sont ainsi raccordés près de 400 copropriétés, 83 établissements scolaires, 31 équipements sportifs et 5 centres nautiques, des
-        centres commerciaux, etc. Le réseau est alimenté par <strong>5 sites de production de chaleur</strong> : Athanor, Villeneuve,
+        centres commerciaux, etc. Le réseau est alimenté par <strong>5 sites de production de chaleur</strong>&nbsp;: Athanor, Villeneuve,
         Poterne, le CEA, Vaucanson et Biomax. Grenoble-Alpes-Métropole poursuit le verdissement du réseau, avec l’
-        <strong>ambition de tendre vers 100 % d’énergies renouvelables et de récupération fin 2033</strong>.
+        <strong>ambition de tendre vers 100&nbsp;% d’énergies renouvelables et de récupération fin 2033</strong>.
       </>
     ),
     name: 'Grenoble',
@@ -238,7 +240,7 @@ const citiesData: Record<City, CityData> = {
         </strong>{' '}
         Le réseau est principalement alimenté par la récupération de l’énergie issue de l’incinération des ordures ménagères, complétée par
         des chaufferies gaz et biomasse, dont la principale a été mise en service en 2019 à Surville. Le réseau compte plusieurs unités de
-        production : Gerland, Surville, Beauvisage, Bron Parilly, Carré de Soie et Einstein.
+        production&nbsp;: Gerland, Surville, Beauvisage, Bron Parilly, Carré de Soie et Einstein.
         <br />
         <br />
         Demain, <strong>la distribution en énergie sera triplée</strong> pour accompagner le développement de l’agglomération à l’Est en
@@ -260,7 +262,7 @@ const citiesData: Record<City, CityData> = {
         </strong>
         .
         <br />
-        <br />A noter que la Métropole compte <strong>4 autres réseaux</strong> : Givors, Ouest Lyonnais, Plateau Nord (ex Rillieux-La
+        <br />A noter que la Métropole compte <strong>4 autres réseaux</strong>&nbsp;: Givors, Ouest Lyonnais, Plateau Nord (ex Rillieux-La
         Pape-Sathonay-Camp), Grand Ile (ex Vaux-en-Velin), Vénissieux. Lyon Centre Métropole dispose également d’un réseau de froid, qui
         permet de rafraîchir plus d’un million de m2 de bureaux et commerces dans le quartier d’affaire de la Part-Dieu.
       </>
@@ -314,17 +316,18 @@ const citiesData: Record<City, CityData> = {
     description: (
       <>
         <strong>Le réseau de chauffage urbain de l’Eurométropole de Metz est l’un des plus importants de France.</strong> Il représente
-        aujourd’hui une longueur de 140 kilomètres couvrant une grande partie de la ville de Metz et de sa périphérie. En 2021, plus de 483
-        GWh de chaleur ont été livrés aux clients, soit l‘équivalent de <strong>plus de 48 000 logements</strong> de type T3 alimentés.{' '}
-        <strong>Le réseau bénéficie d’un taux d’énergies renouvelables et de récupération de plus de 65%</strong>, grâce à la valorisation
-        de la chaleur issue de l’incinération des ordures ménagères et à une centrale biomasse utilisant les ressources en bois locales.
+        aujourd’hui une longueur de 140&nbsp;kilomètres couvrant une grande partie de la ville de Metz et de sa périphérie. En 2021, plus de
+        483&nbsp;GWh de chaleur ont été livrés aux clients, soit l‘équivalent de <strong>plus de 48 000 logements</strong> de type T3
+        alimentés. <strong>Le réseau bénéficie d’un taux d’énergies renouvelables et de récupération de plus de 65%</strong>, grâce à la
+        valorisation de la chaleur issue de l’incinération des ordures ménagères et à une centrale biomasse utilisant les ressources en bois
+        locales.
         <br />
         <br />
-        Le réseau est né en 1956 : il exploitait alors les installations de production thermique de Pontiffroy. En 1961, une centrale dédiée
-        plus performante a été mise en service sur le site de Metz Chambière, puis en 1970 une liaison a été établie entre la centrale et
-        l’usine d’incinération des ordures ménagères à proximité, afin d’en récupérer la chaleur. Le réseau a pu significativement augmenter
-        son taux d’énergies renouvelables en 2013, avec l’ajout d’une centrale biomasse sur le site de Metz Chambière. Initialement limité à
-        la ville de Metz, il se déploie aujourd’hui sur le territoire de l’Eurométropole (
+        Le réseau est né en 1956&nbsp;: il exploitait alors les installations de production thermique de Pontiffroy. En 1961, une centrale
+        dédiée plus performante a été mise en service sur le site de Metz Chambière, puis en 1970 une liaison a été établie entre la
+        centrale et l’usine d’incinération des ordures ménagères à proximité, afin d’en récupérer la chaleur. Le réseau a pu
+        significativement augmenter son taux d’énergies renouvelables en 2013, avec l’ajout d’une centrale biomasse sur le site de Metz
+        Chambière. Initialement limité à la ville de Metz, il se déploie aujourd’hui sur le territoire de l’Eurométropole (
         <Link href="https://collectivite.fr/montigny-les-metz" isExternal>
           Montigny-les-Metz
         </Link>
@@ -354,14 +357,15 @@ const citiesData: Record<City, CityData> = {
         La métropole compte à ce jour{' '}
         <strong>7 réseaux de chaleur, les principaux étant ceux de Nantes, Nord-Chézine et Bellevue Saint-Herblain</strong>. Au total, 145
         km de réseaux chauffent 37 700 logements, soit 12% des logements de la métropole. Sont également raccordés de nombreux équipements
-        publics : CHU, palais de justice, musées, piscine Jules-Verne, Lycée Mandela, campus Tertre et Lombarderie... La chaleur distribuée
-        par les réseaux de la métropole est produite au niveau de différents sites de production : des chaufferies biomasse comme celles de
-        Rezé et Malakoff, qui utilisent principalement des déchets forestiers, mais aussi des centrales d’incinération des ordures ménagères
-        dont la chaleur est récupérée, comme celles de Couëron et de la Prairie de Mauves.
+        publics&nbsp;: CHU, palais de justice, musées, piscine Jules-Verne, Lycée Mandela, campus Tertre et Lombarderie... La chaleur
+        distribuée par les réseaux de la métropole est produite au niveau de différents sites de production&nbsp;: des chaufferies biomasse
+        comme celles de Rezé et Malakoff, qui utilisent principalement des déchets forestiers, mais aussi des centrales d’incinération des
+        ordures ménagères dont la chaleur est récupérée, comme celles de Couëron et de la Prairie de Mauves.
         <br />
         <strong>Les réseaux de la métropole nantaise poursuivent leur développement.</strong> Une nouvelle branche a par exemple été créé au
         réseau de Nord-Chézine en 2022, permettant d’alimenter 860 logements supplémentaires ainsi que des bureaux et commerces, et d’éviter
-        l’émission de 1000 tonnes de CO2 par an. Le Sillon de Bretagne, emblématique immeuble de Saint-Herblain, a ainsi pu y être raccordé.
+        l’émission de 1000&nbsp;tonnes de CO2 par an. Le Sillon de Bretagne, emblématique immeuble de Saint-Herblain, a ainsi pu y être
+        raccordé.
         <br />
         <strong>
           La métropole souhaite également augmenter la part d’énergies renouvelables et de récupération alimentant ses réseaux, pour
@@ -395,7 +399,7 @@ const citiesData: Record<City, CityData> = {
         Grand Palais, le musée d’Orsay ou encore l’Opéra Garnier. Le raccordement de la cathédrale Notre-Dame de Paris est également en
         cours. <strong>Le réseau de chaleur de Paris assure ainsi le chauffage d’1/4 des bâtiments de la capitale.</strong>
         <br />
-        Le réseau de la capitale alimente également en énergie <strong>16 réseaux de chaleur de la métropole du Grand Paris</strong> :{' '}
+        Le réseau de la capitale alimente également en énergie <strong>16 réseaux de chaleur de la métropole du Grand Paris</strong>&nbsp;:{' '}
         <Link href="https://collectivite.fr/asnieres" isExternal>
           Asnières
         </Link>
@@ -481,13 +485,14 @@ const citiesData: Record<City, CityData> = {
     coord: [-1.68365, 48.110899],
     description: (
       <>
-        Cinq réseaux de chauffage urbain sont en service sur le territoire de Rennes Métropole :
+        Cinq réseaux de chauffage urbain sont en service sur le territoire de Rennes Métropole&nbsp;:
         <ul>
           <li>
-            deux réseaux historiques, créés il y a plus de quarante ans : <strong>le réseau Rennes Nord et le réseau Rennes Sud</strong> ;
+            deux réseaux historiques, créés il y a plus de quarante ans&nbsp;:{' '}
+            <strong>le réseau Rennes Nord et le réseau Rennes Sud</strong>&nbsp;;
           </li>
           <li>
-            <strong>le réseau Rennes Est</strong>, en service depuis 2015, qui sera connecté au réseau Nord à l'horizon 2024 ;
+            <strong>le réseau Rennes Est</strong>, en service depuis 2015, qui sera connecté au réseau Nord à l'horizon 2024&nbsp;;
           </li>
           <li>
             <strong>
@@ -496,7 +501,7 @@ const citiesData: Record<City, CityData> = {
                 Vezin-Le-Coquet
               </Link>
             </strong>
-            , en service depuis 2010 ;
+            , en service depuis 2010&nbsp;;
           </li>
           <li>
             <strong>
@@ -565,15 +570,15 @@ const citiesData: Record<City, CityData> = {
       <>
         Le territoire de l’Eurométropole de Strasbourg comporte plusieurs réseaux de chaleur.{' '}
         <strong>
-          Les réseaux publics de l’Eurométropole alimentent l’équivalent de 50000 logements grâce à 130 km de canalisations. L’énergie
-          qu’ils distribuent est d’origine renouvelable à plus de 50 % (essentiellement bois et ordures ménagères).
+          Les réseaux publics de l’Eurométropole alimentent l’équivalent de 50000 logements grâce à 130&nbsp;km de canalisations. L’énergie
+          qu’ils distribuent est d’origine renouvelable à plus de 50&nbsp;% (essentiellement bois et ordures ménagères).
         </strong>{' '}
-        Plusieurs quartiers de la métropole sont desservis par ces réseaux, en particulier : Elsau, L’Esplanade, Hautepierre, Wacken...
+        Plusieurs quartiers de la métropole sont desservis par ces réseaux, en particulier&nbsp;: Elsau, L’Esplanade, Hautepierre, Wacken...
         <br />
         <br />
         <strong>
           Dans le cadre de son Plan Climat 2030, l’Eurométropole de Strasbourg s’est fixé des objectifs importants pour le développement de
-          ses réseaux : un doublement de la quantité d’énergie distribuée et un taux d’énergies renouvelables de 75% d’ici 2030.
+          ses réseaux&nbsp;: un doublement de la quantité d’énergie distribuée et un taux d’énergies renouvelables de 75% d’ici 2030.
         </strong>
         <br />
         <br />
@@ -592,7 +597,7 @@ const citiesData: Record<City, CityData> = {
       allClassed: true,
       gestionnaires: (
         <>
-          Les réseaux présents sur la métropole sont gérés par différents opérateurs :{' '}
+          Les réseaux présents sur la métropole sont gérés par différents opérateurs&nbsp;:{' '}
           <strong>ENGIE, Strasbourg Centre Energies, R-CUA...</strong>
         </>
       ),

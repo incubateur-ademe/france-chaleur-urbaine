@@ -289,7 +289,7 @@ const Statistics = () => {
           <StatisticsSliceContainer className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-md-8 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {statistics.lastActu} :</LastActuDate>
+                <LastActuDate>Au {statistics.lastActu}&nbsp;:</LastActuDate>
                 <NumberContainer $orientation="row">
                   <NumberBlock>
                     <NumberHighlight>{statistics.connection}</NumberHighlight>
@@ -306,14 +306,14 @@ const Statistics = () => {
                     <NumberHighlight>~ {statistics.CO2Tons}</NumberHighlight>
                     Tonnes de CO2 potentiellement économisées par an
                     <br />
-                    <NumberSubText className="fr-mt-1w">1 tonne = 1 aller-retour Paris-New York en avion</NumberSubText>
+                    <NumberSubText className="fr-mt-1w">1&nbsp;tonne = 1 aller-retour Paris-New York en avion</NumberSubText>
                   </NumberBlock>
                 </NumberContainer>
               </ColumnContainer>
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {statistics.lastActu} :</LastActuDate>
+                <LastActuDate>Au {statistics.lastActu}&nbsp;:</LastActuDate>
                 <NumberContainer className="flex-col">
                   <NumberBlock>
                     <NumberHighlight>{statistics.networks}</NumberHighlight>
@@ -345,7 +345,7 @@ const Statistics = () => {
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {lastCronUpdate} :</LastActuDate>
+                <LastActuDate>Au {lastCronUpdate}&nbsp;:</LastActuDate>
                 <NumberContainer className="flex-col">
                   <NumberBlock>
                     <NumberHighLightLoading loading={isLoadingCountContact}>
@@ -356,7 +356,7 @@ const Statistics = () => {
                   <NumberBlock className="fr-mt-2w">
                     <NumberHighlight>
                       <span>{statistics.connectionPercent}%</span>
-                      <Tooltip title="A savoir : une partie des demandes déposées (environ 50%) ne peut aboutir en raison d'une distance trop importante au réseau ou d'un mode de chauffage préexistant individuel." />
+                      <Tooltip title="A savoir&nbsp;: une partie des demandes déposées (environ 50%) ne peut aboutir en raison d'une distance trop importante au réseau ou d'un mode de chauffage préexistant individuel." />
                     </NumberHighlight>
                     Des mises en contact aboutissent à un raccordement à l’étude
                   </NumberBlock>
@@ -382,7 +382,7 @@ const Statistics = () => {
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {lastCronUpdate} :</LastActuDate>
+                <LastActuDate>Au {lastCronUpdate}&nbsp;:</LastActuDate>
                 <NumberContainer>
                   <NumberBlock>
                     <NumberHighLightLoading loading={isLoadingDataActions}>
@@ -394,7 +394,7 @@ const Statistics = () => {
                     <NumberHighLightLoading loading={isLoadingDataActions}>
                       <span>{Math.round(percentAddressPossible)}%</span>
                       <Tooltip
-                        title={`"Potentiellement raccordables" : tests effectués pour des bâtiments situés à moins de 100 m d'un réseau (60 m sur Paris)`}
+                        title={`"Potentiellement raccordables" : tests effectués pour des bâtiments situés à moins de 100 m d'un réseau (60 m sur Paris)`}
                       />
                     </NumberHighLightLoading>
                     Des adresses testées sont potentiellement raccordables
@@ -421,7 +421,7 @@ const Statistics = () => {
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {lastCronUpdate} :</LastActuDate>
+                <LastActuDate>Au {lastCronUpdate}&nbsp;:</LastActuDate>
                 <NumberContainer>
                   <NumberBlock>
                     <NumberHighLightLoading loading={isLoadingDataActions}>{Math.round(percentAddressTests)}%</NumberHighLightLoading>
@@ -455,7 +455,7 @@ const Statistics = () => {
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {statistics.lastActu} :</LastActuDate>
+                <LastActuDate>Au {statistics.lastActu}&nbsp;:</LastActuDate>
                 <NumberContainer>
                   <NumberBlock>
                     <NumberHighlight>{statistics.iFrameIntegration}</NumberHighlight>
@@ -493,7 +493,7 @@ const Statistics = () => {
             </div>
             <div className="fr-col-md-4 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {lastCronUpdate} :</LastActuDate>
+                <LastActuDate>Au {lastCronUpdate}&nbsp;:</LastActuDate>
                 <NumberContainer>
                   <NumberBlock>
                     <NumberHighLightLoading loading={isLoadingCountBulkContact}>
@@ -516,7 +516,7 @@ const Statistics = () => {
           <StatisticsSliceContainer className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-md-8 fr-col-12">
               <ColumnContainer>
-                <LastActuDate>Au {lastCronUpdate} :</LastActuDate>
+                <LastActuDate>Au {lastCronUpdate}&nbsp;:</LastActuDate>
                 <NumberContainer $orientation="row">
                   <NumberBlock>
                     <NumberHighLightLoading loading={statsLoading}>

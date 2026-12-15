@@ -122,7 +122,7 @@ export function Sandbox() {
         {params.buildingSelector && (
           <div className="flex flex-col gap-1 text-sm">
             <span className="text-xs text-(--text-mention-grey)">
-              sélection : <code>{selectedBuildingId ?? 'null'}</code>
+              sélection&nbsp;: <code>{selectedBuildingId ?? 'null'}</code>
             </span>
             <button
               type="button"

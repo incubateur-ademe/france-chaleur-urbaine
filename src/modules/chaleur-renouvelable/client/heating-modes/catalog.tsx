@@ -40,11 +40,12 @@ const HOUSE_PUBLICODES_SITUATION = { 'bâtiment . appartement ou maison': "'Mais
 export const modesDeChauffage = {
   immeuble_chauffage_collectif: [
     {
-      avantages: ['Faibles émissions de CO₂', 'Prix stables', 'TVA réduite à 5,5 %', "Garantie d'un service public"],
+      avantages: ['Faibles émissions de CO₂', 'Prix stables', 'TVA réduite à 5,5 %', "Garantie d'un service public"],
       description: (
         <>
-          Votre bâtiment est à proximité d'un réseau de chaleur : c'est la solution à privilégier pour un chauffage collectif. Une énergie
-          majoritairement renouvelable et locale, un prix stable et une TVA réduite à 5,5 %, le tout garanti par un service public.
+          Votre bâtiment est à proximité d'un réseau de chaleur&nbsp;: c'est la solution à privilégier pour un chauffage collectif. Une
+          énergie majoritairement renouvelable et locale, un prix stable et une TVA réduite à 5,5&nbsp;%, le tout garanti par un service
+          public.
         </>
       ),
       estPossible: (situation) =>
@@ -60,18 +61,18 @@ export const modesDeChauffage = {
       incompatibilites: [
         {
           isIncompatible: (situation) => situation.hasAlreadyReceivedHeatNetworkRefusal,
-          reason: 'Une précédente demande de raccordement à cette adresse a été classée « Non réalisable »',
+          reason: 'Une précédente demande de raccordement à cette adresse a été classée « Non réalisable »',
           source: 'France Chaleur Urbaine',
         },
         {
           isIncompatible: (situation) =>
             situation.eligibiliteReseauChaleur?.distance != null &&
             situation.eligibiliteReseauChaleur.distance >= HEAT_NETWORK_MAX_DISTANCE,
-          reason: `Distance au réseau > ${HEAT_NETWORK_MAX_DISTANCE} m, votre bâtiment est trop éloigné d’un réseau de chaleur`,
+          reason: `Distance au réseau > ${HEAT_NETWORK_MAX_DISTANCE} m, votre bâtiment est trop éloigné d’un réseau de chaleur`,
           source: 'France Chaleur Urbaine',
         },
       ],
-      inconvenients: ['Long contrat (15-20 ans)'],
+      inconvenients: ['Long contrat (15-20 ans)'],
       label: 'Réseau de chaleur',
       pertinence: 4,
       prerequis: (situation) => [
@@ -81,7 +82,7 @@ export const modesDeChauffage = {
           status: 'favorable',
         },
         {
-          label: 'Distance au réseau de chaleur < 200 m',
+          label: 'Distance au réseau de chaleur < 200 m',
           source: 'France Chaleur Urbaine',
           status: 'favorable',
         },
@@ -97,7 +98,7 @@ export const modesDeChauffage = {
       description: (
         <>
           Votre bâtiment <strong>pourrait être adapté à la géothermie</strong>.<br /> La pompe à chaleur géothermique capte la chaleur du
-          sous-sol pour chauffer votre immeuble et produire du chauffage et de l'eau chaude :{' '}
+          sous-sol pour chauffer votre immeuble et produire du chauffage et de l'eau chaude&nbsp;:{' '}
           <strong>l'une des solutions les plus performantes et les plus sobres en CO₂</strong>.<br /> Cette solution est plus pertinente
           avec une rénovation globale ou un bâtiment récent, car c’est dans ces configurations qu’elle sera le plus efficace et donc le plus
           rentable.
@@ -177,7 +178,7 @@ export const modesDeChauffage = {
       ],
       inconvenients: [
         'Investissement initial important',
-        'Approvisionnement à prévoir (contrat de 3 ans minimum recommandé)',
+        'Approvisionnement à prévoir (contrat de 3 ans minimum recommandé)',
         'Nuisance sonore modérée en fonctionnement',
       ],
       label: 'Chaudière à bois',
@@ -261,7 +262,7 @@ export const modesDeChauffage = {
         <>
           Votre bâtiment pourrait accueillir une solution hybride associant pompe à chaleur et chaudière gaz.
           <br />
-          <br /> La PAC couvre la majorité des besoins et la chaudière prend le relais les jours les plus froids :{' '}
+          <br /> La PAC couvre la majorité des besoins et la chaudière prend le relais les jours les plus froids&nbsp;:{' '}
           <strong>un bon compromis quand la PAC seule n'est pas possible</strong>.
         </>
       ),
@@ -760,7 +761,7 @@ export const modesDeChauffage = {
           Votre maison semble adaptée à l'installation d'une pompe à chaleur air/eau individuelle. Elle remplace votre chaudière et produit
           chauffage et eau chaude à partir de l'air extérieur, pour diminuer vos émissions de CO₂ et réduire fortement votre facture.
           <br />
-          Une solution à privilégier pour les maisons récentes ou rénovées pour une meilleure efficacité !
+          Une solution à privilégier pour les maisons récentes ou rénovées pour une meilleure efficacité&nbsp;!
         </>
       ),
       estPossible: (situation) =>

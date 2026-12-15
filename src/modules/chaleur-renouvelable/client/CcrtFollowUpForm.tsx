@@ -63,7 +63,7 @@ export function CcrtFollowUpForm({ demand, isUpdating, onUpdate, onSaved }: Ccrt
         <form.AppField name="status" listeners={{ onChange: ({ value }) => void handleSelectionChange({ status: value }) }}>
           {(field) => (
             <field.SelectField
-              label="Où en êtes-vous du suivi de la demande ?"
+              label="Où en êtes-vous du suivi de la demande&nbsp;?"
               hideOptionalLabel
               options={demandeChaleurRenouvelableStatusOptions}
             />

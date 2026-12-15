@@ -30,7 +30,7 @@ export const networkFieldSourceDefinitions: Record<NetworkFieldSource, { label: 
   },
   historique: {
     description:
-      "Valeur héritée de l'ancien outil de gestion, plus alimentée par aucune source : à réaffecter ou supprimer lors de l'harmonisation.",
+      "Valeur héritée de l'ancien outil de gestion, plus alimentée par aucune source : à réaffecter ou supprimer lors de l'harmonisation.",
     label: 'Historique (plus alimenté)',
   },
   sdes: {
@@ -102,7 +102,7 @@ export const networkFieldDefinitions = {
   ecoreseau: { label: 'Label Écoréseau', source: 'ecoreseau', tables: chaleurOnly },
   Gestionnaire: {
     canonicalName: 'gestionnaire',
-    label: 'Gestionnaire (affiché : correction FCU sinon enquête)',
+    label: 'Gestionnaire (affiché : correction FCU sinon enquête)',
     source: 'systeme',
   },
   geom: { label: 'Tracé', source: 'admin' },
@@ -131,12 +131,12 @@ export const networkFieldDefinitions = {
   livraisons_tertiaire_MWh: { canonicalName: 'livraisons_tertiaire_mwh', label: 'Livraisons tertiaire', source: 'fedene', unit: 'MWh' },
   livraisons_totale_MWh: { canonicalName: 'livraisons_totales_mwh', label: 'Livraisons totales', source: 'fedene', unit: 'MWh' },
   longueur_reseau: { label: 'Longueur du réseau', source: 'historique', unit: 'km' },
-  MO: { canonicalName: 'maitre_ouvrage', label: "Maître d'ouvrage (affiché : correction FCU sinon enquête)", source: 'systeme' },
+  MO: { canonicalName: 'maitre_ouvrage', label: "Maître d'ouvrage (affiché : correction FCU sinon enquête)", source: 'systeme' },
   'Moyenne-annee-DPE': { canonicalName: 'annee_reference_dpe', label: 'Année de référence (arrêté DPE)', source: 'arrete_dpe' },
   mo_fcu: { label: "Maître d'ouvrage corrigé par FCU", source: 'admin' },
   mo_fedene: { label: "Maître d'ouvrage (enquête)", source: 'fedene' },
   nb_pdl: { label: 'Points de livraison', source: 'fedene' },
-  nom_reseau: { label: 'Nom du réseau (affiché : correction FCU sinon enquête)', source: 'systeme' },
+  nom_reseau: { label: 'Nom du réseau (affiché : correction FCU sinon enquête)', source: 'systeme' },
   nom_reseau_fcu: { label: 'Nom du réseau corrigé par FCU', source: 'admin' },
   nom_reseau_fedene: { label: 'Nom du réseau (enquête)', source: 'fedene' },
   notes: { label: 'Notes internes', source: 'admin' },

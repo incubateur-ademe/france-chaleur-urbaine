@@ -262,11 +262,11 @@ const ComparateurPublicodes: React.FC<ComparateurPublicodesProps> = ({
           label={
             nearestReseauDeChaleur ? (
               <span>
-                Réseau de chaleur : <strong>{nearestReseauDeChaleur.nom_reseau}</strong> à{' '}
+                Réseau de chaleur&nbsp;: <strong>{nearestReseauDeChaleur.nom_reseau}</strong> à{' '}
                 <strong>{nearestReseauDeChaleur.distance}m</strong>
               </span>
             ) : (
-              <span>Réseau de chaleur : aucun réseau à proximité</span>
+              <span>Réseau de chaleur&nbsp;: aucun réseau à proximité</span>
             )
           }
         >
@@ -285,8 +285,8 @@ const ComparateurPublicodes: React.FC<ComparateurPublicodesProps> = ({
               )}
               {addressDetail?.network.inPDP ? noticePDP : addressDetail?.network.isClasse ? noticeClasse : undefined}
               <p className="my-2">
-                Vous souhaitez recevoir des informations adaptées à votre bâtiment de la part du gestionnaire du réseau ? Nous assurons
-                votre mise en relation !
+                Vous souhaitez recevoir des informations adaptées à votre bâtiment de la part du gestionnaire du réseau&nbsp;? Nous assurons
+                votre mise en relation&nbsp;!
               </p>
               <div className="flex gap-5 items-center justify-end">
                 {lngLat && (
@@ -321,7 +321,7 @@ const ComparateurPublicodes: React.FC<ComparateurPublicodesProps> = ({
                 )}
               </div>
               <div className="flex sm:flex-row flex-col gap-5 items-center justify-between">
-                <p className="text-sm">Vous souhaitez faire connaître à la collectivité votre intérêt pour ce mode de chauffage ?</p>
+                <p className="text-sm">Vous souhaitez faire connaître à la collectivité votre intérêt pour ce mode de chauffage&nbsp;?</p>
                 <Button onClick={displayContactForm} size="small" className="whitespace-nowrap">
                   Laissez vos coordonnées
                 </Button>
@@ -338,10 +338,11 @@ const ComparateurPublicodes: React.FC<ComparateurPublicodesProps> = ({
           label={
             nearestReseauDeFroid ? (
               <span>
-                Réseau de froid : <strong>{nearestReseauDeFroid.nom_reseau}</strong> à <strong>{nearestReseauDeFroid.distance}m</strong>
+                Réseau de froid&nbsp;: <strong>{nearestReseauDeFroid.nom_reseau}</strong> à{' '}
+                <strong>{nearestReseauDeFroid.distance}m</strong>
               </span>
             ) : (
-              <span>Réseau de froid : aucun réseau à proximité</span>
+              <span>Réseau de froid&nbsp;: aucun réseau à proximité</span>
             )
           }
         >

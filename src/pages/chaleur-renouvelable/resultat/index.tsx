@@ -30,7 +30,7 @@ export default function ChaleurRenouvelableResultatPage() {
   const [openShareModal, setOpenShareModal] = useState(false);
   return (
     <SimplePage
-      title="Découvrez le chauffage qui vous convient !"
+      title="Découvrez le chauffage qui vous convient&nbsp;!"
       currentPage="/chaleur-renouvelable"
       description="Découvrez les modes de chauffage renouvelables adaptés à votre logement"
       className="fr-py-6w bg-[#FFFCF9]"
@@ -56,7 +56,7 @@ export default function ChaleurRenouvelableResultatPage() {
             <Share />
           </Modal>
         </div>
-        <h2>Résultats : Vos solutions de chauffage écologique</h2>
+        <h2>Résultats&nbsp;: Vos solutions de chauffage écologique</h2>
         <ChoixChauffageResults />
       </div>
     </SimplePage>

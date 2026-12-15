@@ -45,7 +45,7 @@ export default function DeleteNetworkDialog({ control, onConfirm }: DeleteNetwor
     >
       <div className="flex flex-col gap-4">
         <p className="mb-0">
-          Êtes-vous sûr de vouloir supprimer <strong>{network?.name}</strong> ? Cette action marquera le réseau comme supprimé et sera
+          Êtes-vous sûr de vouloir supprimer <strong>{network?.name}</strong>&nbsp;? Cette action marquera le réseau comme supprimé et sera
           effective à la prochaine synchronisation.
         </p>
 
@@ -54,16 +54,16 @@ export default function DeleteNetworkDialog({ control, onConfirm }: DeleteNetwor
         {!isFetching && demandsCounts && demandsCounts.assigned > 0 && (
           <Notice variant="warning" size="sm">
             {demandsCounts.assigned > 1
-              ? `${demandsCounts.assigned} demandes sont affectées à ce réseau. À la prochaine synchronisation, leur éligibilité sera recalculée : elles seront réaffectées au réseau le plus proche, ou laissées sans réseau s'il n'y en a pas.`
-              : "1 demande est affectée à ce réseau. À la prochaine synchronisation, son éligibilité sera recalculée : elle sera réaffectée au réseau le plus proche, ou laissée sans réseau s'il n'y en a pas."}
+              ? `${demandsCounts.assigned} demandes sont affectées à ce réseau. À la prochaine synchronisation, leur éligibilité sera recalculée : elles seront réaffectées au réseau le plus proche, ou laissées sans réseau s'il n'y en a pas.`
+              : "1 demande est affectée à ce réseau. À la prochaine synchronisation, son éligibilité sera recalculée : elle sera réaffectée au réseau le plus proche, ou laissée sans réseau s'il n'y en a pas."}
           </Notice>
         )}
 
         {!isFetching && demandsCounts && demandsCounts.keptOnParent > 0 && (
           <Notice variant="info" size="sm">
             {demandsCounts.keptOnParent > 1
-              ? `${demandsCounts.keptOnParent} demandes ont cette extension pour réseau le plus proche : elles restent affectées au réseau de chaleur étendu.`
-              : '1 demande a cette extension pour réseau le plus proche : elle reste affectée au réseau de chaleur étendu.'}
+              ? `${demandsCounts.keptOnParent} demandes ont cette extension pour réseau le plus proche : elles restent affectées au réseau de chaleur étendu.`
+              : '1 demande a cette extension pour réseau le plus proche : elle reste affectée au réseau de chaleur étendu.'}
           </Notice>
         )}
 

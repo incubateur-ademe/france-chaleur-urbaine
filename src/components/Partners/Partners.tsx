@@ -41,8 +41,8 @@ const Partners: React.FC<SectionProps> = (props) => {
     <Section id="partenaires" {...props}>
       <SectionTitle>Notre réseau de partenaires</SectionTitle>
       <SectionSubtitle>
-        Plusieurs acteurs soutiennent France Chaleur Urbaine : ils contribuent au développement du service, apportent des données, utilisent
-        le service ou s’en font le relais.
+        Plusieurs acteurs soutiennent France Chaleur Urbaine&nbsp;: ils contribuent au développement du service, apportent des données,
+        utilisent le service ou s’en font le relais.
       </SectionSubtitle>
 
       <div className="flex items-center gap-8 mt-12">

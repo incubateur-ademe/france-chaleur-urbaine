@@ -57,7 +57,7 @@ export function NetworkStatusesTable({ summary, statuses }: NetworkStatusesTable
         </tbody>
       </TableBasic>
       <p className="mb-0 text-xs text-(--text-mention-grey)">
-        Un statut posé avant {historyStartLabel} est compté depuis cette date, faute d'historique : son âge réel est supérieur.
+        Un statut posé avant {historyStartLabel} est compté depuis cette date, faute d'historique&nbsp;: son âge réel est supérieur.
       </p>
     </div>
   );

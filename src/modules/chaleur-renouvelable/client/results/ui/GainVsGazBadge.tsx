@@ -38,7 +38,7 @@ export function GainVsGazBadge({
         aria-hidden="true"
       />
       {isSaving ? '-' : '+'}
-      {Math.abs(gainPercentVsGaz)} % vs gaz
+      {Math.abs(gainPercentVsGaz)}&nbsp;% vs gaz
     </span>
   );
 }

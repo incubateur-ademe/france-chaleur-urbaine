@@ -1006,8 +1006,8 @@ const TableSimple = <T extends RowData>({
               >
                 <div className="flex flex-col gap-2">
                   <p className="fr-hint-text mb-1">
-                    Cliquez sur ↑ / ↓ pour trier. Ajoutez plusieurs colonnes pour un tri combiné : le numéro indique l'ordre de priorité.
-                    Astuce : Maj + clic sur un en-tête du tableau ajoute aussi un critère.
+                    Cliquez sur ↑ / ↓ pour trier. Ajoutez plusieurs colonnes pour un tri combiné&nbsp;: le numéro indique l'ordre de
+                    priorité. Astuce&nbsp;: Maj + clic sur un en-tête du tableau ajoute aussi un critère.
                   </p>
                   {sortableColumns.map((column) => {
                     const sorted = column.getIsSorted();

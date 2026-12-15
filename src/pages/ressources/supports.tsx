@@ -11,7 +11,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Infographie Avenir',
     imgUrl: '/img/support_FCU_Infographie.png',
-    label: "Les réseaux de chaleur : une solution d'avenir",
+    label: "Les réseaux de chaleur : une solution d'avenir",
     linkUrl: '/img/FCU_Infographie_Avenir.jpg',
     postHogEvent: [
       'content:click',
@@ -41,7 +41,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Infographie Cout',
     imgUrl: '/img/support_FCU_Infographie3.png',
-    label: 'Combien coûte la chaleur ?',
+    label: 'Combien coûte la chaleur ?',
     linkUrl: '/img/FCU_Infographie_Cout.jpg',
     postHogEvent: [
       'content:click',
@@ -171,7 +171,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Normandie',
     imgUrl: '/img/FCU_Infographie_Normandie.preview.webp',
-    label: 'Les réseaux de chaleur en région : la Normandie',
+    label: 'Les réseaux de chaleur en région : la Normandie',
     linkUrl: '/img/FCU_Infographie_Normandie.webp',
     postHogEvent: [
       'content:click',
@@ -181,7 +181,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Hauts-de-France',
     imgUrl: '/img/FCU_Infographie_Hauts_de_France.preview.webp',
-    label: 'Les réseaux de chaleur en région : les Hauts-de-France',
+    label: 'Les réseaux de chaleur en région : les Hauts-de-France',
     linkUrl: '/img/FCU_Infographie_Hauts_de_France.webp',
     postHogEvent: [
       'content:click',
@@ -191,7 +191,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Grand Est',
     imgUrl: '/img/FCU_Infographie_Grand_Est.preview.webp',
-    label: 'Les réseaux de chaleur en région : le Grand Est',
+    label: 'Les réseaux de chaleur en région : le Grand Est',
     linkUrl: '/img/FCU_Infographie_Grand_Est.webp',
     postHogEvent: [
       'content:click',
@@ -201,7 +201,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Bougogne-Franche-Comté',
     imgUrl: '/img/FCU_Infographie_Bourgogne_Franche_Comte.preview.webp',
-    label: 'Les réseaux de chaleur en région : la Bougogne-Franche-Comté',
+    label: 'Les réseaux de chaleur en région : la Bougogne-Franche-Comté',
     linkUrl: '/img/FCU_Infographie_Bourgogne_Franche_Comte.webp',
     postHogEvent: [
       'content:click',
@@ -211,7 +211,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Auvergne-Rhône-Alpes',
     imgUrl: '/img/FCU_Infographie_Auvergne_Rhone_Alpes.preview.webp',
-    label: "Les réseaux de chaleur en région : l'Auvergne-Rhône-Alpes",
+    label: "Les réseaux de chaleur en région : l'Auvergne-Rhône-Alpes",
     linkUrl: '/img/FCU_Infographie_Auvergne_Rhone_Alpes.webp',
     postHogEvent: [
       'content:click',
@@ -221,7 +221,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: "Téléchargement|Supports|Provence-Alpes-Côte-d'Azur",
     imgUrl: '/img/FCU_Infographie_Provence_Alpes_Cote_Azur.preview.webp',
-    label: "Les réseaux de chaleur en région : la Provence-Alpes-Côte-d'Azur",
+    label: "Les réseaux de chaleur en région : la Provence-Alpes-Côte-d'Azur",
     linkUrl: '/img/FCU_Infographie_Provence_Alpes_Cote_Azur.webp',
     postHogEvent: [
       'content:click',
@@ -231,7 +231,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Occitanie',
     imgUrl: '/img/FCU_Infographie_Occitanie.preview.webp',
-    label: "Les réseaux de chaleur en région : l'Occitanie",
+    label: "Les réseaux de chaleur en région : l'Occitanie",
     linkUrl: '/img/FCU_Infographie_Occitanie.webp',
     postHogEvent: [
       'content:click',
@@ -241,7 +241,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Nouvelle-Aquitaine',
     imgUrl: '/img/FCU_Infographie_Nouvelle_Aquitaine.preview.webp',
-    label: 'Les réseaux de chaleur en région : la Nouvelle-Aquitaine',
+    label: 'Les réseaux de chaleur en région : la Nouvelle-Aquitaine',
     linkUrl: '/img/FCU_Infographie_Nouvelle_Aquitaine.webp',
     postHogEvent: [
       'content:click',
@@ -251,7 +251,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Pays de la Loire',
     imgUrl: '/img/FCU_Infographie_Pays_de_la_Loire.preview.webp',
-    label: 'Les réseaux de chaleur en région : les Pays de la Loire',
+    label: 'Les réseaux de chaleur en région : les Pays de la Loire',
     linkUrl: '/img/FCU_Infographie_Pays_de_la_Loire.webp',
     postHogEvent: [
       'content:click',
@@ -261,7 +261,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Bretagne',
     imgUrl: '/img/FCU_Infographie_Bretagne.preview.webp',
-    label: 'Les réseaux de chaleur en région : la Bretagne',
+    label: 'Les réseaux de chaleur en région : la Bretagne',
     linkUrl: '/img/FCU_Infographie_Bretagne.webp',
     postHogEvent: [
       'content:click',
@@ -271,7 +271,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Centre-Val de Loire',
     imgUrl: '/img/FCU_Infographie_Centre_Val_Loire.preview.webp',
-    label: 'Les réseaux de chaleur en région : le Centre-Val de Loire',
+    label: 'Les réseaux de chaleur en région : le Centre-Val de Loire',
     linkUrl: '/img/FCU_Infographie_Centre_Val_Loire.webp',
     postHogEvent: [
       'content:click',
@@ -281,7 +281,7 @@ const infographies: InfographieItemProps[] = [
   {
     eventKey: 'Téléchargement|Supports|Île-de-France',
     imgUrl: '/img/FCU_Infographie_Ile_de_France.preview.webp',
-    label: "Les réseaux de chaleur en région : l'Île-de-France",
+    label: "Les réseaux de chaleur en région : l'Île-de-France",
     linkUrl: '/img/FCU_Infographie_Ile_de_France.webp',
     postHogEvent: [
       'content:click',
@@ -398,7 +398,7 @@ const videos: InfographieItemProps[] = [
     eventKey: 'Vidéo',
     imgUrl:
       'https://i.ytimg.com/vi/sZR-vaKBhBM/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBwdqz2ywUKna-tNwQNlmRmlu8ebA',
-    label: 'Les réseaux de chaleur : une solution d’avenir',
+    label: 'Les réseaux de chaleur : une solution d’avenir',
     linkUrl: 'https://www.youtube.com/watch?v=sZR-vaKBhBM',
     postHogEvent: [
       'content:click',
@@ -536,7 +536,7 @@ const SupportsPage = () => {
   return (
     <SimplePage
       title="Nos supports pédagogiques sur les réseaux de chaleur"
-      description="Comprendre de façon simple et rapide les réseaux de chaleur, via des supports accessibles à tous : fonctionnement, atouts, état des lieux, enjeux…"
+      description="Comprendre de façon simple et rapide les réseaux de chaleur, via des supports accessibles à tous&nbsp;: fonctionnement, atouts, état des lieux, enjeux…"
     >
       <Hero variant="ressource" image="/img/ressources_header.webp" imagePosition="right" imageType="inline">
         <HeroTitle>Nos supports pédagogiques</HeroTitle>
@@ -612,7 +612,7 @@ const InfographieItem = ({ width = 150, ...props }: InfographieItemProps) => (
       eventKey={props.eventKey}
       {...(props.postHogEvent ? ({ postHogEventKey: props.postHogEvent[0], postHogEventProps: props.postHogEvent[1] } as any) : {})}
     >
-      <img src={props.imgUrl} alt={`Aperçu de l'infographie : ${props.label}`} loading="lazy" width={width} />
+      <img src={props.imgUrl} alt={`Aperçu de l'infographie : ${props.label}`} loading="lazy" width={width} />
       <Text size="sm" p="1v">
         {props.label}
       </Text>

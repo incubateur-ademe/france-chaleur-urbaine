@@ -191,7 +191,7 @@ function EditNetworkForm({ network, onClose, onSave, onDocumentsChange }: EditNe
       : undefined;
   const surveyHint =
     'gestionnaire_fedene' in network && network.gestionnaire_fedene
-      ? `Enquête FEDENE : ${network.gestionnaire_fedene} — une valeur différente est une correction FCU, affichée au public avec la mention « sources actualisées par France Chaleur Urbaine » ; vider le champ revient à la valeur de l'enquête`
+      ? `Enquête FEDENE : ${network.gestionnaire_fedene} — une valeur différente est une correction FCU, affichée au public avec la mention « sources actualisées par France Chaleur Urbaine » ; vider le champ revient à la valeur de l'enquête`
       : undefined;
 
   return (
@@ -278,7 +278,7 @@ function EditNetworkForm({ network, onClose, onSave, onDocumentsChange }: EditNe
           <>
             <form.AppField name="mise_en_service">
               {(field) => (
-                <field.TextField label="Mise en service prévue" hintText="Texte libre : année ou période (ex. 2026, 2026-2028)" />
+                <field.TextField label="Mise en service prévue" hintText="Texte libre&nbsp;: année ou période (ex. 2026, 2026-2028)" />
               )}
             </form.AppField>
             <form.AppField name="ouvert_aux_raccordements">

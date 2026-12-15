@@ -179,7 +179,7 @@ const OrganizationNetworks = ({ organizationId }: { organizationId: string }) =>
               iconId="ri-link-unlink"
               disabled={detachAll.isPending}
               onClick={() => {
-                if (window.confirm(`Détacher les ${networks.length} réseau(x) de cette organisation ?`)) {
+                if (window.confirm(`Détacher les ${networks.length} réseau(x) de cette organisation ?`)) {
                   detachAll.mutate({ organizationId });
                 }
               }}

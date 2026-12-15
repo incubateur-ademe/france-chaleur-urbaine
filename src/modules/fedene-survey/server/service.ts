@@ -69,7 +69,7 @@ export const importFedeneFile = async ({ fileId }: ImportFedeneInput, { dryRun, 
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Fichier introuvable ou qui n’est pas un fichier Excel, déposez-le à nouveau' });
   }
   if (file.scan_status === 'pending') {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Analyse antivirus en cours : relancez la simulation dans quelques secondes' });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Analyse antivirus en cours : relancez la simulation dans quelques secondes' });
   }
   if (file.scan_status !== 'clean' && file.scan_status !== 'skipped') {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Le fichier n’a pas passé l’analyse antivirus' });

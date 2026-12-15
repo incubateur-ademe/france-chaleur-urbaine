@@ -41,23 +41,24 @@ const FAQS: FaqCategory[] = [
             <p>Cette demande d’estimation est gratuite et ne vous engage en rien.</p>
           </>
         ),
-        question: 'Comment savoir si mon bâtiment est raccordable à un réseau ?',
+        question: 'Comment savoir si mon bâtiment est raccordable à un réseau ?',
       },
       {
         answer: (
           <>
             <p>
-              Plus besoin de compte : indiquez l’adresse email utilisée lors de votre demande sur la page{' '}
+              Plus besoin de compte&nbsp;: indiquez l’adresse email utilisée lors de votre demande sur la page{' '}
               <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>. Vous recevez en quelques minutes un email récapitulant
               chacune de vos demandes (raccordement ou accompagnement) et son état d’avancement.
             </p>
             <p>
-              Vous ne recevez rien ? Vérifiez vos courriers indésirables et l’adresse saisie. Si vous n’avez pas été recontacté depuis plus
-              d’un mois, écrivez-nous via <Link href="/contact">le formulaire de contact</Link> en précisant l’adresse du bâtiment concerné.
+              Vous ne recevez rien&nbsp;? Vérifiez vos courriers indésirables et l’adresse saisie. Si vous n’avez pas été recontacté depuis
+              plus d’un mois, écrivez-nous via <Link href="/contact">le formulaire de contact</Link> en précisant l’adresse du bâtiment
+              concerné.
             </p>
           </>
         ),
-        question: 'Comment suivre ma demande ?',
+        question: 'Comment suivre ma demande ?',
       },
       {
         answer: (
@@ -69,8 +70,8 @@ const FAQS: FaqCategory[] = [
               avec le gestionnaire du réseau.
             </p>
             <p>
-              La délivrance d’une attestation de non-raccordement ne relève pas du service France Chaleur Urbaine : seul le gestionnaire du
-              réseau de chaleur est habilité à fournir ce document.
+              La délivrance d’une attestation de non-raccordement ne relève pas du service France Chaleur Urbaine&nbsp;: seul le
+              gestionnaire du réseau de chaleur est habilité à fournir ce document.
               <br />
               Si vous êtes déjà en contact avec le gestionnaire concerné, vous pouvez lui adresser directement votre demande lorsqu’il
               reviendra vers vous.
@@ -86,15 +87,15 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'France Chaleur Urbaine peut-elle fournir une attestation de non-raccordement ?',
+        question: 'France Chaleur Urbaine peut-elle fournir une attestation de non-raccordement ?',
       },
       {
         answer: (
           <>
             <p>Si votre bâtiment ne peut pas être raccordé, vous pouvez vous tourner vers d’autres solutions de chauffage écologiques.</p>
             <p>
-              Le simulateur France Chaleur Urbaine (ADEME) analyse votre bâtiment et propose les alternatives adaptées : pompe à chaleur,
-              géothermie, solaire thermique, biomasse, ou réseau de chaleur si une extension devient possible.
+              Le simulateur France Chaleur Urbaine (ADEME) analyse votre bâtiment et propose les alternatives adaptées&nbsp;: pompe à
+              chaleur, géothermie, solaire thermique, biomasse, ou réseau de chaleur si une extension devient possible.
             </p>
             <p>
               👉
@@ -104,24 +105,24 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Que faire si mon immeuble n’est pas éligible au réseau de chaleur ?',
+        question: 'Que faire si mon immeuble n’est pas éligible au réseau de chaleur ?',
       },
       {
         answer: (
           <>
             <p className="fr-mb-0">
               Si vous rencontrez un problème (facturation, qualité de service, fonctionnement du réseau…), nous vous invitons à contacter
-              directement :
+              directement&nbsp;:
             </p>
             <ul>
-              <li>le gestionnaire du réseau, qui est votre interlocuteur principal pour tout sujet technique ou contractuel ;</li>
+              <li>le gestionnaire du réseau, qui est votre interlocuteur principal pour tout sujet technique ou contractuel&nbsp;;</li>
               <li>
                 ou la collectivité propriétaire du réseau, si vous souhaitez signaler une difficulté ou obtenir un suivi complémentaire.
               </li>
             </ul>
           </>
         ),
-        question: 'Que faire si je rencontre un problème avec mon réseau de chaleur ?',
+        question: 'Que faire si je rencontre un problème avec mon réseau de chaleur ?',
       },
     ],
   },
@@ -134,36 +135,36 @@ const FAQS: FaqCategory[] = [
             <p className="fr-mb-0">
               La carte France Chaleur Urbaine rassemble en un même outil l’ensemble des informations utiles pour comprendre les réseaux de
               chaleur et de froid, identifier les potentiels de développement et analyser les ressources énergétiques mobilisables. Elle se
-              compose de quatre onglets :
+              compose de quatre onglets&nbsp;:
             </p>
             <ul className="space-y-3">
               <li>
                 <strong>Réseaux</strong>
                 <br />
-                Cet onglet présente l’état actuel des réseaux : réseaux existants (classés ou non classés), périmètres de développement
+                Cet onglet présente l’état actuel des réseaux&nbsp;: réseaux existants (classés ou non classés), périmètres de développement
                 prioritaires, réseaux en construction, réseaux de froid ainsi que les bâtiments déjà raccordés.
               </li>
               <li>
                 <strong>Potentiel</strong>
                 <br />
-                Il permet d’explorer les opportunités de développement notamment : les demandes de raccordement déposées sur la plateforme,
-                les données énergétiques à l’échelle du bâtiment (consommations, types de chauffage) issus du SDES et de la BDNB, les
-                besoins en chaleur et en froid des bâtiments ou encore les potentiels territoriaux pour la création de réseaux (données du
-                CEREMEA dans le cadre du Projet EnRézo), les quartiers prioritaires politiques de la ville engagés dans le nouveau programme
-                national de renouvellement urbain porté par l’ANRU.
+                Il permet d’explorer les opportunités de développement notamment&nbsp;: les demandes de raccordement déposées sur la
+                plateforme, les données énergétiques à l’échelle du bâtiment (consommations, types de chauffage) issus du SDES et de la
+                BDNB, les besoins en chaleur et en froid des bâtiments ou encore les potentiels territoriaux pour la création de réseaux
+                (données du CEREMEA dans le cadre du Projet EnRézo), les quartiers prioritaires politiques de la ville engagés dans le
+                nouveau programme national de renouvellement urbain porté par l’ANRU.
               </li>
               <li>
                 <strong>ENR&R</strong>
                 <br />
-                Cet onglet recense les ressources énergétiques mobilisables : chaleur fatale (incinération, industrie, stations
+                Cet onglet recense les ressources énergétiques mobilisables&nbsp;: chaleur fatale (incinération, industrie, stations
                 d’épuration…), potentiels en géothermie profonde, zones favorables au solaire thermique et installations existantes de
                 géothermie.
               </li>
               <li>
                 <strong>Outils</strong>
                 <br />
-                Il met à disposition des fonctionnalités pratiques : mesure de distances, extraction de données sur les bâtiments d’une zone
-                et calcul de densités thermiques linéaires.
+                Il met à disposition des fonctionnalités pratiques&nbsp;: mesure de distances, extraction de données sur les bâtiments d’une
+                zone et calcul de densités thermiques linéaires.
               </li>
             </ul>
             <p>
@@ -178,7 +179,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Que contiennent les différents onglets de la carte des réseaux ?',
+        question: 'Que contiennent les différents onglets de la carte des réseaux ?',
       },
       {
         answer: (
@@ -190,7 +191,7 @@ const FAQS: FaqCategory[] = [
             <p>
               Chaque jeu de données indique sa source, sa date de mise à jour et sa période de validité. Malgré ces précautions, des écarts
               peuvent apparaître lors de travaux récents ou de modifications non encore signalées. Si vous constatez une incohérence, vous
-              pouvez nous en informer via <Link href="/contribution">le formulaire de contribution</Link> : vos retours contribuent à
+              pouvez nous en informer via <Link href="/contribution">le formulaire de contribution</Link>&nbsp;: vos retours contribuent à
               améliorer la qualité des informations.
             </p>
             <p>
@@ -201,12 +202,12 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'D’où proviennent les données affichées sur la carte ?',
+        question: 'D’où proviennent les données affichées sur la carte ?',
       },
       {
         answer: (
           <>
-            <p className="mb-0">Plusieurs situations peuvent expliquer l’absence d’un réseau sur la carte :</p>
+            <p className="mb-0">Plusieurs situations peuvent expliquer l’absence d’un réseau sur la carte&nbsp;:</p>
             <ul className="space-y-3">
               <li>
                 <strong>Le tracé du réseau n’a pas encore été transmis à France Chaleur Urbaine.</strong>
@@ -221,34 +222,35 @@ const FAQS: FaqCategory[] = [
             </ul>
           </>
         ),
-        question: 'Pourquoi mon réseau n’apparaît-il pas sur la carte ?',
+        question: 'Pourquoi mon réseau n’apparaît-il pas sur la carte ?',
       },
       {
         answer: (
           <p>
-            Saisissez votre adresse dans la barre de recherche en <Link href="/">page d’accueil</Link> : la carte vous indiquera
+            Saisissez votre adresse dans la barre de recherche en <Link href="/">page d’accueil</Link>&nbsp;: la carte vous indiquera
             automatiquement si un réseau existe à proximité.
           </p>
         ),
-        question: 'Comment savoir si mon logement est proche d’un réseau ?',
+        question: 'Comment savoir si mon logement est proche d’un réseau ?',
       },
       {
         answer: (
           <>
             <p>
               Les gestionnaires de parc (bailleurs sociaux, gestionnaires tertiaires, bureaux d’études…) peuvent tester en masse des
-              centaines ou milliers d’adresses grâce à la fonctionnalité dédiée. Il suffit de cliquer sur « Tester une liste d’adresses »
-              sous la barre de recherche, ou d’y accéder directement depuis la page d’accueil.
+              centaines ou milliers d’adresses grâce à la fonctionnalité dédiée. Il suffit de cliquer sur «&nbsp;Tester une liste
+              d’adresses&nbsp;» sous la barre de recherche, ou d’y accéder directement depuis la page d’accueil.
             </p>
-            <p className="mb-0">Le test en masse permet :</p>
+            <p className="mb-0">Le test en masse permet&nbsp;:</p>
             <ul>
-              <li>d’obtenir instantanément un récapitulatif synthétique (proximité d’un réseau, taux d’ENRR, etc.) ;</li>
-              <li>d’exploiter les résultats grâce à des filtres ;</li>
-              <li>de visualiser sur la carte les adresses raccordables ou non ;</li>
+              <li>d’obtenir instantanément un récapitulatif synthétique (proximité d’un réseau, taux d’ENRR, etc.)&nbsp;;</li>
+              <li>d’exploiter les résultats grâce à des filtres&nbsp;;</li>
+              <li>de visualiser sur la carte les adresses raccordables ou non&nbsp;;</li>
               <li>et, pour chaque adresse, de demander une mise en relation avec le gestionnaire du réseau.</li>
             </ul>
             <p>
-              Cette fonctionnalité est accessible en créant un compte professionnel via le bouton « Connectez‑vous ici » en haut à droite.
+              Cette fonctionnalité est accessible en créant un compte professionnel via le bouton «&nbsp;Connectez‑vous ici&nbsp;» en haut à
+              droite.
             </p>
             <p>
               👉{' '}
@@ -258,19 +260,19 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Comment tester un grand nombre d’adresses sur France Chaleur Urbaine ?',
+        question: 'Comment tester un grand nombre d’adresses sur France Chaleur Urbaine ?',
       },
       {
         answer: (
           <>
             <p>
-              France Chaleur Urbaine propose l’outil <strong>« Réseaux d’avenir »</strong>, conçu spécialement pour les élus et les
-              collectivités souhaitant évaluer rapidement le potentiel de création d’un réseau de chaleur sur leur territoire.
+              France Chaleur Urbaine propose l’outil <strong>«&nbsp;Réseaux d’avenir&nbsp;»</strong>, conçu spécialement pour les élus et
+              les collectivités souhaitant évaluer rapidement le potentiel de création d’un réseau de chaleur sur leur territoire.
             </p>
-            <p className="mb-0">Cet outil simple et pédagogique permet de :</p>
+            <p className="mb-0">Cet outil simple et pédagogique permet de&nbsp;:</p>
             <ul>
-              <li>renseigner le nom d’une commune ;</li>
-              <li>visualiser les opportunités de création de réseaux de chaleur ;</li>
+              <li>renseigner le nom d’une commune&nbsp;;</li>
+              <li>visualiser les opportunités de création de réseaux de chaleur&nbsp;;</li>
               <li>
                 identifier les principaux bâtiments susceptibles d’être raccordés, sur la base des modélisations réalisées par le Cerema
                 dans le cadre du projet EnRezo.
@@ -285,7 +287,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Comment identifier le potentiel de création d’un réseau de chaleur sur mon territoire ?',
+        question: 'Comment identifier le potentiel de création d’un réseau de chaleur sur mon territoire ?',
       },
     ],
   },
@@ -315,7 +317,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'À quelle fréquence la carte est-elle mise à jour ?',
+        question: 'À quelle fréquence la carte est-elle mise à jour ?',
       },
       {
         answer: (
@@ -327,7 +329,7 @@ const FAQS: FaqCategory[] = [
             <p>France Chaleur Urbaine intègre ensuite les informations lors de la prochaine mise à jour de la carte.</p>
           </>
         ),
-        question: 'Comment transmettre une mise à jour de mon réseau ?',
+        question: 'Comment transmettre une mise à jour de mon réseau ?',
       },
       {
         answer: (
@@ -341,13 +343,13 @@ const FAQS: FaqCategory[] = [
               </Link>
             </p>
             <p>
-              Formats préférentiels : geojson, shapefile, KML, ou GeoPackage. En PDF en dernier recours ou si les premiers formats ne sont
-              pas disponibles.
+              Formats préférentiels&nbsp;: geojson, shapefile, KML, ou GeoPackage. En PDF en dernier recours ou si les premiers formats ne
+              sont pas disponibles.
             </p>
             <p>Nos équipes analyseront votre envoi et intégreront les données lors d’une prochaine mise à jour de la plateforme.</p>
           </>
         ),
-        question: 'Comment ajouter des données sur la carte (tracé, PDP, schéma directeur, …) ?',
+        question: 'Comment ajouter des données sur la carte (tracé, PDP, schéma directeur, …) ?',
       },
       {
         answer: (
@@ -373,7 +375,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Qu’est‑ce qu’un Périmètre de Développement Prioritaire (PDP) et quand/comment le définir ?',
+        question: 'Qu’est‑ce qu’un Périmètre de Développement Prioritaire (PDP) et quand/comment le définir ?',
       },
     ],
   },
@@ -390,7 +392,7 @@ const FAQS: FaqCategory[] = [
             </p>
             <p>
               La liste des réseaux classés par arrêté, et déclassés par délibération des collectivités compétences est accessible depuis le
-              site du Ministère de la Transition Ecologique :{' '}
+              site du Ministère de la Transition Ecologique&nbsp;:{' '}
               <Link href="https://www.ecologie.gouv.fr/politiques-publiques/reseaux-chaleur" isExternal>
                 https://www.ecologie.gouv.fr/politiques-publiques/reseaux-chaleur
               </Link>
@@ -398,7 +400,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Pourquoi certains réseaux sont identifiés comme réseaux classés et d’autres non ?',
+        question: 'Pourquoi certains réseaux sont identifiés comme réseaux classés et d’autres non ?',
       },
       {
         answer: (
@@ -407,20 +409,20 @@ const FAQS: FaqCategory[] = [
             explique leur absence sur la plateforme France Chaleur Urbaine
           </p>
         ),
-        question: 'Les réseaux de froid peuvent-ils être identifiés comme réseaux classés ?',
+        question: 'Les réseaux de froid peuvent-ils être identifiés comme réseaux classés ?',
       },
       {
         answer: (
           <p>
             Être dans un <strong>périmètre de développement prioritaire</strong> signifie que les bâtiments situés dans cette zone sont
             encouragés à se raccorder au réseau lorsqu’ils réalisent des travaux de rénovation énergétique importants ou remplacent leur
-            système de chauffage ou de refroidissement au‑delà de 30 kW (seuil ajustable par la collectivité). Cela n’impose pas un
+            système de chauffage ou de refroidissement au‑delà de 30&nbsp;kW (seuil ajustable par la collectivité). Cela n’impose pas un
             raccordement automatique, mais crée une obligation d’étude et une priorité donnée à cette solution lorsque cela est
             techniquement et économiquement pertinent.
           </p>
         ),
         question:
-          'Qu’est-ce que cela implique pour un bâtiment d’être situé dans une zone autour d’un réseau de chaleur classé (ou Zone de Périmètre de Développement Prioritaire) ?',
+          'Qu’est-ce que cela implique pour un bâtiment d’être situé dans une zone autour d’un réseau de chaleur classé (ou Zone de Périmètre de Développement Prioritaire) ?',
       },
     ],
   },
@@ -445,18 +447,18 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Comment accéder à mon espace gestionnaire ?',
+        question: 'Comment accéder à mon espace gestionnaire ?',
       },
       {
         answer: (
           <>
-            <p className="mb-0">Si vous ne parvenez pas à vous connecter, plusieurs vérifications peuvent vous aider :</p>
+            <p className="mb-0">Si vous ne parvenez pas à vous connecter, plusieurs vérifications peuvent vous aider&nbsp;:</p>
             <ul>
               <li>Assurez‑vous d’utiliser l’adresse mail avec laquelle votre accès a été créé.</li>
               <li>Vérifiez que votre mot de passe est correct ou demandez une réinitialisation si nécessaire.</li>
               <li>
-                Pensez à vérifier vos spams : certains clients de messagerie peuvent être blacklistés, ce qui empêche la réception des mails
-                d’activation ou de réinitialisation.
+                Pensez à vérifier vos spams&nbsp;: certains clients de messagerie peuvent être blacklistés, ce qui empêche la réception des
+                mails d’activation ou de réinitialisation.
               </li>
               <li>
                 Si le problème persiste (message d’erreur, accès inactif, identifiants non reconnus), contactez‑nous via{' '}
@@ -465,7 +467,7 @@ const FAQS: FaqCategory[] = [
             </ul>
           </>
         ),
-        question: 'Que faire si je n’arrive pas à me connecter à mon espace gestionnaire ?',
+        question: 'Que faire si je n’arrive pas à me connecter à mon espace gestionnaire ?',
       },
     ],
   },
@@ -477,7 +479,7 @@ const FAQS: FaqCategory[] = [
           <>
             <p className="mb-0">
               France Chaleur Urbaine met à disposition une <strong>iframe personnalisable</strong> permettant d’intégrer directement sur
-              votre site :
+              votre site&nbsp;:
             </p>
             <ul>
               <li>la carte de votre réseau,</li>
@@ -491,7 +493,7 @@ const FAQS: FaqCategory[] = [
 
             <p>Près de 70 collectivités et gestionnaires utilisent déjà cette solution.</p>
 
-            <p className="mb-0">L’iframe présente un double avantage :</p>
+            <p className="mb-0">L’iframe présente un double avantage&nbsp;:</p>
             <ul>
               <li>offrir une information fiable et à jour sans multiplier les cartes locales,</li>
               <li>répondre aux attentes des usagers, qui consultent souvent en priorité le site de la collectivité.</li>
@@ -504,17 +506,17 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Comment intégrer la carte et le test d’adresse sur mon site internet ?',
+        question: 'Comment intégrer la carte et le test d’adresse sur mon site internet ?',
       },
       {
         answer: (
           <>
             <p>
-              Le site France Chaleur Urbaine met à disposition de nombreux supports pédagogiques téléchargeables : infographies, fiches
+              Le site France Chaleur Urbaine met à disposition de nombreux supports pédagogiques téléchargeables&nbsp;: infographies, fiches
               explicatives, schémas, articles et vidéos. Ils peuvent être utilisés lors de réunions publiques, de présentations de projets
               ou pour alimenter vos supports de communication.
             </p>
-            <p className="mb-0">Ces documents permettent notamment d’expliquer :</p>
+            <p className="mb-0">Ces documents permettent notamment d’expliquer&nbsp;:</p>
             <ul>
               <li>ce qu’est un réseau de chaleur,</li>
               <li>les différentes énergies utilisées,</li>
@@ -530,7 +532,7 @@ const FAQS: FaqCategory[] = [
             </p>
           </>
         ),
-        question: 'Quels supports pédagogiques sont disponibles pour présenter un réseau de chaleur ?',
+        question: 'Quels supports pédagogiques sont disponibles pour présenter un réseau de chaleur ?',
       },
     ],
   },
@@ -568,7 +570,7 @@ function FaqPage() {
 
   return (
     <SimplePage
-      title="FAQ : Découvrez le chauffage qui vous convient !"
+      title="FAQ&nbsp;: Découvrez le chauffage qui vous convient&nbsp;!"
       currentPage="/faq"
       description="Vos questions sur les réseaux de chaleur et France Chaleur Urbaine"
       layout="center"
@@ -576,14 +578,15 @@ function FaqPage() {
       <h1 className="fr-h2 fr-mt-3w">Vos questions sur les réseaux de chaleur et France Chaleur Urbaine</h1>
       <p>
         Vous vous demandez si votre bâtiment est raccordable à un réseau de chaleur, combien coûte un raccordement, qui contacter pour
-        avancer sur votre projet, ou encore quelles alternatives existent quand aucun réseau ne passe près de chez vous ?
+        avancer sur votre projet, ou encore quelles alternatives existent quand aucun réseau ne passe près de chez vous&nbsp;?
       </p>
       <p>
-        Cette page rassemble les réponses aux questions que l'on nous pose le plus souvent. Elle est organisée par thème : parcourez les
-        sections ci-dessous et dépliez les questions qui vous concernent.
+        Cette page rassemble les réponses aux questions que l'on nous pose le plus souvent. Elle est organisée par thème&nbsp;: parcourez
+        les sections ci-dessous et dépliez les questions qui vous concernent.
       </p>
       <p>
-        <strong>Vous ne trouvez pas votre réponse ?</strong> Un encart en bas de page vous permet de contacter directement notre équipe.
+        <strong>Vous ne trouvez pas votre réponse&nbsp;?</strong> Un encart en bas de page vous permet de contacter directement notre
+        équipe.
       </p>
       <div className="fr-grid-row fr-grid-row--gutters">
         {FAQS.map((faqCategory) => (
@@ -621,7 +624,7 @@ function FaqPage() {
         ))}
       </div>
       <CallOut>
-        <h3>Cette page n'a pas répondu à votre question ?</h3>
+        <h3>Cette page n'a pas répondu à votre question&nbsp;?</h3>
         <p>Notre équipe est à votre écoute. Décrivez-nous votre situation et nous reviendrons vers vous.</p>
         <Link href="/contact" variant="secondary" postHogEventKey="faq:cta_contact_equipe">
           Contacter l'équipe France Chaleur Urbaine

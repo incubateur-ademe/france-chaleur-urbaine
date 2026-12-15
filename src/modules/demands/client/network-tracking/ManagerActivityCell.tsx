@@ -26,7 +26,7 @@ export function ManagerActivityCell({ network }: ManagerActivityCellProps) {
             <span className="font-bold">{formatResponseRate(network.recentResponded, network.recentReceived)}</span> de réponse (
             {network.recentResponded} sur {network.recentReceived})
           </span>
-          {network.medianResponseDays !== null && <span>délai médian : {formatDurationDays(network.medianResponseDays)}</span>}
+          {network.medianResponseDays !== null && <span>délai médian&nbsp;: {formatDurationDays(network.medianResponseDays)}</span>}
         </>
       )}
     </div>

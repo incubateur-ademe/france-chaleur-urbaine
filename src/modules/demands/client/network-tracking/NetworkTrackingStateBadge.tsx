@@ -20,7 +20,7 @@ const stateSeverities = {
 const stateDescriptions = {
   late: `Une demande déposée depuis ${recentWindowLabel} attend depuis plus de ${lateDelay}, mais un gestionnaire a agi sur le réseau il y a moins de ${silentDelay}.`,
   no_demand: "Aucune demande validée n'est affectée à ce réseau.",
-  no_recent_demand: `Aucune demande validée n'a été déposée sur ce réseau depuis ${recentWindowLabel} : il n'a que des demandes plus anciennes.`,
+  no_recent_demand: `Aucune demande validée n'a été déposée sur ce réseau depuis ${recentWindowLabel} : il n'a que des demandes plus anciennes.`,
   silent: `Une demande déposée depuis ${recentWindowLabel} attend depuis plus de ${lateDelay} et aucun gestionnaire n'a agi sur le réseau depuis ${silentDelay}.`,
   up_to_date: `Aucune demande déposée depuis ${recentWindowLabel} n'attend depuis plus de ${lateDelay}.`,
 } as const satisfies Record<NetworkTrackingState, string>;

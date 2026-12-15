@@ -8,7 +8,7 @@ import Section from '@/components/ui/Section';
 
 const webinaires = [
   {
-    desc: "Ce webinaire présente en détail les différents outils et services proposés par France Chaleur Urbaine : test d'adresse (simple et en masse), mise en relation avec les gestionnaires des réseaux, carte des réseaux et potentiels, fiches techniques des réseaux, comparateur de coûts et émissions de C02 des modes de chauffage, iframes, supports de communication…",
+    desc: "Ce webinaire présente en détail les différents outils et services proposés par France Chaleur Urbaine : test d'adresse (simple et en masse), mise en relation avec les gestionnaires des réseaux, carte des réseaux et potentiels, fiches techniques des réseaux, comparateur de coûts et émissions de C02 des modes de chauffage, iframes, supports de communication…",
     footer: (
       <ul className="fr-btns-group fr-btns-group--inline-reverse fr-btns-group--inline-lg">
         <li>
@@ -30,7 +30,7 @@ const webinaires = [
     title: 'Présentation de France Chaleur Urbaine',
   },
   {
-    desc: "Organisé en partenariat avec l'Association Amorce et avec la participation du bureau d'étude Elcimaï, ce webinaire offre une présentation détaillée du comparateur de coûts et émissions de CO2 des modes de chauffage et de refroidissement en ligne sur France Chaleur Urbaine : périmètre de l'outil, interface, méthodologie de calculs…",
+    desc: "Organisé en partenariat avec l'Association Amorce et avec la participation du bureau d'étude Elcimaï, ce webinaire offre une présentation détaillée du comparateur de coûts et émissions de CO2 des modes de chauffage et de refroidissement en ligne sur France Chaleur Urbaine : périmètre de l'outil, interface, méthodologie de calculs…",
     footer: (
       <ul className="fr-btns-group fr-btns-group--inline-reverse fr-btns-group--inline-lg">
         <li>
@@ -42,7 +42,7 @@ const webinaires = [
           <Link isExternal className="fr-btn" href="/webinaire/2025/replay-presentation-comparateur">
             Replay
           </Link>
-          <span className="mb-4 tracking-tight text-faded text-sm font-bold">(mot de passe : WebRRCF0625)</span>
+          <span className="mb-4 tracking-tight text-faded text-sm font-bold">(mot de passe&nbsp;: WebRRCF0625)</span>
         </li>
       </ul>
     ),

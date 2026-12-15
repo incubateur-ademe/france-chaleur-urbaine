@@ -224,7 +224,7 @@ const UserForm = ({ user, onSubmit, loading }: UserFormProps) => {
               hintText={
                 user?.accepted_cgu_at
                   ? `Acceptées le ${formatFrenchDate(new Date(user.accepted_cgu_at))} lors de l'inscription`
-                  : "Non recueillies : seule l'inscription publique les demande"
+                  : "Non recueillies : seule l'inscription publique les demande"
               }
               nativeInputProps={{ checked: !!user?.accepted_cgu_at, disabled: true, name: 'accepted_cgu_at', readOnly: true }}
             />

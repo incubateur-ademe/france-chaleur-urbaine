@@ -11,7 +11,7 @@ export function ProfessionalAccountNotice() {
       <strong>Compte professionnel sur France Chaleur Urbaine</strong>
       <br />
       Le compte professionnel permet d'accéder aux outils avancés de France Chaleur Urbaine. Les professionnels habilités peuvent également
-      y traiter les demandes de raccordement au réseau de chaleur ou d'accompagnement multi-ENR :
+      y traiter les demandes de raccordement au réseau de chaleur ou d'accompagnement multi-ENR&nbsp;:
       <ul className="list-disc pl-4 my-2">
         <li>Calculateur du potentiel de raccordement pour des listes d'adresses</li>
         <li>Comparateur avancé des coûts et émissions de CO2 des différentes solutions de chauffage</li>
@@ -19,7 +19,7 @@ export function ProfessionalAccountNotice() {
         <li>[Collectivités] Suivi des demandes de raccordement</li>
         <li>[Conseillers ENR] Traitement des demandes d'accompagnement multi-ENR</li>
       </ul>
-      ⚠️ Vous avez déposé une demande de raccordement ou d'accompagnement ? Plus besoin de compte pour la suivre :{' '}
+      ⚠️ Vous avez déposé une demande de raccordement ou d'accompagnement&nbsp;? Plus besoin de compte pour la suivre&nbsp;:{' '}
       <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>.
     </div>
   );

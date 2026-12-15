@@ -19,7 +19,7 @@ type OrganizationBadgeProps = {
  */
 export function OrganizationBadge({ name }: OrganizationBadgeProps) {
   return (
-    <Tooltip title="Organisation à laquelle le réseau est rattachée : ses comptes ont accès aux demandes du réseau sans en être prévenus.">
+    <Tooltip title="Organisation à laquelle le réseau est rattachée&nbsp;: ses comptes ont accès aux demandes du réseau sans en être prévenus.">
       <span className="inline-flex cursor-help items-center text-xs text-(--text-mention-grey)">
         <Icon name="fr-icon-building-line" size="xs" className="mr-1" />
         {name}
@@ -45,7 +45,7 @@ export function NetworkTrackingOrganization({ organization }: NetworkTrackingOrg
           {organization.name}
         </Link>
         {organization.hasApiAccess ? (
-          <Tooltip title="L'organisation a un jeton d'API partenaire non révoqué : elle peut mettre à jour les demandes de ses réseaux par l'API.">
+          <Tooltip title="L'organisation a un jeton d'API partenaire non révoqué&nbsp;: elle peut mettre à jour les demandes de ses réseaux par l'API.">
             <Badge small severity="success" className="cursor-help whitespace-nowrap">
               Accès API actif
             </Badge>

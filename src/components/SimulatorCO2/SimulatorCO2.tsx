@@ -147,7 +147,7 @@ const SimulatorCO2: React.FC<{
       )}
       {typeSurf === TypeSurf.copropriete ? (
         <>
-          <h4>Moins de gaz à effet de serre !</h4>
+          <h4>Moins de gaz à effet de serre&nbsp;!</h4>
           <p>Estimez les émissions de CO2 évitées grâce au raccordement de votre copropriété à un réseau de chaleur*</p>
           <CartridgeSimulatorForm>{form}</CartridgeSimulatorForm>
           <SimulatorResult themeColor="yellow">

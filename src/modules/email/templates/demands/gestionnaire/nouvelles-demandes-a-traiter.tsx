@@ -49,11 +49,11 @@ const NouvellesDemandesATraiter = ({ nbDemands, frequency }: NouvellesDemandesAT
         </>
       )}
       <Text>
-        À noter : certaines demandes peuvent être éloignées du réseau de chaleur. France Chaleur Urbaine transmet l'ensemble des demandes
-        reçues aux gestionnaires des réseaux dans l'éventualité de projets d'extension.
+        À noter&nbsp;: certaines demandes peuvent être éloignées du réseau de chaleur. France Chaleur Urbaine transmet l'ensemble des
+        demandes reçues aux gestionnaires des réseaux dans l'éventualité de projets d'extension.
       </Text>
       <Callout>
-        Lors de la première connexion, il est nécessaire de cliquer sur « Mot de passe oublié » pour créer votre mot de passe.
+        Lors de la première connexion, il est nécessaire de cliquer sur «&nbsp;Mot de passe oublié&nbsp;» pour créer votre mot de passe.
       </Callout>
       <Text>Bien cordialement,</Text>
       <Text>L'équipe France Chaleur Urbaine</Text>

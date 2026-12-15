@@ -19,7 +19,7 @@ export const sendStoredFile = (res: NextApiResponse, file: ServableFile, disposi
     return res.status(409).json({ message: fileScanStatusLabels.pending });
   }
   if (file.scan_status !== 'clean' && file.scan_status !== 'skipped') {
-    return res.status(403).json({ message: `Fichier non téléchargeable : ${fileScanStatusLabels[file.scan_status].toLowerCase()}` });
+    return res.status(403).json({ message: `Fichier non téléchargeable : ${fileScanStatusLabels[file.scan_status].toLowerCase()}` });
   }
   res.writeHead(200, {
     'Content-Disposition': `${disposition}; filename="${sanitizeFilename(file.filename)}"`,

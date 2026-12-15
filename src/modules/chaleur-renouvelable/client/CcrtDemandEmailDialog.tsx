@@ -85,12 +85,12 @@ export function CcrtDemandEmailDialog({
             followUp.data.emails.map((email) => (
               <Accordion
                 key={email.id}
-                label={`Le ${dayjs(email.sent_at).format('D MMMM YYYY')} — Objet : ${email.object}`}
+                label={`Le ${dayjs(email.sent_at).format('D MMMM YYYY')} — Objet : ${email.object}`}
                 defaultExpanded={email.id === initialEmailId}
               >
-                <p className="mb-2">À : {email.to}</p>
-                {email.cc && <p className="mb-2">Copie à : {email.cc}</p>}
-                <p className="mb-4">De : {email.reply_to}</p>
+                <p className="mb-2">À&nbsp;: {email.to}</p>
+                {email.cc && <p className="mb-2">Copie à&nbsp;: {email.cc}</p>}
+                <p className="mb-4">De&nbsp;: {email.reply_to}</p>
                 <p className="whitespace-pre-wrap">{email.body}</p>
                 <p className="mb-0 whitespace-pre-wrap">{email.signature}</p>
               </Accordion>

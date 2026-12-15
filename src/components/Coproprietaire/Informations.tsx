@@ -7,7 +7,7 @@ const Informations = () => {
       <Container>
         <Information className="fr-col-md-12 fr-col-lg-3">
           <div>
-            <b>France Chaleur Urbaine</b> est un service gratuit du Ministère de la transition écologique qui vous permet de :
+            <b>France Chaleur Urbaine</b> est un service gratuit du Ministère de la transition écologique qui vous permet de&nbsp;:
           </div>
         </Information>
         <Information className="fr-col-md-12 fr-col-lg-3">

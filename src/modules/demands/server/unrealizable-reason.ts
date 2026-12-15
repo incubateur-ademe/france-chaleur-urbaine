@@ -30,12 +30,12 @@ export const resolveUnrealizableReasonColumns = (currentStatus: string | undefin
 
   if (!isBecomingUnrealizable) {
     if (reason) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».' });
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».' });
     }
     return resolveUnrealizableReasonReset(values.Status);
   }
   if (!reason || !isSelectableUnrealizableReason(reason)) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».' });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».' });
   }
   const detail = values.unrealizable_detail ?? '';
   if (!isUnrealizableDetailValid(reason, detail)) {

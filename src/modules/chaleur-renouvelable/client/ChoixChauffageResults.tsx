@@ -151,19 +151,19 @@ export default function ChoixChauffageResults() {
             title={
               <>
                 <span className="fr-icon-lightbulb-line fr-mr-1w" />
-                Comment sont calculés ces résultats ?
+                Comment sont calculés ces résultats&nbsp;?
               </>
             }
             size="lg"
             colorVariant="blue-ecume"
             className="mt-6"
           >
-            Nos recommandations sont calculées à partir des informations que vous avez fournies : mode de chauffage, surface moyenne, classe
-            DPE, disponibilité d’espaces extérieurs… Ces critères permettent d’estimer les coûts et contraintes techniques propres à votre
-            situation.
+            Nos recommandations sont calculées à partir des informations que vous avez fournies&nbsp;: mode de chauffage, surface moyenne,
+            classe DPE, disponibilité d’espaces extérieurs… Ces critères permettent d’estimer les coûts et contraintes techniques propres à
+            votre situation.
             <div className="fr-mt-3w">
               <Dialog
-                title="Simulateur de chauffage écologique et économique : comment ça marche ?"
+                title="Simulateur de chauffage écologique et économique&nbsp;: comment ça marche&nbsp;?"
                 size="xl"
                 trigger={
                   <button type="button" className="fr-link" onClick={() => trackPostHogEvent('fcr_results:methodology_link_clicked')}>
@@ -223,7 +223,7 @@ function EnergySobrietyCallout() {
     <div className="my-6 border border-dotted border-[#00a95f] bg-[#e3fdeb] px-4 py-4 text-[#161616] md:px-5">
       <p className="mb-4 flex items-start gap-3 font-bold">
         <span className="fr-icon-sparkling-2-line mt-0.5 shrink-0" aria-hidden="true" />
-        <span>Le saviez-vous ? Avant de changer votre chauffage, réduisez vos besoins en chaleur</span>
+        <span>Le saviez-vous&nbsp;? Avant de changer votre chauffage, réduisez vos besoins en chaleur</span>
       </p>
       <p className="mb-0">
         Les travaux de sobriété énergétique et d'isolation permettent de réduire durablement les besoins en chauffage d'un bâtiment, avant

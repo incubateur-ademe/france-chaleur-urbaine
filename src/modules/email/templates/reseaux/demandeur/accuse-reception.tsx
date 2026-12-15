@@ -20,7 +20,7 @@ const AccuseReception = ({ kind, kindLabel, networkLabel }: AccuseReceptionProps
     {kind === 'fiche' ? (
       <>
         <Text>
-          Votre demande « {kindLabel} »
+          Votre demande «&nbsp;{kindLabel}&nbsp;»
           {networkLabel ? (
             <>
               {' '}
@@ -30,8 +30,8 @@ const AccuseReception = ({ kind, kindLabel, networkLabel }: AccuseReceptionProps
           a bien été enregistrée.
         </Text>
         <Text>
-          L'équipe France Chaleur Urbaine va l'examiner : vous serez informé par email de la mise en ligne de vos éléments sur la fiche du
-          réseau.
+          L'équipe France Chaleur Urbaine va l'examiner&nbsp;: vous serez informé par email de la mise en ligne de vos éléments sur la fiche
+          du réseau.
         </Text>
         <Text>Merci pour votre contribution.</Text>
       </>

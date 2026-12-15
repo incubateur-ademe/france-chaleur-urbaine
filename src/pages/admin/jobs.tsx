@@ -56,16 +56,16 @@ const columns: ColumnDef<AdminJobItem>[] = [
       if (type === 'pro_eligibility_test') {
         return (
           <Box>
-            <Text>Durée : {Math.round(result.duration / 100) / 10}s</Text>
-            <Text>Adresses créées : {result.stats?.insertedCount ?? 0}</Text>
-            <Text>Adresses mises à jour : {result.stats?.updatedCount ?? 0}</Text>
+            <Text>Durée&nbsp;: {Math.round(result.duration / 100) / 10}s</Text>
+            <Text>Adresses créées&nbsp;: {result.stats?.insertedCount ?? 0}</Text>
+            <Text>Adresses mises à jour&nbsp;: {result.stats?.updatedCount ?? 0}</Text>
           </Box>
         );
       }
 
       return (
         <Box>
-          <Text>Durée : {Math.round(result.duration / 100) / 10}s</Text>
+          <Text>Durée&nbsp;: {Math.round(result.duration / 100) / 10}s</Text>
         </Box>
       );
     },
@@ -134,7 +134,7 @@ const columns: ColumnDef<AdminJobItem>[] = [
             iconId="fr-icon-delete-bin-line"
             title="Supprimer la tâche"
             onClick={toastErrors(async () => {
-              if (!confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
+              if (!confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) {
                 return;
               }
               await deleteJob(info.row.original.id);

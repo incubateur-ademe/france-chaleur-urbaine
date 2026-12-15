@@ -184,8 +184,8 @@ const UpsertEligibilityTestForm = ({ testId, onComplete }: UpsertEligibilityTest
     if (isConfigurationValid) {
       return {
         description: hasAddress
-          ? `✓ Utilisation des adresses : colonne ${getColumnLabel(columnMapping.addressColumn!)}`
-          : `✓ Utilisation des coordonnées : ${getColumnLabel(columnMapping.latitudeColumn!)} / ${getColumnLabel(columnMapping.longitudeColumn!)}`,
+          ? `✓ Utilisation des adresses : colonne ${getColumnLabel(columnMapping.addressColumn!)}`
+          : `✓ Utilisation des coordonnées : ${getColumnLabel(columnMapping.latitudeColumn!)} / ${getColumnLabel(columnMapping.longitudeColumn!)}`,
         variant: 'info',
       };
     }
@@ -210,7 +210,7 @@ const UpsertEligibilityTestForm = ({ testId, onComplete }: UpsertEligibilityTest
     <Form form={form}>
       <div className="flex flex-col gap-4">
         <Upload
-          label="Choisissez un fichier .txt ou .csv (une adresse par ligne) :"
+          label="Choisissez un fichier .txt ou .csv (une adresse par ligne)&nbsp;:"
           hint="Si le fichier est un .csv, les colonnes seront découpées pour déduire l'adresse ou les coordonnées géographiques."
           nativeInputProps={{
             accept: allowedExtensions.join(','),
@@ -258,7 +258,7 @@ const UpsertEligibilityTestForm = ({ testId, onComplete }: UpsertEligibilityTest
                 {(field) => (
                   <field.RadioField
                     small
-                    label="Quel type de données contient votre fichier ?"
+                    label="Quel type de données contient votre fichier&nbsp;?"
                     orientation="horizontal"
                     options={dataTypeOptions}
                   />

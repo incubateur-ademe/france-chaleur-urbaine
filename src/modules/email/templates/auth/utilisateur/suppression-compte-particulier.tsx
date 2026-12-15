@@ -29,8 +29,8 @@ const SuppressionCompteParticulier = ({ deletionDate }: SuppressionCompteParticu
     </Text>
     <Text>
       Vous êtes un professionnel (syndic, bureau d'études, collectivité…) et souhaitez accéder aux fonctionnalités avancées (test d'adresses
-      en masse, comparateur de coûts et d’émissions avancé…) ? Vous pourrez créer un compte professionnel avec cette adresse à partir du{' '}
-      <strong>{deletionDate}</strong>.
+      en masse, comparateur de coûts et d’émissions avancé…)&nbsp;? Vous pourrez créer un compte professionnel avec cette adresse à partir
+      du <strong>{deletionDate}</strong>.
     </Text>
     <Text>Les données de connexion de votre compte (identifiant et mot de passe) seront supprimées à cette date.</Text>
     <Text>Bien cordialement,</Text>

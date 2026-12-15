@@ -79,7 +79,7 @@ export function CcrtBuildingForm({ demand, onSimulation, buildingOnly = false }:
       {autosave.error && (
         <div className="border border-(--border-default-grey) bg-(--background-default-grey) p-4">
           <p className="mb-0 text-sm" role="alert">
-            Échec de l’enregistrement : {autosave.error.message}
+            Échec de l’enregistrement&nbsp;: {autosave.error.message}
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             {autosave.error.data?.code !== 'CONFLICT' && (

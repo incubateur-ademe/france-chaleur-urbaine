@@ -11,7 +11,8 @@ function Contribution() {
     >
       <Box py="4w" className="fr-container">
         <Heading as="h1" size="h2" color="blue-france">
-          Vous souhaitez contribuer à notre carte en ajoutant des données ? C'est possible ! Complétez le formulaire ci-dessous :
+          Vous souhaitez contribuer à notre carte en ajoutant des données&nbsp;? C'est possible&nbsp;! Complétez le formulaire
+          ci-dessous&nbsp;:
         </Heading>
 
         <ContributionForm />

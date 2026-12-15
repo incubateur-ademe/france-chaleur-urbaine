@@ -358,7 +358,7 @@ function DemandEmailForm(props: Props) {
           Veuillez ré-essayer.
         </span>
       ) : (
-        <span>Votre courriel a bien été envoyé !</span>
+        <span>Votre courriel a bien été envoyé&nbsp;!</span>
       )}
       {pendingRefusalEmail && (
         <UnrealizableReasonDialog

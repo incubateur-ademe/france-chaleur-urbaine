@@ -48,7 +48,7 @@ export async function processParseRequestGeometriesJob(job: ParseRequestGeometri
     if (roleFiles.some((file) => file.scan_status === 'pending')) {
       outcomes.push(
         await storeRequestGeometry(job.data.requestId, role, {
-          error: "Analyse antivirus en attente : relancez la conversion une fois l'analyse terminée",
+          error: "Analyse antivirus en attente : relancez la conversion une fois l'analyse terminée",
         })
       );
       continue;
@@ -56,7 +56,7 @@ export async function processParseRequestGeometriesJob(job: ParseRequestGeometri
     const blockingStatus = roleFiles.find((file) => file.scan_status === 'infected' || file.scan_status === 'error');
     if (blockingStatus) {
       outcomes.push(
-        await storeRequestGeometry(job.data.requestId, role, { error: `Fichier « ${blockingStatus.filename} » infecté ou non analysable` })
+        await storeRequestGeometry(job.data.requestId, role, { error: `Fichier « ${blockingStatus.filename} » infecté ou non analysable` })
       );
       continue;
     }

@@ -39,7 +39,7 @@ describe('ContactCheckAnswer', () => {
   it('thanks right away after a « yes », already recorded when the page renders, and offers the comment', () => {
     render(<ContactCheckAnswer token={token} linkAnswer={true} />);
 
-    expect(screen.getByRole('heading', { name: 'Merci pour votre retour !' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Merci pour votre retour !' })).toBeInTheDocument();
     expect(screen.queryByText(/Nous relançons/)).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /en dire plus/ })).toBeInTheDocument();
     expect(mutations.submitAnswer).not.toHaveBeenCalled();
@@ -52,10 +52,10 @@ describe('ContactCheckAnswer', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(mutations.submitAnswer).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: "Confirmer : je n'ai pas été contacté(e)" }));
+    fireEvent.click(screen.getByRole('button', { name: "Confirmer : je n'ai pas été contacté(e)" }));
 
     expect(mutations.submitAnswer.mock.calls).toStrictEqual([[{ contacted: false, token }]]);
-    expect(screen.getByRole('heading', { name: 'Merci pour votre retour !' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Merci pour votre retour !' })).toBeInTheDocument();
     expect(screen.getByText(/Nous relançons la structure en charge de votre demande/)).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /en dire plus/ })).toBeInTheDocument();
   });

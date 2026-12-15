@@ -130,8 +130,9 @@ const columns: ColumnDef<RouterOutput['proEligibilityTests']['get']['addresses']
           }}
           title={
             <>
-              Le bâtiment se situe à moins de 200 m d'un réseau existant ou en construction, ou dans une zone où un réseau est en
-              construction, dont nous n’avons pas encore le tracé. <em>Exception : sur Paris, le seuil de distance est réduit à 100 m.</em>
+              Le bâtiment se situe à moins de 200&nbsp;m d'un réseau existant ou en construction, ou dans une zone où un réseau est en
+              construction, dont nous n’avons pas encore le tracé.{' '}
+              <em>Exception&nbsp;: sur Paris, le seuil de distance est réduit à 100&nbsp;m.</em>
             </>
           }
         />
@@ -379,8 +380,8 @@ const quickFilterPresets = {
         <Tooltip
           title={
             <>
-              Le bâtiment est jugé potentiellement raccordable s'il se situe à moins de 200 m d'un réseau existant, sauf sur Paris où ce
-              seuil est réduit à 100 m. Attention, le mode de chauffage n'est pas pris en compte.
+              Le bâtiment est jugé potentiellement raccordable s'il se situe à moins de 200&nbsp;m d'un réseau existant, sauf sur Paris où
+              ce seuil est réduit à 100&nbsp;m. Attention, le mode de chauffage n'est pas pris en compte.
             </>
           }
         />
@@ -531,7 +532,7 @@ const ProEligibilityTestItem = React.memo(function ProEligibilityTestItem({
   const addresses = testDetails?.addresses ?? [];
 
   const handleDelete = useCallback(async () => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce test ?')) {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce test ?')) {
       return;
     }
     await onDelete?.();

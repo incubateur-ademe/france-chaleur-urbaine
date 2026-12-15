@@ -38,7 +38,7 @@ const ObligationRaccordement = () => {
 
         <Box flex>
           <Text size="lg" mt="8w">
-            Sont concernés :
+            Sont concernés&nbsp;:
           </Text>
           <Text size="lg" mt="2w">
             Tout bâtiment neuf dont les besoins de chauffage sont supérieurs à 30kW*

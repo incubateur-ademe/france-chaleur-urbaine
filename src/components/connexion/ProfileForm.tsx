@@ -58,9 +58,9 @@ function ProfileForm() {
     <Form form={form}>
       <div className="flex flex-col gap-4">
         <Notice variant="info" className="mb-4">
-          <strong>Email :</strong> {profile.email}
+          <strong>Email&nbsp;:</strong> {profile.email}
           <br />
-          <strong>Rôle :</strong> {roles[profile.role]}
+          <strong>Rôle&nbsp;:</strong> {roles[profile.role]}
         </Notice>
 
         <form.AppField name="first_name">{(field) => <field.TextField label="Prénom" />}</form.AppField>

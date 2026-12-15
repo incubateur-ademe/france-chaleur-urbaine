@@ -25,7 +25,7 @@ export function ConsommationsGazLegend() {
         <>
           Données locales de consommation de gaz naturel de l'année {dataSourcesVersions.donneesLocalesConsommationEnergieAdresse.year}
           <br />
-          Données :{' '}
+          Données&nbsp;:{' '}
           <Link href={dataSourcesVersions.donneesLocalesConsommationEnergieAdresse.link} isExternal>
             SDES
           </Link>

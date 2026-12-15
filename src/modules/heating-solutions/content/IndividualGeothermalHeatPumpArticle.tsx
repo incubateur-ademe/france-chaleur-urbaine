@@ -62,12 +62,12 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            <strong>20 000 à 25 000 €</strong>, pour le système de captage et la pompe à chaleur, hors éventuels travaux sur les radiateurs
-            ou le réseau de chauffage. Ce coût peut être réduit grâce à des aides financières.
+            <strong>20 000 à 25 000&nbsp;€</strong>, pour le système de captage et la pompe à chaleur, hors éventuels travaux sur les
+            radiateurs ou le réseau de chauffage. Ce coût peut être réduit grâce à des aides financières.
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un terrain adapté au système de captage envisagé</SolutionListItem>
             <SolutionListItem>un emplacement pour la pompe à chaleur</SolutionListItem>
@@ -102,8 +102,8 @@ function DefinitionSection() {
       </p>
       <p>
         Selon la configuration du terrain, cette chaleur peut être récupérée grâce à différents systèmes de captage géothermique, notamment
-        des sondes verticales, un captage horizontaldes échangeurs horizontaux ou des échangeurs dits « compacts » (corbeilles ou murs
-        géothermiques).
+        des sondes verticales, un captage horizontaldes échangeurs horizontaux ou des échangeurs dits «&nbsp;compacts&nbsp;» (corbeilles ou
+        murs géothermiques).
       </p>
       <p>Lorsque les caractéristiques du site le permettent, la chaleur peut également être prélevée dans une nappe souterraine.</p>
       <p>
@@ -123,15 +123,15 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une PAC géothermique individuelle est principalement composée :</p>
+      <p>Une PAC géothermique individuelle est principalement composée&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>d’un système de captage</strong>, installé dans le sol ou utilisant une nappe souterraine, qui récupère la chaleur
-          naturellement présente dans le sous-sol ;
+          naturellement présente dans le sous-sol&nbsp;;
         </SolutionListItem>
         <SolutionListItem>
           <strong>d’une pompe à chaleur</strong>, installée dans la maison ou dans un local adapté, qui élève la température de la chaleur
-          récupérée grâce à un cycle thermodynamique ;
+          récupérée grâce à un cycle thermodynamique&nbsp;;
         </SolutionListItem>
         <SolutionListItem>
           <strong>d’un réseau de chauffage à eau</strong>, qui distribue ensuite la chaleur dans la maison grâce à des équipements adaptés,
@@ -140,15 +140,15 @@ function OperationSection() {
       </ul>
       <p>
         Selon les besoins et l'installation, la PAC peut également produire de l'eau chaude sanitaire et rafraîchir la maison en été, de
-        deux façons :
+        deux façons&nbsp;:
       </p>
       <ul>
         <SolutionListItem>
-          <strong>Le rafraîchissement passif (géocooling)</strong> : la fraîcheur naturelle du sous-sol est utilisée sans faire fonctionner
-          le compresseur de la pompe à chaleur.
+          <strong>Le rafraîchissement passif (géocooling)</strong>&nbsp;: la fraîcheur naturelle du sous-sol est utilisée sans faire
+          fonctionner le compresseur de la pompe à chaleur.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Le refroidissement actif</strong> : la pompe à chaleur fonctionne pour produire du froid, comme une climatisation.
+          <strong>Le refroidissement actif</strong>&nbsp;: la pompe à chaleur fonctionne pour produire du froid, comme une climatisation.
         </SolutionListItem>
       </ul>
       <p>Ces possibilités nécessitent des équipements adaptés.</p>
@@ -187,7 +187,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que la maison présente un niveau de performance énergétique satisfaisant
@@ -198,7 +198,7 @@ function SuitabilitySection() {
         besoins de chauffage et au potentiel géothermique de la parcelle.
       </p>
       <p>
-        <strong>La PAC géothermique est particulièrement adaptée lorsque :</strong>
+        <strong>La PAC géothermique est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>la maison est équipée de radiateurs à eau ou d'un plancher chauffant hydraulique</SolutionListItem>
@@ -239,7 +239,7 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>Avant d’engager un projet, il convient notamment de vérifier :</p>
+      <p>Avant d’engager un projet, il convient notamment de vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>les caractéristiques du terrain et du sous-sol</SolutionListItem>
         <SolutionListItem>le système de captage pouvant être mis en œuvre</SolutionListItem>
@@ -263,7 +263,7 @@ function CautionsSection() {
 function ProjectStepsSection() {
   return (
     <SolutionSection id="etapes">
-      <p>Un projet de PAC géothermique individuelle comprend plusieurs étapes :</p>
+      <p>Un projet de PAC géothermique individuelle comprend plusieurs étapes&nbsp;:</p>
       <SolutionSteps
         steps={[
           { title: 'Étude de la maison, du terrain et des besoins de chauffage (voire d’ECS et de froid)' },
@@ -289,13 +289,13 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Faut-il obligatoirement réaliser un forage ?'}>
+      <SolutionFaqItem question={'Faut-il obligatoirement réaliser un forage ?'}>
         <p>
           Non. Plusieurs systèmes de captage géothermique existent. Selon le terrain, il peut notamment s’agir de sondes verticales, d’un
           captage horizontal, de corbeilles ou murs géothermiques ou de forages sur nappe.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={"Faut-il disposer d'un grand terrain ?"}>
+      <SolutionFaqItem question={"Faut-il disposer d'un grand terrain ?"}>
         <p>
           Cela dépend du système de captage. Un captage horizontal nécessite davantage de surface, tandis que les solutions verticales ou
           les corbeilles ont une emprise au sol différente. Une étude permet de déterminer la solution adaptée à la parcelle.
@@ -307,18 +307,18 @@ function FaqSection() {
           géothermique de conserver de bonnes performances en hiver, même lorsqu'il fait très froid.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'La géothermie fonctionne-t-elle lorsqu’il fait très chaud ?'}>
+      <SolutionFaqItem question={'La géothermie fonctionne-t-elle lorsqu’il fait très chaud ?'}>
         <p>
           Oui. La PAC géothermique est peu dépendante des températures extérieures. En été, elle peut également contribuer à rafraîchir la
           maison grâce au rafraîchissement passif (géocooling) ou au refroidissement actif, si l'installation est adaptée.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-elle produire l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'Peut-elle produire l’eau chaude sanitaire ?'}>
         <p>
           Oui. Une PAC géothermique peut également assurer la production d’eau chaude sanitaire lorsqu'elle est dimensionnée pour cet usage.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-elle rafraîchir la maison ?'}>
+      <SolutionFaqItem question={'Peut-elle rafraîchir la maison ?'}>
         <p>Oui, certaines installations peuvent également assurer le rafraîchissement, sous réserve d'équipements compatibles.</p>
       </SolutionFaqItem>
     </SolutionSection>
@@ -336,8 +336,8 @@ function CostSection() {
         des éventuels travaux d’adaptation du système de chauffage.
       </p>
       <p>
-        À titre indicatif, le coût de l’installation est compris entre <strong>20 000 et 25 000 € par logement</strong>, avant déduction des
-        aides financières.
+        À titre indicatif, le coût de l’installation est compris entre <strong>20 000 et 25 000&nbsp;€ par logement</strong>, avant
+        déduction des aides financières.
       </p>
       <p>Une étude de faisabilité permet de déterminer la solution adaptée et d’obtenir un chiffrage précis.</p>
       <p>
@@ -362,11 +362,11 @@ function FundingSection() {
         L’installation peut bénéficier de plusieurs dispositifs d’aide, sous réserve de respecter les critères d’éligibilité et de mobiliser
         des professionnels compétents et qualifiés.
       </p>
-      <p>Selon le projet, il est notamment possible de mobiliser :</p>
+      <p>Selon le projet, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">
-          <strong>MaPrimeRénov’</strong> : la pompe à chaleur géothermique est éligible, sous conditions de ressources et de respect des
-          critères techniques
+          <strong>MaPrimeRénov’</strong>&nbsp;: la pompe à chaleur géothermique est éligible, sous conditions de ressources et de respect
+          des critères techniques
         </SolutionFundingCard>
         <SolutionFundingCard kind="cee">
           <strong>les Certificats d’économies d’énergie (CEE)</strong>, sous conditions
@@ -393,7 +393,7 @@ function ResourcesSection() {
         isPrimary
       >
         <p>Le simulateur France Chaleur Urbaine vous permet d'évaluer la pertinence d'une PAC géothermique pour votre maison.</p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

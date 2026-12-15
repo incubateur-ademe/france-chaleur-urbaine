@@ -26,8 +26,8 @@ export function RuleSourceLinks({
   if (sources.length === 0) {
     return <>{fallback}</>;
   }
-  const prefix = withLabel ? 'Source : ' : '';
-  const tooltip = (source: RuleSource) => (source.inheritedFrom ? `${source.raw}\n(source de « ${source.inheritedFrom} »)` : source.raw);
+  const prefix = withLabel ? 'Source : ' : '';
+  const tooltip = (source: RuleSource) => (source.inheritedFrom ? `${source.raw}\n(source de « ${source.inheritedFrom} »)` : source.raw);
   return (
     <span className={cx('inline', className)}>
       {prefix}

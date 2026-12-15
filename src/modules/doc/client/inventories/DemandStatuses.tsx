@@ -5,7 +5,7 @@ import { tableClasses } from './table-classes';
 
 // Authored descriptions; the Record forces a description for any new status added to the enum.
 const statusDescriptions: Record<DEMANDE_STATUS, string> = {
-  [DEMANDE_STATUS.TO_PROCESS]: "Statut initial d'une demande éligible ; en attente de prise en charge par le gestionnaire.",
+  [DEMANDE_STATUS.TO_PROCESS]: "Statut initial d'une demande éligible ; en attente de prise en charge par le gestionnaire.",
   [DEMANDE_STATUS.UNREALISABLE]:
     "Statut initial d'une demande non éligible (trop éloignée d'un réseau), ou jugée non réalisable par le gestionnaire.",
   [DEMANDE_STATUS.RECONTACTED]: 'Le gestionnaire a recontacté le demandeur et étudie la faisabilité du raccordement.',

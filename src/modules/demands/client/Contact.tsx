@@ -75,7 +75,7 @@ const Contact = ({
           <span>{demand.Téléphone}</span>
         </div>
       )}
-      {nomStructureAccompagnante && <div>Pour le compte de : {nomStructureAccompagnante}</div>}
+      {nomStructureAccompagnante && <div>Pour le compte de&nbsp;: {nomStructureAccompagnante}</div>}
     </div>
   );
 };

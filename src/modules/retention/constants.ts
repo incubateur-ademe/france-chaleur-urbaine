@@ -23,7 +23,7 @@ export const retentionRuleDefinitions: Record<RetentionRule, RetentionRuleDefini
     ruleId: 'retentionDemandsClosedYears',
     title: 'Demandes closes',
     transformations: [
-      { after: '« Anonymisé »', field: 'Nom' },
+      { after: '« Anonymisé »', field: 'Nom' },
       { after: 'vide', field: 'Prénom' },
       { after: 'anonymise-<identifiant>@anonymise.invalid', field: 'Mail' },
       { after: 'vide', field: 'Téléphone' },
@@ -59,7 +59,7 @@ export const retentionRuleDefinitions: Record<RetentionRule, RetentionRuleDefini
     ruleId: 'retentionNetworkChangeRequestsYears',
     title: 'Demandes de modification de réseau traitées',
     transformations: [
-      { after: '« Anonymisé »', field: 'Nom' },
+      { after: '« Anonymisé »', field: 'Nom' },
       { after: 'vide', field: 'Prénom, structure, fonction, précision du type de déposant' },
       { after: 'anonymise-<identifiant>@anonymise.invalid', field: 'Email' },
       { after: 'supprimé (nom, taille et type conservés)', field: 'Contenu des fichiers joints' },

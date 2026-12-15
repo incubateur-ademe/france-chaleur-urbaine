@@ -22,7 +22,7 @@ const userExperience = [
       <>
         <CounterItem>02.</CounterItem>
         <p>
-          <strong>Un réseau de chaleur passe à 15 mètres.</strong>
+          <strong>Un réseau de chaleur passe à 15&nbsp;mètres.</strong>
           <br /> Par l’entremise de France Chaleur Urbaine, le gestionnaire du réseau prend contact avec Anne pour l’informer sur les
           conditions de raccordement.
           <br />
@@ -42,12 +42,12 @@ const userExperience = [
           Les frais de raccordements s’élèvent à <strong>120 000€</strong>.<br />
           La copropriété d’Anne obtient des aides au titre du Coup de pouce chauffage des bâtiments résidentiels collectifs et tertiaires.{' '}
           <br />
-          <strong>Le coût du raccordement baisse à 76 000€ !</strong>
+          <strong>Le coût du raccordement baisse à 76 000€&nbsp;!</strong>
           <br /> <strong>Soit 230€ par lot environ.</strong>
           <br />
           <br />
-          Les travaux durent 4 mois en tout comprenant le remplacement de la chaudière par une sous-station et le raccordement au réseau
-          passant à 15 m.
+          Les travaux durent 4&nbsp;mois en tout comprenant le remplacement de la chaudière par une sous-station et le raccordement au
+          réseau passant à 15&nbsp;m.
         </p>
       </>
     ),

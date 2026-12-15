@@ -70,7 +70,7 @@ function RequestSource({ data, updateFilters }: RequestSourceProps) {
     <>
       {' depuis une '}
       <FilterButton onClick={() => updateFilters({ contextId: data.request_id, contextType: 'network_change_request' })}>
-        demande{data.request_kind ? ` « ${networkChangeRequestKindLabels[data.request_kind]} »` : ''}
+        demande{data.request_kind ? ` « ${networkChangeRequestKindLabels[data.request_kind]} »` : ''}
       </FilterButton>
     </>
   ) : null;
@@ -119,7 +119,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ccrt_demand_admin_comment_updated: () => <span>a modifié le commentaire interne FCU</span>,
   ccrt_demand_email_sent: (event) => (
     <span>
-      a envoyé un email CCRT : <strong>{event.data.object}</strong>
+      a envoyé un email CCRT&nbsp;: <strong>{event.data.object}</strong>
     </span>
   ),
   ccrt_demand_moderated: (event) => (
@@ -172,7 +172,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   data_retention_applied: (event) => (
     <span>
       a appliqué la règle de conservation{' '}
-      <strong>{retentionRuleDefinitions[event.data.rule as RetentionRule]?.title ?? event.data.rule}</strong> :{' '}
+      <strong>{retentionRuleDefinitions[event.data.rule as RetentionRule]?.title ?? event.data.rule}</strong>&nbsp;:{' '}
       <strong>{event.data.count}</strong> élément(s) traité(s)
     </span>
   ),
@@ -282,7 +282,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
         Email de suivi envoyé pour <strong>{event.data.demands_count}</strong> demande(s) ({event.data.demand_types.join(', ')})
       </span>
     ) : (
-      <span>Demande de suivi sans demande associée : aucun email envoyé</span>
+      <span>Demande de suivi sans demande associée&nbsp;: aucun email envoyé</span>
     ),
   demand_updated: (event, updateFilters) => (
     <>
@@ -305,7 +305,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
             {entries.map(([field, { from, to }], index) => (
               <Fragment key={field}>
                 {index > 0 ? ', ' : ''}
-                {field} : <strong>{from == null || from === '' ? 'vide' : String(from)}</strong> → <strong>{String(to)}</strong>
+                {field}&nbsp;: <strong>{from == null || from === '' ? 'vide' : String(from)}</strong> → <strong>{String(to)}</strong>
               </Fragment>
             ))}
             {')'}
@@ -326,7 +326,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
     return (
       <>
         <span>
-          L'email « {event.data.email_label} » a été envoyé
+          L'email «&nbsp;{event.data.email_label}&nbsp;» a été envoyé
           {accounts.length > 0 ? ' à' : event.data.recipients.length > 0 ? ' au demandeur' : ''}
         </span>
         {accounts.map((account) => (
@@ -352,12 +352,12 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ),
   fedene_survey_imported: (event) => (
     <span>
-      a importé la bibliothèque FEDENE <strong>{event.data.filename}</strong> : {event.data.updated} réseaux mis à jour,{' '}
+      a importé la bibliothèque FEDENE <strong>{event.data.filename}</strong>&nbsp;: {event.data.updated} réseaux mis à jour,{' '}
       {event.data.created} créés, {event.data.cleared_corrections} corrections FCU retirées, {event.data.discrepancies} écarts à trancher
     </span>
   ),
   network_change_request_created: (event, updateFilters) => {
-    const kind = `« ${networkChangeRequestKindLabels[event.data.kind]} »`;
+    const kind = `« ${networkChangeRequestKindLabels[event.data.kind]} »`;
     // no author: an anonymous submitter of a public form, or the FEDENE import (survey discrepancy)
     const subject = event.author
       ? `a déposé une demande ${kind}`
@@ -377,7 +377,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
     <>
       <span>
         {event.data.applied === false ? 'a clos sans changement' : 'a traité'} une demande «{' '}
-        {networkChangeRequestKindLabels[event.data.kind]} » pour{' '}
+        {networkChangeRequestKindLabels[event.data.kind]}&nbsp;» pour{' '}
       </span>
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'network_change_request' })}>
         {event.data.network_label}
@@ -386,7 +386,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
   ),
   network_change_request_reopened: (event, updateFilters) => (
     <>
-      <span>a réouvert une demande « {networkChangeRequestKindLabels[event.data.kind]} » pour </span>
+      <span>a réouvert une demande «&nbsp;{networkChangeRequestKindLabels[event.data.kind]}&nbsp;» pour </span>
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'network_change_request' })}>
         {event.data.network_label}
       </FilterButton>
@@ -430,7 +430,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
         .join(', ')}{' '}
       dans le réseau <strong>{event.data.type}</strong>
       {event.data.nom_reseau ? ` "${event.data.nom_reseau}"` : null} (ID: {event.data.id}
-      {event.data.identifiant_reseau ? `, SNCU: ${event.data.identifiant_reseau}` : null}) : {event.data.impacts.demands} demande(s),{' '}
+      {event.data.identifiant_reseau ? `, SNCU: ${event.data.identifiant_reseau}` : null})&nbsp;: {event.data.impacts.demands} demande(s),{' '}
       {event.data.impacts.permissions} permission(s), {event.data.impacts.documents} document(s) repointés
     </span>
   ),
@@ -587,8 +587,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
       <span>Emails bloqués pour le compte </span>
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'user' })}>{event.data.email}</FilterButton>
       <span>
-        {' '}
-        : <strong>{getEmailBlockReasonLabel(event.data.reason_code)}</strong>
+        &nbsp;: <strong>{getEmailBlockReasonLabel(event.data.reason_code)}</strong>
       </span>
     </>
   ),

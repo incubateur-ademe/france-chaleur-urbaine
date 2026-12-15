@@ -38,7 +38,7 @@ const ResetPasswordForm = () => {
         réinitialisation, merci de nous contacter via le <Link href="/contact">formulaire de contact</Link>.
         <br />
         <br />
-        Vous avez déposé une demande ? Plus besoin de compte pour la suivre :{' '}
+        Vous avez déposé une demande&nbsp;? Plus besoin de compte pour la suivre&nbsp;:{' '}
         <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>
       </Alert>
     );
@@ -50,7 +50,7 @@ const ResetPasswordForm = () => {
         Réinitialisation du mot de passe
       </Heading>
       <Form form={form}>
-        <form.AppField name="email">{(field) => <field.EmailField label="Votre email :" />}</form.AppField>
+        <form.AppField name="email">{(field) => <field.EmailField label="Votre email&nbsp;:" />}</form.AppField>
         <form.SubmitButton>Réinitialiser</form.SubmitButton>
       </Form>
     </CenterLayout>

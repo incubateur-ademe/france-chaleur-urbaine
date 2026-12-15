@@ -9,9 +9,9 @@ const DoubleAuthentificationActivee = () => (
       Urbaine.
     </Text>
     <Text>
-      Si vous n'êtes pas à l'origine de cet enregistrement, votre mot de passe est compromis : changez-le immédiatement depuis{' '}
+      Si vous n'êtes pas à l'origine de cet enregistrement, votre mot de passe est compromis&nbsp;: changez-le immédiatement depuis{' '}
       <Link href="/reset-password" campaign="auth.utilisateur.double-authentification-activee">
-        « Mot de passe oublié »
+        «&nbsp;Mot de passe oublié&nbsp;»
       </Link>{' '}
       et prévenez un autre administrateur pour qu'il réinitialise la double authentification du compte.
     </Text>

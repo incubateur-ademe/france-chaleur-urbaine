@@ -152,7 +152,7 @@ const allPresetDefinitions = {
     label: (
       <>
         demandes à traiter&nbsp;
-        <Tooltip title="Demandes que vous devez traiter en priorité : non encore prises en charge et relevant de votre périmètre." />
+        <Tooltip title="Demandes que vous devez traiter en priorité&nbsp;: non encore prises en charge et relevant de votre périmètre." />
       </>
     ),
     valueSuffix: <span className="text-base">⚠️</span>,
@@ -186,7 +186,7 @@ const allPresetDefinitions = {
     label: (
       <>
         demandes non réalisables&nbsp;
-        <Tooltip title="Demandes dont le statut est « Non réalisable »." />
+        <Tooltip title="Demandes dont le statut est «&nbsp;Non réalisable&nbsp;»." />
       </>
     ),
   },

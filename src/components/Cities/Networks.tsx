@@ -51,13 +51,13 @@ const Networks = ({ citySlug, networksData, network, cityCoord }: NetworksProps)
           <>
             {(network.longueur_reseau ?? 0) > 0 && (
               <ArrowItem>
-                <strong>{network.longueur_reseau} km</strong> de canalisations souterraines
+                <strong>{network.longueur_reseau}&nbsp;km</strong> de canalisations souterraines
               </ArrowItem>
             )}
             {network['Taux EnR&R'] !== null && network['Taux EnR&R'] !== undefined && (
               <ArrowItem>
                 Le taux <strong>d'énergies renouvelables et de récupération</strong> du réseau est de{' '}
-                <strong>{network['Taux EnR&R']} %</strong>
+                <strong>{network['Taux EnR&R']}&nbsp;%</strong>
               </ArrowItem>
             )}
             {network.Gestionnaire && (

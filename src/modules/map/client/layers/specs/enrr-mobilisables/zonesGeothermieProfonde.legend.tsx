@@ -26,7 +26,7 @@ export function ZonesGeothermieProfondeLegend() {
           Gisements potentiels ou prouvés de géothermie profonde en France pour la production de chaleur, issus de la compilation des
           connaissances géologiques et hydrogéologiques dans les bassins géologiques français.
           <br />
-          Source :{' '}
+          Source&nbsp;:{' '}
           <Link href="https://www.geothermies.fr/espace-cartographique" isExternal>
             BRGM
           </Link>

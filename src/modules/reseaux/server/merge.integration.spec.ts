@@ -371,7 +371,7 @@ describe('reseaux merge', () => {
     await seedDocument(uuid(53), 11);
     await seedDocument(uuid(54), 11);
     expect((await caller.reseaux.mergePreview({ ids: [10, 11], table: 'reseaux_de_chaleur' })).blockers).toStrictEqual([
-      '4 documents publiés au total, 3 maximum par réseau : retirez-en avant la fusion',
+      '4 documents publiés au total, 3 maximum par réseau : retirez-en avant la fusion',
     ]);
   });
 

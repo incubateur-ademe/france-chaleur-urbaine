@@ -9,7 +9,7 @@ const AUDIT_PROJECT_STATUS = 'Audit énergétique déjà réalisé';
 const EMAIL_CAMPAIGN = 'demands.demandeur.confirmation-demande-chaleur-renouvelable';
 
 const formatSquareMeters = (value: number | null) =>
-  value === null ? null : `${value.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} m²`;
+  value === null ? null : `${value.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} m²`;
 
 type ConfirmationDemandeChaleurRenouvelableProps = {
   demand: DemandeChaleurRenouvelable;
@@ -87,7 +87,7 @@ const ConfirmationDemandeChaleurRenouvelable = ({ demand }: ConfirmationDemandeC
         .
       </Text>
       <Text>
-        Une question ? Vous pouvez contacter l'équipe France Chaleur Urbaine via le{' '}
+        Une question&nbsp;? Vous pouvez contacter l'équipe France Chaleur Urbaine via le{' '}
         <Link href="/contact" campaign={EMAIL_CAMPAIGN} content="contact">
           formulaire de contact
         </Link>

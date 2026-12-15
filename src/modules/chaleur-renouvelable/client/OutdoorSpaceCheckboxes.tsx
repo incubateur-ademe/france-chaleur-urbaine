@@ -20,7 +20,7 @@ type OutdoorSpaceCheckboxesLayout = 'inline' | 'stacked' | 'row';
 
 export function OutdoorSpaceCheckboxes({
   className,
-  label = 'Espaces extérieurs disponibles :',
+  label = 'Espaces extérieurs disponibles :',
   layout = 'inline',
   onChange,
   value,

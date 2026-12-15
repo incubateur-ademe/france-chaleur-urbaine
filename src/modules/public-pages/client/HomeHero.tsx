@@ -11,7 +11,8 @@ export function HomeHero() {
       <div className="mx-auto w-full max-w-4xl">
         <HeroTitle>
           <span className="text-white">
-            Le chauffage écologique, à prix maîtrisé :<br /> testez votre adresse
+            Le chauffage écologique, à prix maîtrisé&nbsp;:
+            <br /> testez votre adresse
           </span>
         </HeroTitle>
         <HeroSubtitle className="mt-2! text-lg text-white">

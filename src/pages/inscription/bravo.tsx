@@ -9,7 +9,7 @@ export default function BravoPage() {
       <CenterLayout textAlign="center">
         <img src="/img/inscription-bravo.svg" alt="" className="mx-auto" />
         <Heading as="h1" size="h2" color="blue-france" mt="4w">
-          Félicitations, vous venez de créer votre compte !
+          Félicitations, vous venez de créer votre compte&nbsp;!
         </Heading>
 
         <Text>Vous allez recevoir un courriel de confirmation à l'adresse renseignée.</Text>

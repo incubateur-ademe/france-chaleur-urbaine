@@ -124,7 +124,7 @@ export const emails = defineEmails({
   'auth.gestionnaire.ouverture-espace': {
     Component: OuvertureEspaceGestionnaire,
     description:
-      "Envoyé manuellement par un admin via la page de gestion des utilisateurs, lorsqu'il crée un compte gestionnaire. Le destinataire doit ensuite cliquer sur « Mot de passe oublié » pour définir son mot de passe.",
+      "Envoyé manuellement par un admin via la page de gestion des utilisateurs, lorsqu'il crée un compte gestionnaire. Le destinataire doit ensuite cliquer sur « Mot de passe oublié » pour définir son mot de passe.",
     label: "Ouverture d'espace gestionnaire",
     preview: 'Votre espace gestionnaire est prêt - Accédez à vos demandes dès maintenant',
     scenarios: ouvertureEspaceScenarios,
@@ -168,86 +168,86 @@ export const emails = defineEmails({
     scenarios: doubleAuthentificationReinitialiseeScenarios,
     subject: '[France Chaleur Urbaine] Double authentification réinitialisée',
     trigger: {
-      description: 'Quand un admin clique sur « Réinitialiser la double authentification » dans la gestion des utilisateurs.',
+      description: 'Quand un admin clique sur « Réinitialiser la double authentification » dans la gestion des utilisateurs.',
       type: 'action',
     },
   },
   'auth.utilisateur.reinitialisation-mot-de-passe': {
     Component: ReinitialisationMotDePasse,
-    description: 'Envoyé à tout utilisateur ayant cliqué sur « Mot de passe oublié ». Lien valide 3 heures.',
+    description: 'Envoyé à tout utilisateur ayant cliqué sur « Mot de passe oublié ». Lien valide 3 heures.',
     label: 'Réinitialisation du mot de passe',
     preview: 'Sécurisez votre compte en réinitialisant votre mot de passe',
     scenarios: reinitialisationMotDePasseScenarios,
     subject: '[France Chaleur Urbaine] Réinitialisation de votre mot de passe',
     trigger: {
-      description: 'Au clic sur « Mot de passe oublié », uniquement si le compte existe et est actif.',
+      description: 'Au clic sur « Mot de passe oublié », uniquement si le compte existe et est actif.',
       type: 'action',
     },
   },
   'auth.utilisateur.suppression-compte-particulier': {
     Component: SuppressionCompteParticulier,
     description:
-      "Annonce envoyée aux titulaires d'un compte particulier au moins 15 jours avant la suppression de ces comptes : les demandes sont conservées et restent suivables par email sans compte.",
+      "Annonce envoyée aux titulaires d'un compte particulier au moins 15 jours avant la suppression de ces comptes : les demandes sont conservées et restent suivables par email sans compte.",
     label: 'Suppression du compte particulier (annonce)',
     preview: 'Votre compte particulier sera supprimé',
     scenarios: suppressionCompteParticulierScenarios,
     subject: '[France Chaleur Urbaine] Votre compte particulier sera supprimé',
     trigger: {
-      description: 'Envoi par un admin depuis la page « Suppression des comptes particuliers », aux comptes pas encore prévenus.',
+      description: 'Envoi par un admin depuis la page « Suppression des comptes particuliers », aux comptes pas encore prévenus.',
       type: 'action',
     },
   },
   'demands.ccrt.demandeur-non-contacte': {
     Component: DemandeurNonContacteCcrt,
-    description: "Relance envoyée aux CCRT quand le demandeur d'une demande d'accompagnement répond « non » à la vérification du contact.",
+    description: "Relance envoyée aux CCRT quand le demandeur d'une demande d'accompagnement répond « non » à la vérification du contact.",
     label: 'Demandeur non recontacté (CCRT)',
     preview: 'Un usager attend toujours votre prise de contact',
     scenarios: demandeurNonContacteCcrtScenarios,
     subject: '[France Chaleur Urbaine] Un usager indique ne pas avoir été recontacté',
     trigger: {
       description:
-        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes CCRT actifs ayant accès à la demande, quelles que soient leurs préférences de notification.",
+        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes CCRT actifs ayant accès à la demande, quelles que soient leurs préférences de notification.",
       type: 'action',
     },
   },
   'demands.ccrt.nouvelle-demande-chaleur-renouvelable': {
     Component: NouvelleDemandeChaleurRenouvelable,
     description:
-      "Envoyé chaque jour ouvré aux CCRT dont une permission territoriale couvre une demande d'accompagnement validée et pas encore notifiée (préférence « Nouvelles demandes » : quotidien) : un email détaillé par demande.",
+      "Envoyé chaque jour ouvré aux CCRT dont une permission territoriale couvre une demande d'accompagnement validée et pas encore notifiée (préférence « Nouvelles demandes » : quotidien) : un email détaillé par demande.",
     label: "Nouvelle demande d'accompagnement CCRT (quotidien)",
     preview: "Une nouvelle demande d'accompagnement est à traiter",
     scenarios: nouvelleDemandeChaleurRenouvelableScenarios,
-    subject: "[France Chaleur Urbaine] À traiter : Nouvelle demande d'accompagnement",
+    subject: "[France Chaleur Urbaine] À traiter : Nouvelle demande d'accompagnement",
     trigger: {
       description:
-        "Cron du lundi au vendredi 10h10 — demandes d'accompagnement validées, sur un territoire du CCRT et non encore notifiées ; comptes ayant choisi la notification quotidienne.",
+        "Cron du lundi au vendredi 10h10 — demandes d'accompagnement validées, sur un territoire du CCRT et non encore notifiées ; comptes ayant choisi la notification quotidienne.",
       type: 'cron',
     },
   },
   'demands.ccrt.nouvelles-demandes-a-traiter-weekly': {
     Component: NouvellesDemandesATraiterCcrtWeekly,
     description:
-      "Récapitulatif hebdomadaire envoyé le lundi aux CCRT ayant choisi la notification hebdomadaire : toutes les nouvelles demandes d'accompagnement de la semaine écoulée sur leur territoire.",
+      "Récapitulatif hebdomadaire envoyé le lundi aux CCRT ayant choisi la notification hebdomadaire : toutes les nouvelles demandes d'accompagnement de la semaine écoulée sur leur territoire.",
     label: "Nouvelles demandes d'accompagnement CCRT (hebdomadaire)",
     preview: "Nouvelles demandes d'accompagnement cette semaine dans votre espace",
     scenarios: nouvellesDemandesATraiterCcrtWeeklyScenarios,
     subject: "[France Chaleur Urbaine] Nouvelle(s) demande(s) d'accompagnement cette semaine",
     trigger: {
       description:
-        "Cron du lundi 10h10 — demandes d'accompagnement validées, sur un territoire du CCRT, non encore notifiées ou notifiées au cours des 7 derniers jours ; comptes ayant choisi la notification hebdomadaire.",
+        "Cron du lundi 10h10 — demandes d'accompagnement validées, sur un territoire du CCRT, non encore notifiées ou notifiées au cours des 7 derniers jours ; comptes ayant choisi la notification hebdomadaire.",
       type: 'cron',
     },
   },
   'demands.ccrt.rappel-demandes-en-attente': {
     Component: RappelDemandesEnAttenteCcrt,
     description:
-      "Relance envoyée aux CCRT ayant au moins une demande d'accompagnement validée encore au statut « À traiter » dans le périmètre de leurs permissions territoriales.",
+      "Relance envoyée aux CCRT ayant au moins une demande d'accompagnement validée encore au statut « À traiter » dans le périmètre de leurs permissions territoriales.",
     label: 'Rappel demandes CCRT en attente',
     preview: "Des demandes d'accompagnement nécessitent votre attention",
     scenarios: rappelDemandesEnAttenteCcrtScenarios,
     subject: "[France Chaleur Urbaine] {{n}} demande(s) d'accompagnement en attente de traitement",
     trigger: {
-      description: `Cron du mardi 9h50 — demandes d'accompagnement « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
+      description: `Cron du mardi 9h50 — demandes d'accompagnement « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
       type: 'cron',
     },
   },
@@ -257,7 +257,7 @@ export const emails = defineEmails({
     label: 'Archivage d’une demande chaleur renouvelable',
     preview: 'Les prochaines étapes de votre demande d’accompagnement',
     scenarios: archivageChaleurRenouvelableScenarios,
-    subject: '[France Chaleur Urbaine] Votre demande d’accompagnement : les prochaines étapes',
+    subject: '[France Chaleur Urbaine] Votre demande d’accompagnement : les prochaines étapes',
     trigger: { description: 'Archivage par un admin, sauf si l’envoi est décoché.', type: 'action' },
   },
   'demands.demandeur.confirmation-demande': {
@@ -283,7 +283,7 @@ export const emails = defineEmails({
     subject: "[France Chaleur Urbaine] Votre demande d'accompagnement",
     trigger: {
       description:
-        "Au dépôt d'une demande d'accompagnement chaleur renouvelable dédiée CCRT ; les demandes classiques de raccordement gardent l'accusé de réception habituel.",
+        "Au dépôt d'une demande d'accompagnement chaleur renouvelable dédiée CCRT ; les demandes classiques de raccordement gardent l'accusé de réception habituel.",
       type: 'action',
     },
   },
@@ -303,28 +303,28 @@ export const emails = defineEmails({
   'demands.demandeur.raccordement-non-realisable': {
     Component: RaccordementNonRealisable,
     description:
-      'Email envoyé automatiquement au demandeur lorsque sa demande de raccordement est classée en « Non réalisable » depuis la plateforme (gestionnaire, collectivité ou admin), sauf avec le motif « Demande erronée ou doublon ». Pour une demande issue du parcours chaleur renouvelable, il reprend les solutions alternatives identifiées pendant la simulation.',
+      'Email envoyé automatiquement au demandeur lorsque sa demande de raccordement est classée en « Non réalisable » depuis la plateforme (gestionnaire, collectivité ou admin), sauf avec le motif « Demande erronée ou doublon ». Pour une demande issue du parcours chaleur renouvelable, il reprend les solutions alternatives identifiées pendant la simulation.',
     label: 'Raccordement non réalisable',
     preview: 'Des solutions de chauffage adaptées existent pour votre bâtiment',
     scenarios: raccordementNonRealisableScenarios,
     subject: '[France Chaleur Urbaine] Votre demande de raccordement',
     trigger: {
       description:
-        'Au changement manuel du statut d’une demande vers « Non réalisable » depuis la plateforme, une fois le motif confirmé (sauf « Demande erronée ou doublon »). Pas d’envoi pour un changement fait par l’API partenaire.',
+        'Au changement manuel du statut d’une demande vers « Non réalisable » depuis la plateforme, une fois le motif confirmé (sauf « Demande erronée ou doublon »). Pas d’envoi pour un changement fait par l’API partenaire.',
       type: 'action',
     },
   },
   'demands.demandeur.suivi-demande': {
     Component: SuiviDemande,
     description:
-      'Récapitulatif « Où en est votre demande ? » envoyé sur demande, sans compte, à toute adresse email associée à au moins une demande (raccordement ou accompagnement chaleur renouvelable). Une ligne par demande (adresse, libellé usager, explication), jamais le statut interne.',
+      'Récapitulatif « Où en est votre demande ? » envoyé sur demande, sans compte, à toute adresse email associée à au moins une demande (raccordement ou accompagnement chaleur renouvelable). Une ligne par demande (adresse, libellé usager, explication), jamais le statut interne.',
     label: 'Suivi de demande (récapitulatif par email)',
     preview: 'Voici où en est votre demande sur France Chaleur Urbaine',
     scenarios: suiviDemandeScenarios,
-    subject: '[France Chaleur Urbaine] Où en est votre demande ?',
+    subject: '[France Chaleur Urbaine] Où en est votre demande ?',
     trigger: {
       description:
-        "Saisie d'un email sur la page « Suivre ma demande » ou le bloc de la page d'accueil, si au moins une demande correspond à l'email et que le plafond horaire n'est pas atteint.",
+        "Saisie d'un email sur la page « Suivre ma demande » ou le bloc de la page d'accueil, si au moins une demande correspond à l'email et que le plafond horaire n'est pas atteint.",
       type: 'action',
     },
   },
@@ -340,87 +340,87 @@ export const emails = defineEmails({
   'demands.demandeur.verification-contact': {
     Component: VerificationContact,
     description:
-      "Vérification auprès du demandeur d'une demande de raccordement qu'il a bien été contacté par le gestionnaire du réseau, une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance le gestionnaire.",
+      "Vérification auprès du demandeur d'une demande de raccordement qu'il a bien été contacté par le gestionnaire du réseau, une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance le gestionnaire.",
     label: 'Vérification du contact (raccordement)',
-    preview: 'Votre gestionnaire de réseau vous a-t-il contacté ?',
+    preview: 'Votre gestionnaire de réseau vous a-t-il contacté ?',
     scenarios: verificationContactScenarios,
-    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par le gestionnaire de réseau ?',
+    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par le gestionnaire de réseau ?',
     trigger: {
-      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour étude », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non réalisable », n'a pas de réseau affecté, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour étude », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non réalisable », n'a pas de réseau affecté, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
       type: 'cron',
     },
   },
   'demands.demandeur.verification-contact-chaleur-renouvelable': {
     Component: VerificationContactChaleurRenouvelable,
     description:
-      "Vérification auprès du demandeur d'une demande d'accompagnement chaleur renouvelable qu'il a bien été contacté par son conseiller (CCRT), une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance les CCRT.",
+      "Vérification auprès du demandeur d'une demande d'accompagnement chaleur renouvelable qu'il a bien été contacté par son conseiller (CCRT), une fois la demande prise en charge. Deux boutons de réponse ; un « non » relance les CCRT.",
     label: 'Vérification du contact (accompagnement)',
-    preview: 'Votre conseiller chaleur renouvelable vous a-t-il contacté ?',
+    preview: 'Votre conseiller chaleur renouvelable vous a-t-il contacté ?',
     scenarios: verificationContactChaleurRenouvelableScenarios,
-    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par votre conseiller chaleur renouvelable ?',
+    subject: '[France Chaleur Urbaine] Avez-vous été recontacté(e) par votre conseiller chaleur renouvelable ?',
     trigger: {
-      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour premier échange », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non pertinent », est archivée, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+      description: `Cron du lundi au vendredi 10h05 — ${businessRules.contactCheckDelayDays.display} après le premier passage de la demande au statut « Recontacté pour premier échange », une seule fois par demande. Pas d'envoi si la demande est revenue à « À traiter », est « Non pertinent », est archivée, a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
       type: 'cron',
     },
   },
   'demands.gestionnaire.demandeur-non-contacte': {
     Component: DemandeurNonContacte,
     description:
-      "Relance envoyée aux gestionnaires quand le demandeur d'une demande de raccordement répond « non » à la vérification du contact.",
+      "Relance envoyée aux gestionnaires quand le demandeur d'une demande de raccordement répond « non » à la vérification du contact.",
     label: 'Demandeur non contacté (gestionnaire)',
     preview: 'Un demandeur attend toujours votre prise de contact',
     scenarios: demandeurNonContacteScenarios,
     subject: '[France Chaleur Urbaine] Un demandeur indique ne pas avoir été contacté',
     trigger: {
       description:
-        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes actifs ayant une permission sur le réseau de la demande, quelles que soient leurs préférences de notification.",
+        "À la réponse « non » du demandeur depuis l'email de vérification du contact, une seule fois par demande. Destinataires : tous les comptes actifs ayant une permission sur le réseau de la demande, quelles que soient leurs préférences de notification.",
       type: 'action',
     },
   },
   'demands.gestionnaire.nouvelles-demandes-a-traiter-daily': {
     Component: NouvellesDemandesATraiter,
     description:
-      'Envoyé chaque jour ouvré aux gestionnaires de réseau ayant une ou plusieurs nouvelles demandes dans leur espace (préférence « Nouvelles demandes » : quotidien).',
+      'Envoyé chaque jour ouvré aux gestionnaires de réseau ayant une ou plusieurs nouvelles demandes dans leur espace (préférence « Nouvelles demandes » : quotidien).',
     label: 'Nouvelles demandes à traiter (quotidien)',
     preview: 'Nouvelles demandes de raccordement à traiter dans votre espace',
     scenarios: nouvellesDemandesATraiterDailyScenarios,
     subject: '[France Chaleur Urbaine] Nouvelle(s) demande(s) dans votre espace gestionnaire',
     trigger: {
       description:
-        'Cron du lundi au vendredi 10h — demandes validées, affectées à un réseau du gestionnaire et non encore notifiées ; comptes ayant choisi la notification quotidienne.',
+        'Cron du lundi au vendredi 10h — demandes validées, affectées à un réseau du gestionnaire et non encore notifiées ; comptes ayant choisi la notification quotidienne.',
       type: 'cron',
     },
   },
   'demands.gestionnaire.nouvelles-demandes-a-traiter-weekly': {
     Component: NouvellesDemandesATraiter,
     description:
-      'Récapitulatif hebdomadaire envoyé le lundi aux gestionnaires de réseau ayant choisi la notification hebdomadaire : toutes les nouvelles demandes de la semaine écoulée, tous réseaux confondus.',
+      'Récapitulatif hebdomadaire envoyé le lundi aux gestionnaires de réseau ayant choisi la notification hebdomadaire : toutes les nouvelles demandes de la semaine écoulée, tous réseaux confondus.',
     label: 'Nouvelles demandes à traiter (hebdomadaire)',
     preview: 'Nouvelles demandes de raccordement cette semaine dans votre espace',
     scenarios: nouvellesDemandesATraiterWeeklyScenarios,
     subject: '[France Chaleur Urbaine] Nouvelle(s) demande(s) cette semaine dans votre espace gestionnaire',
     trigger: {
       description:
-        'Cron du lundi 10h — demandes validées, affectées à un réseau du gestionnaire, non encore notifiées ou notifiées au cours des 7 derniers jours ; comptes ayant choisi la notification hebdomadaire.',
+        'Cron du lundi 10h — demandes validées, affectées à un réseau du gestionnaire, non encore notifiées ou notifiées au cours des 7 derniers jours ; comptes ayant choisi la notification hebdomadaire.',
       type: 'cron',
     },
   },
   'demands.gestionnaire.rappel-demandes-en-attente': {
     Component: RappelDemandesEnAttente,
-    description: 'Relance envoyée aux gestionnaires ayant des demandes encore au statut « À traiter ».',
+    description: 'Relance envoyée aux gestionnaires ayant des demandes encore au statut « À traiter ».',
     label: 'Rappel demandes en attente',
-    preview: 'Action requise : Des demandes nécessitent votre attention',
+    preview: 'Action requise : Des demandes nécessitent votre attention',
     scenarios: rappelDemandesEnAttenteScenarios,
     subject: '[France Chaleur Urbaine] Vous avez des demandes en attente de prise en charge',
     trigger: {
-      description: `Cron du mardi 9h55 — demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
+      description: `Cron du mardi 9h55 — demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
       type: 'cron',
     },
   },
   'reseaux.demandeur.accuse-reception': {
     Component: AccuseReceptionModificationReseau,
     description:
-      "Accusé de réception envoyé au déposant juste après l'envoi d'un formulaire : texte « modification de fiche » ou texte « contribution à la cartographie » (tracé, périmètre, autre, avec la mention de l'attestation ADEME).",
+      "Accusé de réception envoyé au déposant juste après l'envoi d'un formulaire : texte « modification de fiche » ou texte « contribution à la cartographie » (tracé, périmètre, autre, avec la mention de l'attestation ADEME).",
     label: 'Accusé de réception de demande de modification de réseau',
     preview: 'Nous avons bien reçu votre demande',
     scenarios: accuseReceptionModificationReseauScenarios,
@@ -433,14 +433,14 @@ export const emails = defineEmails({
   'reseaux.demandeur.demande-acceptee': {
     Component: DemandeModificationReseauAcceptee,
     description:
-      "Mise en ligne des éléments transmis : sur la fiche du réseau (modification de fiche) ou sur la carte (tracé, périmètre). Envoyé au moment où l'admin applique la demande, jamais pour une demande close sans changement ni pour une demande « autre ».",
+      "Mise en ligne des éléments transmis : sur la fiche du réseau (modification de fiche) ou sur la carte (tracé, périmètre). Envoyé au moment où l'admin applique la demande, jamais pour une demande close sans changement ni pour une demande « autre ».",
     label: 'Demande de modification de réseau mise en ligne',
     preview: 'Vos éléments ont été publiés',
     scenarios: demandeModificationReseauAccepteeScenarios,
     subject: '[France Chaleur Urbaine] Vos éléments ont été publiés',
     trigger: {
       description:
-        'Au clic sur le bouton de mise en ligne (« Mettre à jour … et notifier », « Créer … et notifier ») par un admin, dans le détail d’une demande.',
+        'Au clic sur le bouton de mise en ligne (« Mettre à jour … et notifier », « Créer … et notifier ») par un admin, dans le détail d’une demande.',
       type: 'action',
     },
   },

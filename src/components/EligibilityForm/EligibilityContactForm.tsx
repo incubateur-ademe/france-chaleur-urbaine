@@ -50,7 +50,7 @@ const EligibilityContactForm: React.FC<EligibilityContactFormProps> = ({ fullAdd
     <>
       <ContactFormWrapper active={!formIsSend}>
         <EligibilityFormAddress
-          heatingLabel="Mode de chauffage actuel :"
+          heatingLabel="Mode de chauffage actuel&nbsp;:"
           fullAddress={fullAddress}
           initialHeatingType={initialHeatingType}
           onChange={handleOnChangeAddress}

@@ -300,7 +300,7 @@ describe('customTerritories.admin', () => {
     expect(await issuesOfType('custom_territory.orphan_recipe_ref')).toMatchObject([
       {
         items: [
-          { context: 'inclus : Commune 40192 ; exclu : EPCI 200067106', href: '/admin/territoires', label: 'Béarn et Mont-de-Marsan' },
+          { context: 'inclus : Commune 40192 ; exclu : EPCI 200067106', href: '/admin/territoires', label: 'Béarn et Mont-de-Marsan' },
         ],
         severity: 'error',
         totalCount: 1,

@@ -370,12 +370,12 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC air-air indiv . ratios . SCOP"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
           />
           <Input
             name="PAC air-air indiv . ratios . SEER"
             nativeInputProps={{ min: 0.1 }}
-            help="SEER : coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1 kWh d'électricité consommée, 4 kWh de froid sont produits."
+            help="SEER&nbsp;: coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1&nbsp;kWh d'électricité consommée, 4&nbsp;kWh de froid sont produits."
           />
           <Input
             name="PAC air-air indiv . ratios . durée de vie"
@@ -393,12 +393,12 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC air-air coll . ratios . SCOP"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
           />
           <Input
             name="PAC air-air coll . ratios . SEER"
             nativeInputProps={{ min: 0.1 }}
-            help="SEER : coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1 kWh d'électricité consommée, 4 kWh de froid sont produits."
+            help="SEER&nbsp;: coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1&nbsp;kWh d'électricité consommée, 4&nbsp;kWh de froid sont produits."
           />
           <Input
             name="PAC air-air coll . ratios . durée de vie"
@@ -417,7 +417,7 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC eau-eau indiv . ratios . SCOP capteurs horizontaux"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
           />
           <Input
             name="PAC eau-eau indiv . ratios . durée de vie"
@@ -435,7 +435,7 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC eau-eau coll . ratios . SCOP champ de sondes"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
           />
           <Input
             name="PAC eau-eau indiv . ratios . durée de vie"
@@ -458,13 +458,13 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC air-eau indiv . ratios . SCOP"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
             placeholderPrecision={2}
           />
           <Input
             name="PAC air-eau indiv . ratios . SEER"
             nativeInputProps={{ min: 0.1 }}
-            help="SEER : coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1 kWh d'électricité consommée, 4 kWh de froid sont produits."
+            help="SEER&nbsp;: coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1&nbsp;kWh d'électricité consommée, 4&nbsp;kWh de froid sont produits."
           />
           <Input
             name="PAC air-eau indiv . ratios . durée de vie"
@@ -482,13 +482,13 @@ const ParametresDesModesDeChauffageForm: React.FC<ParametresDesModesDeChauffageF
           <Input
             name="PAC air-eau coll . ratios . SCOP"
             nativeInputProps={{ min: 0.1 }}
-            help="SCOP : coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1 kWh d'électricité consommée, 3 kWh de chaleur sont produits."
+            help="SCOP&nbsp;: coefficient de performance pour la production de chaleur. Un SCOP de 3 signifie que pour 1&nbsp;kWh d'électricité consommée, 3&nbsp;kWh de chaleur sont produits."
             placeholderPrecision={2}
           />
           <Input
             name="PAC air-eau coll . ratios . SEER"
             nativeInputProps={{ min: 0.1 }}
-            help="SEER : coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1 kWh d'électricité consommée, 4 kWh de froid sont produits."
+            help="SEER&nbsp;: coefficient de performance pour la production de froid. Un SEER de 4 signifie que pour 1&nbsp;kWh d'électricité consommée, 4&nbsp;kWh de froid sont produits."
           />
           <Input
             name="PAC air-eau coll . ratios . durée de vie"

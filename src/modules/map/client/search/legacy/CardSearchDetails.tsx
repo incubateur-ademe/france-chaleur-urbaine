@@ -50,11 +50,11 @@ const CardSearchDetails = memo(
     const eligibilityWording = useMemo(() => {
       if (basedOnCity) {
         if (cityHasNetwork) {
-          return 'Un réseau de chaleur passe dans cette ville : renseignez une adresse pour pouvoir être mis en relation avec le gestionnaire du réseau.';
+          return 'Un réseau de chaleur passe dans cette ville : renseignez une adresse pour pouvoir être mis en relation avec le gestionnaire du réseau.';
         }
 
         if (cityHasFuturNetwork) {
-          return 'Un réseau de chaleur passera bientôt dans cette ville : renseignez une adresse pour pouvoir être mis en relation avec le gestionnaire du réseau.';
+          return 'Un réseau de chaleur passera bientôt dans cette ville : renseignez une adresse pour pouvoir être mis en relation avec le gestionnaire du réseau.';
         }
 
         return "Il n'y a pour le moment pas de réseau de chaleur dans cette ville";
@@ -62,13 +62,13 @@ const CardSearchDetails = memo(
 
       if ((isEligible && distance === null) || (distance !== null && distance < 100)) {
         const baseMessage = futurNetwork
-          ? 'Bonne nouvelle ! Un réseau de chaleur passera bientôt à proximité de cette adresse (prévu ou en construction).'
-          : 'Bonne nouvelle ! Un réseau de chaleur passe à proximité de cette adresse.';
+          ? 'Bonne nouvelle ! Un réseau de chaleur passera bientôt à proximité de cette adresse (prévu ou en construction).'
+          : 'Bonne nouvelle ! Un réseau de chaleur passe à proximité de cette adresse.';
         return inPDP ? (
           <>
             {baseMessage}
             <br />
-            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau : une obligation de raccordement peut
+            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau&nbsp;: une obligation de raccordement peut
             s’appliquer en cas de renouvellement de votre mode de chauffage.
           </>
         ) : (
@@ -83,7 +83,7 @@ const CardSearchDetails = memo(
           <>
             {baseMessage}
             <br />
-            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau : une obligation de raccordement peut
+            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau&nbsp;: une obligation de raccordement peut
             s’appliquer en cas de renouvellement de votre mode de chauffage.
           </>
         ) : (
@@ -96,8 +96,8 @@ const CardSearchDetails = memo(
       return (
         inPDP && (
           <>
-            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau : le réseau se développe et une obligation de
-            raccordement peut s’appliquer en cas de renouvellement de votre mode de chauffage.
+            Votre bâtiment est situé dans le périmètre de développement prioritaire du réseau&nbsp;: le réseau se développe et une
+            obligation de raccordement peut s’appliquer en cas de renouvellement de votre mode de chauffage.
           </>
         )
       );
@@ -176,10 +176,10 @@ const CardSearchDetails = memo(
                       <>
                         <header className="mb-0">
                           {isEligible ? (
-                            'Vous souhaitez en savoir plus ?'
+                            'Vous souhaitez en savoir plus ?'
                           ) : (
                             <>
-                              <strong>Et maintenant ?</strong>
+                              <strong>Et maintenant&nbsp;?</strong>
                               <p className="font-normal my-3v">
                                 Signalez au gestionnaire du réseau le plus proche ou à la collectivité votre souhait de raccordement, et
                                 découvrez d’autres solutions de chauffage écologiques adaptées à votre bâtiment&nbsp;:

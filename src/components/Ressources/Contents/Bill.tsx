@@ -7,15 +7,15 @@ const Bill = () => {
     <>
       Dans le cas d’un raccordement à un réseau de chaleur,{' '}
       <b>
-        la facture est adressée par le gestionnaire du réseau au syndic de copropriété, qualifié « d’abonné ». Le syndic a la charge de
-        refacturer les coûts aux copropriétaires (« usagers ») conformément au règlement de copropriété
+        la facture est adressée par le gestionnaire du réseau au syndic de copropriété, qualifié «&nbsp;d’abonné&nbsp;». Le syndic a la
+        charge de refacturer les coûts aux copropriétaires («&nbsp;usagers&nbsp;») conformément au règlement de copropriété
       </b>
       , comme pour un chauffage collectif classique. Pour rappel, la loi impose que chaque usager ait une facture calculée sur la base de sa
       propre consommation, sauf cas de dérogation (lorsque cela est techniquement impossible en particulier).
       <br />
       <br />
-      <Subtitle>Comment se décompose la facture reçue par le syndic de copropriété ?</Subtitle>
-      La facture se décompose en :
+      <Subtitle>Comment se décompose la facture reçue par le syndic de copropriété&nbsp;?</Subtitle>
+      La facture se décompose en&nbsp;:
       <List>
         <li>
           Une <b>part variable (R1)</b>, qui s’obtient en multipliant le prix de la chaleur par la <b>consommation de l’abonné</b>. Le prix
@@ -32,8 +32,8 @@ const Bill = () => {
       <br />
       <br />
       <b>
-        Pour les réseaux de chaleur alimentés à plus de 50 % par des énergies renouvelables et de récupération, un taux de TVA réduit à 5.5
-        % s’applique sur l’ensemble de la facture
+        Pour les réseaux de chaleur alimentés à plus de 50&nbsp;% par des énergies renouvelables et de récupération, un taux de TVA réduit à
+        5.5&nbsp;% s’applique sur l’ensemble de la facture
       </b>
       . Ce taux réduit s’applique uniquement sur la part fixe R2 (abonnement) pour les autres réseaux.
       <br />
@@ -43,13 +43,13 @@ const Bill = () => {
       <br />
       <br />
       <br />
-      <Subtitle>La stabilité des prix est-elle assurée ?</Subtitle>
+      <Subtitle>La stabilité des prix est-elle assurée&nbsp;?</Subtitle>
       <b>Les réseaux de chaleur offrent une solution de chauffage à prix plus stables que ceux du gaz, du fioul ou de l’électricité</b>.
-      Plus le poids de l’abonnement est important, plus la stabilité sera grande. Celle-ci dépendra également du type d’énergie utilisée :
-      un réseau majoritairement alimenté par la géothermie ou par la récupération de la chaleur issue de l’incinération de nos déchets aura
-      ainsi un prix plus stable que celui d’un réseau encore majoritairement fossile.
+      Plus le poids de l’abonnement est important, plus la stabilité sera grande. Celle-ci dépendra également du type d’énergie
+      utilisée&nbsp;: un réseau majoritairement alimenté par la géothermie ou par la récupération de la chaleur issue de l’incinération de
+      nos déchets aura ainsi un prix plus stable que celui d’un réseau encore majoritairement fossile.
       <Source>
-        Pour en savoir plus :{' '}
+        Pour en savoir plus&nbsp;:{' '}
         <Link href="https://reseaux-chaleur.cerema.fr/espace-documentaire/prix-la-chaleur-et-facturation" isExternal>
           https://reseaux-chaleur.cerema.fr/espace-documentaire/prix-la-chaleur-et-facturation
         </Link>

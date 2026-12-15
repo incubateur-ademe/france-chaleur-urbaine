@@ -43,7 +43,7 @@ export function LoginForm({ callbackUrl, hasLoginError = false }: LoginFormProps
     <Form form={form}>
       {hasLoginError && (
         <Alert variant="info" size="sm" className="mb-4">
-          Vous avez déposé une demande ? Plus besoin de compte pour la suivre :{' '}
+          Vous avez déposé une demande&nbsp;? Plus besoin de compte pour la suivre&nbsp;:{' '}
           <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>
         </Alert>
       )}
@@ -52,7 +52,7 @@ export function LoginForm({ callbackUrl, hasLoginError = false }: LoginFormProps
       </form.AppField>
       <form.AppField name="password">{(field) => <field.PasswordField label="Mot de passe" />}</form.AppField>
       <div className="flex justify-between flex-row-reverse text-sm mb-8">
-        <Link href="/reset-password">Mot de passe oublié ?</Link>
+        <Link href="/reset-password">Mot de passe oublié&nbsp;?</Link>
       </div>
       <div className="flex justify-between text-sm mb-8 items-center">
         <Button priority="tertiary" href="/inscription">

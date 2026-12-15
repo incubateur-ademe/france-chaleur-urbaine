@@ -86,7 +86,7 @@ export function FlatExplanationView({ engine, dottedName }: FlatExplanationViewP
       )}
       <div>
         <div className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
-          Entrées du calcul ({inputs.length}) : saisies, valeurs par défaut et constantes réellement utilisées
+          Entrées du calcul ({inputs.length})&nbsp;: saisies, valeurs par défaut et constantes réellement utilisées
         </div>
         <table className="w-full text-sm">
           <thead>

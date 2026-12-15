@@ -61,10 +61,10 @@ function OverviewSection() {
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
-          <p>2000 à 3000 €/logement</p>
+          <p>2000 à 3000&nbsp;€/logement</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>une surface suffisante pour installer les capteurs solaires</SolutionListItem>
             <SolutionListItem>une exposition adaptée et peu ombragée</SolutionListItem>
@@ -106,7 +106,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Le système comprend :</p>
+      <p>Le système comprend&nbsp;:</p>
       <ul>
         <SolutionListItem>des capteurs solaires thermiques, qui récupèrent la chaleur du soleil</SolutionListItem>
         <SolutionListItem>un circuit contenant un fluide caloporteur, qui transporte cette chaleur</SolutionListItem>
@@ -132,7 +132,7 @@ function OperationSection() {
 function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
-      <p>Cette solution est particulièrement adaptée lorsque :</p>
+      <p>Cette solution est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>le bâtiment présente des besoins réguliers en eau chaude toute l’année</SolutionListItem>
         <SolutionListItem>le bâtiment dispose d'un système de production d'eau chaude sanitaire (ECS) centralisé</SolutionListItem>
@@ -170,24 +170,25 @@ function CautionsSection() {
     <SolutionSection id="vigilance">
       <ul>
         <SolutionListItem>
-          <strong>Surface et exposition</strong> : les performances dépendent de l’implantation des capteurs et de l’ombrage.
+          <strong>Surface et exposition</strong>&nbsp;: les performances dépendent de l’implantation des capteurs et de l’ombrage.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Dimensionnement</strong> : la surface de capteurs et le volume du ballon doivent être adaptés aux besoins du foyer.
+          <strong>Dimensionnement</strong>&nbsp;: la surface de capteurs et le volume du ballon doivent être adaptés aux besoins du foyer.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Emplacement du ballon</strong> : il est préférable de limiter la distance entre les capteurs et le ballon afin de réduire
-          les pertes de chaleur.
+          <strong>Emplacement du ballon</strong>&nbsp;: il est préférable de limiter la distance entre les capteurs et le ballon afin de
+          réduire les pertes de chaleur.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Surchauffe</strong> : l’installation doit prévoir une gestion des périodes où la production solaire est importante mais
-          les besoins faibles.
+          <strong>Surchauffe</strong>&nbsp;: l’installation doit prévoir une gestion des périodes où la production solaire est importante
+          mais les besoins faibles.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Appoint</strong> : un autre système reste nécessaire lorsque l’énergie solaire est insuffisante.
+          <strong>Appoint</strong>&nbsp;: un autre système reste nécessaire lorsque l’énergie solaire est insuffisante.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Entretien</strong> : un suivi régulier permet de vérifier le bon fonctionnement et les performances de l’installation.
+          <strong>Entretien</strong>&nbsp;: un suivi régulier permet de vérifier le bon fonctionnement et les performances de
+          l’installation.
         </SolutionListItem>
       </ul>
     </SolutionSection>
@@ -245,32 +246,32 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Le solaire thermique peut-il produire toute mon eau chaude ?'}>
+      <SolutionFaqItem question={'Le solaire thermique peut-il produire toute mon eau chaude ?'}>
         <p>
           Il peut couvrir une partie importante des besoins, mais un système d’appoint reste nécessaire lorsque l’énergie solaire est
           insuffisante.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-ce que cela fonctionne partout en France ?'}>
+      <SolutionFaqItem question={'Est-ce que cela fonctionne partout en France ?'}>
         <p>
           Oui. l’ensoleillement est suffisant sur tout le territoire français, y compris dans le nord de la France, pour envisager un
           chauffe-eau solaire.
         </p>
         <p>Le dimensionnement est adapté à la localisation.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Quelle différence avec des panneaux photovoltaïques ?'}>
+      <SolutionFaqItem question={'Quelle différence avec des panneaux photovoltaïques ?'}>
         <p>
           Les panneaux photovoltaïques produisent de l’électricité. Les capteurs solaires thermiques récupèrent directement la chaleur du
           soleil pour chauffer l’eau.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il toujours un système d’appoint ?'}>
+      <SolutionFaqItem question={'Faut-il toujours un système d’appoint ?'}>
         <p>Oui. Il assure la production d’eau chaude lorsque l’apport solaire est insuffisant.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-ce que cette solution chauffe aussi la maison ?'}>
+      <SolutionFaqItem question={'Est-ce que cette solution chauffe aussi la maison ?'}>
         <p>
-          Non, pas dans la configuration présentée ici : cette solution est destinée uniquement à l’eau chaude sanitaire. Un système solaire
-          combiné (SSC) peut, lui, contribuer à la fois au chauffage et à la production d’eau chaude
+          Non, pas dans la configuration présentée ici&nbsp;: cette solution est destinée uniquement à l’eau chaude sanitaire. Un système
+          solaire combiné (SSC) peut, lui, contribuer à la fois au chauffage et à la production d’eau chaude
         </p>
       </SolutionFaqItem>
     </SolutionSection>
@@ -284,7 +285,7 @@ function CostSection() {
   return (
     <SolutionSection id="cout">
       <p>
-        <strong>2 000 à 3 000 €/logement</strong>
+        <strong>2 000 à 3 000&nbsp;€/logement</strong>
       </p>
       <p>
         Le coût réel dépend notamment de la surface de capteurs, du volume du ballon, de la configuration du bâtiment et des travaux
@@ -310,7 +311,7 @@ function FundingSection() {
     <SolutionSection id="aides">
       <p>Plusieurs aides peuvent contribuer au financement d’une installation solaire thermique collective, sous conditions</p>
       <SolutionFundingList>
-        <SolutionFundingCard kind="heatFund">Fonds Chaleur : le chauffe-eau solaire collectif est éligible</SolutionFundingCard>
+        <SolutionFundingCard kind="heatFund">Fonds Chaleur&nbsp;: le chauffe-eau solaire collectif est éligible</SolutionFundingCard>
         <SolutionFundingCard kind="cee">Certificats d’économies d’énergie (CEE)</SolutionFundingCard>
         <SolutionFundingCard kind="local">Aides locales, selon le territoire.</SolutionFundingCard>
       </SolutionFundingList>
@@ -336,7 +337,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d’évaluer la pertinence du solaire thermique pour votre bâtiment et
           de le comparer aux autres solutions adaptées à votre situation.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

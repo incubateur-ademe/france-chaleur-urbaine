@@ -116,7 +116,7 @@ export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }
               <p className="mb-0 text-sm text-gray-600">
                 {explanation.overriddenModelValue !== undefined ? (
                   <>
-                    Cette valeur provient de la situation et remplace la valeur du modèle :{' '}
+                    Cette valeur provient de la situation et remplace la valeur du modèle&nbsp;:{' '}
                     <span className="font-medium tabular-nums text-gray-900">
                       {formatNodeValue(explanation.overriddenModelValue)}
                       {explanation.unit && <span className="ml-1 text-xs font-normal text-gray-500">{explanation.unit}</span>}

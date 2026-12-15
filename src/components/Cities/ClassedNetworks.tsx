@@ -26,11 +26,11 @@ const ClassedNetworks = ({
       <PuceIcon icon="/icons/picto-warning.svg">
         <p>
           {isUniqueNetwork ? (
-            <>Le réseau de {nameNetwork} est « classé », </>
+            <>Le réseau de {nameNetwork} est «&nbsp;classé&nbsp;», </>
           ) : allClassed ? (
-            <>Les réseaux de {nameNetwork} sont « classés », </>
+            <>Les réseaux de {nameNetwork} sont «&nbsp;classés&nbsp;», </>
           ) : (
-            <>Certains réseaux de {nameNetwork} sont « classés », </>
+            <>Certains réseaux de {nameNetwork} sont «&nbsp;classés&nbsp;», </>
           )}
           ce qui signifie que <strong>certains bâtiments ont l'obligation de se raccorder</strong>.
         </p>
@@ -64,7 +64,7 @@ const ClassedNetworks = ({
     <>
       <div className="fr-col-md-6 fr-col-12 fr-px-md-6w">{networkText}</div>
       <div className="fr-col-md-6 fr-col-12 fr-px-md-6w">
-        <strong className="d-block fr-mb-3w">Sont concernés :</strong>
+        <strong className="d-block fr-mb-3w">Sont concernés&nbsp;:</strong>
         <ArrowItem>{concernedText1}</ArrowItem>
         <ArrowItem>{concernedText2}</ArrowItem>
       </div>

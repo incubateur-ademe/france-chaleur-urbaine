@@ -54,12 +54,12 @@ const EligibilityHelpDialog = ({ children, detailedEligibilityStatus }: Eligibil
                         <div className="mt-2 space-y-1">
                           {detailedEligibilityStatus.communes && (
                             <div>
-                              <span className="font-medium">Communes du réseau :</span> {detailedEligibilityStatus.communes.join(', ')}
+                              <span className="font-medium">Communes du réseau&nbsp;:</span> {detailedEligibilityStatus.communes.join(', ')}
                             </div>
                           )}
                           <div>
-                            <span className="font-medium">Distance au réseau le plus proche :</span>{' '}
-                            {detailedEligibilityStatus.distance != null ? `${detailedEligibilityStatus.distance} m` : '—'}
+                            <span className="font-medium">Distance au réseau le plus proche&nbsp;:</span>{' '}
+                            {detailedEligibilityStatus.distance != null ? `${detailedEligibilityStatus.distance} m` : '—'}
                           </div>
                           <details className="mt-2">
                             <summary className="cursor-pointer font-medium">Voir les données brutes</summary>

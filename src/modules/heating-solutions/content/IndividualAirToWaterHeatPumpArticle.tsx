@@ -63,7 +63,7 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            De <strong>7 000 à 10 000 €</strong> selon les équipements et les contraintes d'installation (avant déduction des aides)
+            De <strong>7 000 à 10 000&nbsp;€</strong> selon les équipements et les contraintes d'installation (avant déduction des aides)
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
@@ -95,7 +95,7 @@ function DefinitionSection() {
         chauffage d’un logement et, selon les modèles, produire l’eau chaude sanitaire.
       </p>
       <p>Contrairement à une PAC collective, elle est installée à l’échelle d’un seul logement.</p>
-      <p>Plusieurs configurations existent :</p>
+      <p>Plusieurs configurations existent&nbsp;:</p>
       <ul>
         <SolutionListItem>avec une unité extérieure</SolutionListItem>
         <SolutionListItem>en version hybride associée à un appoint gaz</SolutionListItem>
@@ -112,7 +112,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une PAC air/eau individuelle est généralement composée de deux principaux éléments :</p>
+      <p>Une PAC air/eau individuelle est généralement composée de deux principaux éléments&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>Une unité extérieure</strong>, installée par exemple sur un balcon, en façade ou dans le jardin, qui capte les calories
@@ -124,7 +124,7 @@ function OperationSection() {
         </SolutionListItem>
       </ul>
       <p>La chaleur est ensuite distribuée vers les radiateurs ou le plancher chauffant.</p>
-      <p>Selon les modèles, l’installation peut assurer :</p>
+      <p>Selon les modèles, l’installation peut assurer&nbsp;:</p>
       <ul>
         <SolutionListItem>le chauffage du logement</SolutionListItem>
         <SolutionListItem>la production d’eau chaude sanitaire</SolutionListItem>
@@ -166,14 +166,14 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que le logement présente un niveau de performance énergétique satisfaisant
         (ou qu'une rénovation de son enveloppe est prévue) afin d'optimiser les performances de la pompe à chaleur.
       </p>
       <p>
-        <strong>La PAC air/eau individuelle est particulièrement adaptée lorsque :</strong>
+        <strong>La PAC air/eau individuelle est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>le logement est équipé d'un chauffage individuel au gaz ou fioul</SolutionListItem>
@@ -210,7 +210,7 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>Avant d'engager un projet, vérifier :</p>
+      <p>Avant d'engager un projet, vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>la place disponible dans le logement pour installer les équipements</SolutionListItem>
         <SolutionListItem>la possibilité d’installer une unité extérieure, selon la solution</SolutionListItem>
@@ -258,25 +258,25 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={"Une pompe à chaleur fonctionne-t-elle lorsqu'il fait froid ?"}>
+      <SolutionFaqItem question={"Une pompe à chaleur fonctionne-t-elle lorsqu'il fait froid ?"}>
         <p>
           Oui. Elle continue de fonctionner en hiver, mais ses performances diminuent progressivement lorsque la température extérieure
           baisse. Son dimensionnement est donc une étape essentielle.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
+      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
         <p>Oui. Selon la configuration retenue, elle peut assurer à la fois le chauffage et la production d'eau chaude sanitaire.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il obligatoirement installer une unité extérieure ?'}>
+      <SolutionFaqItem question={'Faut-il obligatoirement installer une unité extérieure ?'}>
         <p>Non. Certaines solutions utilisent l'air extrait par la ventilation du logement et fonctionnent sans unité extérieure.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
+      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
         <p>
           Les unités extérieures produisent un niveau sonore à prendre en compte dès la conception du projet. Leur implantation doit être
           étudiée afin de limiter les nuisances pour les occupants et le voisinage.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Tous les logements peuvent-ils installer une pompe à chaleur individuelle ?'}>
+      <SolutionFaqItem question={'Tous les logements peuvent-ils installer une pompe à chaleur individuelle ?'}>
         <p>
           Non. La faisabilité dépend de la configuration du logement, du niveau d'isolation, de l'espace disponible et des contraintes
           techniques ou réglementaires.
@@ -297,7 +297,7 @@ function CostSection() {
         des éventuels travaux.
       </p>
       <p>
-        Il est généralement compris entre <strong>7 000 et 10 000 € par logement</strong>, avant déduction des aides financières.
+        Il est généralement compris entre <strong>7 000 et 10 000&nbsp;€ par logement</strong>, avant déduction des aides financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l'installation.</p>
       <p>
@@ -319,10 +319,10 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L’installation peut bénéficier de plusieurs dispositifs d’aide, sous réserve de respecter les critères d’éligibilité.</p>
-      <p>Selon les projets, il est possible de mobiliser :</p>
+      <p>Selon les projets, il est possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">
-          MaPrimeRénov’ : éligible, sous conditions de ressources et de respect des critères techniques.
+          MaPrimeRénov’&nbsp;: éligible, sous conditions de ressources et de respect des critères techniques.
         </SolutionFundingCard>
         <SolutionFundingCard kind="cee">les Certificats d’économies d’énergie (CEE)</SolutionFundingCard>
         <SolutionFundingCard kind="local">dans certains cas des aides locales</SolutionFundingCard>
@@ -348,7 +348,7 @@ function ResourcesSection() {
           Le simulateur réalisé par <strong>France Chaleur Urbaine</strong> vous permet d'évaluer la pertinence d'une PAC air/eau
           individuelle pour votre logement.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

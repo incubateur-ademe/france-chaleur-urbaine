@@ -48,7 +48,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
           {isDefined(demand['Distance au réseau']) && (
             <TableRow>
               <TableColumn style={{ fontWeight: 'bold', width: '180px' }}>Distance au réseau</TableColumn>
-              <TableColumn>{Math.round(demand['Distance au réseau'])} m</TableColumn>
+              <TableColumn>{Math.round(demand['Distance au réseau'])}&nbsp;m</TableColumn>
             </TableRow>
           )}
         </Table>
@@ -60,9 +60,9 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < distanceThreshold ? (
               <>
                 <Text>
-                  Votre copropriété est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold} m)</strong>. De
+                  Votre copropriété est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
                   plus, au vu de votre mode de chauffage actuel, votre immeuble dispose déjà d’un réseau de distribution interne et
-                  d’équipements adaptés au sein des logements : il s’agit du cas le plus favorable pour un raccordement.
+                  d’équipements adaptés au sein des logements&nbsp;: il s’agit du cas le plus favorable pour un raccordement.
                 </Text>
                 <Text>
                   Nous transmettons donc votre demande de raccordement au gestionnaire du réseau le plus proche afin qu’il puisse confirmer
@@ -154,9 +154,9 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < distanceThreshold ? (
               <>
                 <Text>
-                  Votre adresse est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold} m)</strong>. De plus, au
-                  vu de votre mode de chauffage actuel, votre immeuble dispose déjà d’équipements adaptés, notamment d’un réseau de
-                  distribution interne : il s’agit du cas le plus favorable pour un raccordement.
+                  Votre adresse est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
+                  plus, au vu de votre mode de chauffage actuel, votre immeuble dispose déjà d’équipements adaptés, notamment d’un réseau de
+                  distribution interne&nbsp;: il s’agit du cas le plus favorable pour un raccordement.
                 </Text>
                 <Text>
                   Nous transmettons donc votre demande de raccordement au gestionnaire du réseau le plus proche afin qu’il puisse confirmer
@@ -287,7 +287,7 @@ const departementParis = 'Paris';
 
 export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
   copro_collectif_inf100m: {
-    label: 'Province · Copropriété · Collectif · < 100 m (proche)',
+    label: 'Province · Copropriété · Collectif · < 100 m (proche)',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -299,7 +299,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   copro_collectif_inf200m: {
-    label: 'Province · Copropriété · Collectif · 100-200 m (intermédiaire)',
+    label: 'Province · Copropriété · Collectif · 100-200 m (intermédiaire)',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -311,7 +311,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   copro_collectif_sup200m: {
-    label: 'Province · Copropriété · Collectif · > 200 m (éloigné)',
+    label: 'Province · Copropriété · Collectif · > 200 m (éloigné)',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -323,7 +323,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   copro_individuel_inf200m: {
-    label: 'Province · Copropriété · Individuel · < 200 m',
+    label: 'Province · Copropriété · Individuel · < 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -335,7 +335,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   copro_individuel_sup200m: {
-    label: 'Province · Copropriété · Individuel · > 200 m',
+    label: 'Province · Copropriété · Individuel · > 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -347,7 +347,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   maison_individuel_inf200m: {
-    label: 'Province · Maison · Individuel · < 200 m',
+    label: 'Province · Maison · Individuel · < 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -359,7 +359,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   maison_individuel_sup200m: {
-    label: 'Province · Maison · Individuel · > 200 m',
+    label: 'Province · Maison · Individuel · > 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -371,7 +371,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_copro_collectif_inf60m: {
-    label: 'Paris · Copropriété · Collectif · < 60 m (proche)',
+    label: 'Paris · Copropriété · Collectif · < 60 m (proche)',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -383,7 +383,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_copro_collectif_inf100m: {
-    label: 'Paris · Copropriété · Collectif · 60-100 m (intermédiaire)',
+    label: 'Paris · Copropriété · Collectif · 60-100 m (intermédiaire)',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -395,7 +395,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_copro_collectif_sup100m: {
-    label: 'Paris · Copropriété · Collectif · > 100 m (éloigné)',
+    label: 'Paris · Copropriété · Collectif · > 100 m (éloigné)',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -407,7 +407,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_copro_individuel_inf100m: {
-    label: 'Paris · Copropriété · Individuel · < 100 m',
+    label: 'Paris · Copropriété · Individuel · < 100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -419,7 +419,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_copro_individuel_sup100m: {
-    label: 'Paris · Copropriété · Individuel · > 100 m',
+    label: 'Paris · Copropriété · Individuel · > 100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -431,7 +431,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_tertiaire_collectif_inf60m: {
-    label: 'Paris · Tertiaire · Collectif · < 60 m',
+    label: 'Paris · Tertiaire · Collectif · < 60 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -443,7 +443,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_tertiaire_collectif_inf100m: {
-    label: 'Paris · Tertiaire · Collectif · 60-100 m',
+    label: 'Paris · Tertiaire · Collectif · 60-100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -455,7 +455,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_tertiaire_collectif_sup100m: {
-    label: 'Paris · Tertiaire · Collectif · > 100 m',
+    label: 'Paris · Tertiaire · Collectif · > 100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -467,7 +467,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_tertiaire_individuel_inf100m: {
-    label: 'Paris · Tertiaire · Individuel · < 100 m',
+    label: 'Paris · Tertiaire · Individuel · < 100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -479,7 +479,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   paris_tertiaire_individuel_sup100m: {
-    label: 'Paris · Tertiaire · Individuel · > 100 m',
+    label: 'Paris · Tertiaire · Individuel · > 100 m',
     props: {
       demand: {
         Adresse: adresseParis,
@@ -491,7 +491,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   tertiaire_collectif_inf100m: {
-    label: 'Province · Tertiaire · Collectif · < 100 m',
+    label: 'Province · Tertiaire · Collectif · < 100 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -503,7 +503,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   tertiaire_collectif_inf200m: {
-    label: 'Province · Tertiaire · Collectif · 100-200 m',
+    label: 'Province · Tertiaire · Collectif · 100-200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -515,7 +515,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   tertiaire_collectif_sup200m: {
-    label: 'Province · Tertiaire · Collectif · > 200 m',
+    label: 'Province · Tertiaire · Collectif · > 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -527,7 +527,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   tertiaire_individuel_inf200m: {
-    label: 'Province · Tertiaire · Individuel · < 200 m',
+    label: 'Province · Tertiaire · Individuel · < 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,
@@ -539,7 +539,7 @@ export const scenarios = defineEmailScenarios<typeof ConfirmationDemande>({
     },
   },
   tertiaire_individuel_sup200m: {
-    label: 'Province · Tertiaire · Individuel · > 200 m',
+    label: 'Province · Tertiaire · Individuel · > 200 m',
     props: {
       demand: {
         Adresse: adresseProvince,

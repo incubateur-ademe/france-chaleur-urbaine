@@ -59,11 +59,11 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            Environ <strong>12 000 à 21 000 €</strong>, avant déduction des aides financières (D’après prix 2025 étude Observ’ER)
+            Environ <strong>12 000 à 21 000&nbsp;€</strong>, avant déduction des aides financières (D’après prix 2025 étude Observ’ER)
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un espace disponible pour installer la chaudière</SolutionListItem>
             <SolutionListItem>un espace suffisant pour stocker le combustible</SolutionListItem>
@@ -100,7 +100,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une chaudière à bois ou biomasse individuelle est principalement composée :</p>
+      <p>Une chaudière à bois ou biomasse individuelle est principalement composée&nbsp;:</p>
       <ul>
         <SolutionListItem>d’une chaudière, dans laquelle le bois est brûlé pour produire de la chaleur</SolutionListItem>
         <SolutionListItem>d’un système d’alimentation en combustible manuel ou automatisé selon le type de chaudière</SolutionListItem>
@@ -145,7 +145,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que la maison présente un niveau de performance énergétique satisfaisant ou
@@ -157,7 +157,7 @@ function SuitabilitySection() {
         d'approvisionnement.
       </p>
       <p>
-        <strong>La chaudière à bois ou biomasse est particulièrement adaptée lorsque :</strong>
+        <strong>La chaudière à bois ou biomasse est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>la maison est équipée d'un chauffage central à eau</SolutionListItem>
@@ -168,8 +168,8 @@ function SuitabilitySection() {
         <SolutionListItem>une filière d'approvisionnement en bois est disponible à proximité</SolutionListItem>
       </ul>
       <p>
-        Les maisons actuellement chauffées au fioul peuvent présenter une configuration particulièrement favorable : elles disposent souvent
-        déjà d'un espace de stockage et d'un accès prévu pour l'approvisionnement en combustible.
+        Les maisons actuellement chauffées au fioul peuvent présenter une configuration particulièrement favorable&nbsp;: elles disposent
+        souvent déjà d'un espace de stockage et d'un accès prévu pour l'approvisionnement en combustible.
       </p>
     </SolutionSection>
   );
@@ -183,7 +183,7 @@ function BenefitsSection() {
     <SolutionSection id="avantages">
       <ul>
         <SolutionListItem>Permet de remplacer une chaudière individuelle au gaz ou au fioul</SolutionListItem>
-        <SolutionListItem>Utilise une énergie renouvelable pouvant être produite localement : le bois</SolutionListItem>
+        <SolutionListItem>Utilise une énergie renouvelable pouvant être produite localement&nbsp;: le bois</SolutionListItem>
         <SolutionListItem>Peut assurer le chauffage et la production d’eau chaude sanitaire</SolutionListItem>
         <SolutionListItem>
           Peut produire de l’eau à température élevée, ce qui facilite son intégration dans une maison équipée de radiateurs fonctionnant à
@@ -205,7 +205,7 @@ function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
       <p>
-        <strong>Avant d'engager un projet, vérifier :</strong>
+        <strong>Avant d'engager un projet, vérifier&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>la place disponible pour installer la chaudière</SolutionListItem>
@@ -256,22 +256,22 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Une chaudière biomasse peut-elle remplacer une chaudière au fioul ou au gaz ?'}>
+      <SolutionFaqItem question={'Une chaudière biomasse peut-elle remplacer une chaudière au fioul ou au gaz ?'}>
         <p>
           Oui. Une chaudière biomasse peut remplacer une chaudière individuelle au fioul ou au gaz lorsque la maison dispose d’un réseau de
           chauffage à eau compatible et que les conditions d’installation sont réunies.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il prévoir un espace de stockage pour le bois ?'}>
+      <SolutionFaqItem question={'Faut-il prévoir un espace de stockage pour le bois ?'}>
         <p>
           Oui. L’espace nécessaire dépend du combustible utilisé. Une chaudière à granulés nécessitent un silo à proximité de la chaudière
           et accessible pour la livraison en granulés
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une chaudière biomasse peut-elle produire l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'Une chaudière biomasse peut-elle produire l’eau chaude sanitaire ?'}>
         <p>Oui. Selon l’installation, elle peut assurer à la fois le chauffage de la maison et la production d’eau chaude sanitaire.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'L’alimentation de la chaudière est-elle automatique ?'}>
+      <SolutionFaqItem question={'L’alimentation de la chaudière est-elle automatique ?'}>
         <p>
           Cela dépend du type de chaudière. Les chaudières à granulés peuvent généralement être alimentées automatiquement depuis un espace
           de stockage, tandis que les chaudières à bûches nécessitent un chargement manuel.
@@ -292,7 +292,8 @@ function CostSection() {
         nécessaires.
       </p>
       <p>
-        À titre indicatif, il est généralement compris entre 12 000 et 21 000 € HT, pose comprise, avant déduction des aides financières.
+        À titre indicatif, il est généralement compris entre 12 000 et 21 000&nbsp;€ HT, pose comprise, avant déduction des aides
+        financières.
       </p>
       <p>
         Un devis réalisé par un professionnel permet d’obtenir un chiffrage adapté à la configuration de la maison et à l’équipement choisi.
@@ -316,7 +317,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L'installation peut bénéficier de plusieurs dispositifs d'aide, sous réserve de respecter les critères d'éligibilité.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="cee">
           les <strong>Certificats d'économies d'énergie (CEE)</strong>
@@ -348,7 +349,7 @@ function ResourcesSection() {
         <p>
           Le simulateur réalisé par France Chaleur Urbaine vous permet d’évaluer la pertinence d’une chaudière biomasse pour votre maison.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>
@@ -359,7 +360,7 @@ function ResourcesSection() {
       <SolutionResourceCard title="En savoir plus sur la biomasse" icon="📚">
         <p>
           <SolutionContentLink href="https://agirpourlatransition.ademe.fr/particuliers/amenager-maison/chauffer/chauffage-bois-moins-consommer-moins-polluer">
-            Se chauffer au bois : les bons gestes pour moins consommer et moins polluer{' '}
+            Se chauffer au bois&nbsp;: les bons gestes pour moins consommer et moins polluer{' '}
           </SolutionContentLink>
         </p>
         <p>

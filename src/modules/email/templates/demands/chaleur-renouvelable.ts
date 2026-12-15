@@ -6,7 +6,7 @@ export const getRadiatorTypeLabel = (value: DemandeChaleurRenouvelable['radiator
   value ? (typeRadiateurOptions.find((option) => option.value === value)?.label ?? value) : 'Non renseigné';
 
 export const formatMwh = (value: number | null) =>
-  value === null ? null : `${value.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} MWh`;
+  value === null ? null : `${value.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} MWh`;
 
 export const sampleRenewableHeatDemand = {
   address: '10 rue du Test, 75001 Paris',
@@ -33,7 +33,7 @@ export const sampleRenewableHeatDemand = {
   phone: '0605040302',
   projectStatus: ['Début de réflexion', 'Audit énergétique déjà réalisé'],
   radiatorType: 'radiateur-eau',
-  refusalPeriod: 'Il y a moins de 3 mois',
+  refusalPeriod: 'Il y a moins de 3 mois',
   refusalReason: 'Coût du raccordement trop élevé',
   simulationUrl: 'https://france-chaleur-urbaine.beta.gouv.fr/chaleur-renouvelable/resultat',
   surfaceArea: null,

@@ -15,13 +15,13 @@ const wordingByScope: Record<NotificationScope, { newDemandsLabel: string; newDe
     newDemandsHint:
       "Email pour chaque nouvelle demande d'accompagnement publiée sur votre territoire, chaque jour ouvré à 10h10, ou récapitulatif de toutes les demandes de la semaine le lundi à 10h10.",
     newDemandsLabel: "Nouvelles demandes d'accompagnement",
-    reminderHint: `Email le mardi si des demandes d'accompagnement sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
+    reminderHint: `Email le mardi si des demandes d'accompagnement sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
   },
   network: {
     newDemandsHint:
-      'Email récapitulatif des nouvelles demandes affectées à vos réseaux : chaque jour ouvré à 10h, ou toutes les demandes de la semaine le lundi à 10h.',
+      'Email récapitulatif des nouvelles demandes affectées à vos réseaux : chaque jour ouvré à 10h, ou toutes les demandes de la semaine le lundi à 10h.',
     newDemandsLabel: 'Nouvelles demandes de raccordement',
-    reminderHint: `Email le mardi si des demandes sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
+    reminderHint: `Email le mardi si des demandes sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
   },
 };
 

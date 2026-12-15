@@ -38,7 +38,7 @@ const Eligibility = () => {
   return (
     <Container>
       <Header>
-        <b>Votre immeuble pourrait-il être raccordé à un réseau de chaleur ?</b>
+        <b>Votre immeuble pourrait-il être raccordé à un réseau de chaleur&nbsp;?</b>
         <Image height={136} width={242} src="/logo-fcu-with-typo.jpg" alt="logo france chaleur urbaine" />
       </Header>
       <Form id={AnalyticsFormId.form_test_adresse}>

@@ -82,7 +82,7 @@ export default function AffectedNetwork({
       ) : distance === null ? (
         <span className="text-xs text-gray-500 italic">Distance inconnue</span>
       ) : (
-        distance != null && distance > 0 && <span className="text-xs text-gray-500">Distance au réseau : {distance} m</span>
+        distance != null && distance > 0 && <span className="text-xs text-gray-500">Distance au réseau&nbsp;: {distance}&nbsp;m</span>
       )}
     </div>
   );

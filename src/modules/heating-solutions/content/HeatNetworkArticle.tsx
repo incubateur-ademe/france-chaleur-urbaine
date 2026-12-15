@@ -100,7 +100,7 @@ function DefinitionSection() {
         d’une ville.
       </p>
       <p>
-        Il peut utiliser différentes sources d’énergie :{' '}
+        Il peut utiliser différentes sources d’énergie&nbsp;:{' '}
         <strong>géothermie, biomasse, chaleur issue de l’incinération ou de procédés industriels, solaire thermique</strong>, mais
         également, selon les réseaux, des énergies fossiles.
       </p>
@@ -135,7 +135,7 @@ function OperationSection() {
 function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
-      <p>Le raccordement est particulièrement pertinent lorsque :</p>
+      <p>Le raccordement est particulièrement pertinent lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>l’immeuble dispose déjà d’un chauffage collectif, notamment au gaz ou au fioul</SolutionListItem>
         <SolutionListItem>un réseau de chaleur passe à proximité du bâtiment ou une extension est prévue</SolutionListItem>
@@ -165,7 +165,7 @@ function BenefitsSection() {
           Accès à des énergies renouvelables et de récupération difficiles à mobiliser directement à l’échelle d’un bâtiment.
         </SolutionListItem>
         <SolutionListItem>
-          Pas d’unité de production principale à installer dans la copropriété : la chaleur est produite à l’échelle du réseau.
+          Pas d’unité de production principale à installer dans la copropriété&nbsp;: la chaleur est produite à l’échelle du réseau.
         </SolutionListItem>
         <SolutionListItem>
           Bonne compatibilité avec un chauffage collectif existant, notamment en remplacement d’une chaudière collective gaz ou fioul.
@@ -185,7 +185,7 @@ function CautionsSection() {
     <SolutionSection id="vigilance">
       <ul>
         <SolutionListItem>
-          La distance entre l’immeuble et le réseau est déterminante : un raccordement peut devenir très coûteux si le réseau est trop
+          La distance entre l’immeuble et le réseau est déterminante&nbsp;: un raccordement peut devenir très coûteux si le réseau est trop
           éloigné.
         </SolutionListItem>
         <SolutionListItem>Les conditions et le coût de raccordement varient fortement d’un réseau à l’autre.</SolutionListItem>
@@ -194,8 +194,8 @@ function CautionsSection() {
           La puissance demandée par l’immeuble doit être compatible avec les conditions fixées par le gestionnaire.
         </SolutionListItem>
         <SolutionListItem>
-          Si le réseau doit assurer également l’eau chaude sanitaire, il faut vérifier qu’il fonctionne toute l’année : certains réseaux ne
-          fonctionnent qu’en période de chauffe.
+          Si le réseau doit assurer également l’eau chaude sanitaire, il faut vérifier qu’il fonctionne toute l’année&nbsp;: certains
+          réseaux ne fonctionnent qu’en période de chauffe.
         </SolutionListItem>
       </ul>
     </SolutionSection>
@@ -264,28 +264,28 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Comment savoir si un réseau de chaleur passe près de mon immeuble ?'}>
+      <SolutionFaqItem question={'Comment savoir si un réseau de chaleur passe près de mon immeuble ?'}>
         <p>
           La{' '}
           <SolutionContentLink href="https://france-chaleur-urbaine.beta.gouv.fr/carte">carte France Chaleur Urbaine</SolutionContentLink>{' '}
           permet de visualiser les réseaux existants et en construction et de tester une adresse.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Un immeuble doit-il obligatoirement être juste à côté du réseau ?'}>
+      <SolutionFaqItem question={'Un immeuble doit-il obligatoirement être juste à côté du réseau ?'}>
         <p>
           Pas nécessairement, mais la distance est un critère essentiel. Plus les travaux de réseau à réaliser sont importants, plus le
           raccordement peut être complexe ou coûteux. Le potentiel est également plus intéressant lorsque plusieurs bâtiments peuvent être
           raccordés dans un même secteur.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Le réseau de chaleur utilise-t-il uniquement des énergies renouvelables ?'}>
+      <SolutionFaqItem question={'Le réseau de chaleur utilise-t-il uniquement des énergies renouvelables ?'}>
         <p>
           Non. Le mix énergétique varie selon les réseaux. Ils peuvent mobiliser de la biomasse, de la géothermie, du solaire thermique ou
           de la chaleur récupérée, mais certains utilisent également des énergies fossiles. Il faut donc regarder les caractéristiques du
           réseau concerné.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-il produire aussi l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'Peut-il produire aussi l’eau chaude sanitaire ?'}>
         <p>
           Oui, selon le réseau et la configuration du bâtiment. Dans ce cas, il faut notamment vérifier que le réseau fonctionne toute
           l’année.
@@ -301,7 +301,7 @@ function FaqSection() {
 function CostSection() {
   return (
     <SolutionSection id="cout">
-      <p>Il n’existe pas de coût de raccordement unique : il dépend notamment du réseau, du bâtiment et des travaux nécessaires.</p>
+      <p>Il n’existe pas de coût de raccordement unique&nbsp;: il dépend notamment du réseau, du bâtiment et des travaux nécessaires.</p>
       <p>Pour connaître le prix de la chaleur pratiqué par un réseau, consultez la liste des réseaux de chaleur.</p>
       <p>Les données tarifaires disponibles sont celles de l’année N-2.</p>
       <p>
@@ -310,7 +310,7 @@ function CostSection() {
         </SolutionContentLink>
         ?
       </p>
-      <p>Le montant dépend notamment :</p>
+      <p>Le montant dépend notamment&nbsp;:</p>
       <ul>
         <SolutionListItem>de la distance entre le bâtiment et le réseau</SolutionListItem>
         <SolutionListItem>des travaux nécessaires sur la voirie et dans le bâtiment</SolutionListItem>
@@ -340,7 +340,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>
-        <strong>À vérifier au moment du projet :</strong>
+        <strong>À vérifier au moment du projet&nbsp;:</strong>
       </p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">les aides mobilisables par la copropriété</SolutionFundingCard>
@@ -365,14 +365,14 @@ function ResourcesSection() {
           possibilité d’un raccordement.
         </p>
         <p>
-          <strong>Testez votre adresse :</strong>
+          <strong>Testez votre adresse&nbsp;:</strong>
         </p>
         <HeatNetworkEligibilityForm />
         <p>
           Si le raccordement est envisageable, vous pourrez ensuite <strong>transmettre une demande de raccordement</strong> afin d’être mis
           en relation avec le gestionnaire du réseau concerné.
         </p>
-        <p>Pour mieux comprendre le fonctionnement d’un réseau de chaleur et les différentes étapes d’un projet :</p>
+        <p>Pour mieux comprendre le fonctionnement d’un réseau de chaleur et les différentes étapes d’un projet&nbsp;:</p>
         <p>
           <SolutionContentLink href="https://france-chaleur-urbaine.beta.gouv.fr/ressources/articles">
             <strong>En savoir plus sur les réseaux de chaleur</strong>

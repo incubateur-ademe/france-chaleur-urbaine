@@ -31,6 +31,6 @@ export function DataDiagnosticOnDemandChecks() {
       {error.message}
     </Alert>
   ) : (
-    <DataDiagnosticIssueList issues={issues} emptyMessage="Géométrie des PDP : aucune anomalie détectée." />
+    <DataDiagnosticIssueList issues={issues} emptyMessage="Géométrie des PDP&nbsp;: aucune anomalie détectée." />
   );
 }

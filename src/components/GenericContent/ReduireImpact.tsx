@@ -11,9 +11,9 @@ const ReduireImpact = () => {
       </Heading>
       <Text mt="3w">Le chauffage urbain, une solution pour les copropriétés</Text>
       <Text mt="3w">
-        Le chauffage représente 67 % de la consommation d’énergie des foyers français et près de 20 % des émissions de gaz à effet de serre
-        nationales. L’augmentation des prix de l’énergie pèse sur le budget des ménages : 40 % des logements sont encore chauffés au gaz,
-        dont les prix ont augmenté de 41 % en 10 ans.
+        Le chauffage représente 67&nbsp;% de la consommation d’énergie des foyers français et près de 20&nbsp;% des émissions de gaz à effet
+        de serre nationales. L’augmentation des prix de l’énergie pèse sur le budget des ménages&nbsp;: 40&nbsp;% des logements sont encore
+        chauffés au gaz, dont les prix ont augmenté de 41&nbsp;% en 10&nbsp;ans.
       </Text>
       <Text mt="3w">
         Pour réduire l’impact écologique d’une copropriété et ses factures d’énergie, la rénovation thermique est le premier réflexe à

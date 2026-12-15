@@ -26,7 +26,7 @@ export function GeothermieSurfaceEchangeursFermesLegend() {
         <>
           Une installation peut être constituée d'un ou plusieurs ouvrages.
           <br />
-          Source :{' '}
+          Source&nbsp;:{' '}
           <Link href="https://www.geothermies.fr/espace-cartographique" isExternal>
             BRGM
           </Link>

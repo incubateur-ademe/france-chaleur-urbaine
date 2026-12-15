@@ -49,8 +49,8 @@ const EmailDeliverabilityPage = () => {
     notify(
       result.skipped ? 'error' : 'success',
       result.skipped
-        ? 'Synchronisation impossible : suivi Scaleway TEM non configuré (clé, projet ou domaine manquant)'
-        : `Synchronisation terminée : ${result.total} bloqué(s), ${result.added} nouveau(x), ${result.removed} débloqué(s)`
+        ? 'Synchronisation impossible : suivi Scaleway TEM non configuré (clé, projet ou domaine manquant)'
+        : `Synchronisation terminée : ${result.total} bloqué(s), ${result.added} nouveau(x), ${result.removed} débloqué(s)`
     );
     await utils.email.deliverability.invalidate();
   });

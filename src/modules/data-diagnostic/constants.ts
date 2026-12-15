@@ -45,7 +45,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Les réseaux liés à ces PDP portent des gestionnaires ou maîtres d’ouvrage différents : le remplissage automatique ne peut pas choisir. Saisir la valeur retenue dans Gestion des réseaux (onglet PDP).',
+      'Les réseaux liés à ces PDP portent des gestionnaires ou maîtres d’ouvrage différents : le remplissage automatique ne peut pas choisir. Saisir la valeur retenue dans Gestion des réseaux (onglet PDP).',
     onDemand: false,
     severity: 'error',
     theme: 'networks',
@@ -63,7 +63,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Ces réseaux traversent le périmètre du PDP sans lui être liés : réseaux de chaleur classés et ouverts aux raccordements, réseaux ou zones en construction ouverts aux raccordements. Tant que le lien manque, la résolution PDP → réseau ignore ce réseau. Vérifier et ajouter le lien dans Gestion des réseaux (onglet PDP), ou corriger le périmètre.',
+      'Ces réseaux traversent le périmètre du PDP sans lui être liés : réseaux de chaleur classés et ouverts aux raccordements, réseaux ou zones en construction ouverts aux raccordements. Tant que le lien manque, la résolution PDP → réseau ignore ce réseau. Vérifier et ajouter le lien dans Gestion des réseaux (onglet PDP), ou corriger le périmètre.',
     onDemand: true,
     severity: 'warning',
     theme: 'networks',
@@ -72,7 +72,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Ces PDP sont liés à un réseau dont le tracé ne touche pas leur périmètre : lien erroné (par exemple deux PDP inversés), périmètre mal placé ou tracé incomplet. Vérifier le lien et les géométries dans Gestion des réseaux (onglet PDP).',
+      'Ces PDP sont liés à un réseau dont le tracé ne touche pas leur périmètre : lien erroné (par exemple deux PDP inversés), périmètre mal placé ou tracé incomplet. Vérifier le lien et les géométries dans Gestion des réseaux (onglet PDP).',
     onDemand: true,
     severity: 'warning',
     theme: 'networks',
@@ -81,7 +81,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Le gestionnaire a posé un statut impliquant un contact avec le demandeur (« Recontacté pour étude » ou au-delà), mais le demandeur a répondu ensuite à l’enquête de satisfaction qu’il n’avait pas été recontacté. À vérifier auprès du gestionnaire.',
+      'Le gestionnaire a posé un statut impliquant un contact avec le demandeur (« Recontacté pour étude » ou au-delà), mais le demandeur a répondu ensuite à l’enquête de satisfaction qu’il n’avait pas été recontacté. À vérifier auprès du gestionnaire.',
     onDemand: false,
     severity: 'warning',
     theme: 'managers',
@@ -90,7 +90,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Le demandeur a répondu qu’il n’avait pas été recontacté, mais cette réponse date d’avant la mise en place du suivi par événements et aucun vrai changement de statut n’est tracé : impossible de savoir si la prise en charge a eu lieu avant ou après. Données historiques à vérifier manuellement — cette liste ne peut que décroître.',
+      'Le demandeur a répondu qu’il n’avait pas été recontacté, mais cette réponse date d’avant la mise en place du suivi par événements et aucun vrai changement de statut n’est tracé : impossible de savoir si la prise en charge a eu lieu avant ou après. Données historiques à vérifier manuellement — cette liste ne peut que décroître.',
     onDemand: false,
     severity: 'warning',
     theme: 'managers',
@@ -99,7 +99,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Une même valeur de « Gestionnaire » est rattachée à plusieurs organisations différentes. L’affectation réseau → organisation est incohérente : un opérateur ne devrait correspondre qu’à une seule organisation.',
+      'Une même valeur de « Gestionnaire » est rattachée à plusieurs organisations différentes. L’affectation réseau → organisation est incohérente : un opérateur ne devrait correspondre qu’à une seule organisation.',
     onDemand: false,
     severity: 'warning',
     theme: 'managers',
@@ -135,7 +135,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'La recette de ces territoires référence un territoire qui ne correspond plus à aucune commune du référentiel (commune absorbée lors d’une fusion, EPCI ou EPT dissous). Une inclusion disparue retire des communes du territoire, une exclusion disparue en rajoute, sans aucun signal. Le recalcul ne corrige pas ce cas : modifier la recette pour remplacer ou retirer la référence.',
+      'La recette de ces territoires référence un territoire qui ne correspond plus à aucune commune du référentiel (commune absorbée lors d’une fusion, EPCI ou EPT dissous). Une inclusion disparue retire des communes du territoire, une exclusion disparue en rajoute, sans aucun signal. Le recalcul ne corrige pas ce cas : modifier la recette pour remplacer ou retirer la référence.',
     onDemand: false,
     severity: 'error',
     theme: 'accounts',
@@ -152,7 +152,7 @@ export const diagnosticChecks = [
     type: 'user.no_permission',
   },
   {
-    description: `Ces comptes actifs portent au moins ${NATIONAL_CANDIDATE_MIN_NETWORKS} permissions réseau énumérées et ne sont rattachés à aucune organisation. Ce sont des candidats à un accès national : créer/rattacher une organisation et remplacer ces permissions par une portée d’organisation.`,
+    description: `Ces comptes actifs portent au moins ${NATIONAL_CANDIDATE_MIN_NETWORKS} permissions réseau énumérées et ne sont rattachés à aucune organisation. Ce sont des candidats à un accès national : créer/rattacher une organisation et remplacer ces permissions par une portée d’organisation.`,
     onDemand: false,
     severity: 'warning',
     theme: 'accounts',
@@ -179,7 +179,7 @@ export const diagnosticChecks = [
   },
   {
     description:
-      'Les communes enregistrées pour ces territoires ne correspondent plus à leur recette : le référentiel (communes IGN, EPT) a changé depuis leur dernier enregistrement. Les demandes des communes concernées ne sont pas rattachées au bon territoire. Lancer `pnpm cli custom-territories:refresh`.',
+      'Les communes enregistrées pour ces territoires ne correspondent plus à leur recette : le référentiel (communes IGN, EPT) a changé depuis leur dernier enregistrement. Les demandes des communes concernées ne sont pas rattachées au bon territoire. Lancer `pnpm cli custom-territories:refresh`.',
     onDemand: false,
     severity: 'error',
     theme: 'technical',

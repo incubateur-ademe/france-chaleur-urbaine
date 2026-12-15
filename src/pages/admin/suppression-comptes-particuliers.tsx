@@ -15,7 +15,7 @@ export default function SuppressionComptesParticuliersPage() {
       </Heading>
       <Text className="mb-6">
         Le compte particulier est remplacé par le suivi des demandes par email. Cette page envoie l'annonce de suppression aux comptes
-        existants ; la suppression elle-même se fait à la date annoncée, en ligne de commande.
+        existants&nbsp;; la suppression elle-même se fait à la date annoncée, en ligne de commande.
       </Text>
       <ParticulierPhaseOutPanel />
     </SimplePage>

@@ -40,7 +40,7 @@ export default handleRouteErrors(async (req, res) => {
       req.user?.role !== 'admin' &&
       preparedFiles.some((file) => adminOnlyFileTypeGroups.includes(allowedFileTypes[file.extension].group))
     ) {
-      throw new FileValidationError(`Extensions acceptées : ${publicFileExtensions.join(', ')}.`);
+      throw new FileValidationError(`Extensions acceptées : ${publicFileExtensions.join(', ')}.`);
     }
     return { files: await storeUploadedFiles(preparedFiles, logger) };
   } catch (error) {

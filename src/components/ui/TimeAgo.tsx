@@ -33,9 +33,9 @@ export default function TimeAgo({ date, className, prefix, suffix }: TimeAgoProp
   } else if (diffInDays === -1) {
     text = 'hier';
   } else if (diffInDays > 0) {
-    text = `dans ${diffInDays} jour${diffInDays > 1 ? 's' : ''}`;
+    text = `dans ${diffInDays} jour${diffInDays > 1 ? 's' : ''}`;
   } else {
-    text = `il y a ${-diffInDays} jour${-diffInDays > 1 ? 's' : ''}`;
+    text = `il y a ${-diffInDays} jour${-diffInDays > 1 ? 's' : ''}`;
   }
 
   const fullDate = formatFrenchDateTime(targetDate.toDate());

@@ -56,7 +56,7 @@ export function ExplanationDemo() {
   return (
     <div className="flex flex-col gap-4">
       <p className="mb-0 text-sm text-gray-600">
-        Situation de démo : 20 avenue de Ségur, Paris 7ᵉ — 40 logements, ECS incluse, sans climatisation. Cliquez sur une valeur pour
+        Situation de démo&nbsp;: 20 avenue de Ségur, Paris 7ᵉ — 40 logements, ECS incluse, sans climatisation. Cliquez sur une valeur pour
         comprendre son calcul.
       </p>
       <div className="overflow-x-auto">
