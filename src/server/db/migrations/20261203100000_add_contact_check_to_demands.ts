@@ -5,8 +5,8 @@ import { sql } from 'kysely';
  * Contact check sent to the requester 60 days after the demand got its « Recontacté » status, on both demand tables.
  * The answer, the comment and the link token of the former satisfaction survey leave `demands.legacy_values` for typed columns,
  * so that the links of the emails already sent keep working.
- * `handled_at` is only known for the last 60 days (first status event of each demand): the demands handled within that period
- * get the check from the first run, the older ones never do.
+ * `handled_at` is backfilled from the first status event of each demand, for the demands taken in charge since 1 September 2026:
+ * those already past the delay get the check at the first run, the ones handled earlier never do.
  */
 export async function up(db: Kysely<any>): Promise<void> {
   await sql`
@@ -41,7 +41,7 @@ export async function up(db: Kysely<any>): Promise<void> {
         AND type IN ('demand_updated', 'api_demand_updated')
         AND coalesce(data->>'Status', data->>'statut') = 'Recontacté pour étude'
       GROUP BY context_id
-      HAVING min(created_at) > now() - interval '60 days'
+      HAVING min(created_at) >= timestamptz '2026-09-01 00:00 Europe/Paris'
     ) first_contact
     WHERE d.id::text = first_contact.context_id;
 
@@ -54,7 +54,7 @@ export async function up(db: Kysely<any>): Promise<void> {
         AND type = 'ccrt_demand_updated'
         AND data->'changes'->'status'->>'to' = 'Recontacté pour premier échange'
       GROUP BY context_id
-      HAVING min(created_at) > now() - interval '60 days'
+      HAVING min(created_at) >= timestamptz '2026-09-01 00:00 Europe/Paris'
     ) first_contact
     WHERE d.id::text = first_contact.context_id;
 
