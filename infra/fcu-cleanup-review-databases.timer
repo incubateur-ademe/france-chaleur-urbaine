@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly cleanup of FCU review databases
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Unit=fcu-cleanup-review-databases.service
+
+[Install]
+WantedBy=timers.target
