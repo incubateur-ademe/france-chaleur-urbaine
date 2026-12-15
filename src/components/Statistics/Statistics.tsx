@@ -503,7 +503,7 @@ const Statistics = () => {
                   </NumberBlock>
                   <NumberBlock>
                     <NumberHighLightLoading loading={statsLoading}>
-                      {((stats?.comptes?.particuliers?.total || 0) + (stats?.comptes?.professionnels?.total || 0)).toLocaleString('fr-FR')}
+                      {(stats?.comptes?.professionnels?.total || 0).toLocaleString('fr-FR')}
                     </NumberHighLightLoading>
                     Comptes pro créés (bureaux d'études, bailleurs sociaux, ...)
                   </NumberBlock>

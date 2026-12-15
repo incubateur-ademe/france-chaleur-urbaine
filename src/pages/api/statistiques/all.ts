@@ -48,10 +48,9 @@ const getDaily = getStats({ period: STAT_PERIOD.DAILY });
 const getMonthly = getStats({ period: STAT_PERIOD.MONTHLY });
 
 const statistiques = async () => {
-  const comptesProCreated = await getDaily([STAT_KEY.NB_ACCOUNTS_PRO_CREATED, STAT_KEY.NB_ACCOUNTS_PARTICULIER_CREATED] as const);
+  const comptesProCreated = await getDaily([STAT_KEY.NB_ACCOUNTS_PRO_CREATED] as const);
 
   const nbComptesPro = comptesProCreated[STAT_KEY.NB_ACCOUNTS_PRO_CREATED].reduce((acc, curr) => acc + curr.value, 0);
-  const nbComptesParticulier = comptesProCreated[STAT_KEY.NB_ACCOUNTS_PARTICULIER_CREATED].reduce((acc, curr) => acc + curr.value, 0);
 
   const communesSansReseauTestees = await getMonthly([STAT_COMMUNES_SANS_RESEAU.NB_TESTS, STAT_COMMUNES_SANS_RESEAU.NB_DEMANDES] as const);
 
@@ -70,7 +69,6 @@ const statistiques = async () => {
       testees: { total: nbCommunesSansReseauTestees },
     },
     comptes: {
-      particuliers: { total: nbComptesParticulier },
       professionnels: { total: nbComptesPro },
     },
   };
