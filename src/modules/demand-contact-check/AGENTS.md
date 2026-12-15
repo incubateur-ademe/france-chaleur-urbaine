@@ -18,7 +18,7 @@ Asks the requester of a demand whether they have actually been contacted, once t
 
 ## Columns (same names on both demand tables)
 
-- `handled_at` — first passage to « Recontacté pour étude » / « Recontacté pour premier échange », written once by `resolveHandledAt`. The migration backfilled it from the status events for the demands taken in charge since 1 September 2026 (start decided with the PO); the ones handled earlier keep null and never get the check. The start date only lives in the migration, never in the runtime code.
+- `handled_at` — first passage to « Recontacté pour étude » / « Recontacté pour premier échange », written once by `resolveHandledAt`, and only when the status changes: writing the status again on a demand that already holds it dates nothing, so a demand handled before the start stays out (it comes in only if it leaves the status and gets it again). The migration backfilled it from the status events for the demands taken in charge since 1 September 2026 (start decided with the PO); the ones handled earlier keep null and never get the check. The start date only lives in the migration, never in the runtime code.
 - `requester_contacted`, `requester_contact_comment` — answer and free comment of the requester. They took over `Recontacté par le gestionnaire` and `Commentaire relance` from `demands.legacy_values`; an admin can edit the answer of a connection demand.
 - `requester_token` — secret of the answer links, created with the first reservation of an email. It took over `Relance ID`. Never sent to a client.
 - `sent_emails` — send date of each once-only email (`contact_check`, `contact_check_reminder`).

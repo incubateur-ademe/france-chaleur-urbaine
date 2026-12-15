@@ -175,29 +175,41 @@ describe('demand status updates', () => {
     expect(sentEmail.mock.calls).toStrictEqual([]);
   });
 
-  it.each([
-    ['un admin', (demandId: string, Status: DEMANDE_STATUS) => updateDemandByAdmin(demandId, { Status }, adminUserId)],
-    [
-      'un gestionnaire',
-      (demandId: string, Status: DEMANDE_STATUS) =>
-        updateDemandByGestionnaire(createMockContext(testUsers.gestionnaire), demandId, { Status }),
-    ],
-  ])('date la prise en charge au premier passage à « Recontacté pour étude » par %s, et garde cette date ensuite', async (_, update) => {
-    const demand = await seedDemand();
-    const getHandledAt = async () =>
-      (await kdb.selectFrom('demands').select('handled_at').where('id', '=', demand.id).executeTakeFirstOrThrow()).handled_at;
+  const statusUpdaters: [string, (demandId: string, Status: DEMANDE_STATUS) => Promise<unknown>][] = [
+    ['un admin', (demandId, Status) => updateDemandByAdmin(demandId, { Status }, adminUserId)],
+    ['un gestionnaire', (demandId, Status) => updateDemandByGestionnaire(createMockContext(testUsers.gestionnaire), demandId, { Status })],
+  ];
+  const getHandledAt = async (demandId: string) =>
+    (await kdb.selectFrom('demands').select('handled_at').where('id', '=', demandId).executeTakeFirstOrThrow()).handled_at;
 
-    await update(demand.id, DEMANDE_STATUS.COMMERCIAL_PROPOSAL);
-    expect(await getHandledAt()).toStrictEqual(null);
+  it.each(statusUpdaters)(
+    'date la prise en charge au premier passage à « Recontacté pour étude » par %s, et garde cette date ensuite',
+    async (_, update) => {
+      const demand = await seedDemand();
 
-    await update(demand.id, DEMANDE_STATUS.RECONTACTED);
-    const handledAt = await getHandledAt();
-    expect(handledAt).toStrictEqual(expect.any(Date));
+      await update(demand.id, DEMANDE_STATUS.COMMERCIAL_PROPOSAL);
+      expect(await getHandledAt(demand.id)).toStrictEqual(null);
 
-    await update(demand.id, DEMANDE_STATUS.TO_PROCESS);
-    await update(demand.id, DEMANDE_STATUS.RECONTACTED);
-    expect(await getHandledAt()).toStrictEqual(handledAt);
-  });
+      await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+      const handledAt = await getHandledAt(demand.id);
+      expect(handledAt).toStrictEqual(expect.any(Date));
+
+      await update(demand.id, DEMANDE_STATUS.TO_PROCESS);
+      await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+      expect(await getHandledAt(demand.id)).toStrictEqual(handledAt);
+    }
+  );
+
+  it.each(statusUpdaters)(
+    'ne date pas une demande déjà « Recontacté pour étude » avant le suivi quand %s réécrit ce statut',
+    async (_, update) => {
+      const demand = await seedDemand(DEMANDE_STATUS.RECONTACTED);
+
+      await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+
+      expect(await getHandledAt(demand.id)).toStrictEqual(null);
+    }
+  );
 
   it('enregistre la réponse du demandeur corrigée par un admin, sans la montrer au gestionnaire', async () => {
     const demand = await seedDemand();

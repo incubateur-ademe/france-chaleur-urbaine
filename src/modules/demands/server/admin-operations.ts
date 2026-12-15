@@ -8,7 +8,6 @@ import { createEvent, createUserEvent } from '@/modules/events/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
-import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import { computeNetworkDistance, resolveDemandAssignment } from './eligibility';
 import { buildDemandQuery, enrichDemandForAdmin, getDemandById, resolveNetworkInfo } from './helpers';
@@ -286,7 +285,7 @@ export const updateDemandByAdmin = async (demandId: string, values: UpdateAdminD
     .set({
       ...(comment_fcu && { comment_fcu }),
       ...unrealizableReasonColumns,
-      ...resolveHandledAt(values.Status === DEMANDE_STATUS.RECONTACTED),
+      ...resolveHandledAt('demand', values.Status),
       ...(requester_contacted !== undefined && { requester_contacted }),
       legacy_values: mergeLegacyValues(legacyUpdates),
       updated_at: new Date(),

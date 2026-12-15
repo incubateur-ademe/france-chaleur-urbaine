@@ -1,4 +1,6 @@
+import { DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT } from '@/modules/chaleur-renouvelable/constants';
 import { kdb, sql } from '@/server/db/kysely';
+import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import type { OnceOnlyDemandEmail } from '../constants';
 
@@ -15,12 +17,27 @@ export const demandTables = {
 export type DemandKind = keyof typeof demandTables;
 export type DemandRef = { kind: DemandKind; id: string };
 
+/** Status that means a demand was taken in charge, and where each table keeps the status of a demand. */
+const recontactedStatus = {
+  ccrt_demand: { current: sql<string>`${sql.ref('status')}`, value: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT },
+  demand: { current: sql<string | null>`${sql.ref('legacy_values')}->>'Status'`, value: DEMANDE_STATUS.RECONTACTED },
+} as const;
+
 /**
  * Column to merge into the update of a demand status, on both demand tables: dates the first time the demand gets its
  * « Recontacté » status, which starts the delay of the contact check. Later passages keep the first date.
+ * Only a change of status dates a demand: writing « Recontacté » again on a demand that already holds it (email asking for
+ * documents, partner resending its statuses) would bring the demands handled before the feature into the check.
  */
-export const resolveHandledAt = (isRecontacted: boolean) =>
-  isRecontacted ? { handled_at: sql<Date>`coalesce(${sql.ref('handled_at')}, now())` } : {};
+export const resolveHandledAt = (kind: DemandKind, nextStatus: string | undefined) => {
+  const { current, value } = recontactedStatus[kind];
+  return nextStatus === value
+    ? {
+        // the right-hand side of an update reads the row as it was: `current` is the status being replaced
+        handled_at: sql<Date | null>`case when ${current} is distinct from ${value} then coalesce(${sql.ref('handled_at')}, now()) else ${sql.ref('handled_at')} end`,
+      }
+    : {};
+};
 
 /** Filter of the demands that did not get a once-only email yet. */
 export const isNotSent = (email: OnceOnlyDemandEmail) => sql<boolean>`not (${sql.ref('sent_emails')} ? ${email}::text)`;

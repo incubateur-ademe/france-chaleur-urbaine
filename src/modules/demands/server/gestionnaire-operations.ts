@@ -8,7 +8,6 @@ import { buildDemandAccessFilter, isUserResponsibleForDemand } from '@/modules/p
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
-import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 import { computeNetworkDistance } from './eligibility';
 import {
@@ -89,7 +88,7 @@ export const updateDemandByGestionnaire = async (ctx: Context, demandId: string,
       .set({
         ...(comment_gestionnaire && { comment_gestionnaire }),
         ...unrealizableReasonColumns,
-        ...resolveHandledAt(values.Status === DEMANDE_STATUS.RECONTACTED),
+        ...resolveHandledAt('demand', values.Status),
         legacy_values: mergeLegacyValues(legacyUpdates),
         updated_at: new Date(),
       })
