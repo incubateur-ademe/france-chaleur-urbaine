@@ -62,7 +62,8 @@ export default defineConfig({
     ],
     server: {
       deps: {
-        inline: ['@/client-config'],
+        // Transform the model package's legacy JSON import assertions for Node 24.
+        inline: ['@/client-config', '@incubateur-ademe/france-chaleur-urbaine-publicodes'],
       },
     },
     setupFiles: ['./src/tests/setup-mocks.ts'],

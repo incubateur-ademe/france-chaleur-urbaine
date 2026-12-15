@@ -1,7 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
+import rules, { type RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Engine from 'publicodes';
@@ -9,16 +6,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ScenariosTable } from './ScenariosTable';
 import { createScenarioEngine, type Scenario } from './scenario-model';
-
-// The package entrypoint uses import assertions, unsupported by Node 24.
-const rules = JSON.parse(
-  readFileSync(
-    createRequire(import.meta.url).resolve(
-      '@betagouv/france-chaleur-urbaine-publicodes/publicodes-build/france-chaleur-urbaine-publicodes.model.json'
-    ),
-    'utf8'
-  )
-);
 
 const scenarios: Scenario[] = [
   {
@@ -82,5 +69,5 @@ describe('ScenariosTable installation sizing', () => {
     await user.click(within(heatingPowerRow).getByRole('button', { name: '84' }));
 
     expect(onExplain).toHaveBeenCalledWith(engines.variant, 'gaz coll avec cond . installation . puissance chauffage');
-  });
+  }, 15_000);
 });

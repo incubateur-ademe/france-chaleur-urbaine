@@ -1,4 +1,4 @@
-import type { RuleName } from '@betagouv/france-chaleur-urbaine-publicodes';
+import type { RuleName } from '@incubateur-ademe/france-chaleur-urbaine-publicodes';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Engine from 'publicodes';
