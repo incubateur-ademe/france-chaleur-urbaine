@@ -34,7 +34,7 @@ const ThemeTagItem = styled.li`
 
 const ActualitePage: React.FC<{ article: Article }> = ({ article }) => {
   const lines = article?.content?.split('\n') ?? [];
-  const title = lines.slice(0, 1)?.[0]?.substring(1); // remove the hashtag
+  const title = formatFrenchSpacing(lines.slice(0, 1)?.[0]?.substring(1)); // remove the hashtag
   const content = lines.slice(1).join('\n');
 
   return (
@@ -72,7 +72,7 @@ const ActualitePage: React.FC<{ article: Article }> = ({ article }) => {
       <Box backgroundColor="blue-cumulus-950-100">
         <Box maxWidth="1000px" mx="auto" pt="8w" pb="4w" px="2w">
           <Heading size="h1" color="blue-france" mb="0">
-            {formatFrenchSpacing(title)}
+            {title}
           </Heading>
 
           <Text className="fr-icon-arrow-right-line" my="2w">
@@ -94,7 +94,7 @@ const ActualitePage: React.FC<{ article: Article }> = ({ article }) => {
       </ArticleContentWrapper>
 
       <NewsletterFollow
-        description="Cet article vous a été utile ? Recevez les prochaines actualités de France Chaleur Urbaine par email."
+        description="Cet article vous a été utile&nbsp;? Recevez les prochaines actualités de France Chaleur Urbaine par email."
         source="actus-article"
       />
     </SimplePage>

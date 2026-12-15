@@ -1,4 +1,5 @@
 import type { Article } from '@/types/Article';
+import { formatFrenchSpacing } from '@/utils/strings';
 
 import unMillionCinqCentsMilleAdressesTestees from './1.5-million-dadresses-testees-par-des-professionnels.md';
 import objectifRaccordementAtteignableReseauxExistants from './30-de-lobjectif-de-raccordement-2035-atteignable-sur-les-reseaux-existants.md';
@@ -163,7 +164,7 @@ function getArticleAbstract(content: string): string {
   )
     .replaceAll(markdownLinksRegex, (_match, title) => title)
     .replaceAll(/[\\_*]/g, '');
-  return line.length < 150 ? line : `${line.substring(0, 150)}...`;
+  return formatFrenchSpacing(line.length < 150 ? line : `${line.substring(0, 150)}...`);
 }
 
 export const articles = (
@@ -174,7 +175,7 @@ export const articles = (
       publishedDate: new Date('2025-07-24'),
       slug: 'un-enrichissement-important-de-la-carte-ce-mois-ci',
       themes: ['Cartographie et données', 'Réseaux de chaleur', 'Réseaux de froid'],
-      title: 'Un enrichissement important de la carte ce mois-ci !',
+      title: 'Un enrichissement important de la carte ce mois-ci !',
     },
     {
       content: importFile(visualisezPerimetresGeothermieProfonde),
@@ -206,7 +207,7 @@ export const articles = (
       publishedDate: new Date('2025-07-03'),
       slug: '900-traces-de-reseaux-de-chaleur-recenses-sur-la-carte',
       themes: ['Réseaux de chaleur', 'Réseaux de froid', 'Cartographie et données'],
-      title: '900 tracés de réseaux de chaleur recensés sur la carte !',
+      title: '900 tracés de réseaux de chaleur recensés sur la carte !',
     },
     {
       content: importFile(lesReseauxDeFroidQuelquesExemples),
@@ -214,7 +215,7 @@ export const articles = (
       publishedDate: new Date('2025-07-01'),
       slug: 'les-reseaux-de-froid-quelques-exemples',
       themes: ['Réseaux de froid'],
-      title: 'Les réseaux de froid : quelques exemples',
+      title: 'Les réseaux de froid : quelques exemples',
     },
     {
       content: importFile(lesReseauxDeFroidCommentCaMarche),
@@ -222,7 +223,7 @@ export const articles = (
       publishedDate: new Date('2025-06-24'),
       slug: 'les-reseaux-de-froid-comment-ca-marche',
       themes: ['Réseaux de froid'],
-      title: 'Les réseaux de froid : comment ça marche ?',
+      title: 'Les réseaux de froid : comment ça marche ?',
     },
     {
       content: importFile(lesReseauxDeFroidQuelsAtouts),
@@ -230,7 +231,7 @@ export const articles = (
       publishedDate: new Date('2025-06-18'),
       slug: 'les-reseaux-de-froid-quels-atouts-et-ou-en-est-on',
       themes: ['Réseaux de froid'],
-      title: 'Les réseaux de froid : quels atouts et où en est-on ?',
+      title: 'Les réseaux de froid : quels atouts et où en est-on ?',
     },
     {
       content: importFile(sixMilleSeptCentsDemandes),
@@ -294,7 +295,7 @@ export const articles = (
       publishedDate: new Date('2025-04-16'),
       slug: 'la-carte-france-chaleur-urbaine-passe-un-cap',
       themes: ['Cartographie et données', 'Réseaux de chaleur', 'Réseaux de froid'],
-      title: 'La carte France Chaleur Urbaine passe un cap !',
+      title: 'La carte France Chaleur Urbaine passe un cap !',
     },
 
     {
@@ -333,7 +334,7 @@ export const articles = (
       content: importFile(comparateurCoutsPerformances),
       image: '/contents/FCU_cover_comparateur.jpg',
       publishedDate: new Date('2025-03-24'),
-      seoTitle: 'Outil innovant : comparer les coûts et performances des modes de chauffage',
+      seoTitle: 'Outil innovant : comparer les coûts et performances des modes de chauffage',
       slug: 'un-outil-innovant-pour-comparer-cout-et-impact-carbone-des-modes-de-chauffage-et-de-refroidissement',
       themes: ['Réseaux de chaleur', 'Réseaux de froid', 'Prix'],
       title: 'Un outil innovant pour comparer coût et impact carbone des modes de chauffage',
@@ -369,7 +370,7 @@ export const articles = (
       publishedDate: new Date('2025-03-05'),
       slug: 'de-nombreux-ajouts-sur-notre-carte-ce-mois-ci',
       themes: ['Réseaux de chaleur', 'Réseaux de froid', 'Cartographie et données'],
-      title: 'De nombreux ajouts sur notre carte ce mois-ci !',
+      title: 'De nombreux ajouts sur notre carte ce mois-ci !',
     },
     {
       content: importFile(retrouvezQPV),
@@ -401,7 +402,7 @@ export const articles = (
       publishedDate: new Date('2025-01-29'),
       slug: 'quel-mode-de-chauffage-decarbone-pour-mon-immeuble',
       themes: ['Réseaux de chaleur', 'ENR&R', 'Infographie'],
-      title: 'Quel mode de chauffage décarboné pour mon immeuble ?',
+      title: 'Quel mode de chauffage décarboné pour mon immeuble ?',
     },
     {
       content: importFile(carteEnrichit),
@@ -409,7 +410,7 @@ export const articles = (
       publishedDate: new Date('2025-01-22'),
       slug: 'la-carte-france-chaleur-urbaine-continue-de-senrichir',
       themes: ['Réseaux de chaleur', 'Cartographie et données'],
-      title: "La carte France Chaleur Urbaine continue de s'enrichir !",
+      title: "La carte France Chaleur Urbaine continue de s'enrichir !",
     },
     {
       content: importFile(decarboneAvecRDC),
@@ -425,7 +426,7 @@ export const articles = (
       publishedDate: new Date('2025-01-06'),
       slug: 'meilleurs-voeux-2025',
       themes: ['Autre'],
-      title: 'Meilleurs vœux !',
+      title: 'Meilleurs vœux !',
     },
     {
       content: importFile(chiffresCles2023rdf),
@@ -465,7 +466,7 @@ export const articles = (
       publishedDate: new Date('2024-11-18'),
       slug: '2600-communes-a-fort-potentiel-pour-la-creation-dun-reseau-de-chaleur-elus-testez-la-votre',
       themes: ['Réseaux de chaleur'],
-      title: "2600 communes à fort potentiel pour la création d'un réseau de chaleur : élus, testez la vôtre !",
+      title: "2600 communes à fort potentiel pour la création d'un réseau de chaleur : élus, testez la vôtre !",
     },
     {
       content: importFile(retrouvezDonneesRecentes),
@@ -506,7 +507,7 @@ export const articles = (
       publishedDate: new Date('2024-10-30'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-lile-de-france',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: "Les réseaux de chaleur en région : focus sur l'Île-de-France",
+      title: "Les réseaux de chaleur en région : focus sur l'Île-de-France",
     },
     {
       content: importFile(carteFranceEnrichit),
@@ -514,7 +515,7 @@ export const articles = (
       publishedDate: new Date('2024-10-28'),
       slug: 'la-carte-france-chaleur-urbaine-senrichit-1',
       themes: ['Réseaux de chaleur', 'Cartographie et données'],
-      title: "La carte France Chaleur Urbaine s'enrichit !",
+      title: "La carte France Chaleur Urbaine s'enrichit !",
     },
     {
       content: importFile(uneCampagneDeCommunicationAmiens),
@@ -538,7 +539,7 @@ export const articles = (
       publishedDate: new Date('2024-10-18'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-le-centre-val-de-loire',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur le Centre-Val de Loire',
+      title: 'Les réseaux de chaleur en région : focus sur le Centre-Val de Loire',
     },
     {
       content: importFile(listeDesReseauxDeChaleur),
@@ -570,7 +571,7 @@ export const articles = (
       publishedDate: new Date('2024-09-24'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-la-bretagne',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur la Bretagne',
+      title: 'Les réseaux de chaleur en région : focus sur la Bretagne',
     },
     {
       content: importFile(laCarteFCUSEnrichit),
@@ -578,7 +579,7 @@ export const articles = (
       publishedDate: new Date('2024-09-17'),
       slug: 'la-carte-france-chaleur-urbaine-senrichit',
       themes: ['Cartographie et données', 'Réseaux de chaleur', 'Réseaux de froid'],
-      title: "La carte France Chaleur Urbaine s'enrichit !",
+      title: "La carte France Chaleur Urbaine s'enrichit !",
     },
     {
       content: importFile(readme_33),
@@ -586,7 +587,7 @@ export const articles = (
       publishedDate: new Date('2024-08-19'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-les-pays-de-la-loire',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur les Pays de la Loire',
+      title: 'Les réseaux de chaleur en région : focus sur les Pays de la Loire',
     },
     {
       content: importFile(lesReseauxDeChaleurRegionNouvelleAquitaine),
@@ -594,7 +595,7 @@ export const articles = (
       publishedDate: new Date('2024-08-08'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-la-nouvelle-aquitaine',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur la Nouvelle-Aquitaine',
+      title: 'Les réseaux de chaleur en région : focus sur la Nouvelle-Aquitaine',
     },
     {
       content: importFile(readme_32),
@@ -602,7 +603,7 @@ export const articles = (
       publishedDate: new Date('2024-07-24'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-l-occitanie',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: "Les réseaux de chaleur en région : focus sur l'Occitanie",
+      title: "Les réseaux de chaleur en région : focus sur l'Occitanie",
     },
     {
       content: importFile(readme_31),
@@ -610,7 +611,7 @@ export const articles = (
       publishedDate: new Date('2024-07-16'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-la-provence-alpes-cote-d-azur',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: "Les réseaux de chaleur en région : focus sur la Provence-Alpes-Côte d'Azur",
+      title: "Les réseaux de chaleur en région : focus sur la Provence-Alpes-Côte d'Azur",
     },
     {
       content: importFile(actualisationTauxEnergiesRenouvelablesEtContenuCO2DesReseaux),
@@ -626,7 +627,7 @@ export const articles = (
       publishedDate: new Date('2024-07-05'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-l-auvergne-rhone-alpes',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: "Les réseaux de chaleur en région : focus sur l'Auvergne-Rhône-Alpes",
+      title: "Les réseaux de chaleur en région : focus sur l'Auvergne-Rhône-Alpes",
     },
     {
       content: importFile(readme_30),
@@ -642,7 +643,7 @@ export const articles = (
       publishedDate: new Date('2024-06-27'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-la-bourgogne-franche-comte',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur la Bourgogne-Franche-Comté',
+      title: 'Les réseaux de chaleur en région : focus sur la Bourgogne-Franche-Comté',
     },
     {
       content: importFile(combienCouteRaccordement),
@@ -650,7 +651,7 @@ export const articles = (
       publishedDate: new Date('2024-06-25'),
       slug: 'combien-coute-un-raccordement',
       themes: ['Réseaux de chaleur', 'Prix', 'Cartographie et données'],
-      title: 'Combien coûte un raccordement ?',
+      title: 'Combien coûte un raccordement ?',
     },
     {
       content: importFile(lesReseauxDeChaleurRegionGrandEst),
@@ -658,7 +659,7 @@ export const articles = (
       publishedDate: new Date('2024-06-19'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-le-grand-est',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur le Grand Est',
+      title: 'Les réseaux de chaleur en région : focus sur le Grand Est',
     },
     {
       content: importFile(lesReseauxDeChaleurRegionHautsDeFrance),
@@ -666,7 +667,7 @@ export const articles = (
       publishedDate: new Date('2024-06-12'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-les-hauts-de-france',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur les Hauts-de-France',
+      title: 'Les réseaux de chaleur en région : focus sur les Hauts-de-France',
     },
     {
       content: importFile(readme_29),
@@ -674,7 +675,7 @@ export const articles = (
       publishedDate: new Date('2024-06-05'),
       slug: 'les-reseaux-de-chaleur-en-region-focus-sur-la-normandie',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur en région : focus sur la Normandie',
+      title: 'Les réseaux de chaleur en région : focus sur la Normandie',
     },
     {
       content: importFile(readme_28),
@@ -738,7 +739,7 @@ export const articles = (
       publishedDate: new Date('2024-04-10'),
       slug: 'un-chauffage-ecologique-et-economique-cest-possible',
       themes: ['Réseaux de chaleur', 'Prix', 'Infographie'],
-      title: "Un chauffage écologique et économique ? C'est possible !",
+      title: "Un chauffage écologique et économique ? C'est possible !",
     },
     {
       content: importFile(donneesOpenDataEnrichies),
@@ -794,7 +795,7 @@ export const articles = (
       publishedDate: new Date('2024-03-13'),
       slug: 'les-reseaux-de-chaleur-plus-si-urbains-que-ca',
       themes: ['Réseaux de chaleur', 'Infographie'],
-      title: 'Les réseaux de chaleur : plus si urbains que ça !',
+      title: 'Les réseaux de chaleur : plus si urbains que ça !',
     },
     {
       content: importFile(ouCreerReseauChaleurSurMonTerritoire),
@@ -802,7 +803,7 @@ export const articles = (
       publishedDate: new Date('2024-03-08'),
       slug: 'ou-creer-un-reseau-de-chaleur-sur-mon-territoire',
       themes: ['Réseaux de chaleur', 'Cartographie et données'],
-      title: 'Où créer un réseau de chaleur sur mon territoire ?',
+      title: 'Où créer un réseau de chaleur sur mon territoire ?',
     },
     {
       content: importFile(leClassementDesReseauxBilan),
@@ -810,7 +811,7 @@ export const articles = (
       publishedDate: new Date('2024-02-28'),
       slug: 'le-classement-des-reseaux-quel-bilan',
       themes: ['Réseaux de chaleur', 'Réglementation'],
-      title: 'Le classement des réseaux : quel bilan ?',
+      title: 'Le classement des réseaux : quel bilan ?',
     },
     {
       content: importFile(desObligationsDePartageDeDonnees),
@@ -898,7 +899,7 @@ export const articles = (
       publishedDate: new Date('2024-01-02'),
       slug: 'meilleurs-voeux',
       themes: ['Autre'],
-      title: 'Meilleurs vœux !',
+      title: 'Meilleurs vœux !',
     },
     {
       content: importFile(notreCampagneFresnes),
@@ -1050,7 +1051,7 @@ export const articles = (
       publishedDate: new Date('2023-08-10'),
       slug: 'les-réseaux-les-plus-écologiques-sont-les-plus-économiques',
       themes: ['Réseaux de chaleur', 'ENR&R', 'Prix'],
-      title: 'Les réseaux les plus écologiques sont les plus économiques !',
+      title: 'Les réseaux les plus écologiques sont les plus économiques !',
     },
     {
       content: importFile(desReseauxVertueux),
@@ -1195,7 +1196,7 @@ export const articles = (
       publishedDate: new Date('2023-04-20'),
       slug: 'les-réseaux-de-chaleur-des-énergies-vertes',
       themes: ['ENR&R', 'Réseaux de chaleur'],
-      title: 'Les réseaux de chaleur : des énergies vertes',
+      title: 'Les réseaux de chaleur : des énergies vertes',
     },
     {
       content: importFile(readme_2_1_1),
@@ -1211,7 +1212,7 @@ export const articles = (
       publishedDate: new Date('2023-04-11'),
       slug: 'la-décarbonation-des-réseaux-de-chaleur-est-en-marche',
       themes: ['ENR&R', 'Réseaux de chaleur'],
-      title: 'La décarbonation des réseaux de chaleur est en marche !',
+      title: 'La décarbonation des réseaux de chaleur est en marche !',
     },
     {
       content: importFile(lappelAProjets1Ville1ReseauDeLademeEstRelance),
@@ -1257,10 +1258,10 @@ export const articles = (
       content: importFile(leChauffageUrbainPourLesBatimentsTertiairesUnContexteOnNePeutPlusFavorable),
       image: '/contents/11.jpg',
       publishedDate: new Date('2023-04-11'),
-      seoTitle: 'Chauffage urbain pour les bâtiments tertiaires : contexte favorable',
+      seoTitle: 'Chauffage urbain pour les bâtiments tertiaires : contexte favorable',
       slug: 'le-chauffage-urbain-pour-les-bâtiments-tertiaires-un-contexte-on-ne-peut-plus-favorable',
       themes: ['Réseaux de chaleur'],
-      title: 'Le chauffage urbain pour les bâtiments tertiaires : un contexte on ne peut plus favorable !',
+      title: 'Le chauffage urbain pour les bâtiments tertiaires : un contexte on ne peut plus favorable !',
     },
     {
       content: importFile(leChauffageLePlusEconomiquePourLhabitatCollectif),
@@ -1276,7 +1277,7 @@ export const articles = (
       publishedDate: new Date('2023-04-11'),
       slug: 'faisons-connaître-le-chauffage-urbain',
       themes: ['Réseaux de chaleur', 'Communication'],
-      title: 'Faisons connaître le chauffage urbain !',
+      title: 'Faisons connaître le chauffage urbain !',
     },
     {
       content: importFile(seChaufferAPrixStables),

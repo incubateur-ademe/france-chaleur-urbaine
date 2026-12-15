@@ -118,10 +118,18 @@ const frenchCollator = new Intl.Collator('fr', { sensitivity: 'base' });
 export const compareFrenchStrings = (a: string | undefined | null, b: string | undefined | null) =>
   frenchCollator.compare(a ?? '', b ?? '');
 
+const frenchUnits = '%|€|k?Wh|MWh|GWh|kW|MW|km|m²|m|°C|kg|jours?|mois|ans?|heures?|minutes?';
+const numberAndUnitRegex = new RegExp(`(\\d) (${frenchUnits})(?![\\p{L}\\d])`, 'gu');
+
+/**
+ * Puts the non-breaking spaces of French typography in a text that is not written in the code (markdown content,
+ * titles of the articles). Texts written in the code carry them already, see conventions.md.
+ */
 export function formatFrenchSpacing(text: string): string {
   return text
     .replace(/ (\?|!|:|;|»)/g, '\u00A0$1') // non-breaking space before ? ! : ; »
-    .replace(/(«) /g, '$1\u00A0'); // non-breaking space after «
+    .replace(/(«) /g, '$1\u00A0') // non-breaking space after «
+    .replace(numberAndUnitRegex, '$1\u00A0$2'); // non-breaking space between a number and its unit
 }
 
 /**
