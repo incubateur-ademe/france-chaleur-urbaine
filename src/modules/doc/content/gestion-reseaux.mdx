@@ -63,6 +63,14 @@ Deux règles à retenir, car elles ont un effet direct sur ce que voit le public
 
 La source de chaque colonne des tables réseaux est listée dans [Références](/admin/doc/references).
 
+## Labels Écoréseau
+
+Les labels **Écoréseau** et **Écoréseau +**, attribués par AMORCE en partenariat avec l'ADEME, sont importés par l'équipe technique à partir des listes annuelles de lauréats, via l'identifiant SNCU. Ils apparaissent dans la liste des réseaux, les fiches publiques et les étiquettes de la carte, avec le logo du millésime attribué.
+
+La commande `pnpm cli import:ecoreseau` utilise les deux listes 2026 versionnées dans le projet. Elle **remplace l'ensemble des attributions**&nbsp;: les réseaux absents des listes perdent leur label, les lauréats reçoivent le label correspondant à leur catégorie, y compris lorsqu'ils passent d'Écoréseau à Écoréseau + ou inversement. Les modifications sont appliquées ensemble, puis les tuiles des réseaux de chaleur sont régénérées pour actualiser la carte.
+
+Avant l'import, `pnpm cli import:ecoreseau --dry-run` affiche le nombre de lauréats retrouvés par catégorie, le nombre de labels retirés et les identifiants SNCU absents de la base, sans modifier les données ni régénérer les tuiles. Un lauréat absent est signalé, sans création automatique d'un réseau. Une liste vide, un identifiant invalide, un doublon ou un réseau présent dans les deux catégories bloque l'import avant toute modification.
+
 ## Enquête FEDENE : import et écarts
 
 La page [Enquête FEDENE](/admin/enquete-fedene), accessible depuis les [demandes de modification de réseau](/admin/modifications-reseau) et depuis l'avertissement du [tableau de bord](/pro/tableau-de-bord), affiché tant qu'il reste des écarts à décider (pas dans le menu, l'import étant annuel), regroupe la mise à jour et ses suites&nbsp;:
