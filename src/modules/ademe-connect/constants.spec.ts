@@ -10,7 +10,6 @@ describe('buildRubriques', () => {
   const cases: TestCase<[UserRole | null | undefined, StructureType | null | undefined], string[] | undefined>[] = [
     { expectedOutput: undefined, input: [undefined, undefined], label: 'no role and no structure → undefined' },
     { expectedOutput: undefined, input: ['admin', null], label: 'admin has no rubrique → undefined' },
-    { expectedOutput: undefined, input: ['particulier', null], label: 'particulier is no longer synced → undefined' },
     { expectedOutput: ['FCU - rôle professionnel'], input: ['professionnel', null], label: 'professionnel without structure' },
     {
       expectedOutput: ['FCU - rôle professionnel', "FCU - structure Bureau d'études"],
@@ -42,8 +41,7 @@ describe('isSyncedRole', () => {
     { expectedOutput: false, input: undefined },
     { expectedOutput: false, input: null },
     { expectedOutput: false, input: 'admin' },
-    { expectedOutput: false, input: 'particulier' },
-    ...userRoles.filter((role) => role !== 'admin' && role !== 'particulier').map((role) => ({ expectedOutput: true, input: role })),
+    ...userRoles.filter((role) => role !== 'admin').map((role) => ({ expectedOutput: true, input: role })),
   ];
 
   cases.forEach(({ input, expectedOutput }) => {

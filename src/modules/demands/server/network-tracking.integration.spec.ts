@@ -237,7 +237,6 @@ type PermissionTestCase = {
 
 const permissionTests: PermissionTestCase[] = [
   { allowed: false, label: 'refuse utilisateur non authentifié', user: null },
-  { allowed: false, label: 'refuse particulier', user: testUsers.particulier },
   { allowed: false, label: 'refuse professionnel', user: testUsers.professionnel },
   { allowed: false, label: 'refuse gestionnaire', user: testUsers.gestionnaire },
   { allowed: false, label: 'refuse collectivité', user: testUsers.collectivite },

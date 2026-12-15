@@ -118,12 +118,6 @@ export const adminPages = [
     href: '/admin/diagnostic',
     label: 'Diagnostic système',
   },
-  {
-    // temporary page, to remove with the particulier role once the accounts are deleted
-    group: 'system',
-    href: '/admin/suppression-comptes-particuliers',
-    label: 'Suppression des comptes particuliers',
-  },
 ] as const satisfies readonly {
   group: AdminPageGroup;
   href: string;

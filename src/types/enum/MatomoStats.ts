@@ -17,7 +17,6 @@ export type STAT_METHOD = (typeof STAT_METHOD)[keyof typeof STAT_METHOD];
 
 export const STAT_KEY = {
   BULK_CONTACTS: 'count_bulk_contact',
-  NB_ACCOUNTS_PARTICULIER_CREATED: 'nb_accounts_particulier_created',
   NB_ACCOUNTS_PRO_CREATED: 'nb_accounts_pro_created',
   NB_CONTACTS: 'count_contacts',
   NB_EVENTS: 'nb_events',
