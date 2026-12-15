@@ -16,6 +16,7 @@ import {
   costTotalRuleSuffix,
   countOverrides,
   getScenarioRule,
+  installationRows,
   type ModePublicodesKey,
   type Scenario,
 } from './scenario-model';
@@ -88,6 +89,28 @@ export function ScenariosTable({
           {options.signed && value > 0 ? '− ' : ''}
           {formatNodeValue(Math.round(value))}
         </button>
+      </td>
+    );
+  };
+
+  const renderInstallationCell = (scenario: Scenario, key: (typeof installationRows)[number]['key']) => {
+    const scenarioEngine = engines[scenario.id];
+    const rule = getScenarioRule(scenario.mode, `installation . ${key}`);
+    const value = rule in scenarioEngine.getParsedRules() ? scenarioEngine.evaluate(rule).nodeValue : undefined;
+    return (
+      <td key={scenario.id} className="px-2 py-1 text-right">
+        {value === undefined || value === null ? (
+          <span className="text-faded">—</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onExplain(scenarioEngine, rule)}
+            title={`Comprendre le calcul de « ${rule} »`}
+            className="cursor-pointer whitespace-nowrap border border-transparent px-1.5 py-0.5 tabular-nums transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+          >
+            {formatNodeValue(value)}
+          </button>
+        )}
       </td>
     );
   };
@@ -202,6 +225,16 @@ export function ScenariosTable({
             </tr>
           </thead>
           <tbody>
+            {renderSectionRow('Puissance totale des installations')}
+            {installationRows.map((row) => (
+              <tr key={row.key} className="border-b border-gray-100">
+                <td className="sticky left-0 z-1 bg-white px-2 py-1 text-faded">
+                  {row.label}
+                  {row.key !== 'production eau chaude sanitaire' && <small className="ml-1 text-xs text-gray-500">kW</small>}
+                </td>
+                {scenarios.map((scenario) => renderInstallationCell(scenario, row.key))}
+              </tr>
+            ))}
             {renderSectionRow(`Coût annuel${isTertiaire ? '' : ' par logement'}`)}
             {showDetails &&
               costRows.map((row) => (

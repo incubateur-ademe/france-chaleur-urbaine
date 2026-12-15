@@ -17,6 +17,15 @@ export type Scenario = {
   overrides: SimulatorSituation;
 };
 
+export const installationRows = [
+  { key: 'production eau chaude sanitaire', label: 'Production eau chaude sanitaire' },
+  { key: 'puissance chauffage', label: 'Puissance nécessaire équipement chauffage' },
+  { key: 'puissance ECS', label: 'Puissance nécessaire pour ECS avec équipement' },
+  { key: 'puissance refroidissement', label: 'Puissance nécessaire pour refroidissement équipement' },
+  { key: 'puissance équipement', label: 'Puissance équipement' },
+  { key: 'puissance retenue', label: 'Gamme de puissance existante' },
+] as const;
+
 export const costRows = [
   { key: 'P1abo', label: 'Abonnement (P1 abo)' },
   { key: 'P1conso', label: 'Consommation chauffage (P1 conso)' },

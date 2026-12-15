@@ -18,10 +18,12 @@ import {
 import { formatNodeValue } from '../format';
 import { ExplanationNavigationContext } from './explanation-navigation';
 import { RuleNote } from './RuleNote';
+import { getRuleHighlightProps, RULE_HIGHLIGHT_CLASSES, type RuleHighlight } from './rule-highlight';
 
 type FlatExplanationViewProps = {
   engine: FCUEngine;
   dottedName: RuleName;
+  highlight: RuleHighlight;
 };
 
 const STEPS_PAGE_SIZE = 20;
@@ -37,7 +39,7 @@ const PROVENANCE_BADGES = {
  * each line a flat one-level formula with its result, like a design office calculation note. Followed by the list of
  * every input that fed the value, with its provenance.
  */
-export function FlatExplanationView({ engine, dottedName }: FlatExplanationViewProps) {
+export function FlatExplanationView({ engine, dottedName, highlight }: FlatExplanationViewProps) {
   const [hideZeroTerms, setHideZeroTerms] = useState(true);
   const [visibleSteps, setVisibleSteps] = useState(STEPS_PAGE_SIZE);
   const steps = useMemo(() => buildCalculationChain(engine, dottedName, { hideZeroTerms }), [engine, dottedName, hideZeroTerms]);
@@ -71,6 +73,7 @@ export function FlatExplanationView({ engine, dottedName }: FlatExplanationViewP
             annotation={getRuleAnnotation(engine, step.dottedName)}
             rootNamespace={rootNamespace}
             isRoot={stepIndex === 0}
+            highlight={highlight}
           />
         ))}
       </ol>
@@ -99,7 +102,13 @@ export function FlatExplanationView({ engine, dottedName }: FlatExplanationViewP
           </thead>
           <tbody>
             {inputs.map(({ input, annotation }) => (
-              <FlatInputRow key={input.dottedName} input={input} annotation={annotation} rootNamespace={rootNamespace} />
+              <FlatInputRow
+                key={input.dottedName}
+                input={input}
+                annotation={annotation}
+                rootNamespace={rootNamespace}
+                highlight={highlight}
+              />
             ))}
           </tbody>
         </table>
@@ -127,9 +136,15 @@ const groupTokens = (tokens: FlatToken[]): FlatToken[][] =>
     return groups;
   }, []);
 
-type CalculationStepRowProps = { step: CalculationStep; annotation: RuleAnnotation; rootNamespace: string; isRoot: boolean };
+type CalculationStepRowProps = {
+  step: CalculationStep;
+  annotation: RuleAnnotation;
+  rootNamespace: string;
+  isRoot: boolean;
+  highlight: RuleHighlight;
+};
 
-function CalculationStepRow({ step, annotation, rootNamespace, isRoot }: CalculationStepRowProps) {
+function CalculationStepRow({ step, annotation, rootNamespace, isRoot, highlight }: CalculationStepRowProps) {
   const navigate = useContext(ExplanationNavigationContext);
   // A rule that is only another rule's name (« bilan . P1abo = coûts . P1 abonnement ») brings no arithmetic: shown lighter
   const isAlias = step.tokens.length === 1 && step.tokens[0].kind === 'reference';
@@ -145,10 +160,15 @@ function CalculationStepRow({ step, annotation, rootNamespace, isRoot }: Calcula
       )}
     >
       <button
+        {...getRuleHighlightProps(highlight, step.dottedName)}
         type="button"
         onClick={() => navigate?.(step.dottedName)}
         title={step.dottedName}
-        className={cx('cursor-pointer self-start text-left text-sm leading-6 hover:text-blue-700 hover:underline', isRoot && 'font-bold')}
+        className={cx(
+          'cursor-pointer self-start rounded text-left text-sm leading-6 hover:text-blue-700 hover:underline',
+          RULE_HIGHLIGHT_CLASSES,
+          isRoot && 'font-bold'
+        )}
       >
         {shortenDottedName(step.dottedName, rootNamespace)}
       </button>
@@ -157,7 +177,7 @@ function CalculationStepRow({ step, annotation, rootNamespace, isRoot }: Calcula
         {groupTokens(step.tokens).map((group, groupIndex) => (
           <span key={groupIndex} className="flex items-center gap-x-1.5">
             {group.map((token, tokenIndex) => (
-              <FlatTokenView key={tokenIndex} token={token} />
+              <FlatTokenView key={tokenIndex} token={token} highlight={highlight} />
             ))}
           </span>
         ))}
@@ -176,9 +196,9 @@ function CalculationStepRow({ step, annotation, rootNamespace, isRoot }: Calcula
   );
 }
 
-type FlatTokenViewProps = { token: FlatToken };
+type FlatTokenViewProps = { token: FlatToken; highlight: RuleHighlight };
 
-function FlatTokenView({ token }: FlatTokenViewProps) {
+function FlatTokenView({ token, highlight }: FlatTokenViewProps) {
   const navigate = useContext(ExplanationNavigationContext);
   switch (token.kind) {
     case 'symbol':
@@ -189,9 +209,10 @@ function FlatTokenView({ token }: FlatTokenViewProps) {
         <span className="font-bold text-gray-500">
           {dottedName ? (
             <button
+              {...getRuleHighlightProps(highlight, dottedName)}
               type="button"
               onClick={() => navigate?.(dottedName)}
-              className="mr-1 cursor-pointer text-xs font-normal italic underline hover:text-blue-700"
+              className={`mr-1 cursor-pointer rounded text-xs font-normal italic underline hover:text-blue-700 ${RULE_HIGHLIGHT_CLASSES}`}
             >
               {label}
             </button>
@@ -215,11 +236,13 @@ function FlatTokenView({ token }: FlatTokenViewProps) {
       const isInput = token.provenance !== 'computed' || !token.hasFormula;
       return (
         <button
+          {...getRuleHighlightProps(highlight, token.dottedName)}
           type="button"
           onClick={() => navigate?.(token.dottedName)}
           title={`${token.dottedName}${isInput ? ' (entrée du calcul)' : ' (règle intermédiaire, détaillée plus bas)'}`}
           className={cx(
             'inline-flex cursor-pointer items-baseline gap-1 rounded border px-1.5 leading-6 hover:border-blue-400 hover:bg-blue-50',
+            RULE_HIGHLIGHT_CLASSES,
             token.provenance === 'situation'
               ? 'border-blue-200 bg-blue-50'
               : isInput
@@ -236,19 +259,20 @@ function FlatTokenView({ token }: FlatTokenViewProps) {
   }
 }
 
-type FlatInputRowProps = { input: FlatInput; annotation: RuleAnnotation; rootNamespace: string };
+type FlatInputRowProps = { input: FlatInput; annotation: RuleAnnotation; rootNamespace: string; highlight: RuleHighlight };
 
-function FlatInputRow({ input, annotation, rootNamespace }: FlatInputRowProps) {
+function FlatInputRow({ input, annotation, rootNamespace, highlight }: FlatInputRowProps) {
   const navigate = useContext(ExplanationNavigationContext);
   const badge = PROVENANCE_BADGES[input.provenance];
   return (
     <tr className="border-b border-gray-100">
       <td className="py-1 pr-2">
         <button
+          {...getRuleHighlightProps(highlight, input.dottedName)}
           type="button"
           onClick={() => navigate?.(input.dottedName)}
           title={input.dottedName}
-          className="cursor-pointer text-left hover:text-blue-700 hover:underline"
+          className={`cursor-pointer rounded text-left hover:text-blue-700 hover:underline ${RULE_HIGHLIGHT_CLASSES}`}
         >
           {shortenDottedName(input.dottedName, rootNamespace)}
         </button>
