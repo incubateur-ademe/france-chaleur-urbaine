@@ -150,12 +150,18 @@ La suppression ne force aucune déconnexion : si une session utilise encore une 
 ssh root@preprod.fcu.incubateur.ademe.dev 'bash -s --' < infra/cleanup-review-databases.sh
 ```
 
-Installation de la tâche nocturne : copier le fichiers sur le serveur hors production, puis, sur ce serveur :
+Installation de la tâche nocturne systemd : copier le script et les fichiers `fcu-cleanup-review-databases.service` et `fcu-cleanup-review-databases.timer` sur le serveur hors production, puis, sur ce serveur :
 
 ```bash
 install --owner=root --group=root --mode=755 cleanup-review-databases.sh /usr/local/sbin/fcu-cleanup-review-databases
+install --owner=root --group=root --mode=644 fcu-cleanup-review-databases.service fcu-cleanup-review-databases.timer /etc/systemd/system/
+systemd-analyze verify /etc/systemd/system/fcu-cleanup-review-databases.service /etc/systemd/system/fcu-cleanup-review-databases.timer
+systemctl daemon-reload
+systemctl enable --now fcu-cleanup-review-databases.timer
+systemctl list-timers fcu-cleanup-review-databases.timer
 ```
-Les sorties et erreurs vont dans `/var/log/fcu-cleanup-review-databases.log`, à intégrer à la rotation des journaux du serveur et à surveiller. Le conteneur est détecté comme dans `refresh-template.sh`. Les mises à jour du script doivent être recopiées dans `/usr/local/sbin/`.
+
+Le timer lance le nettoyage chaque nuit à 03 h 30, heure du serveur. Il ne rattrape pas une exécution manquée lorsque le serveur était arrêté. Activer le timer ne lance pas immédiatement le nettoyage. Les sorties et erreurs sont consultables avec `journalctl -u fcu-cleanup-review-databases.service`. Le conteneur est détecté comme dans `refresh-template.sh`. Les mises à jour du script doivent être recopiées dans `/usr/local/sbin/` ; après une modification des unités, lancer `systemctl daemon-reload` et `systemctl restart fcu-cleanup-review-databases.timer`. Si l'ancien cron a été installé, supprimer `/etc/cron.d/fcu-cleanup-review-databases` avant d'activer le timer pour éviter une double planification.
 
 ### Rafraîchissement de la base modèle
 
