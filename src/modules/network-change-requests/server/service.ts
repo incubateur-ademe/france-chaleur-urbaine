@@ -124,7 +124,8 @@ export const createNetworkChangeRequest = async (input: CreateNetworkChangeReque
       'reseaux.demandeur.accuse-reception',
       { email: input.contact.email },
       // an « autre » request has no network: the acknowledgement does not name one
-      { kind: input.kind, kindLabel, networkLabel: input.kind === 'autre' ? null : input.networkLabel }
+      { kind: input.kind, kindLabel, networkLabel: input.kind === 'autre' ? null : input.networkLabel },
+      { networkChangeRequestId: request.id }
     );
   } catch (error) {
     // the request is stored: a failed acknowledgement must not make the submitter send it again
@@ -726,7 +727,8 @@ export const acceptNetworkChangeRequest = async (
           isDocumentedNetworkType(network?.type ?? null) && networkLabel?.identifiant_reseau
             ? `/reseaux/${networkLabel.identifiant_reseau}`
             : null,
-      }
+      },
+      { networkChangeRequestId: request.id }
     );
     await kdb.updateTable('network_change_requests').set({ notified: true }).where('id', '=', request.id).execute();
   }

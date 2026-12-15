@@ -104,6 +104,32 @@ describe('eventsRouter', () => {
       });
     });
 
+    it("ajoute l'adresse des comptes destinataires d'un email, sans toucher aux autres destinataires", async () => {
+      const deletedUserId = uuid(201);
+      await seedEvents([
+        {
+          context_id: uuid(300),
+          context_type: 'demand',
+          data: {
+            email_label: 'Nouvelles demandes à traiter',
+            email_type: 'demands.gestionnaire.nouvelles-demandes-a-traiter-daily',
+            recipients: [{ id: authorId, type: 'user' }, { id: deletedUserId, type: 'user' }, { type: 'requester' }],
+          },
+          type: 'email_sent',
+        },
+      ]);
+
+      const result = await createTestCaller(testUsers.admin).events.admin.list({ cursor: 0, limit: 50 });
+
+      expect(result.events.map((event) => event.data)).toStrictEqual([
+        {
+          email_label: 'Nouvelles demandes à traiter',
+          email_type: 'demands.gestionnaire.nouvelles-demandes-a-traiter-daily',
+          recipients: [{ email: authorEmail, id: authorId, type: 'user' }, { id: deletedUserId, type: 'user' }, { type: 'requester' }],
+        },
+      ]);
+    });
+
     it('filtre par type', async () => {
       await seedEvents([
         { context_id: 'd1', context_type: 'demand', type: 'demand_created' },

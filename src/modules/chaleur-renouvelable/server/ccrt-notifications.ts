@@ -1,8 +1,8 @@
 import { businessRules } from '@/modules/app/business-rules';
 import { sendEmailTemplate } from '@/modules/email';
+import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
 import type { CcrtNewDemandDigestItem } from '@/modules/email/templates/demands/ccrt/nouvelles-demandes-a-traiter-weekly';
 import type { CcrtPendingDemandReminder } from '@/modules/email/templates/demands/ccrt/rappel-demandes-en-attente';
-import { createEvent } from '@/modules/events/server/service';
 import { permissionMatchesCustomTerritoryIds } from '@/modules/permissions/server/demand-access';
 import { customTerritoryPermissionType, territoryPermissionToColumn } from '@/modules/permissions/types';
 import type { NewDemandsNotificationFrequency } from '@/modules/users/constants';
@@ -156,6 +156,7 @@ const countPendingDemandsByRecipient = async (recipientIds: string[]) => {
  *   quotidien) au cours des 7 derniers jours — chaque demande tombe ainsi dans un seul récapitulatif.
  * Marque la demande comme notifiée seulement si au moins un destinataire a été trouvé — sinon on attend
  * qu'une permission territoriale soit ajoutée (idempotent, pas de boucle).
+ * Chaque demande reçoit un événement `email_sent` listant les comptes réellement prévenus.
  */
 export const notifyCcrtOfNewDemands = async () => {
   const now = new Date();
@@ -192,11 +193,6 @@ export const notifyCcrtOfNewDemands = async () => {
 
   if (newlyNotifiedDemandIds.length > 0) {
     await kdb.updateTable('demands_chaleur_renouvelable').set({ notified_at: now }).where('id', 'in', newlyNotifiedDemandIds).execute();
-    await Promise.all(
-      newlyNotifiedDemandIds.map((demandId) =>
-        createEvent({ context_id: demandId, context_type: 'ccrt_demand', type: 'ccrt_demand_notification_sent' })
-      )
-    );
   }
 
   if (recipients.length === 0) {
@@ -210,28 +206,53 @@ export const notifyCcrtOfNewDemands = async () => {
     countPendingDemandsByRecipient(recipients.map((recipient) => recipient.id)),
   ]);
 
-  await processInParallel(recipients, businessRules.emailSendConcurrency.value, async (recipient) => {
-    const recipientDemands = demands.filter((demand) => recipient.demand_ids.includes(demand.id));
-    const pendingDemandCount = pendingCounts.get(recipient.id) ?? 0;
-    const emailRecipient = { email: recipient.email, id: recipient.id };
+  const sentEmails: SentEmail[] = [];
+  const traceSentEmail = (emailType: SentEmail['emailType'], recipientId: string, messageId: string, demandIds: string[]) =>
+    sentEmails.push(
+      ...demandIds.map(
+        (demandId): SentEmail => ({
+          emailType,
+          recipient: { id: recipientId, message_id: messageId, type: 'user' },
+          trace: { ccrtDemandId: demandId },
+        })
+      )
+    );
 
-    if (recipient.frequency === 'weekly') {
-      await sendEmailTemplate('demands.ccrt.nouvelles-demandes-a-traiter-weekly', emailRecipient, {
-        demandListUrl: CCRT_DEMANDES_PATH,
-        demands: recipientDemands.map(toDigestItem),
-        pendingDemandCount,
-      });
-    } else {
-      for (const demand of recipientDemands) {
-        await sendEmailTemplate('demands.ccrt.nouvelle-demande-chaleur-renouvelable', emailRecipient, {
-          demand: toEmailPayload(demand),
-          demandUrl: getCcrtDemandesUrl(demand.id),
-          pendingDemandCount,
-          status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
-        });
+  try {
+    await processInParallel(recipients, businessRules.emailSendConcurrency.value, async (recipient) => {
+      const recipientDemands = demands.filter((demand) => recipient.demand_ids.includes(demand.id));
+      const pendingDemandCount = pendingCounts.get(recipient.id) ?? 0;
+      const emailRecipient = { email: recipient.email, id: recipient.id };
+
+      if (recipient.frequency === 'weekly') {
+        const sent = await sendEmailTemplate(
+          'demands.ccrt.nouvelles-demandes-a-traiter-weekly',
+          emailRecipient,
+          { demandListUrl: CCRT_DEMANDES_PATH, demands: recipientDemands.map(toDigestItem), pendingDemandCount },
+          { trace: false }
+        );
+        traceSentEmail('demands.ccrt.nouvelles-demandes-a-traiter-weekly', recipient.id, sent.messageId, recipient.demand_ids);
+      } else {
+        for (const demand of recipientDemands) {
+          const sent = await sendEmailTemplate(
+            'demands.ccrt.nouvelle-demande-chaleur-renouvelable',
+            emailRecipient,
+            {
+              demand: toEmailPayload(demand),
+              demandUrl: getCcrtDemandesUrl(demand.id),
+              pendingDemandCount,
+              status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
+            },
+            { trace: false }
+          );
+          traceSentEmail('demands.ccrt.nouvelle-demande-chaleur-renouvelable', recipient.id, sent.messageId, [demand.id]);
+        }
       }
-    }
-  });
+    });
+  } finally {
+    // the emails already sent are traced even when a later one fails
+    await recordEmailsSent(sentEmails);
+  }
 
   console.info(`${recipients.length} email(s) envoyé(s) aux CCRT pour les nouvelles demandes.`);
 };
@@ -285,7 +306,11 @@ export const notifyCcrtOfUnhandledDemands = async () => {
         demands: demands.slice(0, businessRules.ccrtReminderListedDemands.value),
         pendingDemandCount: demands.length,
       },
-      { subject: `[France Chaleur Urbaine] ${demands.length} demande(s) d'accompagnement en attente de traitement` }
+      {
+        subject: `[France Chaleur Urbaine] ${demands.length} demande(s) d'accompagnement en attente de traitement`,
+        // one event per reminded account: one per pending demand would flood the audit log every week
+        userId: id,
+      }
     );
   });
 

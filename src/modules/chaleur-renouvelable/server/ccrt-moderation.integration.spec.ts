@@ -25,7 +25,7 @@ beforeEach(async () => {
   await cleanDatabase();
   vi.clearAllMocks();
   vi.mocked(getFranceRenovSpaceByCityCode).mockReset().mockResolvedValue(null);
-  vi.mocked(sendEmailTemplate).mockResolvedValue(undefined);
+  vi.mocked(sendEmailTemplate).mockResolvedValue({ messageId: 'test-message-id' });
   vi.mocked(fetchJSON).mockResolvedValue({ features: [banAddress] });
   await seedTableUser(Object.values(testUsers));
   await kdb
@@ -231,7 +231,8 @@ describe('CCRT moderation lifecycle', () => {
       {
         demand: expect.objectContaining({ address: demand.address }),
         network: { distance: 0, manager: 'Gestionnaire test', name: 'Réseau 500' },
-      }
+      },
+      { ccrtDemandId: demand.id }
     );
   });
 
@@ -465,7 +466,8 @@ describe('CCRT moderation lifecycle', () => {
     expect(sendEmailTemplate).toHaveBeenCalledExactlyOnceWith(
       'demands.demandeur.archivage-chaleur-renouvelable',
       { email: demand.email },
-      { demand: expect.objectContaining({ address: demand.address }), space }
+      { demand: expect.objectContaining({ address: demand.address }), space },
+      { ccrtDemandId: demand.id }
     );
   });
 
@@ -487,7 +489,8 @@ describe('CCRT moderation lifecycle', () => {
       expect(sendEmailTemplate).toHaveBeenCalledExactlyOnceWith(
         'demands.demandeur.archivage-chaleur-renouvelable',
         { email: demand.email },
-        { demand: expect.objectContaining({ address: demand.address }), space: null }
+        { demand: expect.objectContaining({ address: demand.address }), space: null },
+        { ccrtDemandId: demand.id }
       );
     }
   );

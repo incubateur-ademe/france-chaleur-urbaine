@@ -74,7 +74,7 @@ export const sendDemandEmail = async (
 
   await sendEmailTemplate(
     'demands.demandeur.message-gestionnaire',
-    { email: emailContent.to, id: user.id },
+    { email: emailContent.to },
     {
       content: emailContent.body,
       signature: emailContent.signature,
@@ -83,6 +83,7 @@ export const sendDemandEmail = async (
       cc: emailContent.cc,
       replyTo: emailContent.replyTo,
       subject: emailContent.object,
+      trace: false, // traced by the `demand_email_sent` event below
     }
   );
 

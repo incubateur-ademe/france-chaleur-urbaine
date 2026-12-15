@@ -22,4 +22,5 @@ export const specificEventGroups: { label: string; match: (type: EventType) => b
   { label: 'Territoires personnalisés', match: (type) => type.startsWith('custom_territory_') },
   { label: 'Intégrations iframe', match: (type) => type.startsWith('conversion_source') },
   { label: 'Conservation des données', match: (type) => type.startsWith('data_retention') },
+  { label: 'Emails', match: (type) => type === 'email_sent' },
 ];

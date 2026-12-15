@@ -82,7 +82,40 @@ export async function listEvents(options: ListEventsOptions) {
     baseQuery.select(sql<number>`COUNT(*)::int`.as('total')).executeTakeFirstOrThrow(),
   ]);
 
-  return { events: events as unknown as AdminEvent[], total: countResult.total };
+  return { events: await resolveEmailRecipients(events as unknown as AdminEvent[]), total: countResult.total };
+}
+
+/** Fills the address of the accounts that received the listed `email_sent` events: only their id is stored. */
+async function resolveEmailRecipients(events: AdminEvent[]) {
+  const recipientIds = [
+    ...new Set(
+      events.flatMap((event) =>
+        event.type === 'email_sent' ? event.data.recipients.flatMap((recipient) => (recipient.type === 'user' ? [recipient.id] : [])) : []
+      )
+    ),
+  ];
+  if (recipientIds.length === 0) {
+    return events;
+  }
+  const users = await kdb.selectFrom('users').select(['id', 'email']).where('id', 'in', recipientIds).execute();
+  const emailsByUserId = new Map(users.map((user) => [user.id, user.email]));
+
+  return events.map((event) =>
+    event.type === 'email_sent'
+      ? {
+          ...event,
+          data: {
+            ...event.data,
+            // a deleted account keeps its id only
+            recipients: event.data.recipients.map((recipient) =>
+              recipient.type === 'user' && emailsByUserId.has(recipient.id)
+                ? { ...recipient, email: emailsByUserId.get(recipient.id) }
+                : recipient
+            ),
+          },
+        }
+      : event
+  );
 }
 
 type EventStatsOptions = {

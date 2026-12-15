@@ -111,6 +111,7 @@ describe('networkChangeRequests', () => {
           'reseaux.demandeur.accuse-reception',
           { email: 'marie@ville.fr' },
           { kind: 'fiche', kindLabel: 'Modification de la fiche du réseau', networkLabel: '7501C - Réseau de test' },
+          { networkChangeRequestId: id },
         ],
       ]);
     });
@@ -292,7 +293,12 @@ describe('networkChangeRequests', () => {
         'network_updated',
       ]);
       expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual([
-        ['reseaux.demandeur.demande-acceptee', { email: 'marie@ville.fr' }, { kind: 'fiche', networkPageUrl: '/reseaux/7501C' }],
+        [
+          'reseaux.demandeur.demande-acceptee',
+          { email: 'marie@ville.fr' },
+          { kind: 'fiche', networkPageUrl: '/reseaux/7501C' },
+          { networkChangeRequestId: id },
+        ],
       ]);
       expect((await caller.networkChangeRequests.admin.list())[0].notified).toStrictEqual(true);
     });
@@ -307,7 +313,12 @@ describe('networkChangeRequests', () => {
       await caller.networkChangeRequests.admin.accept({ id: published.id });
 
       expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual([
-        ['reseaux.demandeur.demande-acceptee', { email: 'marie@ville.fr' }, { kind: 'fiche', networkPageUrl: '/reseaux/7501C' }],
+        [
+          'reseaux.demandeur.demande-acceptee',
+          { email: 'marie@ville.fr' },
+          { kind: 'fiche', networkPageUrl: '/reseaux/7501C' },
+          { networkChangeRequestId: published.id },
+        ],
       ]);
       const requests = await caller.networkChangeRequests.admin.list();
       expect(requests.map((request) => ({ notified: request.notified, status: request.status }))).toStrictEqual([
