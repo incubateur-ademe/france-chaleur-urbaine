@@ -54,9 +54,9 @@ function EmailUnblockButton({ email, reasonCode, size = 'sm', onUnblocked }: Ema
         onConfirm={handleUnblock}
       >
         <p className="m-0">
-          Retirer <strong>{email}</strong> de la liste de blocage Scaleway TEM ? Les envois reprendront au prochain email.
+          Retirer <strong>{email}</strong> de la liste de blocage Scaleway TEM&nbsp;? Les envois reprendront au prochain email.
         </p>
-        <p className="m-0 mt-2 text-sm text-faded">Raison actuelle du blocage : {getEmailBlockReasonLabel(reasonCode)}.</p>
+        <p className="m-0 mt-2 text-sm text-faded">Raison actuelle du blocage&nbsp;: {getEmailBlockReasonLabel(reasonCode)}.</p>
       </ConfirmDialog>
     </>
   );

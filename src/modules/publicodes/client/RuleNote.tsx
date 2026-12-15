@@ -24,7 +24,7 @@ export function RuleNote({ annotation, withLabel = false, fallback = <span class
   }
   return (
     <span className={cx('text-xs text-gray-600', className)} title={annotation.remark}>
-      {withLabel && 'Note : '}
+      {withLabel && 'Note : '}
       {annotation.remark}
     </span>
   );

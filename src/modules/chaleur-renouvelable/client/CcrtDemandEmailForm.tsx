@@ -97,7 +97,7 @@ export function CcrtDemandEmailForm({ demand, onClose, preferences, isActive = t
                     className="mb-2 block text-left underline"
                     onClick={() => form.setFieldValue('body', `${form.getFieldValue('body')} {{${key}}}`)}
                   >
-                    {`{{${key}}}`} : {value}
+                    {`{{${key}}}`}&nbsp;: {value}
                   </button>
                 ))}
               </>
@@ -127,7 +127,7 @@ export function CcrtDemandEmailForm({ demand, onClose, preferences, isActive = t
         </form.AppField>
         {demand.status === DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS && (
           <form.AppField name="updateStatusOnSend">
-            {(field) => <field.CheckboxField label="Passer la demande à « Recontacté pour premier échange » à l’envoi" />}
+            {(field) => <field.CheckboxField label="Passer la demande à «&nbsp;Recontacté pour premier échange&nbsp;» à l’envoi" />}
           </form.AppField>
         )}
       </fieldset>

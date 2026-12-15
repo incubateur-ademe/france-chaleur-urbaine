@@ -22,8 +22,8 @@ function InfosCoproPage() {
       <HeadSliceForm
         bg="/img/banner_infos-copro.png"
         pageBody={`
-# Copropriétaires, raccordez-vous aux réseaux de chaleur et maîtrisez vos factures !`}
-        formLabel="Vérifiez immédiatement si votre immeuble pourrait être raccordé !"
+# Copropriétaires, raccordez-vous aux réseaux de chaleur et maîtrisez vos factures !`}
+        formLabel="Vérifiez immédiatement si votre immeuble pourrait être raccordé&nbsp;!"
         checkEligibility
         needGradient
       />
@@ -42,12 +42,12 @@ function InfosCoproPage() {
           body={`
 Un réseau de chaleur est constitué d’un système de **canalisations** qui permettent d’acheminer vers un ensemble de **bâtiments** de la **chaleur** produite **localement**, avec des **sources d’énergies renouvelables ou de récupération**  (géothermie, biomasse, chaleur issue de l'incinération des déchets...).
 
-Une alternative écologique au fioul et au gaz !`}
+Une alternative écologique au fioul et au gaz !`}
           imgSrc="/img/rcu-illustation.svg"
         />
       </Slice>
       <Slice theme="blue-background" padding={5}>
-        <SliceForm title="Votre copropriété pourrait-elle être raccordée à un réseau de chaleur ?" colored />
+        <SliceForm title="Votre copropriété pourrait-elle être raccordée à un réseau de chaleur&nbsp;?" colored />
       </Slice>
     </SimplePage>
   );

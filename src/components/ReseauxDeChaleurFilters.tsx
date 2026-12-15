@@ -169,7 +169,7 @@ const ReseauxDeChaleurFilters: React.FC<ReseauxDeChaleurFiltersProps> = ({ regio
         hintText="Texte libre"
         nativeInputProps={{
           onChange: (e) => updateFilter('maitreOuvrage', e.target.value.trim() ? [e.target.value] : undefined),
-          placeholder: 'Ex : Engie',
+          placeholder: 'Ex : Engie',
           value: filters.maitreOuvrage[0] ?? '',
         }}
       />

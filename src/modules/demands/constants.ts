@@ -128,7 +128,7 @@ export const demandLockReasons = {
   [DEMAND_LOCK_REASON_FCR_DEMANDE_CREATED]: {
     badgeTitle: 'Le demandeur a créé une demande d’accompagnement chaleur renouvelable après le refus de raccordement.',
     disabledReason:
-      'Cette demande n’est plus modifiable : le demandeur a créé une demande d’accompagnement chaleur renouvelable après le refus de raccordement.',
+      'Cette demande n’est plus modifiable : le demandeur a créé une demande d’accompagnement chaleur renouvelable après le refus de raccordement.',
     errorMessage: 'Cette demande n’est plus modifiable car le demandeur a déposé une demande d’accompagnement chaleur renouvelable.',
   },
 } as const;
@@ -197,7 +197,7 @@ export const demandStatusDisplays: Record<DEMANDE_STATUS, DemandStatusDisplay> =
   },
   [DEMANDE_STATUS.UNREALISABLE]: {
     explanation:
-      "Le raccordement de votre bâtiment au réseau de chaleur n'est pas envisageable à ce jour. D'autres solutions de chauffage renouvelable peuvent convenir à votre immeuble :",
+      "Le raccordement de votre bâtiment au réseau de chaleur n'est pas envisageable à ce jour. D'autres solutions de chauffage renouvelable peuvent convenir à votre immeuble :",
     label: 'Raccordement non envisageable à ce jour',
     phase: 'cloturee',
     showCompareSolutionsLink: true,
@@ -218,19 +218,19 @@ const zDemandStatus = z.enum([...demandStatuses.map((s) => s.label), '']);
 export const selectableUnrealizableReasons = [
   { detailHint: 'Précision facultative', key: 'chauffage_individuel', label: 'Chauffage individuel ou non compatible' },
   { detailHint: 'Précision facultative', key: 'maison_individuelle', label: 'Maison individuelle' },
-  { detailHint: 'Ex. : consommation ou puissance estimée', key: 'besoin_chaleur_faible', label: 'Besoin de chaleur trop faible' },
+  { detailHint: 'Ex. : consommation ou puissance estimée', key: 'besoin_chaleur_faible', label: 'Besoin de chaleur trop faible' },
   {
-    detailHint: 'Ex. : distance estimée au point de raccordement',
+    detailHint: 'Ex. : distance estimée au point de raccordement',
     key: 'batiment_trop_eloigne',
     label: 'Bâtiment trop éloigné du réseau',
   },
   { detailHint: 'Précision facultative', key: 'capacite_insuffisante', label: 'Capacité du réseau ou de production insuffisante' },
   {
-    detailHint: 'Ex. : nature de la contrainte',
+    detailHint: 'Ex. : nature de la contrainte',
     key: 'contrainte_technique',
     label: 'Contrainte technique de passage (voirie, terrain privé, ouvrage…)',
   },
-  { detailHint: 'Ex. : TRI, densité, coût de raccordement', key: 'rentabilite_insuffisante', label: 'Rentabilité insuffisante' },
+  { detailHint: 'Ex. : TRI, densité, coût de raccordement', key: 'rentabilite_insuffisante', label: 'Rentabilité insuffisante' },
   {
     detailHint: 'Précision facultative',
     key: 'demande_erronee',

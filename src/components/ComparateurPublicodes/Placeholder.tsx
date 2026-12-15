@@ -99,9 +99,9 @@ export const DescriptionModal = () => {
     <Modal modal={modalDescription} title="Description de l'outil" size="large">
       <p>
         Cet outil de comparaison permet aux utilisateurs d’évaluer différents systèmes de chauffage et de refroidissement sur trois aspects
-        essentiels : technique, économique et environnemental. Grâce à une approche en coût global, l'outil analyse les performances des
-        systèmes sur toute leur durée de vie, en tenant compte des coûts d'installation, d'exploitation, d'entretien, ainsi que des impacts
-        environnementaux tels que les émissions de CO₂.
+        essentiels&nbsp;: technique, économique et environnemental. Grâce à une approche en coût global, l'outil analyse les performances
+        des systèmes sur toute leur durée de vie, en tenant compte des coûts d'installation, d'exploitation, d'entretien, ainsi que des
+        impacts environnementaux tels que les émissions de CO₂.
       </p>
 
       <p>
@@ -115,7 +115,7 @@ export const DescriptionModal = () => {
         de personnaliser certains paramètres pour mieux refléter les conditions réelles de chaque utilisateur.
       </p>
 
-      <p>Deux niveaux d'utilisation sont proposés pour s’adapter à différents profils d’utilisateurs :</p>
+      <p>Deux niveaux d'utilisation sont proposés pour s’adapter à différents profils d’utilisateurs&nbsp;:</p>
 
       <ul>
         <li>
@@ -186,7 +186,7 @@ export const DisclaimerModal = () => {
   return (
     <Modal modal={modalDisclaimer} title="Note supplémentaire sur l'outil" size="large">
       <p>L'outil ne préjuge pas de la possibilité de remplacer un mode de chauffage par un autre.</p>
-      <p>A noter en particulier que :</p>
+      <p>A noter en particulier que&nbsp;:</p>
 
       <ul>
         <li>
@@ -194,8 +194,8 @@ export const DisclaimerModal = () => {
           en compte dans l'outil)
         </li>
         <li>
-          l'installation d'une pompe à chaleur (PAC) requiert qu'un certain nombre de critères soient satisfaits : bâtiment bien isolé avec
-          des besoins en chaleur limités, présence d'espaces extérieurs pour les PAC air-air et air-eau...
+          l'installation d'une pompe à chaleur (PAC) requiert qu'un certain nombre de critères soient satisfaits&nbsp;: bâtiment bien isolé
+          avec des besoins en chaleur limités, présence d'espaces extérieurs pour les PAC air-air et air-eau...
         </li>
       </ul>
       <p>

@@ -59,7 +59,7 @@ export const adminDashboardIndicators = [
     description: 'Tâches asynchrones terminées en erreur au cours des 7 derniers jours',
     href: '/admin/jobs',
     key: 'jobsInError',
-    label: 'Tâches en erreur (7 jours)',
+    label: 'Tâches en erreur (7 jours)',
     theme: 'technical',
   },
 ] as const satisfies readonly { description: string; href: string; key: string; label: string; theme: AdminDashboardThemeId }[];

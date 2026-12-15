@@ -27,7 +27,7 @@ const emailBlockReasonLabels: Record<string, string> = {
   manual: 'Bloqué manuellement dans Scaleway TEM',
   unknown_type: 'Blocage automatique Scaleway TEM',
   unsubscribedViaApi: "Désinscription via l'API Brevo",
-  unsubscribedViaEmail: 'Désinscription depuis un email (lien « se désabonner »)',
+  unsubscribedViaEmail: 'Désinscription depuis un email (lien « se désabonner »)',
   unsubscribedViaMA: 'Désinscription via une automation marketing Brevo',
 };
 

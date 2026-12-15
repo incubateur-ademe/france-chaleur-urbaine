@@ -363,7 +363,7 @@ function NetworkChangeRequestDetail({ request }: NetworkChangeRequestDetailProps
                 inheritedConstructionFields.includes(key) ? (
                   <span>
                     {formatValue(value)}{' '}
-                    <span className="text-gray-600">(non repris : une extension reprend la valeur du réseau de chaleur étendu)</span>
+                    <span className="text-gray-600">(non repris&nbsp;: une extension reprend la valeur du réseau de chaleur étendu)</span>
                   </span>
                 ) : (
                   formatValue(value)
@@ -414,25 +414,25 @@ function NetworkChangeRequestDetail({ request }: NetworkChangeRequestDetailProps
               {!createsHeatNetwork
                 ? "Rattachez la demande à un réseau de chaleur de la base pour pouvoir l'appliquer."
                 : hasGeoFiles('trace')
-                  ? "Aucun réseau de la base n'est rattaché : le traitement crée un nouveau réseau de chaleur à partir du tracé. Si le réseau existe déjà, rattachez-le plutôt."
+                  ? "Aucun réseau de la base n'est rattaché : le traitement crée un nouveau réseau de chaleur à partir du tracé. Si le réseau existe déjà, rattachez-le plutôt."
                   : 'Rattachez la demande à un réseau de chaleur de la base, ou remplacez le PDF par un GeoJSON pour créer le réseau.'}
             </p>
           )}
           {((geometryRole && geometryPending(geometryRole)) || (included.has('pdp') && geometryPending('pdp'))) && (
             <p className="mb-0 text-sm text-gray-600">
-              Les fichiers géographiques ne sont pas encore convertis (conversion en cours, ou à relancer / fichier à remplacer) : le
+              Les fichiers géographiques ne sont pas encore convertis (conversion en cours, ou à relancer / fichier à remplacer)&nbsp;: le
               traitement sera possible ensuite.
             </p>
           )}
           {documentsPending && (
             <p className="mb-0 text-sm text-gray-600">
-              Un document est encore en cours d'analyse antivirus : le traitement sera possible ensuite.
+              Un document est encore en cours d'analyse antivirus&nbsp;: le traitement sera possible ensuite.
             </p>
           )}
           {geometryRole && !hasGeoFiles(geometryRole) && (
             <p className="mb-0 text-sm text-gray-600">
-              Fichiers PDF uniquement : rien ne sera créé automatiquement, la géométrie est à dessiner sur la carte de Gestion des réseaux à
-              partir du document.
+              Fichiers PDF uniquement&nbsp;: rien ne sera créé automatiquement, la géométrie est à dessiner sur la carte de Gestion des
+              réseaux à partir du document.
             </p>
           )}
           <div className="flex flex-col gap-1">

@@ -30,7 +30,7 @@ function RecipePreview({ recipe }: RecipePreviewProps) {
       severity="success"
       description={
         <>
-          <strong>{preview.data.communes_count} communes</strong> couvertes :{' '}
+          <strong>{preview.data.communes_count} communes</strong> couvertes&nbsp;:{' '}
           {preview.data.by_departement.map((departement) => `${departement.nom} (${departement.communes_count})`).join(', ')}
         </>
       }

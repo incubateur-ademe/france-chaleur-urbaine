@@ -19,13 +19,14 @@ const faqItems: FaqItem[] = [
         <ul>
           <li>
             La <b>collectivité</b> a accès aux demandes situées sur l’ensemble de son territoire. Elle peut si elle le souhaite vérifier la
-            bonne affectation des demandes à ses délégataires (colonne « Réseau affecté »). Les délégataires sont en charge du traitement
-            des demandes, sauf dans les cas suivants :
+            bonne affectation des demandes à ses délégataires (colonne «&nbsp;Réseau affecté&nbsp;»). Les délégataires sont en charge du
+            traitement des demandes, sauf dans les cas suivants&nbsp;:
             <ul>
-              <li>réseaux gérés en régie ;</li>
+              <li>réseaux gérés en régie&nbsp;;</li>
               <li>
-                demande « non affectée » par France Chaleur Urbaine, car éloignée du réseau : la collectivité peut soit affecter la demande
-                à son délégataire, si elle se situe sur le périmètre de la concession, soit apporter directement une réponse au demandeur.
+                demande «&nbsp;non affectée&nbsp;» par France Chaleur Urbaine, car éloignée du réseau&nbsp;: la collectivité peut soit
+                affecter la demande à son délégataire, si elle se situe sur le périmètre de la concession, soit apporter directement une
+                réponse au demandeur.
               </li>
             </ul>
           </li>
@@ -42,11 +43,11 @@ const faqItems: FaqItem[] = [
     content: (
       <>
         <p className="fr-mb-0">
-          Depuis votre espace gestionnaire, consultez la dernière colonne « Accès » du tableau des demandes. Cliquez sur&nbsp;:
+          Depuis votre espace gestionnaire, consultez la dernière colonne «&nbsp;Accès&nbsp;» du tableau des demandes. Cliquez sur&nbsp;:
         </p>
         <ul>
-          <li>« G + nombre » pour voir le détail des gestionnaires associés</li>
-          <li>« C + nombre » pour voir le détail des agents de la collectivité</li>
+          <li>«&nbsp;G + nombre&nbsp;» pour voir le détail des gestionnaires associés</li>
+          <li>«&nbsp;C + nombre&nbsp;» pour voir le détail des agents de la collectivité</li>
         </ul>
       </>
     ),
@@ -63,8 +64,8 @@ const faqItems: FaqItem[] = [
   {
     content: (
       <p>
-        C’est l’exploitant du réseau, excepté pour les réseaux en régie ou pour les demandes « non affectées », pour lesquels c’est la
-        collectivité.
+        C’est l’exploitant du réseau, excepté pour les réseaux en régie ou pour les demandes «&nbsp;non affectées&nbsp;», pour lesquels
+        c’est la collectivité.
       </p>
     ),
     title: 'Qui doit modifier le statut des demandes ?',
@@ -72,17 +73,17 @@ const faqItems: FaqItem[] = [
   {
     content: (
       <>
-        <p className="fr-mb-0">Il est important de renseigner le statut des demandes pour permettre à France Chaleur Urbaine :</p>
+        <p className="fr-mb-0">Il est important de renseigner le statut des demandes pour permettre à France Chaleur Urbaine&nbsp;:</p>
         <ul>
-          <li>de quantifier son impact et la qualité des demandes ;</li>
+          <li>de quantifier son impact et la qualité des demandes&nbsp;;</li>
           <li>
             d’informer les demandeurs qui n’auraient pas encore été recontactés suite à leur demande et solliciteraient France Chaleur
             Urbaine pour connaître l’état d’avancement de leur demande.
           </li>
         </ul>
         <p>
-          L’information peut également être utile aux autorités délégantes qui se connectent sur leur espace : elles peuvent ainsi s’assurer
-          que les demandes ont bien été vues par leur délégataire.
+          L’information peut également être utile aux autorités délégantes qui se connectent sur leur espace&nbsp;: elles peuvent ainsi
+          s’assurer que les demandes ont bien été vues par leur délégataire.
         </p>
       </>
     ),
@@ -96,17 +97,17 @@ const faqItems: FaqItem[] = [
     content: (
       <p>
         Il appartient à l’opérateur à qui a été affectée une demande de reprendre contact avec le prospect pour y donner suite (demande de
-        pièces supplémentaires, confirmation ou non de la faisabilité du raccordement…). Les demandes indiquées comme « non affectées »,
-        situées loin des réseaux existants, ne sont visibles que par la collectivité. Celle-ci peut décider de les réaffecter à son
-        délégataire en modifiant l’information dans la colonne « Réseau affecté » en cliquant sur le bouton doubles flèches{' '}
-        <Icon name="fr-icon-arrow-left-right-line" /> et en indiquant le réseau concerné. Elle peut également reprendre contact si elle le
-        souhaite avec le prospect pour l’informer d’éventuelles perspectives de développement du réseau à proximité de l’adresse testée. À
-        noter que pour ces adresses, le prospect a déjà été informé par une réponse automatique de France Chaleur Urbaine qu’il n’existe pas
-        de réseau de chaleur à proximité de son adresse, mais que la demande est transmise à la collectivité afin qu’il puisse être informé
-        si le réseau venait à se déployer dans son quartier.{' '}
+        pièces supplémentaires, confirmation ou non de la faisabilité du raccordement…). Les demandes indiquées comme «&nbsp;non
+        affectées&nbsp;», situées loin des réseaux existants, ne sont visibles que par la collectivité. Celle-ci peut décider de les
+        réaffecter à son délégataire en modifiant l’information dans la colonne «&nbsp;Réseau affecté&nbsp;» en cliquant sur le bouton
+        doubles flèches <Icon name="fr-icon-arrow-left-right-line" /> et en indiquant le réseau concerné. Elle peut également reprendre
+        contact si elle le souhaite avec le prospect pour l’informer d’éventuelles perspectives de développement du réseau à proximité de
+        l’adresse testée. À noter que pour ces adresses, le prospect a déjà été informé par une réponse automatique de France Chaleur
+        Urbaine qu’il n’existe pas de réseau de chaleur à proximité de son adresse, mais que la demande est transmise à la collectivité afin
+        qu’il puisse être informé si le réseau venait à se déployer dans son quartier.{' '}
       </p>
     ),
-    title: 'Qui doit répondre aux demandes visibles sur mon espace gestionnaire ?',
+    title: 'Qui doit répondre aux demandes visibles sur mon espace gestionnaire ?',
   },
   {
     content: (
@@ -120,34 +121,34 @@ const faqItems: FaqItem[] = [
         sans accès au message complet).
       </p>
     ),
-    title: 'Comment répondre aux demandes / envoyer un mail de réponse à une demande depuis mon espace gestionnaire ?',
+    title: 'Comment répondre aux demandes / envoyer un mail de réponse à une demande depuis mon espace gestionnaire ?',
   },
   {
     content: (
       <>
-        <p className="fr-mb-0">Informations renseignées par le demandeur lors du dépôt de formulaire :</p>
+        <p className="fr-mb-0">Informations renseignées par le demandeur lors du dépôt de formulaire&nbsp;:</p>
         <ul>
           <li>
             <b>Contact</b>, <b>Adresse</b>, <b>Type</b> (de bâtiment), <b>Mode de chauffage</b>
           </li>
         </ul>
-        <p className="fr-mb-0">Informations complétées par France Chaleur Urbaine : </p>
+        <p className="fr-mb-0">Informations complétées par France Chaleur Urbaine&nbsp;: </p>
         <ul>
           <li>
             Une étiquette “PDP” est ajoutée lorsque le bâtiment est situé dans un périmètre de développement prioritaire référencé sur
             France Chaleur Urbaine.{' '}
           </li>
           <li>
-            <b>Distance au réseau (m) :</b> distance à vol d’oiseau entre le bâtiment et le réseau de chaleur le plus proche, calculée par
-            France Chaleur Urbaine.
+            <b>Distance au réseau (m)&nbsp;:</b> distance à vol d’oiseau entre le bâtiment et le réseau de chaleur le plus proche, calculée
+            par France Chaleur Urbaine.
           </li>
           <li>
-            <b>Réseau affecté :</b> exploitant à qui France Chaleur Urbaine a affecté la demande. Lorsque “non affecté” est renseigné dans
-            cette colonne, France Chaleur Urbaine a jugé cette demande trop éloignée du réseau. La collectivité peut ajouter ou modifier une
-            affectation. Celle-ci sera effective lorsque France Chaleur Urbaine l’aura validée manuellement.
+            <b>Réseau affecté&nbsp;:</b> exploitant à qui France Chaleur Urbaine a affecté la demande. Lorsque “non affecté” est renseigné
+            dans cette colonne, France Chaleur Urbaine a jugé cette demande trop éloignée du réseau. La collectivité peut ajouter ou
+            modifier une affectation. Celle-ci sera effective lorsque France Chaleur Urbaine l’aura validée manuellement.
           </li>
           <li>
-            <b>Nb logements (lots) :</b> information provenant de la{' '}
+            <b>Nb logements (lots)&nbsp;:</b> information provenant de la{' '}
             <a href="https://www.data.gouv.fr/fr/datasets/base-de-donnees-nationale-des-batiments/" target="_blank" rel="noopener">
               Base Nationale Des Bâtiments
             </a>{' '}
@@ -158,7 +159,7 @@ const faqItems: FaqItem[] = [
             de l'ANAH (lorsque disponible pour l’adresse concernée).
           </li>
           <li>
-            <b>Conso gaz (MWh) :</b> information extraite des données locales de l’énergie pour l'année{' '}
+            <b>Conso gaz (MWh)&nbsp;:</b> information extraite des données locales de l’énergie pour l'année{' '}
             {dataSourcesVersions.donneesLocalesConsommationEnergieAdresse.year} (lorsque disponible pour l’adresse concernée).
           </li>
         </ul>
@@ -178,15 +179,15 @@ const faqItems: FaqItem[] = [
           l’adresse avec les informations dont vous disposez.
         </p>
         <p>
-          Que vous soyez la collectivité ou l’exploitant d’un réseau, vous pouvez également utiliser la colonne « commentaire » pour toute
-          note interne ou pour tout échange d’information (y compris avec France Chaleur Urbaine).
+          Que vous soyez la collectivité ou l’exploitant d’un réseau, vous pouvez également utiliser la colonne «&nbsp;commentaire&nbsp;»
+          pour toute note interne ou pour tout échange d’information (y compris avec France Chaleur Urbaine).
         </p>
         <p>
-          Enfin, la colonne « Réseau affecté » peut également être modifiée lorsque l’affectation réalisée par France Chaleur Urbaine n’est
-          pas jugée pertinente. Par exemple, une demande située loin du réseau peut être visible par la collectivité mais non transmise à
-          l’exploitant (« Non affectée »). S’il s’avère que cette demande est malgré tout dans le périmètre de concession du réseau, la
-          collectivité peut l’attribuer à son exploitant en corrigeant l’information dans la colonne « Réseau affecté ». Cette correction
-          sera effective lorsque France Chaleur Urbaine l’aura validée manuellement.
+          Enfin, la colonne «&nbsp;Réseau affecté&nbsp;» peut également être modifiée lorsque l’affectation réalisée par France Chaleur
+          Urbaine n’est pas jugée pertinente. Par exemple, une demande située loin du réseau peut être visible par la collectivité mais non
+          transmise à l’exploitant («&nbsp;Non affectée&nbsp;»). S’il s’avère que cette demande est malgré tout dans le périmètre de
+          concession du réseau, la collectivité peut l’attribuer à son exploitant en corrigeant l’information dans la colonne «&nbsp;Réseau
+          affecté&nbsp;». Cette correction sera effective lorsque France Chaleur Urbaine l’aura validée manuellement.
         </p>
       </>
     ),
@@ -195,8 +196,8 @@ const faqItems: FaqItem[] = [
   {
     content: (
       <p>
-        Oui, le bouton « exporter » situé en haut à gauche de la carte génère un export en format excel de l’ensemble des informations
-        visibles sur l’espace.
+        Oui, le bouton «&nbsp;exporter&nbsp;» situé en haut à gauche de la carte génère un export en format excel de l’ensemble des
+        informations visibles sur l’espace.
       </p>
     ),
     title: 'Puis-je exporter les données de mon espace gestionnaire ?',
@@ -204,11 +205,11 @@ const faqItems: FaqItem[] = [
   {
     content: (
       <>
-        <p className="fr-mb-0">Oui, de deux façons :</p>
+        <p className="fr-mb-0">Oui, de deux façons&nbsp;:</p>
         <ul>
-          <li>via la barre de recherche en haut du tableau (par mot-clé) ;</li>
+          <li>via la barre de recherche en haut du tableau (par mot-clé)&nbsp;;</li>
           <li>
-            affiner l'affichage grâce aux filtres et tris disponibles sur les colonnes suivantes : statut, date de la demande, type de
+            affiner l'affichage grâce aux filtres et tris disponibles sur les colonnes suivantes&nbsp;: statut, date de la demande, type de
             bâtiment, mode et type de chauffage, distance au réseau, réseau affecté, nombre de logements, surface, consommation de gaz et
             accès.
           </li>
@@ -219,7 +220,7 @@ const faqItems: FaqItem[] = [
   },
   {
     content: (
-      <p>Il suffit de cliquer sur la ligne concernée dans le tableau : la demande apparaît alors avec un repère rouge sur la carte.</p>
+      <p>Il suffit de cliquer sur la ligne concernée dans le tableau&nbsp;: la demande apparaît alors avec un repère rouge sur la carte.</p>
     ),
     title: 'Comment visualiser une demande sur la carte de mon espace gestionnaire ?',
   },
@@ -233,11 +234,11 @@ const AidePage = () => {
   return (
     <SimplePage title="Aide" mode="authenticated">
       <div className="fr-container fr-mt-4w fr-mb-8w">
-        <h1>Bienvenue sur l’espace gestionnaire de France Chaleur Urbaine !</h1>
+        <h1>Bienvenue sur l’espace gestionnaire de France Chaleur Urbaine&nbsp;!</h1>
         <p>Vous trouverez ci-dessous les réponses aux questions qui nous sont les plus fréquemment posées.</p>
         <p>
           Vous ne trouvez pas la réponse à vos interrogations, ou souhaitez nous faire part de suggestions pour améliorer cet espace
-          gestionnaire ? Nous sommes à votre écoute !
+          gestionnaire&nbsp;? Nous sommes à votre écoute&nbsp;!
         </p>
         <p>
           <Link href="/contact">Contactez-nous</Link>

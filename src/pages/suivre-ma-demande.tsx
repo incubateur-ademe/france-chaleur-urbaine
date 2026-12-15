@@ -44,7 +44,7 @@ const NO_EMAIL_FAQ = [
         Écrivez-nous via <Link href="/contact">le formulaire de contact</Link> en précisant l'adresse du bâtiment concerné.
       </>
     ),
-    question: 'Toujours rien après 15 minutes ?',
+    question: 'Toujours rien après 15 minutes ?',
   },
 ] as const satisfies readonly { answer: ReactNode; question: string }[];
 
@@ -82,7 +82,7 @@ export default function SuivreMaDemandePage() {
               ))}
             </ol>
             <p className="mb-0 text-sm italic">
-              Plusieurs demandes avec la même adresse email ? Elles sont toutes regroupées dans un seul message.
+              Plusieurs demandes avec la même adresse email&nbsp;? Elles sont toutes regroupées dans un seul message.
             </p>
           </div>
           <DemandTrackingEmailPreview />
@@ -90,7 +90,7 @@ export default function SuivreMaDemandePage() {
       </Section>
 
       <Section variant="light" size="compact">
-        <SectionIntro eyebrow="Les étapes" title="Où en est votre demande ?" />
+        <SectionIntro eyebrow="Les étapes" title="Où en est votre demande&nbsp;?" />
         <ol className="mt-6 grid list-none gap-4 p-0 md:grid-cols-4">
           {DEMAND_STEPS.map((step, index) => (
             <li key={step.title} className="flex flex-col gap-2 border border-(--border-default-grey) bg-white p-4">
@@ -105,7 +105,7 @@ export default function SuivreMaDemandePage() {
       <Section size="compact">
         <div className="grid gap-8 md:grid-cols-2">
           <div>
-            <h2 className="fr-h2 mb-4 font-bold">Vous ne recevez pas l'email ?</h2>
+            <h2 className="fr-h2 mb-4 font-bold">Vous ne recevez pas l'email&nbsp;?</h2>
             <div className="fr-accordions-group">
               {NO_EMAIL_FAQ.map((item) => (
                 <Accordion key={item.question} label={item.question}>
@@ -115,7 +115,7 @@ export default function SuivreMaDemandePage() {
             </div>
           </div>
           <div className="flex flex-col items-start gap-4 self-start border border-(--border-default-grey) p-6">
-            <h2 className="fr-h4 mb-0">Pas encore de demande ?</h2>
+            <h2 className="fr-h4 mb-0">Pas encore de demande&nbsp;?</h2>
             <p className="mb-0">Testez votre adresse pour découvrir les solutions de chauffage adaptées à votre bâtiment.</p>
             <Button href="/" priority="secondary" iconId="fr-icon-arrow-right-line" iconPosition="right">
               Tester une adresse

@@ -40,7 +40,7 @@ const PermissionsView = () => {
       <PermissionsList permissions={permissions} selectedKey={selectedKey} onSelect={handleSelect} />
 
       <p className="text-sm text-faded">
-        Ces permissions sont incorrectes ? <Link href="/contact">Contactez-nous</Link> pour demander une correction.
+        Ces permissions sont incorrectes&nbsp;? <Link href="/contact">Contactez-nous</Link> pour demander une correction.
       </p>
 
       {/* `lazy`: don't mount the map while collapsed — it would init in a 0-sized hidden container
@@ -84,7 +84,7 @@ type PermissionsListProps = {
 const PermissionsList = ({ permissions, selectedKey, onSelect }: PermissionsListProps) => {
   return (
     <div>
-      <p className="text-sm font-medium mb-1">J'ai accès aux demandes :</p>
+      <p className="text-sm font-medium mb-1">J'ai accès aux demandes&nbsp;:</p>
       <ul className="list-disc list-inside text-sm space-y-1">
         {permissions.map((p) => {
           const key = permissionBoundsKey(p.type, p.resource_id);

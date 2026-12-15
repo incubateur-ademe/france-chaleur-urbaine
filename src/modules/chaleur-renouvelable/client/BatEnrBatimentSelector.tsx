@@ -294,7 +294,7 @@ function formatNumber(value: number | null) {
 }
 
 function formatSquareMeters(value: number | null) {
-  return value !== null ? `${NUMBER_FORMATTER.format(value)} m²` : null;
+  return value !== null ? `${NUMBER_FORMATTER.format(value)} m²` : null;
 }
 
 function escapeHtml(value: string) {

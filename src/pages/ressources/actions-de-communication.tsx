@@ -82,8 +82,8 @@ const ActionsDeCommunicationPage = () => {
       <CardHorizontal
         ville="Saint-Denis, Pierrefitte-sur-Seine, Epinay-sur-Seine"
         date="Hiver 2024-2025"
-        description="Le SMIREC, Syndicat mixte des réseaux d’énergie calorifique, exerce le service public de production et de distribution
-        de chaleur et de froid pour 8 communes de Seine-Saint-Denis. Ses réseaux chauffent environ 68 000 équivalent-logements et se développent
+        description="Le SMIREC, Syndicat mixte des réseaux d’énergie calorifique,&nbsp;exerce le service public de production et de distribution
+        de chaleur et de froid pour 8 communes de Seine-Saint-Denis. Ses réseaux chauffent environ 68&nbsp;000 équivalent-logements et se développent
          de façon importante. France Chaleur Urbaine a accompagné le SMIREC dans la réalisation d’une campagne de communication sur trois
          communes, avec pour objectif de faire connaître les réseaux de chaleur et leurs atouts, ainsi que de valoriser l’engagement des communes et du SMIREC."
         images={['/img/campagnes_saint_denis_1.webp']}
@@ -92,8 +92,8 @@ const ActionsDeCommunicationPage = () => {
       <CardHorizontal
         ville="Amiens"
         date="Octobre 2024"
-        description="Le réseau de chaleur d'Amiens s'étend et se verdit : 25 km de réseaux de chaleur sont aujourd’hui en construction qui
-        viendront s’ajouter aux 50 km existants, et en 2025, le taux d'énergies renouvelables et de récupération du réseau devrait
+        description="Le réseau de chaleur d'Amiens s'étend et se verdit&nbsp;: 25&nbsp;km de réseaux de chaleur sont aujourd’hui en construction qui
+        viendront s’ajouter aux 50&nbsp;km existants, et en 2025, le taux d'énergies renouvelables et de récupération du réseau devrait
         atteindre 72%. La campagne d’affichage accompagnée par France Chaleur Urbaine a permis de valoriser les efforts de
         développement du réseau réalisés par la ville d’Amiens et son délégataire Amiens Energie, mais aussi de sensibiliser et
         informer les Amiénois sur ce mode de chauffage."
@@ -119,7 +119,7 @@ const ActionsDeCommunicationPage = () => {
         ville="Fresnes"
         date="Décembre 2023"
         description="Pour atteindre 100% de logements collectifs raccordés et un taux d'énergies renouvelables de 80%, la ville de Fresnes a décidé
-              de créer plus de 5 km d’extension de son réseau, et de réaliser une nouvelle installation géothermique. France Chaleur Urbaine
+              de créer plus de 5&nbsp;km d’extension de son réseau, et de réaliser une nouvelle installation géothermique. France Chaleur Urbaine
               a accompagné la ville et son délégataire Coriance dans une campagne de communication multi-supports&nbsp;: publicité pour le
               journal communal, affiches pour abribus et espaces d’affichage de la ville, ainsi qu’une petite vidéo pédagogique pour
               expliquer la géothermie aux plus jeunes."
@@ -134,11 +134,11 @@ const ActionsDeCommunicationPage = () => {
       <CardHorizontal
         ville="Charleville-Mézières"
         date="Octobre 2023"
-        description="De juillet 2023 à décembre 2024, le réseau de chaleur de Charleville-Mézières est étendu sur plus de 13 km. Cette période de
+        description="De juillet 2023 à décembre 2024, le réseau de chaleur de Charleville-Mézières est étendu sur plus de 13&nbsp;km. Cette période de
               travaux est un moment clé pour faire connaître le chauffage urbain et convaincre de nouveaux prospects de se raccorder. France
               Chaleur Urbaine a réalisé pour la ville et son délégataire Dalkia des visuels pour le journal communal, les bâches travaux, et
               de l’affichage sur abribus. Grâce à un relai actif par la collectivité, cette campagne a généré plus de 50 demandes de
-              raccordement en 2 mois."
+              raccordement en 2&nbsp;mois."
         images={[
           '/img/campagnes_charleville-mezieres_1.webp',
           '/img/campagnes_charleville-mezieres_2.webp',

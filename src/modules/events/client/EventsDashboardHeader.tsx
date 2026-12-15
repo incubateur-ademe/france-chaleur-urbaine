@@ -6,15 +6,15 @@ import { type EventGranularity, type EventPeriodPreset, eventGranularities, even
 
 // biome-ignore assist/source/useSortedKeys: trié par intervalle croissant
 const presetLabels: Record<EventPeriodPreset, string> = {
-  '1h': '1 heure',
+  '1h': '1 heure',
   today: "Aujourd'hui",
-  '1w': '1 semaine',
-  '2w': '2 semaines',
-  '1m': '1 mois',
-  '2m': '2 mois',
-  '3m': '3 mois',
-  '6m': '6 mois',
-  '1y': '1 an',
+  '1w': '1 semaine',
+  '2w': '2 semaines',
+  '1m': '1 mois',
+  '2m': '2 mois',
+  '3m': '3 mois',
+  '6m': '6 mois',
+  '1y': '1 an',
   custom: 'Personnalisé',
 };
 

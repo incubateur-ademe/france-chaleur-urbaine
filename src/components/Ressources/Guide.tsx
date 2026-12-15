@@ -9,7 +9,7 @@ const Guide = () => {
     <Container>
       <TopLeft src="/img/guide-top-left.svg" alt="" />
       <Content>
-        Vous êtes copropriétaire ? <br />
+        Vous êtes copropriétaire&nbsp;? <br />
         Téléchargez notre guide de raccordement
         <br />
         <br />

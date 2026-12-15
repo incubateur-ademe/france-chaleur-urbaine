@@ -10,7 +10,7 @@ const DonneesPage = () => {
     <SimplePage
       currentPage="/donnees"
       title="Données et sources"
-      description="Comprendre les données utilisées par France Chaleur Urbaine : d'où elles viennent, comment elles sont traitées et à quoi elles servent."
+      description="Comprendre les données utilisées par France Chaleur Urbaine&nbsp;: d'où elles viennent, comment elles sont traitées et à quoi elles servent."
       layout="center"
     >
       <Heading>Données et sources</Heading>
@@ -74,7 +74,7 @@ const DonneesPage = () => {
               <td>
                 Gestionnaires de réseaux, collectivités, ADEME.
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : projets de réseaux en développement avec dates de mise en service prévues, gestionnaires.
+                  Contenu&nbsp;: projets de réseaux en développement avec dates de mise en service prévues, gestionnaires.
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
                   L'ADEME contribue également en transmettant des informations relatives aux projets de réseaux financés (création de
@@ -92,7 +92,7 @@ const DonneesPage = () => {
               <td>
                 Gestionnaires de réseaux, collectivités.
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : géométries, métadonnées, liens avec les réseaux existants et en construction
+                  Contenu&nbsp;: géométries, métadonnées, liens avec les réseaux existants et en construction
                 </p>
                 <Link href="#detail-pdp">Voir le détail des données</Link>
               </td>
@@ -104,7 +104,7 @@ const DonneesPage = () => {
             <tr>
               <td className="font-semibold">Bâtiments raccordés</td>
               <td>
-                Source :{' '}
+                Source&nbsp;:{' '}
                 <Link
                   href="https://www.statistiques.developpement-durable.gouv.fr/catalogue?page=datafile&datafileRid=49ec6b39-cf3b-4280-b25e-2a19f5dc0cfa&tab=datas"
                   isExternal
@@ -131,8 +131,8 @@ const DonneesPage = () => {
               <td>
                 FCU
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : demandes déposées par les particuliers et professionnels pour une mise en relation avec les gestionnaires des
-                  réseaux de chaleur.
+                  Contenu&nbsp;: demandes déposées par les particuliers et professionnels pour une mise en relation avec les gestionnaires
+                  des réseaux de chaleur.
                 </p>
               </td>
               <td>
@@ -152,15 +152,15 @@ const DonneesPage = () => {
                   (LTECV) du 17 août 2015.
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : consommation annuelle par adresse (MWh/an), nombre de points de livraison (PDL), sectorisation (logements,
+                  Contenu&nbsp;: consommation annuelle par adresse (MWh/an), nombre de points de livraison (PDL), sectorisation (logements,
                   tertiaire, industrie).
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
-                  Les données du secteur résidentiel font l'objet d'une secrétisation par le SDES : seules sont diffusées les consommations
-                  à l'adresse d'au moins 10 logements ou supérieures à 200 MWh.
+                  Les données du secteur résidentiel font l'objet d'une secrétisation par le SDES&nbsp;: seules sont diffusées les
+                  consommations à l'adresse d'au moins 10 logements ou supérieures à 200&nbsp;MWh.
                 </p>
                 <p className="text-sm text-gray-600 mt-1">
-                  Note : les bâtiments équipés d'une chaudière de puissance élevée sont parfois catégorisés par erreur dans le secteur
+                  Note&nbsp;: les bâtiments équipés d'une chaudière de puissance élevée sont parfois catégorisés par erreur dans le secteur
                   Industrie.
                 </p>
               </td>
@@ -177,8 +177,8 @@ const DonneesPage = () => {
                 </Link>{' '}
                 <span className="text-gray-600">(BDNB 2024-10.a)</span>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : géométrie des bâtiments (polygones), nombre de logements, DPE représentatif, type d'énergie de chauffage, type
-                  d'installation (collectif/individuel), adresses
+                  Contenu&nbsp;: géométrie des bâtiments (polygones), nombre de logements, DPE représentatif, type d'énergie de chauffage,
+                  type d'installation (collectif/individuel), adresses
                 </p>
               </td>
               <td>
@@ -196,7 +196,7 @@ const DonneesPage = () => {
                 </Link>
                 ) - août 2024
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : besoins énergétiques modélisés par bâtiment (consommation de chauffage en MWh)
+                  Contenu&nbsp;: besoins énergétiques modélisés par bâtiment (consommation de chauffage en MWh)
                 </p>
               </td>
               <td>Affichage dans la couche "Besoins en chaleur", calculs de densité thermique linéaire</td>
@@ -220,7 +220,7 @@ const DonneesPage = () => {
                   EnRezo
                 </Link>
                 ) - juin 2024
-                <p className="text-sm text-gray-600 mt-1">Contenu : zones à potentiel et à fort potentiel (chaud/fort chaud)</p>
+                <p className="text-sm text-gray-600 mt-1">Contenu&nbsp;: zones à potentiel et à fort potentiel (chaud/fort chaud)</p>
               </td>
               <td>
                 Affichage dans la couche "Zones d'opportunité pour la création de réseaux de chaleur". Utilisé pour identifier les communes
@@ -235,7 +235,7 @@ const DonneesPage = () => {
                   EnRezo
                 </Link>
                 ) - décembre 2024
-                <p className="text-sm text-gray-600 mt-1">Contenu : zones à potentiel et à fort potentiel (froid/fort froid)</p>
+                <p className="text-sm text-gray-600 mt-1">Contenu&nbsp;: zones à potentiel et à fort potentiel (froid/fort froid)</p>
               </td>
               <td>Affichage dans la couche "Zones d'opportunité pour la création de réseaux de froid"</td>
             </tr>
@@ -243,9 +243,9 @@ const DonneesPage = () => {
               <td className="font-semibold">Communes à fort potentiel pour la création de réseaux de chaleur</td>
               <td>
                 FCU. Calculé à partir des communes disposant d’au moins une zone à fort potentiel chaleur et ne présentant aucun réseau de
-                chaleur existant ou en construction, évalué à partir de la géométrie communale réduite de 150 m*.
-                <br />* La géométrie communale est réduite de 150 m pour éviter de comptabiliser les réseaux limitrophes qui dépassent leur
-                communes d'implantation.
+                chaleur existant ou en construction, évalué à partir de la géométrie communale réduite de 150&nbsp;m*.
+                <br />* La géométrie communale est réduite de 150&nbsp;m pour éviter de comptabiliser les réseaux limitrophes qui dépassent
+                leur communes d'implantation.
               </td>
               <td>Affichage dans la couche "Communes à fort potentiel pour la création de réseaux de chaleur"</td>
             </tr>
@@ -278,7 +278,7 @@ const DonneesPage = () => {
               <td>
                 ADEME, information actuellement majoritairement disponible pour l'Île-de-France
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : communes couvertes par une étude pour la création de réseaux de chaleur
+                  Contenu&nbsp;: communes couvertes par une étude pour la création de réseaux de chaleur
                 </p>
               </td>
               <td>Affichage dans la couche "Communes couvertes par une étude pour la création de réseaux"</td>
@@ -291,7 +291,7 @@ const DonneesPage = () => {
                 </Link>{' '}
                 <span className="text-gray-600">(février 2025)</span>
                 <p className="text-sm text-gray-600 mt-1">
-                  Note : Les quartiers engagés dans le Nouveau Programme National de Renouvellement Urbain (ANRU) sont basés sur les
+                  Note&nbsp;: Les quartiers engagés dans le Nouveau Programme National de Renouvellement Urbain (ANRU) sont basés sur les
                   périmètres 2015
                 </p>
               </td>
@@ -328,7 +328,7 @@ const DonneesPage = () => {
                   geothermies.fr
                 </Link>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : gisements potentiels ou prouvés de géothermie profonde en France pour la production de chaleur
+                  Contenu&nbsp;: gisements potentiels ou prouvés de géothermie profonde en France pour la production de chaleur
                 </p>
               </td>
               <td>Affichage dans la couche "Géothermie profonde"</td>
@@ -341,7 +341,7 @@ const DonneesPage = () => {
                   geothermies.fr
                 </Link>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : potentiel de géothermie sur nappes pour la production de chaleur ou de froid
+                  Contenu&nbsp;: potentiel de géothermie sur nappes pour la production de chaleur ou de froid
                 </p>
               </td>
               <td>Affichage dans la couche "Ressources géothermales sur nappes"</td>
@@ -355,7 +355,7 @@ const DonneesPage = () => {
                 </Link>
                 ).
                 <br />
-                Contenu : gisements potentiels sur friches et parkings
+                Contenu&nbsp;: gisements potentiels sur friches et parkings
               </td>
               <td>Affichage dans la couche "Solaire thermique"</td>
             </tr>
@@ -380,20 +380,22 @@ const DonneesPage = () => {
               <td>
                 <ul>
                   <li>
-                    Installations :{' '}
+                    Installations&nbsp;:{' '}
                     <Link href="https://www.geothermies.fr/espace-cartographique" isExternal>
                       BRGM
                     </Link>
                   </li>
                   <li>
-                    Périmètres d'exploitation :{' '}
+                    Périmètres d'exploitation&nbsp;:{' '}
                     <Link href="https://www.drieat.ile-de-france.developpement-durable.gouv.fr/" isExternal>
                       DRIEAT
                     </Link>{' '}
                     <span className="text-gray-600">(juin 2025)</span>
                   </li>
                 </ul>
-                <p className="text-sm text-gray-600 mt-1">Contenu : installations et périmètres d'exploitation de géothermie profonde</p>
+                <p className="text-sm text-gray-600 mt-1">
+                  Contenu&nbsp;: installations et périmètres d'exploitation de géothermie profonde
+                </p>
               </td>
               <td>Affichage dans la couche "Géothermie profonde"</td>
             </tr>
@@ -405,7 +407,7 @@ const DonneesPage = () => {
                 </Link>{' '}
                 <span className="text-gray-600">(juillet 2025)</span>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : installations et ouvrages sur échangeurs ouverts (nappe), avec distinction entre installations et ouvrages
+                  Contenu&nbsp;: installations et ouvrages sur échangeurs ouverts (nappe), avec distinction entre installations et ouvrages
                   déclarés et réalisés. Une installation peut être constituée d'un ou plusieurs ouvrages.
                 </p>
               </td>
@@ -419,7 +421,7 @@ const DonneesPage = () => {
                 </Link>{' '}
                 <span className="text-gray-600">(juillet 2025)</span>
                 <p className="text-sm text-gray-600 mt-1">
-                  Contenu : installations et ouvrages sur échangeurs fermés (sonde), avec distinction entre installations et ouvrages
+                  Contenu&nbsp;: installations et ouvrages sur échangeurs fermés (sonde), avec distinction entre installations et ouvrages
                   déclarés et réalisés. Une installation peut être constituée d'un ou plusieurs ouvrages.
                 </p>
               </td>
@@ -561,7 +563,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href={dataSourcesVersions.bibliothequeFedene.link} isExternal>
                     {dataSourcesVersions.bibliothequeFedene.title}
                   </Link>
@@ -576,7 +578,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href={dataSourcesVersions.bibliothequeFedene.link} isExternal>
                     {dataSourcesVersions.bibliothequeFedene.title}
                   </Link>
@@ -589,7 +591,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href={dataSourcesVersions.arreteClassement.link} isExternal>
                     Arrêté du {dataSourcesVersions.arreteClassement.releaseDate}
                   </Link>{' '}
@@ -606,7 +608,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source : Enquête Annuelle sur les Réseaux de Chaleur et de Froid (EARCF) pour 2021
+                  Source&nbsp;: Enquête Annuelle sur les Réseaux de Chaleur et de Froid (EARCF) pour 2021
                   <br />
                   Données 2021 car plus précises. Les années suivantes contiennent des fourchettes dans la bibliothèque FEDENE.
                   <br />
@@ -629,7 +631,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href={dataSourcesVersions.arreteDpe.link} isExternal>
                     Arrêté du {dataSourcesVersions.arreteDpe.releaseDate}
                   </Link>{' '}
@@ -651,7 +653,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href={dataSourcesVersions.bibliothequeFedene.link} isExternal>
                     {dataSourcesVersions.bibliothequeFedene.title}
                   </Link>
@@ -664,7 +666,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{'  '}
+                  Source&nbsp;:{'  '}
                   <Link href={dataSourcesVersions.donneesLocalesEnergieReseaux.link} isExternal>
                     {dataSourcesVersions.donneesLocalesEnergieReseaux.title}
                   </Link>
@@ -679,7 +681,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source : Enquête Annuelle sur les Réseaux de Chaleur et de Froid (EARCF) pour 2021
+                  Source&nbsp;: Enquête Annuelle sur les Réseaux de Chaleur et de Froid (EARCF) pour 2021
                   <br />
                   Données 2021 car plus précises. Les années suivantes ont juste un indicateur de présence oui/non.
                   <br />
@@ -704,7 +706,7 @@ const DonneesPage = () => {
                   </ul>
                 </td>
                 <td>
-                  Source :{' '}
+                  Source&nbsp;:{' '}
                   <Link href="https://fedene.fr/ressource/bibliotheque-de-donnees-des-reseaux-de-chaleur-et-de-froid-2/" isExternal>
                     Bibliothèque FEDENE 2025
                   </Link>{' '}
@@ -834,19 +836,20 @@ const DonneesPage = () => {
         <div>
           <p className="font-semibold mb-1">Extraire des données sur les bâtiments</p>
           <p>
-            Permet d'obtenir un résumé des données dans un polygone géographique dessiné par l'utilisateur. Les données agrégées incluent :
+            Permet d'obtenir un résumé des données dans un polygone géographique dessiné par l'utilisateur. Les données agrégées
+            incluent&nbsp;:
           </p>
           <ul className="list-disc space-y-1 pl-6 mt-2 text-sm text-gray-600">
             <li>
-              <b>Consommations de gaz</b> : agrégation des consommations de gaz (SDES), avec distinction par secteur et calcul d'indicateur
-              de proximité aux réseaux (à moins de 50 m)
+              <b>Consommations de gaz</b>&nbsp;: agrégation des consommations de gaz (SDES), avec distinction par secteur et calcul
+              d'indicateur de proximité aux réseaux (à moins de 50&nbsp;m)
             </li>
             <li>
-              <b>Bâtiments collectifs avec chauffage gaz ou fioul</b> : identification des caractéristiques des bâtiments (BDNB), avec
+              <b>Bâtiments collectifs avec chauffage gaz ou fioul</b>&nbsp;: identification des caractéristiques des bâtiments (BDNB), avec
               nombre de logements, type d'énergie, adresse, indicateur de proximité
             </li>
             <li>
-              <b>Longueur de réseau</b> : calcul de la longueur totale des réseaux de chaleur intersectant la zone
+              <b>Longueur de réseau</b>&nbsp;: calcul de la longueur totale des réseaux de chaleur intersectant la zone
             </li>
           </ul>
           <p className="mt-2 text-sm text-gray-600">
@@ -858,15 +861,16 @@ const DonneesPage = () => {
           <p className="font-semibold mb-1">Calculer une densité thermique linéaire</p>
           <p>
             Permet d'évaluer les potentiels le long d'un tracé (par exemple une future conduite de réseau). Les calculs sont effectués à
-            deux distances de référence (10 mètres et 50 mètres) et incluent :
+            deux distances de référence (10&nbsp;mètres et 50&nbsp;mètres) et incluent&nbsp;:
           </p>
           <ul className="list-disc space-y-1 pl-6 mt-2 text-sm text-gray-600">
             <li>
-              <b>Consommation de gaz</b> : cumul des consommations de gaz, avec calcul de la densité thermique linéaire (cumul divisé par la
-              longueur du tracé)
+              <b>Consommation de gaz</b>&nbsp;: cumul des consommations de gaz, avec calcul de la densité thermique linéaire (cumul divisé
+              par la longueur du tracé)
             </li>
             <li>
-              <b>Besoins en chaleur</b> : cumul des besoins en chaleur des bâtiments (Cerema), avec calcul de la densité thermique linéaire
+              <b>Besoins en chaleur</b>&nbsp;: cumul des besoins en chaleur des bâtiments (Cerema), avec calcul de la densité thermique
+              linéaire
             </li>
           </ul>
         </div>
@@ -885,7 +889,7 @@ const DonneesPage = () => {
         </p>
         <p>
           Si vous identifiez une incohérence ou si vous souhaitez en savoir plus sur un jeu de données en particulier, vous pouvez nous
-          contacter via le formulaire de contact ou par courriel ; cela nous aide à améliorer en continu la qualité de l'information
+          contacter via le formulaire de contact ou par courriel&nbsp;; cela nous aide à améliorer en continu la qualité de l'information
           proposée.
         </p>
       </section>

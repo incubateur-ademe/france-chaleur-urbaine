@@ -46,7 +46,7 @@ const IFrameMapIntegrationForm = ({ label }: { label?: ReactNode }) => {
       />
       {label ?? (
         <Notice variant="info" size="xs">
-          Vous souhaitez centrer la carte sur un endroit en particulier ?
+          Vous souhaitez centrer la carte sur un endroit en particulier&nbsp;?
         </Notice>
       )}
       <div className="mt-4 max-w-[500px]">

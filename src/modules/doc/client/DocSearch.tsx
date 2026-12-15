@@ -30,7 +30,7 @@ export function DocSearch() {
       {isSearching && (
         <div className="mt-4">
           {results.length === 0 ? (
-            <p className="text-faded">Aucun résultat pour « {trimmed} ».</p>
+            <p className="text-faded">Aucun résultat pour «&nbsp;{trimmed}&nbsp;».</p>
           ) : (
             <ul className="flex flex-col gap-4 list-none p-0 m-0">
               {results.map((result) => (

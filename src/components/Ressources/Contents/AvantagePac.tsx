@@ -20,7 +20,7 @@ function AvantagePac() {
       <p>
         L'un des principaux avantages de la pompe à chaleur est son efficacité énergétique. Elle utilise une énergie renouvelable (l'air,
         l'eau ou le sol) pour produire de la chaleur, ce qui permet de réduire considérablement la consommation d'énergie. Pour 1kWh
-        d’électricité consommée pour fonctionner, la PAC restitue 3 à 4 kWh de chaleur. Cette efficacité se traduit par des économies
+        d’électricité consommée pour fonctionner, la PAC restitue 3 à 4&nbsp;kWh de chaleur. Cette efficacité se traduit par des économies
         importantes sur les factures de chauffage et d'eau chaude sanitaire.
       </p>
       <h2>2. Amélioration du confort thermique</h2>
@@ -32,8 +32,8 @@ function AvantagePac() {
         Les PAC contribuent à la transition énergétique en utilisant des énergies renouvelables et en réduisant les émissions de gaz à effet
         de serre. En optant pour une PAC, la copropriété diminue son empreinte carbone, ce qui est essentiel pour répondre aux objectifs
         fixés par les réglementations environnementales, notamment la Stratégie Nationale Bas Carbone (SNBC) et la RE2020. En fonction du
-        modèle choisi, il est possible d'atteindre jusqu'à 70 % de réduction des émissions de CO2 par rapport à un système de chauffage au
-        gaz ou au fioul.
+        modèle choisi, il est possible d'atteindre jusqu'à 70&nbsp;% de réduction des émissions de CO2 par rapport à un système de chauffage
+        au gaz ou au fioul.
       </p>
       <h2>4. Valorisation du patrimoine</h2>
       <p>
@@ -62,8 +62,8 @@ function AvantagePac() {
       </p>
       <h2>8. Longévité et faible maintenance</h2>
       <p>
-        Les pompes à chaleur sont des équipements durables, avec une durée de vie qui peut atteindre 15 à 20 ans, voire plus, si elles sont
-        bien entretenues. Un entretien annuel suffit généralement pour assurer le bon fonctionnement du système.
+        Les pompes à chaleur sont des équipements durables, avec une durée de vie qui peut atteindre 15 à 20&nbsp;ans, voire plus, si elles
+        sont bien entretenues. Un entretien annuel suffit généralement pour assurer le bon fonctionnement du système.
       </p>
       <h2>9. Répondre aux exigences de la RE2020 et des futures réglementations</h2>
       <p>

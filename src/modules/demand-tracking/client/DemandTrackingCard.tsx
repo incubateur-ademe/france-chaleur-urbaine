@@ -16,7 +16,7 @@ export function DemandTrackingCard({ source, className }: DemandTrackingCardProp
   return (
     <div className={cx('grid gap-4 border border-(--border-default-grey) bg-white p-4 md:grid-cols-2 md:gap-8 md:p-5', className)}>
       <div>
-        <h2 className="fr-h6 mb-2 text-(--text-title-blue-france)">Vous avez déjà déposé une demande ?</h2>
+        <h2 className="fr-h6 mb-2 text-(--text-title-blue-france)">Vous avez déjà déposé une demande&nbsp;?</h2>
         <p className="mb-0 text-sm">Recevez par email l'état d'avancement de votre demande, sans créer de compte.</p>
       </div>
       <DemandTrackingForm source={source} />

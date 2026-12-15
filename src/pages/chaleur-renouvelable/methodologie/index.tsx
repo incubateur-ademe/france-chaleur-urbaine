@@ -5,13 +5,13 @@ import { MethodologyContent } from '@/modules/chaleur-renouvelable/client/Method
 function ChaleurRenouvelableMethodologiePage() {
   return (
     <SimplePage
-      title="Simulateur de chauffage écologique et économique : comment ça marche ?"
+      title="Simulateur de chauffage écologique et économique&nbsp;: comment ça marche&nbsp;?"
       currentPage="/chaleur-renouvelable/methodologie"
-      description="Simulateur de chauffage écologique et économique : comment ça marche ?"
+      description="Simulateur de chauffage écologique et économique&nbsp;: comment ça marche&nbsp;?"
       layout="center"
       className="fr-my-5w"
     >
-      <h1>Simulateur de chauffage écologique et économique : comment ça marche ?</h1>
+      <h1>Simulateur de chauffage écologique et économique&nbsp;: comment ça marche&nbsp;?</h1>
       <div className="flex justify-center fr-mb-4w">
         <Button priority="primary" href="/chaleur-renouvelable">
           Accéder au simulateur

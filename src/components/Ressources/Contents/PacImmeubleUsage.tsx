@@ -12,43 +12,43 @@ function PacImmeubleUsage() {
         abaisser la température de consigne du chauffage, maximisant ainsi le rendement de la PAC et réalisant des économies d'énergie tout
         en réduisant l'empreinte carbone du bâtiment.
       </CallOut>
-      <h2>Est-ce qu’on peut installer des PAC en immeuble ?</h2>
+      <h2>Est-ce qu’on peut installer des PAC en immeuble&nbsp;?</h2>
       <p>
         Le choix du type de PAC et la faisabilité du projet dépendent de plusieurs facteurs, notamment le type de chauffage existant dans
-        l'immeuble : individuel ou collectif.
+        l'immeuble&nbsp;: individuel ou collectif.
       </p>
       <Image src="/img/choix_chauffage.webp" alt="tableau comparatif des modes de chauffage" width="1000" height="300" className="w-full" />
       <p>
-        Si vous êtes en système collectif : félicitations beaucoup de solutions s’offrent à vous ! En plus vous pourrez choisir parmi les
-        plus vertueuses : le réseau de chaleur urbain, les PAC géothermiques, les PAC air/eau collectives, le solaire thermique pour l’eau
-        chaude et la biomasse.
+        Si vous êtes en système collectif&nbsp;: félicitations beaucoup de solutions s’offrent à vous&nbsp;! En plus vous pourrez choisir
+        parmi les plus vertueuses&nbsp;: le réseau de chaleur urbain, les PAC géothermiques, les PAC air/eau collectives, le solaire
+        thermique pour l’eau chaude et la biomasse.
       </p>
       <p>
-        Si vous êtes en système individuel : l’installation d’une PAC est moins évidente et plus compliqué. Vous pouvez cependant opter pour
-        une PAC air/air ou une PAC air/eau avec unité extérieure sur le balcon.
+        Si vous êtes en système individuel&nbsp;: l’installation d’une PAC est moins évidente et plus compliqué. Vous pouvez cependant opter
+        pour une PAC air/air ou une PAC air/eau avec unité extérieure sur le balcon.
       </p>
-      <h2>Quelles sont les contraintes à prendre en compte ?</h2>
+      <h2>Quelles sont les contraintes à prendre en compte&nbsp;?</h2>
       <p>
-        <strong>La place disponible</strong> : Les PAC géothermiques exigent un espace suffisant pour les forages, ce qui peut être un
+        <strong>La place disponible</strong>&nbsp;: Les PAC géothermiques exigent un espace suffisant pour les forages, ce qui peut être un
         obstacle dans les zones urbaines denses. Les PAC air/eau nécessitent également de l'espace pour les unités extérieures, qui doivent
         être placées judicieusement pour éviter les nuisances sonores.
       </p>
       <p>
-        <strong>Les autorisations administratives</strong> : pour l’installation d’une PAC en collectif ou individuel, il est nécessaire
-        d'obtenir l'accord de l'assemblée générale des copropriétaires. Des autorisations supplémentaires peuvent être exigées pour les
-        forages en cas de PAC géothermiques.
+        <strong>Les autorisations administratives</strong>&nbsp;: pour l’installation d’une PAC en collectif ou individuel, il est
+        nécessaire d'obtenir l'accord de l'assemblée générale des copropriétaires. Des autorisations supplémentaires peuvent être exigées
+        pour les forages en cas de PAC géothermiques.
       </p>
       <p>
-        <strong>L'isolation du bâtiment</strong> : Que le chauffage soit individuel ou collectif, il est important de réaliser des travaux
-        d'isolation avant l'installation d'une PAC. Une meilleure isolation réduit les pertes de chaleur, permettant aux PAC de fonctionner
-        à basse température, optimisant ainsi leur efficacité.
+        <strong>L'isolation du bâtiment</strong>&nbsp;: Que le chauffage soit individuel ou collectif, il est important de réaliser des
+        travaux d'isolation avant l'installation d'une PAC. Une meilleure isolation réduit les pertes de chaleur, permettant aux PAC de
+        fonctionner à basse température, optimisant ainsi leur efficacité.
       </p>
-      <h2>En savoir plus sur les PAC: quels sont les différents types de PAC et comment elles fonctionnent ?</h2>
+      <h2>En savoir plus sur les PAC: quels sont les différents types de PAC et comment elles fonctionnent&nbsp;?</h2>
       <p>
         Les pompes à chaleur (PAC) sont des solutions thermodynamiques qui permettent de chauffer, refroidir et/ou produire de l'eau chaude
         sanitaire (ECS) à partir de l'énergie récupérée dans l'environnement (air, sol, eau). Différentes technologies existent et elles
         n’ont pas toutes les mêmes fonctions. En plus d'améliorer l'efficacité énergétique des bâtiments, elles jouent un rôle clé dans la
-        transition vers les énergies renouvelables :{' '}
+        transition vers les énergies renouvelables&nbsp;:{' '}
         <strong>
           les PAC ont un rendement en moyenne 4 fois supérieur à une chaudière et elles utilisent de l’électricité qui est beaucoup moins
           carbonée que le gaz ou le fioul.
@@ -77,27 +77,27 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Efficacité énergétique exceptionnelle</strong> : Les PAC eau/eau affichent des coefficients de performance (COP) parmi les
-          plus élevés, car la température de l'eau ou du sol est plus stable que celle de l'air, même en hiver.
+          <strong>Efficacité énergétique exceptionnelle</strong>&nbsp;: Les PAC eau/eau affichent des coefficients de performance (COP)
+          parmi les plus élevés, car la température de l'eau ou du sol est plus stable que celle de l'air, même en hiver.
         </li>
         <li>
-          <strong>Solution idéale pour les grands bâtiments</strong> : Elles conviennent particulièrement aux grandes copropriétés ou aux
-          bâtiments ayant un accès à une source d'eau.
+          <strong>Solution idéale pour les grands bâtiments</strong>&nbsp;: Elles conviennent particulièrement aux grandes copropriétés ou
+          aux bâtiments ayant un accès à une source d'eau.
         </li>
         <li>
-          <strong>Possibilité de rafraîchissement passif</strong> : En été, il est possible de contourner la pompe à chaleur et d'utiliser
-          directement l'eau froide pour rafraîchir le bâtiment (géocooling), ce qui permet de réaliser des économies d'énergie.
+          <strong>Possibilité de rafraîchissement passif</strong>&nbsp;: En été, il est possible de contourner la pompe à chaleur et
+          d'utiliser directement l'eau froide pour rafraîchir le bâtiment (géocooling), ce qui permet de réaliser des économies d'énergie.
         </li>
         <li>
-          <strong>Aucune nuisance sonore ou visuelle</strong> : les PAC eau/eau n’ont pas d’unité extérieure. Une fois le forage effectué,
-          la PAC eau/eau n’a aucun impact sur l’extérieur.
+          <strong>Aucune nuisance sonore ou visuelle</strong>&nbsp;: les PAC eau/eau n’ont pas d’unité extérieure. Une fois le forage
+          effectué, la PAC eau/eau n’a aucun impact sur l’extérieur.
         </li>
       </ul>
       <h4>Inconvénients</h4>
       <ul>
         <li>
-          <strong>Coût d'installation plus élevé</strong> : Les travaux nécessaires pour installer des forages géothermiques ou des captages
-          d'eau peuvent être coûteux et nécessitent des études de faisabilité.
+          <strong>Coût d'installation plus élevé</strong>&nbsp;: Les travaux nécessaires pour installer des forages géothermiques ou des
+          captages d'eau peuvent être coûteux et nécessitent des études de faisabilité.
         </li>
         <li>
           <strong>Réglementation stricte</strong>: L'utilisation de l'eau de nappe est soumise à des régulations strictes, et il peut être
@@ -122,20 +122,20 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Facilité d'installation</strong> : La PAC air/eau s'installe facilement dans les copropriétés existantes, qu'il s'agisse
-          de remplacer une chaudière collective ou d'améliorer un système de chauffage central. Elle nécessite néanmoins d’avoir de la place
-          en extérieur pour positionner l’unité extérieure.
+          <strong>Facilité d'installation</strong>&nbsp;: La PAC air/eau s'installe facilement dans les copropriétés existantes, qu'il
+          s'agisse de remplacer une chaudière collective ou d'améliorer un système de chauffage central. Elle nécessite néanmoins d’avoir de
+          la place en extérieur pour positionner l’unité extérieure.
         </li>
         <li>
-          <strong>Polyvalence</strong> : Elle est compatible avec de nombreux émetteurs de chaleur à eau (radiateurs basse température,
+          <strong>Polyvalence</strong>&nbsp;: Elle est compatible avec de nombreux émetteurs de chaleur à eau (radiateurs basse température,
           planchers chauffants, etc.), ce qui permet de s'adapter aux configurations existantes.
         </li>
         <li>
-          <strong>Confort thermique tout au long de l'année</strong> : Certains modèles sont réversibles, ce qui signifie qu'ils peuvent
-          être utilisés pour rafraîchir les pièces en été, offrant ainsi un confort thermique optimal en toutes saisons.
+          <strong>Confort thermique tout au long de l'année</strong>&nbsp;: Certains modèles sont réversibles, ce qui signifie qu'ils
+          peuvent être utilisés pour rafraîchir les pièces en été, offrant ainsi un confort thermique optimal en toutes saisons.
         </li>
         <li>
-          <strong>Efficacité énergétique</strong> : La PAC air/eau permet de diviser par trois ou quatre la consommation d'énergie par
+          <strong>Efficacité énergétique</strong>&nbsp;: La PAC air/eau permet de diviser par trois ou quatre la consommation d'énergie par
           rapport à un chauffage électrique classique, grâce à un coefficient de performance (COP) élevé.
         </li>
       </ul>
@@ -146,7 +146,7 @@ function PacImmeubleUsage() {
           baisse fortement, ce qui peut nécessiter un système d'appoint pour les périodes très froides.
         </li>
         <li>
-          <strong>Bruit potentiel</strong> : Les unités extérieures, qui comprennent un ventilateur, peuvent générer du bruit. Il est
+          <strong>Bruit potentiel</strong>&nbsp;: Les unités extérieures, qui comprennent un ventilateur, peuvent générer du bruit. Il est
           important de bien choisir leur emplacement pour minimiser les nuisances sonores.
         </li>
       </ul>
@@ -167,34 +167,34 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Installation simple et rapide</strong> : Les PAC air/air ne nécessitent pas de circuit hydraulique, ce qui réduit les
+          <strong>Installation simple et rapide</strong>&nbsp;: Les PAC air/air ne nécessitent pas de circuit hydraulique, ce qui réduit les
           travaux d'installation, surtout en rénovation.
         </li>
         <li>
-          <strong>Chauffage et climatisation combinés</strong> : Les modèles réversibles permettent de chauffer en hiver et de rafraîchir en
-          été avec un seul et même équipement.
+          <strong>Chauffage et climatisation combinés</strong>&nbsp;: Les modèles réversibles permettent de chauffer en hiver et de
+          rafraîchir en été avec un seul et même équipement.
         </li>
         <li>
-          <strong>Régulation pièce par pièce</strong> : Chaque unité intérieure est équipée d'un thermostat, ce qui permet de régler
+          <strong>Régulation pièce par pièce</strong>&nbsp;: Chaque unité intérieure est équipée d'un thermostat, ce qui permet de régler
           individuellement la température de chaque pièce, offrant ainsi une gestion plus fine du confort.
         </li>
       </ul>
       <h4>Inconvénients</h4>
       <ul>
         <li>
-          <strong>Efficacité réduite en cas de très basses températures</strong> : Les performances diminuent lorsque la température
+          <strong>Efficacité réduite en cas de très basses températures</strong>&nbsp;: Les performances diminuent lorsque la température
           extérieure est très basse, ce qui peut nécessiter un chauffage d'appoint.
         </li>
         <li>
-          <strong>Distribution inégale de la chaleur</strong> : La diffusion de la chaleur par air soufflé peut être moins homogène et moins
-          confortable que celle d'un chauffage par radiateur ou plancher chauffant.
+          <strong>Distribution inégale de la chaleur</strong>&nbsp;: La diffusion de la chaleur par air soufflé peut être moins homogène et
+          moins confortable que celle d'un chauffage par radiateur ou plancher chauffant.
         </li>
         <li>
-          <strong>Niveau sonore</strong> : Les unités intérieures et extérieures produisent du bruit, il est important de bien choisir leur
-          emplacement pour minimiser les nuisances sonores.
+          <strong>Niveau sonore</strong>&nbsp;: Les unités intérieures et extérieures produisent du bruit, il est important de bien choisir
+          leur emplacement pour minimiser les nuisances sonores.
         </li>
         <li>
-          <strong>Ilot de chaleur</strong> : si elles sont utilisées en climatisation, les PAC air/air rejettent de la chaleur qui peut
+          <strong>Ilot de chaleur</strong>&nbsp;: si elles sont utilisées en climatisation, les PAC air/air rejettent de la chaleur qui peut
           contribuer à créer des îlots de chaleur, surtout en zone urbaine.
         </li>
       </ul>
@@ -222,31 +222,31 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Récupération d'énergie existante</strong> : La PAC air extrait/eau tire parti de l'air déjà chauffé à l'intérieur du
+          <strong>Récupération d'énergie existante</strong>&nbsp;: La PAC air extrait/eau tire parti de l'air déjà chauffé à l'intérieur du
           bâtiment, ce qui améliore son efficacité énergétique.
         </li>
         <li>
-          <strong>Stabilité des performances</strong> : L'air extrait des pièces intérieures a une température relativement stable tout au
-          long de l'année, ce qui garantit un bon rendement même en hiver.
+          <strong>Stabilité des performances</strong>&nbsp;: L'air extrait des pièces intérieures a une température relativement stable tout
+          au long de l'année, ce qui garantit un bon rendement même en hiver.
         </li>
         <li>
-          <strong>Réduction de la consommation énergétique</strong> : En exploitant la chaleur présente dans l'air extrait, ce type de PAC
-          permet de réduire les besoins en énergie primaire, contribuant à des économies sur les factures de chauffage.
+          <strong>Réduction de la consommation énergétique</strong>&nbsp;: En exploitant la chaleur présente dans l'air extrait, ce type de
+          PAC permet de réduire les besoins en énergie primaire, contribuant à des économies sur les factures de chauffage.
         </li>
         <li>
-          <strong>Pas d’emprise extérieure</strong> : Le système ne nécessite pas d'unité extérieure, ce qui le rend idéal pour les
+          <strong>Pas d’emprise extérieure</strong>&nbsp;: Le système ne nécessite pas d'unité extérieure, ce qui le rend idéal pour les
           copropriétés où l'espace extérieur est limité.
         </li>
       </ul>
       <h4>Inconvénients</h4>
       <ul>
         <li>
-          <strong>Nécessité d'un système de ventilation centralisé</strong> : Pour fonctionner, la PAC air extrait/eau doit être couplée à
-          un système de ventilation mécanique contrôlée (VMC), ce qui peut limiter son installation dans les bâtiments qui n'en sont pas
-          équipés.
+          <strong>Nécessité d'un système de ventilation centralisé</strong>&nbsp;: Pour fonctionner, la PAC air extrait/eau doit être
+          couplée à un système de ventilation mécanique contrôlée (VMC), ce qui peut limiter son installation dans les bâtiments qui n'en
+          sont pas équipés.
         </li>
         <li>
-          <strong>Puissance limitée</strong> : Cette solution convient davantage aux logements bien isolés, car la quantité de chaleur
+          <strong>Puissance limitée</strong>&nbsp;: Cette solution convient davantage aux logements bien isolés, car la quantité de chaleur
           récupérable dépend du volume d'air extrait.
         </li>
       </ul>
@@ -267,16 +267,17 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Amélioration de l'efficacité énergétique</strong> : En récupérant la chaleur contenue dans l'air extrait, le chauffe-eau
-          thermodynamique consomme beaucoup moins d'électricité qu'un chauffe-eau classique, réduisant ainsi les coûts énergétiques.
+          <strong>Amélioration de l'efficacité énergétique</strong>&nbsp;: En récupérant la chaleur contenue dans l'air extrait, le
+          chauffe-eau thermodynamique consomme beaucoup moins d'électricité qu'un chauffe-eau classique, réduisant ainsi les coûts
+          énergétiques.
         </li>
         <li>
-          <strong>Installation simple en rénovation</strong> : Ce type de chauffe-eau peut être facilement intégré dans les logements
+          <strong>Installation simple en rénovation</strong>&nbsp;: Ce type de chauffe-eau peut être facilement intégré dans les logements
           existants disposant d'une VMC, sans nécessiter de travaux importants.
         </li>
         <li>
-          <strong>Stabilité de la performance</strong> : La température de l'air extrait reste stable toute l'année, ce qui garantit une
-          production d'eau chaude efficace, indépendamment des conditions climatiques extérieures.
+          <strong>Stabilité de la performance</strong>&nbsp;: La température de l'air extrait reste stable toute l'année, ce qui garantit
+          une production d'eau chaude efficace, indépendamment des conditions climatiques extérieures.
         </li>
         <li>
           <strong>Faible encombrement</strong>: Le chauffe-eau thermodynamique air extrait/eau s'intègre généralement dans un placard
@@ -286,12 +287,12 @@ function PacImmeubleUsage() {
       <h4>Inconvénients</h4>
       <ul>
         <li>
-          <strong>Dépendance à la VMC</strong> : Comme pour la PAC air extrait/eau, un réseau de ventilation centralisé est nécessaire pour
-          capter l'air vicié, ce qui limite l'installation dans les bâtiments ne disposant pas d'une VMC.
+          <strong>Dépendance à la VMC</strong>&nbsp;: Comme pour la PAC air extrait/eau, un réseau de ventilation centralisé est nécessaire
+          pour capter l'air vicié, ce qui limite l'installation dans les bâtiments ne disposant pas d'une VMC.
         </li>
         <li>
-          <strong>Entretien du filtre</strong> : Le bon fonctionnement du système dépend de l'entretien régulier du filtre d'air, qui doit
-          être nettoyé ou remplacé pour éviter une baisse des performances.
+          <strong>Entretien du filtre</strong>&nbsp;: Le bon fonctionnement du système dépend de l'entretien régulier du filtre d'air, qui
+          doit être nettoyé ou remplacé pour éviter une baisse des performances.
         </li>
       </ul>
       <Image src="/img/photo_cet.webp" alt="photo d'un chauffe-eau thermodynamique" width="500" height="300" className="m-auto fr-pb-5w" />
@@ -315,38 +316,38 @@ function PacImmeubleUsage() {
       <h4>Avantages</h4>
       <ul>
         <li>
-          <strong>Double source d'énergie renouvelable</strong> : En combinant l'énergie solaire et l'air ambiant, la pompe à chaleur
+          <strong>Double source d'énergie renouvelable</strong>&nbsp;: En combinant l'énergie solaire et l'air ambiant, la pompe à chaleur
           solaire permet de maximiser l'utilisation des énergies renouvelables, réduisant encore plus la consommation d'énergie primaire.
         </li>
         <li>
-          <strong>Rendement énergétique élevé</strong> : La présence de capteurs solaires améliore le coefficient de performance (COP) de la
-          pompe à chaleur, surtout pendant les périodes ensoleillées. Cela permet de produire de l'eau chaude à moindre coût, même lorsque
-          les températures extérieures sont basses.
+          <strong>Rendement énergétique élevé</strong>&nbsp;: La présence de capteurs solaires améliore le coefficient de performance (COP)
+          de la pompe à chaleur, surtout pendant les périodes ensoleillées. Cela permet de produire de l'eau chaude à moindre coût, même
+          lorsque les températures extérieures sont basses.
         </li>
         <li>
-          <strong>Réduction significative des factures énergétiques</strong> : En exploitant une source d'énergie gratuite et renouvelable,
-          la pompe à chaleur solaire permet de réduire considérablement les coûts de chauffage et de production d'eau chaude.
+          <strong>Réduction significative des factures énergétiques</strong>&nbsp;: En exploitant une source d'énergie gratuite et
+          renouvelable, la pompe à chaleur solaire permet de réduire considérablement les coûts de chauffage et de production d'eau chaude.
         </li>
         <li>
-          <strong>Valorisation de la copropriété</strong> : Ce type d'installation améliore l'efficacité énergétique du bâtiment et augmente
-          son attractivité, en particulier pour les futurs acheteurs ou locataires qui recherchent des logements plus durables.
+          <strong>Valorisation de la copropriété</strong>&nbsp;: Ce type d'installation améliore l'efficacité énergétique du bâtiment et
+          augmente son attractivité, en particulier pour les futurs acheteurs ou locataires qui recherchent des logements plus durables.
         </li>
       </ul>
       <h4>Inconvénients</h4>
       <ul>
         <li>
-          <strong>Investissement initial plus élevé</strong> : L'installation d'une pompe à chaleur avec capteurs solaires nécessite un
+          <strong>Investissement initial plus élevé</strong>&nbsp;: L'installation d'une pompe à chaleur avec capteurs solaires nécessite un
           investissement plus important que les pompes à chaleur classiques, en raison du coût des capteurs et des travaux d'installation
           associés.
         </li>
         <li>
-          <strong>Dépendance aux conditions d'ensoleillement</strong> : Bien que la pompe à chaleur puisse fonctionner même par temps
+          <strong>Dépendance aux conditions d'ensoleillement</strong>&nbsp;: Bien que la pompe à chaleur puisse fonctionner même par temps
           nuageux, les performances des capteurs solaires sont maximisées lors des journées ensoleillées. Il est donc important de
           dimensionner correctement le système pour garantir une couverture suffisante des besoins énergétiques.
         </li>
         <li>
-          <strong>Encombrement en toiture</strong> : Les capteurs solaires nécessitent un espace libre suffisant en toiture, ce qui peut
-          poser problème dans les copropriétés avec une surface de toit limitée ou encombrée par d'autres équipements.
+          <strong>Encombrement en toiture</strong>&nbsp;: Les capteurs solaires nécessitent un espace libre suffisant en toiture, ce qui
+          peut poser problème dans les copropriétés avec une surface de toit limitée ou encombrée par d'autres équipements.
         </li>
       </ul>
       <Image src="/img/photo_pac_solaire.webp" alt="photo de panneau solaire" width="500" height="300" className="m-auto fr-pb-5w" />
@@ -358,28 +359,28 @@ function PacImmeubleUsage() {
       </p>
       <ul>
         <li>
-          <strong>PAC Eau/Eau</strong> : Convient aux grands bâtiments ou aux projets avec accès à une source d'eau, offrant une efficacité
-          énergétique très intéressante.
+          <strong>PAC Eau/Eau</strong>&nbsp;: Convient aux grands bâtiments ou aux projets avec accès à une source d'eau, offrant une
+          efficacité énergétique très intéressante.
         </li>
         <li>
-          <strong>PAC Air/Eau</strong> : Idéale pour les copropriétés avec un réseau de chauffage à eau et des besoins en chauffage et en
-          ECS.
+          <strong>PAC Air/Eau</strong>&nbsp;: Idéale pour les copropriétés avec un réseau de chauffage à eau et des besoins en chauffage et
+          en ECS.
         </li>
         <li>
-          <strong>PAC Air/Air</strong> : Solution pratique pour le chauffage et la climatisation des bâtiments ne nécessitant pas de circuit
-          hydraulique.
+          <strong>PAC Air/Air</strong>&nbsp;: Solution pratique pour le chauffage et la climatisation des bâtiments ne nécessitant pas de
+          circuit hydraulique.
         </li>
         <li>
-          <strong>PAC Air Extrait/Eau</strong> : Solution efficace pour les bâtiments avec VMC centralisée, exploitant la chaleur de l'air
-          extrait.
+          <strong>PAC Air Extrait/Eau</strong>&nbsp;: Solution efficace pour les bâtiments avec VMC centralisée, exploitant la chaleur de
+          l'air extrait.
         </li>
         <li>
-          <strong>Chauffe-eau Thermodynamique Air Extrait/Eau</strong> : Option économique et performante pour la production d'eau chaude
-          sanitaire dans les logements individuels.
+          <strong>Chauffe-eau Thermodynamique Air Extrait/Eau</strong>&nbsp;: Option économique et performante pour la production d'eau
+          chaude sanitaire dans les logements individuels.
         </li>
         <li>
-          <strong>PAC avec Capteur Solaire</strong> : Maximisation de l'utilisation des énergies renouvelables, avec un rendement amélioré
-          grâce à l'énergie solaire.
+          <strong>PAC avec Capteur Solaire</strong>&nbsp;: Maximisation de l'utilisation des énergies renouvelables, avec un rendement
+          amélioré grâce à l'énergie solaire.
         </li>
       </ul>
       <p>

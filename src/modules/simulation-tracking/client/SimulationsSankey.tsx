@@ -144,7 +144,7 @@ function SankeyNode({ x, y, width, height, payload }: SankeyNodeProps) {
     : lines.map((line, index) => (index === lines.length - 1 ? `${line} · ${node.value}` : line));
   return (
     <Layer className="group cursor-pointer">
-      <title>Filtrer sur « {node.name} »</title>
+      <title>Filtrer sur «&nbsp;{node.name}&nbsp;»</title>
       <Rectangle x={x} y={y} width={width} height={height} fill={node.fill} radius={3} className="group-hover:brightness-125" />
       {fitsCompact ? (
         <text
@@ -209,7 +209,7 @@ const MIN_LINK_WIDTH_FOR_LABEL = 24;
 /** Position of the share label along the link: close to the source, where the links of a node are still stacked. */
 const SHARE_LABEL_T = 0.15;
 
-const shareLabel = (value: number, sourceValue: number) => `${Math.round((value / sourceValue) * 100)} %`;
+const shareLabel = (value: number, sourceValue: number) => `${Math.round((value / sourceValue) * 100)} %`;
 
 /** Point of the cubic Bézier `start → control1 → control2 → end` at `t`. */
 const bezier = (start: number, control1: number, control2: number, end: number, t: number) =>
@@ -261,7 +261,7 @@ function LinkTooltip({ link }: LinkTooltipProps) {
       </p>
       <p className="mb-0 whitespace-nowrap">
         {link.value} simulation{link.value > 1 ? 's' : ''}
-        {share !== null && ` · ${share} % de « ${link.source.name} »`}
+        {share !== null && ` · ${share} % de « ${link.source.name} »`}
       </p>
     </div>
   );

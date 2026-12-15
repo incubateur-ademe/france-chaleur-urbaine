@@ -89,7 +89,7 @@ const BulkTagDialog = ({ control, onSuccess }: BulkTagDialogProps) => {
             </Alert>
             {result.notFoundEmails.length > 0 && (
               <Alert size="sm" variant="warning">
-                {pluralize(result.notFoundEmails.length, 'email sans compte')} :{' '}
+                {pluralize(result.notFoundEmails.length, 'email sans compte')}&nbsp;:{' '}
                 <span className="break-all">{result.notFoundEmails.join(', ')}</span>
               </Alert>
             )}

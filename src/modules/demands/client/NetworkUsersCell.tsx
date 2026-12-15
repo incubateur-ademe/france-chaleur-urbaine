@@ -92,13 +92,13 @@ function CopyEmailsButton({ emails }: CopyEmailsButtonProps) {
         className="inline-flex items-center gap-1 text-sm"
         onClick={() => {
           copy(emails.join(', '));
-          notify('success', 'Adresses copiées !');
+          notify('success', 'Adresses copiées !');
         }}
         iconId={copied ? 'ri-check-line' : 'fr-icon-clipboard-line'}
         priority="tertiary no outline"
         size="small"
       >
-        {copied ? 'Copié !' : 'Copier les adresses'}
+        {copied ? 'Copié !' : 'Copier les adresses'}
       </Button>
     </Tooltip>
   );

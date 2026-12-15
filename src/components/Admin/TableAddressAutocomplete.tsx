@@ -55,7 +55,7 @@ export default function TableAddressAutocomplete({ demand }: TableAddressAutocom
           onClear={() => setIsEditing(false)}
         />
         <div className="mt-2 pt-2 border-t border-gray-200">
-          <div className="text-xs text-gray-500 font-semibold">Valeur précédente :</div>
+          <div className="text-xs text-gray-500 font-semibold">Valeur précédente&nbsp;:</div>
           <div className="text-xs text-gray-600 italic">{testAddress.ban_address}</div>
         </div>
         {isLoading && (

@@ -45,8 +45,8 @@ function NotificationPreferencesForm() {
     return (
       <Notice size="sm" variant="info">
         {profile.role === 'ccrt'
-          ? "Les notifications concernent les demandes d'accompagnement chaleur renouvelable de votre territoire : elles s'activent dès qu'une permission territoriale est attribuée à votre compte."
-          : "Les notifications concernent les demandes de raccordement affectées à un réseau : elles s'activent dès qu'une permission sur un réseau est attribuée à votre compte."}
+          ? "Les notifications concernent les demandes d'accompagnement chaleur renouvelable de votre territoire : elles s'activent dès qu'une permission territoriale est attribuée à votre compte."
+          : "Les notifications concernent les demandes de raccordement affectées à un réseau : elles s'activent dès qu'une permission sur un réseau est attribuée à votre compte."}
       </Notice>
     );
   }

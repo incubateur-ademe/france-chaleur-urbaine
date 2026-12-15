@@ -58,7 +58,7 @@ export const convertGeoFilesToGeometry = async (files: GeoSourceFile[]): Promise
     if (features.length === 0) {
       throw new Error(
         skippedFiles.length > 0
-          ? `Aucun fichier lisible : ${skippedFiles.map((file) => `${file.filename} (${file.error})`).join(' ; ')}`
+          ? `Aucun fichier lisible : ${skippedFiles.map((file) => `${file.filename} (${file.error})`).join(' ; ')}`
           : 'Aucune géométrie trouvée dans les fichiers transmis'
       );
     }

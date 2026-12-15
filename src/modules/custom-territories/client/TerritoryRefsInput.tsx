@@ -54,7 +54,7 @@ function TerritoryRefsInput({ label, hintText, state, stateRelatedMessage, value
                   type: 'button',
                 }}
               >
-                {permissionTypeLabels[ref.type]} : {labelByKey.get(refKey(ref)) ?? ref.code}
+                {permissionTypeLabels[ref.type]}&nbsp;: {labelByKey.get(refKey(ref)) ?? ref.code}
               </Tag>
             ))}
           </div>

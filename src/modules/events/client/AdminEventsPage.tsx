@@ -151,7 +151,7 @@ export default function AdminEventsPage() {
         </div>
         <p className="mb-4 text-sm">
           Les types d'événements sont décrits dans la{' '}
-          <Link href="/admin/doc/references#evenements">documentation, section « Événements de traçabilité »</Link>.
+          <Link href="/admin/doc/references#evenements">documentation, section «&nbsp;Événements de traçabilité&nbsp;»</Link>.
         </p>
 
         <div className="flex flex-col gap-6">

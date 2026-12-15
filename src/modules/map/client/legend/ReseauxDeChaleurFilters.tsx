@@ -162,7 +162,7 @@ export function ReseauxDeChaleurFilters() {
         className="mb-0"
         nativeInputProps={{
           onChange: (event) => updateProperty('filtreMaitreOuvrage', event.target.value.trim() ? [event.target.value] : []),
-          placeholder: 'Ex : Engie',
+          placeholder: 'Ex : Engie',
           value: config.filtreMaitreOuvrage[0] ?? '',
         }}
       />

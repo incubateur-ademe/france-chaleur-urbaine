@@ -52,7 +52,7 @@ export function MfaVerificationForm({ enrollment, callbackUrl }: MfaVerification
             className="size-48 mx-auto"
           />
           <Text size="sm">
-            Si vous ne pouvez pas scanner le QR code, saisissez cette clé dans l'application :{' '}
+            Si vous ne pouvez pas scanner le QR code, saisissez cette clé dans l'application&nbsp;:{' '}
             <strong className="break-all">{enrollment.secret}</strong>
           </Text>
         </>

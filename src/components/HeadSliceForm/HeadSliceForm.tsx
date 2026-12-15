@@ -188,7 +188,7 @@ const HeadSliceForm = ({
               },
             }}
           >
-            {(field) => <field.RadioField label="Mode de chauffage actuel :" orientation="horizontal" options={heatingTypeOptions} />}
+            {(field) => <field.RadioField label="Mode de chauffage actuel&nbsp;:" orientation="horizontal" options={heatingTypeOptions} />}
           </form.AppField>
         </CheckEligibilityFormLabel>
         <form.AppField name="geoAddress">

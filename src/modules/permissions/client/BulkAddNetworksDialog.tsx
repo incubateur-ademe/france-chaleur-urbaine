@@ -122,7 +122,7 @@ const BulkAddNetworksDialog = ({ open, onOpenChange, existingPermissions, onAdd 
         <div>
           <label htmlFor="bulk-sncu-textarea" className="fr-label">
             Liste d'IDs SNCU
-            <span className="fr-hint-text">Un ID par ligne (ex : 1101C). La casse n'est pas prise en compte.</span>
+            <span className="fr-hint-text">Un ID par ligne (ex&nbsp;: 1101C). La casse n'est pas prise en compte.</span>
           </label>
           <textarea
             id="bulk-sncu-textarea"

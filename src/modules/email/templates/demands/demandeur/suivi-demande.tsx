@@ -51,7 +51,7 @@ const SuiviDemande = ({ firstName, demands }: SuiviDemandeProps) => (
       </tbody>
     </Table>
 
-    <Title style={{ fontSize: '16px', marginTop: '24px' }}>Vous n'avez pas été recontacté depuis plus d'un mois ?</Title>
+    <Title style={{ fontSize: '16px', marginTop: '24px' }}>Vous n'avez pas été recontacté depuis plus d'un mois&nbsp;?</Title>
     <Text>Écrivez-nous en précisant l'adresse concernée par votre demande.</Text>
     <Section style={{ padding: '8px 0 16px' }}>
       <Button href="/contact" campaign={EMAIL_CAMPAIGN} content="contact">

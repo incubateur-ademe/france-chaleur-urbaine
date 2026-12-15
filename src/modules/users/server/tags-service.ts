@@ -26,7 +26,7 @@ export const createTag = async (name: string, color: UserTagColor, authorId: str
     .where(sql<boolean>`immutable_unaccent(lower(name)) = immutable_unaccent(lower(${name}))`)
     .executeTakeFirst();
   if (existing) {
-    throw new TRPCError({ code: 'CONFLICT', message: `L'étiquette « ${name} » existe déjà.` });
+    throw new TRPCError({ code: 'CONFLICT', message: `L'étiquette « ${name} » existe déjà.` });
   }
 
   const created = await kdb.insertInto('user_tags').values({ color, name }).returning(['id', 'name', 'color']).executeTakeFirstOrThrow();
@@ -48,7 +48,7 @@ export const updateTag = async (id: string, patch: { name: string; color: UserTa
     .where('id', '!=', id)
     .executeTakeFirst();
   if (conflict) {
-    throw new TRPCError({ code: 'CONFLICT', message: `L'étiquette « ${patch.name} » existe déjà.` });
+    throw new TRPCError({ code: 'CONFLICT', message: `L'étiquette « ${patch.name} » existe déjà.` });
   }
 
   const previous = await kdb.selectFrom('user_tags').select(['name', 'color']).where('id', '=', id).executeTakeFirst();

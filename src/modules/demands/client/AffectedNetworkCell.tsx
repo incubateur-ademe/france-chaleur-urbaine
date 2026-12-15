@@ -102,7 +102,7 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
     if (!props.isAdmin || !demand.pending_assignment_change) {
       return;
     }
-    if (!confirm('Rejeter cette demande de réaffectation ?')) {
+    if (!confirm('Rejeter cette demande de réaffectation ?')) {
       return;
     }
     await toastErrors(async () => {
@@ -115,7 +115,7 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
     if (props.isAdmin || !demand.pending_assignment_change) {
       return;
     }
-    if (!confirm('Annuler votre demande de réaffectation ?')) {
+    if (!confirm('Annuler votre demande de réaffectation ?')) {
       return;
     }
     await toastErrors(async () => {
@@ -183,7 +183,7 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
                 notFound={pendingNotFound}
               />
             )}
-            {pending.comment && <div className="italic text-gray-700">« {pending.comment} »</div>}
+            {pending.comment && <div className="italic text-gray-700">«&nbsp;{pending.comment}&nbsp;»</div>}
             {demand.pending_assignment_author_email && (
               <div className="text-gray-600">Demandé par {demand.pending_assignment_author_email}</div>
             )}

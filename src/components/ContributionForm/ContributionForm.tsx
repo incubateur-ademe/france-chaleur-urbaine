@@ -59,7 +59,7 @@ type ContributionUploadConfig = {
 const geoUploadConfig = {
   allowedExtensions: geoAllowedExtensions,
   fichiersValidator: geoFichiersValidator,
-  formatsHint: 'Formats préférentiels : GeoJSON, Shapefile (au moins shp + prj), KML, GeoPackage.',
+  formatsHint: 'Formats préférentiels : GeoJSON, Shapefile (au moins shp + prj), KML, GeoPackage.',
 } satisfies ContributionUploadConfig;
 
 const optionalPdpUploadConfig = {
@@ -165,7 +165,7 @@ function ContributionForm() {
         {(field) => (
           <field.CustomField
             Component={ContributionNetworkSncuField}
-            label="Identifiant SNCU du réseau :"
+            label="Identifiant SNCU du réseau&nbsp;:"
             nativeInputProps={{
               disabled: hasNoSncuIdentifier,
             }}
@@ -196,7 +196,7 @@ function ContributionForm() {
           label={label}
           hint={
             <>
-              Taille maximale : {formatFileSize(filesLimits.maxFileSize)}. Maximum {filesLimits.maxFiles} fichiers.{' '}
+              Taille maximale&nbsp;: {formatFileSize(filesLimits.maxFileSize)}. Maximum {filesLimits.maxFiles} fichiers.{' '}
               {uploadConfig.formatsHint}
               <br />
               Pour téléverser plusieurs fichiers, merci de les sélectionner simultanément et non l'un après l'autre.
@@ -248,29 +248,31 @@ function ContributionForm() {
       )}
       {isSelectedContributionNetworkClassed &&
         reseauDeclasse !== true &&
-        renderUploadField('fichiersPDP', 'Téléverser le tracé du périmètre de développement prioritaire :', optionalPdpUploadConfig)}
+        renderUploadField('fichiersPDP', 'Téléverser le tracé du périmètre de développement prioritaire :', optionalPdpUploadConfig)}
     </>
   );
 
   const renderReseauFields = (withDateMiseEnService: boolean) => (
     <>
       {renderSncuIdentificationFields(true)}
-      <form.AppField name="nomReseau">{(field) => <field.TextField label="Nom du réseau :" />}</form.AppField>
-      <form.AppField name="localisation">{(field) => <field.TextField label="Localisation :" />}</form.AppField>
-      <form.AppField name="gestionnaire">{(field) => <field.TextField label="Gestionnaire :" />}</form.AppField>
-      <form.AppField name="maitreOuvrage">{(field) => <field.TextField label="Maître d'ouvrage :" />}</form.AppField>
+      <form.AppField name="nomReseau">{(field) => <field.TextField label="Nom du réseau&nbsp;:" />}</form.AppField>
+      <form.AppField name="localisation">{(field) => <field.TextField label="Localisation&nbsp;:" />}</form.AppField>
+      <form.AppField name="gestionnaire">{(field) => <field.TextField label="Gestionnaire&nbsp;:" />}</form.AppField>
+      <form.AppField name="maitreOuvrage">{(field) => <field.TextField label="Maître d'ouvrage&nbsp;:" />}</form.AppField>
       {withDateMiseEnService && (
         <>
           <form.AppField name="dateMiseEnServicePrevisionnelle">
-            {(field) => <field.TextField label="Date de mise en service prévisionnelle :" />}
+            {(field) => <field.TextField label="Date de mise en service prévisionnelle&nbsp;:" />}
           </form.AppField>
           <form.AppField name="puissanceTotalePrevisionnelleMW">
-            {(field) => <field.NumberField label="Puissance totale prévisionnelle (MW) :" nativeInputProps={{ min: 0, step: 'any' }} />}
+            {(field) => (
+              <field.NumberField label="Puissance totale prévisionnelle (MW)&nbsp;:" nativeInputProps={{ min: 0, step: 'any' }} />
+            )}
           </form.AppField>
         </>
       )}
       <form.AppField name="ouvertAuxRaccordements">
-        {(field) => <field.BooleanRadioField label="Le réseau est-il ouvert aux raccordements ?" />}
+        {(field) => <field.BooleanRadioField label="Le réseau est-il ouvert aux raccordements&nbsp;?" />}
       </form.AppField>
       <form.AppField name="emailReferentCommercial">
         {(field) => (
@@ -280,11 +282,11 @@ function ContributionForm() {
           />
         )}
       </form.AppField>
-      <form.AppField name="commentaire">{(field) => <field.TextField label="Commentaire :" />}</form.AppField>
+      <form.AppField name="commentaire">{(field) => <field.TextField label="Commentaire&nbsp;:" />}</form.AppField>
       {renderClassedNetworkFields()}
       {renderUploadField(
         'fichiers',
-        isSelectedContributionNetworkClassed && reseauDeclasse !== true ? 'Téléverser le tracé du réseau :' : 'Téléverser vos fichiers :',
+        isSelectedContributionNetworkClassed && reseauDeclasse !== true ? 'Téléverser le tracé du réseau :' : 'Téléverser vos fichiers :',
         geoUploadConfig
       )}
     </>
@@ -315,28 +317,30 @@ function ContributionForm() {
           },
         }}
       >
-        {(field) => <field.RadioField label="Vous êtes :" options={typeUtilisateurOptions} />}
+        {(field) => <field.RadioField label="Vous êtes&nbsp;:" options={typeUtilisateurOptions} />}
       </form.AppField>
       {typeUtilisateur === 'autre' && (
         <form.AppField name="typeUtilisateurAutre">
-          {(field) => <field.TextField label="Précisez :" nativeInputProps={{ required: true }} />}
+          {(field) => <field.TextField label="Précisez&nbsp;:" nativeInputProps={{ required: true }} />}
         </form.AppField>
       )}
 
       <form.AppField name="nom">
-        {(field) => <field.TextField label="Votre nom :" nativeInputProps={{ autoComplete: 'nom', placeholder: 'Saisir votre nom' }} />}
+        {(field) => (
+          <field.TextField label="Votre nom&nbsp;:" nativeInputProps={{ autoComplete: 'nom', placeholder: 'Saisir votre nom' }} />
+        )}
       </form.AppField>
       <form.AppField name="prenom">
         {(field) => (
-          <field.TextField label="Votre prénom :" nativeInputProps={{ autoComplete: 'prenom', placeholder: 'Saisir votre prénom' }} />
+          <field.TextField label="Votre prénom&nbsp;:" nativeInputProps={{ autoComplete: 'prenom', placeholder: 'Saisir votre prénom' }} />
         )}
       </form.AppField>
       <form.AppField name="email">
-        {(field) => <field.EmailField label="Votre adresse email :" nativeInputProps={{ placeholder: 'Saisir votre email' }} />}
+        {(field) => <field.EmailField label="Votre adresse email&nbsp;:" nativeInputProps={{ placeholder: 'Saisir votre email' }} />}
       </form.AppField>
 
       <form.AppField name="dansCadreDemandeADEME">
-        {(field) => <field.BooleanRadioField label="Votre contribution s’inscrit dans le cadre d’une demande de subvention ADEME :" />}
+        {(field) => <field.BooleanRadioField label="Votre contribution s’inscrit dans le cadre d’une demande de subvention ADEME&nbsp;:" />}
       </form.AppField>
       {dansCadreDemandeADEME && (
         <Alert
@@ -353,7 +357,7 @@ function ContributionForm() {
           onChange: () => resetTypeDemandeDependentFields(),
         }}
       >
-        {(field) => <field.RadioField label="Vous souhaitez :" options={typeDemandeOptions} />}
+        {(field) => <field.RadioField label="Vous souhaitez&nbsp;:" options={typeDemandeOptions} />}
       </form.AppField>
 
       {typeDemande === 'trace_existant' && renderReseauFields(false)}
@@ -361,12 +365,12 @@ function ContributionForm() {
       {typeDemande === 'pdp' && (
         <>
           {renderSncuIdentificationFields(false)}
-          <form.AppField name="nomReseau">{(field) => <field.TextField label="Nom du réseau :" />}</form.AppField>
-          <form.AppField name="localisation">{(field) => <field.TextField label="Localisation :" />}</form.AppField>
-          {renderUploadField('fichiers', 'Téléverser vos fichiers :', geoUploadConfig)}
+          <form.AppField name="nomReseau">{(field) => <field.TextField label="Nom du réseau&nbsp;:" />}</form.AppField>
+          <form.AppField name="localisation">{(field) => <field.TextField label="Localisation&nbsp;:" />}</form.AppField>
+          {renderUploadField('fichiers', 'Téléverser vos fichiers :', geoUploadConfig)}
         </>
       )}
-      {typeDemande === 'autre' && <form.AppField name="precisions">{(field) => <field.TextField label="Précisez :" />}</form.AppField>}
+      {typeDemande === 'autre' && <form.AppField name="precisions">{(field) => <field.TextField label="Précisez&nbsp;:" />}</form.AppField>}
       <p className="fr-text--sm fr-mb-2w">
         Pour compléter la fiche d'un réseau (informations, site internet, schéma directeur…), utilisez le{' '}
         <Link href="/reseaux/modifier">formulaire de modification de fiche</Link>.

@@ -56,7 +56,7 @@ const History = () => {
       <br />
       <CenteredImage>
         <img src="/img/ressources-histoire.jpg" alt="Chaufferie de la ZUP de Meaux, 1968" />
-        <div>Chaufferie de la ZUP de Meaux, 1968 (Crédit : Terra)</div>
+        <div>Chaufferie de la ZUP de Meaux, 1968 (Crédit&nbsp;: Terra)</div>
       </CenteredImage>
     </>
   );

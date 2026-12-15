@@ -92,7 +92,7 @@ function RecipeMapPreview({ recipe }: RecipeMapPreviewProps) {
           <MapFitBounds bbox={bounds} />
         </Map>
       </div>
-      <p className="text-sm text-faded mt-1">En rouge, le territoire obtenu ; en gris, les territoires exclus.</p>
+      <p className="text-sm text-faded mt-1">En rouge, le territoire obtenu&nbsp;; en gris, les territoires exclus.</p>
     </div>
   );
 }

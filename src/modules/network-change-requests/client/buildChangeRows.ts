@@ -61,12 +61,12 @@ export function buildChangeRows(request: NetworkChangeRequestItem, network: Revi
     const geometry = request.geometries.find((item) => item.role === role);
     const hasGeoFiles = files.some((file) => getFileTypeGroup(file.content_type) === 'geo');
     const proposed = geometry?.error
-      ? `Conversion impossible : ${geometry.error}`
+      ? `Conversion impossible : ${geometry.error}`
       : geometry
         ? 'Géométrie convertie (voir la carte)'
         : hasGeoFiles
           ? 'Conversion en cours'
-          : 'PDF seul : à dessiner à la main sur la carte admin';
+          : 'PDF seul : à dessiner à la main sur la carte admin';
     return [
       {
         conversionFailed: !!geometry?.error,

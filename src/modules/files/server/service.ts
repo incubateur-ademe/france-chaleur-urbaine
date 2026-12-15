@@ -45,7 +45,7 @@ export const prepareUploadedFile = async (file: TemporaryUploadedFile): Promise<
   }
   if (file.size > fileUploadLimits.maxFileSize) {
     throw new FileValidationError(
-      `Le fichier « ${filename} » dépasse la taille maximale autorisée (${formatFileSize(fileUploadLimits.maxFileSize)}).`
+      `Le fichier « ${filename} » dépasse la taille maximale autorisée (${formatFileSize(fileUploadLimits.maxFileSize)}).`
     );
   }
   if (!file.hash) {
@@ -59,7 +59,7 @@ export const prepareUploadedFile = async (file: TemporaryUploadedFile): Promise<
     const detected = detectFileType(filename, head);
     if (!detected) {
       throw new FileValidationError(
-        `Le fichier « ${filename} » n'est pas d'un type accepté ou son contenu ne correspond pas à son extension. Extensions acceptées : ${publicFileExtensions.join(', ')}.`
+        `Le fichier « ${filename} » n'est pas d'un type accepté ou son contenu ne correspond pas à son extension. Extensions acceptées : ${publicFileExtensions.join(', ')}.`
       );
     }
     if (allowedFileTypes[detected.extension].check === 'zip') {
@@ -222,11 +222,11 @@ export const purgeOrphanFiles = async () => {
  */
 const inspectArchive = async (filename: string, reader: ZipReader, checkEntryTypes: boolean) => {
   const entries = await listZipEntries(reader).catch(() => {
-    throw new FileValidationError(`L'archive « ${filename} » est invalide ou non prise en charge.`);
+    throw new FileValidationError(`L'archive « ${filename} » est invalide ou non prise en charge.`);
   });
   const uncompressedSize = entries.reduce((total, entry) => total + entry.uncompressedSize, 0);
   if (uncompressedSize > zipMaxUncompressedSize) {
-    throw new FileValidationError(`L'archive « ${filename} » est trop volumineuse une fois décompressée.`);
+    throw new FileValidationError(`L'archive « ${filename} » est trop volumineuse une fois décompressée.`);
   }
   if (!checkEntryTypes) {
     return;
@@ -236,7 +236,7 @@ const inspectArchive = async (filename: string, reader: ZipReader, checkEntryTyp
   );
   if (rejectedEntry) {
     throw new FileValidationError(
-      `L'archive « ${filename} » contient un fichier non accepté (« ${rejectedEntry.name} »). Extensions acceptées : ${zipEntryAllowedExtensions.join(', ')}.`
+      `L'archive « ${filename} » contient un fichier non accepté (« ${rejectedEntry.name} »). Extensions acceptées : ${zipEntryAllowedExtensions.join(', ')}.`
     );
   }
 };

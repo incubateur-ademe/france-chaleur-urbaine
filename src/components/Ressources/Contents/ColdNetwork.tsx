@@ -7,28 +7,28 @@ import { List, Subtitle } from './Contents.styles';
 const ColdNetwork = () => {
   return (
     <>
-      <Subtitle>Comment fonctionne un réseau de froid ?</Subtitle>
-      <b>Les réseaux de froid comportent :</b>
+      <Subtitle>Comment fonctionne un réseau de froid&nbsp;?</Subtitle>
+      <b>Les réseaux de froid comportent&nbsp;:</b>
       <List>
         <li>
-          <b>une centrale frigorifique,</b> qui peut produire le froid selon deux technologies :
+          <b>une centrale frigorifique,</b> qui peut produire le froid selon deux technologies&nbsp;:
           <List>
             <li>
-              soit par des groupes froid à compression électrique : c’est le cas le plus courant (95% des réseaux). Exemple : réseau de
-              froid de Lyon Centre géré par Dalkia{' '}
+              soit par des groupes froid à compression électrique&nbsp;: c’est le cas le plus courant (95% des réseaux). Exemple&nbsp;:
+              réseau de froid de Lyon Centre géré par Dalkia{' '}
             </li>
             <li>
-              soit par des groupes froid à absorption, utilisant une source chaude (5% des réseaux seulement). Exemple : réseau de froid de
-              la Cartoucherie à Toulouse géré par Eneriance (Coriance) ;
+              soit par des groupes froid à absorption, utilisant une source chaude (5% des réseaux seulement). Exemple&nbsp;: réseau de
+              froid de la Cartoucherie à Toulouse géré par Eneriance (Coriance)&nbsp;;
             </li>
           </List>
         </li>
         <li>
           <b>une réserve de glace et eau glacée,</b> qui permet de limiter l’usage de la centrale frigorifique pendant les heures de
-          pointe ;
+          pointe&nbsp;;
         </li>
         <li>
-          <b>un réseau de distribution,</b> qui achemine l’eau glacée entre les sites de production et les bâtiments ;
+          <b>un réseau de distribution,</b> qui achemine l’eau glacée entre les sites de production et les bâtiments&nbsp;;
         </li>
         <li>
           <b>des sous-stations d’échange</b> au pied des bâtiments, qui assurent le transfert de l’énergie du réseau de froid vers le
@@ -38,15 +38,15 @@ const ColdNetwork = () => {
       <br />
       <Highlight>
         <b>Le réseau de froid peut aussi avoir recours à des éléments du milieu naturel (lac, rivière, mer, sous-sol…)</b> pour le
-        refroidissement du fluide caloporteur : c’est ce qu’on appelle le Free cooling. À titre d’exemple, une partie significative des
+        refroidissement du fluide caloporteur&nbsp;: c’est ce qu’on appelle le Free cooling. À titre d’exemple, une partie significative des
         besoins du réseau de froid de Paris sont fournis par la Seine.
       </Highlight>
       <br />
-      <Subtitle> Quels sont les atouts des réseaux de froid ?</Subtitle>
-      Les réseaux de froid présentent de nombreux avantages :
+      <Subtitle> Quels sont les atouts des réseaux de froid&nbsp;?</Subtitle>
+      Les réseaux de froid présentent de nombreux avantages&nbsp;:
       <List>
         <li>
-          <b>Efficacité énergétique :</b>
+          <b>Efficacité énergétique&nbsp;:</b>
           <List>
             <li>
               centralisation des moyens de production de froid, permettant de recourir à des machines industrielles à très haut rendement
@@ -82,8 +82,10 @@ const ColdNetwork = () => {
         </li>
       </List>
       <br />
-      <Subtitle>Que représentent aujourd’hui les réseaux de froid en France ? Quels sont leurs objectifs de développement ?</Subtitle>
-      <b>En 2021, on comptabilise 1445 bâtiments raccordés à l’un des 35 réseaux de froid français</b> (0.78 TWh de froid livré).
+      <Subtitle>
+        Que représentent aujourd’hui les réseaux de froid en France&nbsp;? Quels sont leurs objectifs de développement&nbsp;?
+      </Subtitle>
+      <b>En 2021, on comptabilise 1445 bâtiments raccordés à l’un des 35 réseaux de froid français</b> (0.78&nbsp;TWh de froid livré).
       <br />
       <br />
       Les réseaux de froid alimentent majoritairement des <b>bâtiments du secteur tertiaire</b> (88%), en particulier les bureaux, les
@@ -97,7 +99,7 @@ const ColdNetwork = () => {
         l’horizon 2028, par rapport à 2016.
       </Highlight>
       <br />
-      <Subtitle>Comment savoir si un réseau de froid passe près de mon bâtiment et m’y raccorder ?</Subtitle>
+      <Subtitle>Comment savoir si un réseau de froid passe près de mon bâtiment et m’y raccorder&nbsp;?</Subtitle>
       France Chaleur Urbaine intègre progressivement les tracés des réseaux de froid dans sa <Link href="/carte">cartographie</Link>.{' '}
       <b>
         En renseignant votre adresse et en activant la couche “Réseaux de froid”, vous pourrez donc visualiser si un réseau de froid passe à
@@ -106,7 +108,7 @@ const ColdNetwork = () => {
       Pour connaître les possibilités de raccordement, il convient de se rapprocher du gestionnaire du réseau.
       <br />
       <br />
-      <Subtitle>Quelles sont les aides pour financer un raccordement à un réseau de froid ?</Subtitle>
+      <Subtitle>Quelles sont les aides pour financer un raccordement à un réseau de froid&nbsp;?</Subtitle>
       Il est possible de financer une partie des frais de raccordement d’un bâtiment tertiaire au réseau de froid grâce à la prime CEE{' '}
       <b>“Raccordement d’un bâtiment tertiaire existant à un réseau de froid”</b> (fiche BAT-TH-159). Si le bâtiment remplit les conditions,
       il convient de se rapprocher des obligés proposant cette offre pour en bénéficier.

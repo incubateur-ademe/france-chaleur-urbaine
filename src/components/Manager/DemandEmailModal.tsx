@@ -58,7 +58,7 @@ function DemandEmailModal({ demand, onClose, updateDemand, showDeliverability = 
         {demand && <DemandEmailForm currentDemand={demand} updateDemand={updateDemand} onDirtyChange={handleDirtyChange} />}
       </Dialog>
       <Dialog
-        title="Voulez-vous vraiment fermer ce message ?"
+        title="Voulez-vous vraiment fermer ce message&nbsp;?"
         size="md"
         open={isConfirmOpen}
         onOpenChange={setIsConfirmOpen}

@@ -33,7 +33,7 @@ export function CaracteristiquesBatimentsLegend() {
           Les DPE affichés par bâtiment résultent d'une extrapolation des DPE par logement ancienne définition. Ils sont donnés à titre
           informatif et non-officiel, sans aucune valeur légale.
           <br />
-          Données :{' '}
+          Données&nbsp;:{' '}
           <Link href={dataSourcesVersions.bdnb.link} isExternal>
             {dataSourcesVersions.bdnb.version}
           </Link>

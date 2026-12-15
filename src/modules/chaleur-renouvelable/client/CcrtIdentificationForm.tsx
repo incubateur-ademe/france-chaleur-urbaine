@@ -78,7 +78,7 @@ export function CcrtIdentificationForm({ demand, onMap }: CcrtIdentificationForm
       </fieldset>
       {error && (
         <p className="mb-0 text-sm" role="alert">
-          Échec de l’enregistrement : {error.message}
+          Échec de l’enregistrement&nbsp;: {error.message}
         </p>
       )}
       {error && (

@@ -23,7 +23,7 @@ export default function ChaleurRenouvelablePage() {
 
   return (
     <SimplePage
-      title="Découvrez le chauffage qui vous convient !"
+      title="Découvrez le chauffage qui vous convient&nbsp;!"
       currentPage="/chaleur-renouvelable"
       description="Découvrez les modes de chauffage renouvelables adaptés à votre logement"
     >
@@ -39,7 +39,9 @@ export default function ChaleurRenouvelablePage() {
             <br /> qui se chauffent autrement
           </h1>
           <div className="rounded border-2 border-blue-600 bg-white p-6 shadow-sm">
-            <h2 className="text-2xl hidden md:block">Trouvez la meilleure solution de chauffage écologique et économique en 4 clics !</h2>
+            <h2 className="text-2xl hidden md:block">
+              Trouvez la meilleure solution de chauffage écologique et économique en 4 clics&nbsp;!
+            </h2>
             <h2 className="text-2xl md:hidden">Votre chauffage écologique et économique en 4 clics</h2>
             <ChoixChauffageForm />
           </div>

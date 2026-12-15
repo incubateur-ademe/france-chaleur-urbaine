@@ -65,7 +65,7 @@ const PermissionsInput = ({ value, onChange, availableTypes }: PermissionsInputP
                 type: 'button',
               }}
             >
-              {permissionTypeLabels[p.type]} : {getLabel(p)}
+              {permissionTypeLabels[p.type]}&nbsp;: {getLabel(p)}
             </Tag>
           ))}
         </div>

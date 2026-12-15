@@ -329,7 +329,7 @@ export function ParamsForm({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="fr-icon-community-fill" aria-hidden="true" />
                 <h3 className="m-0 text-base font-bold">Bâtiment</h3>
-                <span className="text-xs text-gray-500">sources : RNIC et CSTB</span>
+                <span className="text-xs text-gray-500">sources&nbsp;: RNIC et CSTB</span>
               </div>
               <div className="mt-0 md:mt-3 grid grid-cols-1 gap-4 md:grid-cols-[minmax(190px,0.9fr)_minmax(0,2fr)]">
                 <BatEnrBatimentsMap

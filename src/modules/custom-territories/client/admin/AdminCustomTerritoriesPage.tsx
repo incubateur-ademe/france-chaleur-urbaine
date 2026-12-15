@@ -100,7 +100,7 @@ function AdminCustomTerritoriesPage() {
           notify('success', 'Territoire supprimé');
         }}
       >
-        Êtes-vous sûr de vouloir supprimer <strong>{deleteDialog.data?.name}</strong> ? La permission correspondante sera retirée des
+        Êtes-vous sûr de vouloir supprimer <strong>{deleteDialog.data?.name}</strong>&nbsp;? La permission correspondante sera retirée des
         comptes qui la détiennent et les demandes concernées ne seront plus rattachées à ce territoire.
       </ConfirmDialog>
 
@@ -114,7 +114,7 @@ function AdminCustomTerritoriesPage() {
           </Button>
         </header>
         <Text mb="2w">
-          Périmètres sur mesure (par exemple un département hors sa métropole) : des communes incluses moins des communes exclues. Un
+          Périmètres sur mesure (par exemple un département hors sa métropole)&nbsp;: des communes incluses moins des communes exclues. Un
           territoire s'attribue à un compte via la permission «&nbsp;Territoire personnalisé&nbsp;» dans{' '}
           <a href="/admin/users">Gestion des utilisateurs</a>. Les demandes sont rattachées automatiquement à chaque enregistrement. Après
           une mise à jour du référentiel des communes, le <a href="/pro/tableau-de-bord">tableau de bord</a> signale les territoires à

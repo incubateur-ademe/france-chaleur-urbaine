@@ -30,7 +30,7 @@ const AdminRetentionPage = () => {
 
   const handleRun = toastErrors(async (rule: RetentionRule) => {
     const result = await runRule.mutateAsync({ rule });
-    notify('success', `${result.count} élément(s) traité(s) : ${retentionRuleDefinitions[rule].title}`);
+    notify('success', `${result.count} élément(s) traité(s) : ${retentionRuleDefinitions[rule].title}`);
     setSelectedRule(null);
     await utils.retention.preview.invalidate();
   });
@@ -42,8 +42,8 @@ const AdminRetentionPage = () => {
       </Heading>
       <Text className="mb-6">
         Application manuelle des durées de conservation publiées dans la politique de confidentialité. Chaque règle affiche ce qu'elle
-        traiterait aujourd'hui (suppression ou anonymisation selon la règle) ; l'opération est irréversible et tracée dans l'activité du
-        site.
+        traiterait aujourd'hui (suppression ou anonymisation selon la règle)&nbsp;; l'opération est irréversible et tracée dans l'activité
+        du site.
       </Text>
 
       <div className="flex flex-col gap-6">
@@ -64,7 +64,7 @@ const AdminRetentionPage = () => {
       </div>
 
       <Dialog
-        title={selectedRule ? `Appliquer : ${retentionRuleDefinitions[selectedRule].title}` : ''}
+        title={selectedRule ? `Appliquer : ${retentionRuleDefinitions[selectedRule].title}` : ''}
         size="xl"
         open={!!selectedRule}
         onOpenChange={(open) => !open && setSelectedRule(null)}
@@ -104,7 +104,7 @@ function RetentionRuleCard({ definition, duration, loading, preview, onOpen }: R
       </Heading>
       <Text className="mb-1">{definition.description}</Text>
       <Text size="sm" className="text-faded mb-4">
-        Durée : {duration}. {definition.action}.
+        Durée&nbsp;: {duration}. {definition.action}.
       </Text>
       <div className="flex flex-wrap items-center gap-4">
         <span className="font-bold">{loading ? 'Calcul…' : `${count} élément(s) concerné(s)`}</span>

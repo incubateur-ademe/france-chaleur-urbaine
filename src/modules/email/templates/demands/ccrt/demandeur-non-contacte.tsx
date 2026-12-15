@@ -17,12 +17,12 @@ const DemandeurNonContacteCcrt = ({ address, demandUrl, handledDate, status }: D
     <Text>Bonjour,</Text>
     <Text>
       L'usager du <b>{address}</b> nous indique ne pas avoir été recontacté à ce jour, alors que sa demande d'accompagnement a été prise en
-      charge le {handledDate} (statut actuel : « {status} »).
+      charge le {handledDate} (statut actuel&nbsp;: «&nbsp;{status}&nbsp;»).
     </Text>
     <Text>
-      Nous l'avions invité à vérifier ses courriers indésirables avant de répondre : il peut donc s'agir d'un message resté sans réponse,
-      d'un numéro erroné ou d'un courrier jamais reçu. <b>Nous vous invitons à reprendre contact avec cette personne</b> depuis votre Espace
-      CCRT, où vous retrouverez ses coordonnées, l'historique des échanges et les notes partagées sur la demande.
+      Nous l'avions invité à vérifier ses courriers indésirables avant de répondre&nbsp;: il peut donc s'agir d'un message resté sans
+      réponse, d'un numéro erroné ou d'un courrier jamais reçu. <b>Nous vous invitons à reprendre contact avec cette personne</b> depuis
+      votre Espace CCRT, où vous retrouverez ses coordonnées, l'historique des échanges et les notes partagées sur la demande.
     </Text>
     <Button href={demandUrl} campaign="demands.ccrt.demandeur-non-contacte">
       Voir la demande

@@ -19,7 +19,7 @@ const zAnnounceForm = z.object({
   deletionDate: z.iso
     .date('Veuillez saisir une date')
     .refine((date) => new Date(date).getTime() >= Date.now() + MIN_NOTICE_DAYS * 24 * 3600 * 1000, {
-      message: `La date doit être au moins ${MIN_NOTICE_DAYS} jours après aujourd'hui`,
+      message: `La date doit être au moins ${MIN_NOTICE_DAYS} jours après aujourd'hui`,
     }),
 });
 
@@ -70,8 +70,8 @@ export function ParticulierPhaseOutPanel() {
         <strong>{status.accounts.length}</strong> compte(s) particulier(s) actif(s), dont <strong>{status.announcedCount}</strong> déjà
         prévenu(s) et <strong>{status.toAnnounceCount}</strong> à prévenir. L'email{' '}
         <Link href="/admin/emails?type=auth.utilisateur.suppression-compte-particulier">Suppression du compte particulier (annonce)</Link>{' '}
-        est envoyé uniquement aux comptes pas encore prévenus : relancer après un incident reprend là où l'envoi s'est arrêté. Les adresses
-        bloquées côté Scaleway TEM ne le recevront pas.
+        est envoyé uniquement aux comptes pas encore prévenus&nbsp;: relancer après un incident reprend là où l'envoi s'est arrêté. Les
+        adresses bloquées côté Scaleway TEM ne le recevront pas.
       </Text>
 
       <Form form={form} className="flex flex-wrap items-end gap-4">
@@ -79,7 +79,7 @@ export function ParticulierPhaseOutPanel() {
           {(field) => (
             <field.TextField
               label="Date de suppression annoncée"
-              hintText={`Au moins ${MIN_NOTICE_DAYS} jours après l'envoi`}
+              hintText={`Au moins ${MIN_NOTICE_DAYS} jours après l'envoi`}
               className="mb-0!"
               nativeInputProps={{ type: 'date' }}
             />

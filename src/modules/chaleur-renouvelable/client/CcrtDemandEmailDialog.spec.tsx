@@ -40,7 +40,7 @@ describe('CcrtDemandEmailDialog', () => {
 
     expect(screen.getByRole('button', { name: 'Historique des messages (2)' })).toHaveAttribute('aria-expanded', 'true');
     emails.forEach((email) => {
-      expect(screen.getByRole('button', { name: `Le 1 octobre 2026 — Objet : ${email.object}` })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: `Le 1 octobre 2026 — Objet : ${email.object}` })).toHaveAttribute(
         'aria-expanded',
         String(email.id === initialEmailId)
       );

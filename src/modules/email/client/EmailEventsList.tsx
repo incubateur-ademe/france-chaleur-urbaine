@@ -18,12 +18,12 @@ function EmailEventsList({ events, errorMessage }: EmailEventsListProps) {
   if (errorMessage) {
     return (
       <p className="text-sm text-faded m-0">
-        Historique Scaleway TEM indisponible : erreur lors de l'appel à l'API. <span className="wrap-break-words">{errorMessage}</span>
+        Historique Scaleway TEM indisponible&nbsp;: erreur lors de l'appel à l'API. <span className="wrap-break-words">{errorMessage}</span>
       </p>
     );
   }
   if (events.length === 0) {
-    return <p className="text-sm text-faded m-0">Aucun email dans l’historique conservé par Scaleway TEM (90 jours maximum).</p>;
+    return <p className="text-sm text-faded m-0">Aucun email dans l’historique conservé par Scaleway TEM (90&nbsp;jours maximum).</p>;
   }
   return (
     <ul className="list-none p-0 m-0 flex flex-col gap-1 max-h-64 overflow-y-auto">

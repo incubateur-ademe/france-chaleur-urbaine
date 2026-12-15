@@ -42,11 +42,11 @@ export function ContactCheckAnswer(props: ContactCheckAnswerProps) {
 
   return props.linkAnswer || isConfirmed ? (
     <>
-      <SectionTitle>Merci pour votre retour !</SectionTitle>
+      <SectionTitle>Merci pour votre retour&nbsp;!</SectionTitle>
       {!props.linkAnswer && (
         <SectionContent>
           Les délais de prise en charge peuvent être allongés quand les demandes sont nombreuses. N'hésitez pas à vérifier vos courriers
-          indésirables : les messages concernant votre demande peuvent y arriver.
+          indésirables&nbsp;: les messages concernant votre demande peuvent y arriver.
           <br />
           Nous relançons la structure en charge de votre demande afin que vous puissiez être recontacté(e) au plus vite. Nous vous
           remercions pour votre patience.
@@ -58,9 +58,11 @@ export function ContactCheckAnswer(props: ContactCheckAnswerProps) {
     <>
       <SectionTitle>Confirmez votre réponse</SectionTitle>
       <SectionContent>
-        <p>Vous n'avez pas encore été contacté(e) au sujet de votre demande ? Confirmez-le pour que nous relancions votre interlocuteur.</p>
+        <p>
+          Vous n'avez pas encore été contacté(e) au sujet de votre demande&nbsp;? Confirmez-le pour que nous relancions votre interlocuteur.
+        </p>
         <Button disabled={isPending} onClick={() => submitAnswer({ contacted: false, token: props.token })}>
-          Confirmer : je n'ai pas été contacté(e)
+          Confirmer&nbsp;: je n'ai pas été contacté(e)
         </Button>
       </SectionContent>
     </>
@@ -91,7 +93,7 @@ function ContactCheckCommentForm({ token }: ContactCheckCommentFormProps) {
     <Alert severity="success" small description="Votre commentaire a bien été envoyé." />
   ) : (
     <Form form={form} className="flex flex-col gap-4">
-      <form.AppField name="comment">{(field) => <field.TextareaField label="Vous souhaitez nous en dire plus ?" />}</form.AppField>
+      <form.AppField name="comment">{(field) => <field.TextareaField label="Vous souhaitez nous en dire plus&nbsp;?" />}</form.AppField>
       <form.SubmitButton>Envoyer mon commentaire</form.SubmitButton>
     </Form>
   );

@@ -123,7 +123,7 @@ export const publicNavigationMenu: MainNavigationProps.Item[] = [
       href: '/comparateur-couts-performances',
       onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'comparateur', menu_level: 1 }),
     },
-    text: 'Combien ça coûte ?',
+    text: 'Combien ça coûte ?',
   },
   {
     linkProps: {
@@ -228,7 +228,7 @@ export const publicNavigationMenu: MainNavigationProps.Item[] = [
           href: '/collectivites-et-exploitants/potentiel-creation-reseau',
           onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'collectivite_potentiel', menu_level: 2 }),
         },
-        text: 'Pas encore de réseau ? Testez votre potentiel',
+        text: 'Pas encore de réseau ? Testez votre potentiel',
       },
     ],
     text: 'Collectivités, exploitants',
@@ -287,7 +287,7 @@ export const publicNavigationMenu: MainNavigationProps.Item[] = [
           href: '/qui-sommes-nous',
           onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'qui_sommes_nous', menu_level: 2 }),
         },
-        text: 'Qui sommes-nous ?',
+        text: 'Qui sommes-nous ?',
       },
       {
         linkProps: {

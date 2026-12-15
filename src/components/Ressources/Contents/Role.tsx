@@ -8,11 +8,11 @@ const contents = [
     list: [
       <>
         La <b>sobriété énergétique</b>, qui passe par des changements de comportement (par exemple, réduire la température de chauffe de son
-        logement) ;
+        logement)&nbsp;;
       </>,
       <>
         L’<b>efficacité énergétique</b>, qui vise à aboutir au même résultat en consommant moins d’énergie (par exemple, en isolant les
-        bâtiments) ;
+        bâtiments)&nbsp;;
       </>,
       <>
         La <b>décarbonation</b>, c’est-à-dire le recours à des énergies faiblement émettrices de gaz à effet de serre, par exemple en
@@ -31,18 +31,19 @@ const contents = [
         <br />
         Dès 2015, la loi relative à la transition énergétique pour la croissance verte a fixé l’objectif de multiplier par 5 la quantité de
         chaleur et de froid renouvelables et de récupération livrée par les réseaux d’ici 2030 (réf. 2012).{' '}
-        <b>Il faudrait tripler le rythme actuel pour atteindre cet objectif !</b>
+        <b>Il faudrait tripler le rythme actuel pour atteindre cet objectif&nbsp;!</b>
         <br />
         <br />
-        Pour cela, il est indispensable de :
+        Pour cela, il est indispensable de&nbsp;:
       </>
     ),
     list: [
       <>
-        <b>Verdir les réseaux de chaleur existants</b>, c’est-à-dire augmenter encore la part d’énergies renouvelables et de récupération ;
+        <b>Verdir les réseaux de chaleur existants</b>, c’est-à-dire augmenter encore la part d’énergies renouvelables et de
+        récupération&nbsp;;
       </>,
       <>
-        <b>Densifier les réseaux de chaleur existants</b>, c’est-à-dire y raccorder davantage de bâtiments ;
+        <b>Densifier les réseaux de chaleur existants</b>, c’est-à-dire y raccorder davantage de bâtiments&nbsp;;
       </>,
       <>
         <b>Créer de nouveaux réseaux</b> ou des extensions de réseaux.
@@ -54,13 +55,13 @@ const contents = [
     description: 'La dynamique de raccordement aux réseaux de chaleur devrait s’accélérer suite à la mise en place des mesures suivantes :',
     list: [
       <>
-        <b>Interdiction de renouvellement des chaudières fioul</b> depuis le 1er juillet 2022 : là où ils sont présents, les réseaux de
+        <b>Interdiction de renouvellement des chaudières fioul</b> depuis le 1er juillet 2022&nbsp;: là où ils sont présents, les réseaux de
         chaleur constituent une des meilleures alternatives.
       </>,
       <>
-        <b>Classement automatique des réseaux</b> alimentés majoritairement par des énergies renouvelables et de récupération : dans une
-        certaine zone autour du réseau, obligation de se raccorder pour toute construction neuve ou renouvelant sa chaudière au-dessus d’un
-        certain seuil de puissance.
+        <b>Classement automatique des réseaux</b> alimentés majoritairement par des énergies renouvelables et de récupération&nbsp;: dans
+        une certaine zone autour du réseau, obligation de se raccorder pour toute construction neuve ou renouvelant sa chaudière au-dessus
+        d’un certain seuil de puissance.
       </>,
       <>
         Mise en place du{' '}
@@ -73,8 +74,8 @@ const contents = [
         des certificats d’économies d’énergie).
       </>,
       <>
-        <b>Dispositif Éco-Énergie Tertiaire</b> favorable aux réseaux de chaleur : par le jeu des coefficients de conversion, se raccorder à
-        un réseu de chaleur permet de comptabiliser jusqu’à 23% de réduction des consommations d’énergie.
+        <b>Dispositif Éco-Énergie Tertiaire</b> favorable aux réseaux de chaleur&nbsp;: par le jeu des coefficients de conversion, se
+        raccorder à un réseu de chaleur permet de comptabiliser jusqu’à 23% de réduction des consommations d’énergie.
       </>,
     ],
     title: 'Plusieurs mesures et dispositifs mis en place pour atteindre ces objectifs',

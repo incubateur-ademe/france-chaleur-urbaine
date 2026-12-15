@@ -31,8 +31,8 @@ export const formatDurationDays = (days: number) =>
     : days < MONTHS_DISPLAY_FROM_DAYS
       ? `${Math.round(days)} j`
       : days < YEARS_DISPLAY_FROM_DAYS
-        ? `${Math.round(days / DAYS_PER_MONTH)} mois`
-        : `${(days / DAYS_PER_YEAR).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ans`;
+        ? `${Math.round(days / DAYS_PER_MONTH)} mois`
+        : `${(days / DAYS_PER_YEAR).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ans`;
 
 export const formatDay = (date: string) => dayjs(date).format('DD/MM/YY');
 
@@ -43,4 +43,4 @@ export const formatDateRange = (oldest: string, newest: string) => {
   return from === to ? from : `${from} → ${to}`;
 };
 
-export const formatResponseRate = (responded: number, received: number) => `${Math.round((100 * responded) / received)} %`;
+export const formatResponseRate = (responded: number, received: number) => `${Math.round((100 * responded) / received)} %`;

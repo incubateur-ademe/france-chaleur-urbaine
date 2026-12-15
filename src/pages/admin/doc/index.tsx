@@ -22,8 +22,8 @@ export default function AdminDocIndexPage() {
           Documentation des workflows
         </Heading>
         <p className="mb-6 max-w-3xl">
-          Ces pages décrivent le fonctionnement métier de l'application : les étapes de chaque parcours, les emails envoyés, les règles de
-          gestion et leurs cas particuliers. Elles sont maintenues par l'équipe de développement à chaque évolution du comportement.
+          Ces pages décrivent le fonctionnement métier de l'application&nbsp;: les étapes de chaque parcours, les emails envoyés, les règles
+          de gestion et leurs cas particuliers. Elles sont maintenues par l'équipe de développement à chaque évolution du comportement.
         </p>
         <DocSearch />
         <div className={isSearching ? 'hidden' : 'flex flex-col gap-8'}>

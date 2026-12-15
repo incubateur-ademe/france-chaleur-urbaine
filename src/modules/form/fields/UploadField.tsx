@@ -42,7 +42,7 @@ export function UploadField({ nativeInputProps, append, removable, ...props }: U
       />
       {files.length > 0 && (
         <div className="mb-2w">
-          Fichier(s) sélectionné(s) :{' '}
+          Fichier(s) sélectionné(s)&nbsp;:{' '}
           {files.map((file, index) => (
             <div key={`${file.name}-${index}`}>
               - {file.name}

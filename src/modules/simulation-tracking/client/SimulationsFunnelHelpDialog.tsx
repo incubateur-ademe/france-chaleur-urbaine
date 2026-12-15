@@ -20,12 +20,12 @@ export function SimulationsFunnelHelpDialog() {
     >
       <div className="flex flex-col gap-6 text-sm">
         <p className="mb-0">
-          Une simulation est une adresse testée sur la page de résultats, suivie jusqu’à son issue : changer de bâtiment, ou d’adresse sans
-          bâtiment connu, ouvre une nouvelle simulation reliée à la précédente, modifier les autres paramètres met à jour la même simulation
-          et c’est son état courant qui compte. Le diagramme la fait passer par trois colonnes ; l’épaisseur d’un lien est le nombre de
-          simulations, le pourcentage inscrit dessus est sa part de la case de départ (masqué sur les liens trop fins), le survol donne les
-          deux. Un clic sur une case filtre le flux et les indicateurs sur cette valeur (une par colonne, cumulables) ; les filtres actifs
-          s’affichent au-dessus du diagramme et se retirent d’un clic.
+          Une simulation est une adresse testée sur la page de résultats, suivie jusqu’à son issue&nbsp;: changer de bâtiment, ou d’adresse
+          sans bâtiment connu, ouvre une nouvelle simulation reliée à la précédente, modifier les autres paramètres met à jour la même
+          simulation et c’est son état courant qui compte. Le diagramme la fait passer par trois colonnes&nbsp;; l’épaisseur d’un lien est
+          le nombre de simulations, le pourcentage inscrit dessus est sa part de la case de départ (masqué sur les liens trop fins), le
+          survol donne les deux. Un clic sur une case filtre le flux et les indicateurs sur cette valeur (une par colonne,
+          cumulables)&nbsp;; les filtres actifs s’affichent au-dessus du diagramme et se retirent d’un clic.
         </p>
         {FUNNEL_COLUMNS.map((column, index) => (
           <section key={column}>
@@ -43,8 +43,8 @@ export function SimulationsFunnelHelpDialog() {
           <h3 className="mb-2 text-base font-bold">Couleurs</h3>
           <p className="mb-0">
             Seules les issues ont une couleur propre, fixe d’un affichage à l’autre. Les pages d’arrivée et les contacts proposés sont
-            structurelles, en bleu. Chaque lien prend la couleur de la case où il arrive : on lit un flux par sa destination. Toutes les
-            cases sont libellées avec leur volume, la couleur n’est jamais la seule information.
+            structurelles, en bleu. Chaque lien prend la couleur de la case où il arrive&nbsp;: on lit un flux par sa destination. Toutes
+            les cases sont libellées avec leur volume, la couleur n’est jamais la seule information.
           </p>
         </section>
       </div>

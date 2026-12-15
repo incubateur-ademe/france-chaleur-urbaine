@@ -37,16 +37,19 @@ export function CcrtDemandReopening({ demand, full }: CcrtDemandReopeningProps) 
           }
         }}
       >
-        <p>La demande reviendra dans « À valider » et ne sera plus visible des CCRT jusqu’à sa revalidation. Aucun email ne sera envoyé.</p>
+        <p>
+          La demande reviendra dans «&nbsp;À valider&nbsp;» et ne sera plus visible des CCRT jusqu’à sa revalidation. Aucun email ne sera
+          envoyé.
+        </p>
         <p>Son statut de suivi, son affectation, ses notes et ses emails seront conservés.</p>
         <p>
-          Statut conservé : <strong>{demand.status}</strong>.
+          Statut conservé&nbsp;: <strong>{demand.status}</strong>.
         </p>
         {lastChange && (
           <Alert
             severity="warning"
             small
-            description={`Un CCRT a déjà modifié le statut de cette demande : ${lastChange.status} le ${dayjs(lastChange.date).format('DD/MM/YYYY à HH:mm')}. Vous pouvez tout de même la remettre à valider.`}
+            description={`Un CCRT a déjà modifié le statut de cette demande : ${lastChange.status} le ${dayjs(lastChange.date).format('DD/MM/YYYY à HH:mm')}. Vous pouvez tout de même la remettre à valider.`}
           />
         )}
       </ConfirmDialog>

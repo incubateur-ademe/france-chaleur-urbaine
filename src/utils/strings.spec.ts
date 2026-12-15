@@ -2,7 +2,32 @@ import { describe, expect, it } from 'vitest';
 
 import type { TestCase } from '@/tests/trpc-helpers';
 
-import { formatFileSize } from './strings';
+import { formatFileSize, formatFrenchSpacing } from './strings';
+
+const nbsp = ' ';
+
+describe('formatFrenchSpacing', () => {
+  const cases: TestCase<string, string>[] = [
+    { expectedOutput: `Destinataires${nbsp}: tous`, input: 'Destinataires : tous', label: 'before a colon' },
+    {
+      expectedOutput: `Êtes-vous sûr${nbsp}? Oui${nbsp}!`,
+      input: 'Êtes-vous sûr ? Oui !',
+      label: 'before a question and an exclamation mark',
+    },
+    { expectedOutput: `un réseau${nbsp}; un autre`, input: 'un réseau ; un autre', label: 'before a semicolon' },
+    { expectedOutput: `le bouton «${nbsp}Valider${nbsp}»`, input: 'le bouton « Valider »', label: 'inside guillemets' },
+    {
+      expectedOutput: `67${nbsp}% à 200${nbsp}m, 30${nbsp}kW/logement`,
+      input: '67 % à 200 m, 30 kW/logement',
+      label: 'between a number and its unit',
+    },
+    { expectedOutput: '5 mètres, 3 maisons, 10:30', input: '5 mètres, 3 maisons, 10:30', label: 'no unit, no change' },
+  ];
+
+  it.each(cases)('$label', ({ input, expectedOutput }) => {
+    expect(formatFrenchSpacing(input)).toStrictEqual(expectedOutput);
+  });
+});
 
 describe('formatFileSize', () => {
   const cases: TestCase<number, string>[] = [

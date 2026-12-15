@@ -62,14 +62,14 @@ const Ressource = ({ ressourceKey }: RessourceProps) => {
     <>
       <Hero variant="ressource" size="lg" imageType="inline" image="/img/ressources-right.svg" imageClassName="py-5" imagePosition="right">
         <HeroTitle as="h2">Découvrez les solutions de chauffage écologique</HeroTitle>
-        <HeroSubtitle>Changez pour un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français !</HeroSubtitle>
+        <HeroSubtitle>Changez pour un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français&nbsp;!</HeroSubtitle>
       </Hero>
       <div id="contenu" />
       <StickyForm />
       <StickyWrapper>
         <Box as="main" className="fr-container fr-grid-row" my="4w">
           <Box className="fr-col-12 fr-col-md-3">
-            <SideMenu burgerMenuButtonText="Dans cette rubrique" title="Aller plus loin :" items={sideMenuItems} />
+            <SideMenu burgerMenuButtonText="Dans cette rubrique" title="Aller plus loin&nbsp;:" items={sideMenuItems} />
           </Box>
           <Box className="fr-col-12 fr-col-md-9">
             <RessourceContent content={content} />

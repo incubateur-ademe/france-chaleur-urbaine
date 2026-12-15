@@ -31,7 +31,7 @@ const City = ({ citySlug, network }: { citySlug: keyof typeof citiesData; networ
   return (
     <>
       <Hero image={`/img/banner_ville_${citySlug}.jpg`} variant="city" className="py-5w" imageClassName="w-screen">
-        <HeroMeta>Vous êtes copropriétaire sur {cityData.name} ?</HeroMeta>
+        <HeroMeta>Vous êtes copropriétaire sur {cityData.name}&nbsp;?</HeroMeta>
         <HeroTitle className="[&&]:font-normal!">
           {/* Use && to bypass DSFR !important by adding specificity*/}
           Le chauffage urbain, une solution <strong>écologique</strong> et <strong>économique</strong> à {cityData.name}
@@ -107,7 +107,9 @@ const City = ({ citySlug, network }: { citySlug: keyof typeof citiesData; networ
         )}
         <div className="fr-container flex flex-col md:flex-row gap-8 fr-mt-6w">
           <div>
-            <h4 className="fr-h4 text-white">Le coup de pouce « Chauffage des bâtiments résidentiels collectifs et tertiaires »</h4>
+            <h4 className="fr-h4 text-white">
+              Le coup de pouce «&nbsp;Chauffage des bâtiments résidentiels collectifs et tertiaires&nbsp;»
+            </h4>
             <div>
               <ArrowItem color="white">
                 Le coup de pouce <strong>«&nbsp;Chauffage des bâtiments résidentiels collectifs et tertiaires&nbsp;»</strong> permet
@@ -120,8 +122,8 @@ const City = ({ citySlug, network }: { citySlug: keyof typeof citiesData; networ
                 (en fonction de la situation du bâtiment et de ses besoins en chaleur).
               </ArrowItem>
               <ArrowItem color="white">
-                Différentes entreprises signataires de la charte « Chauffage des bâtiments résidentiels collectifs et tertiaires » offrent
-                cette prime. <br />
+                Différentes entreprises signataires de la charte «&nbsp;Chauffage des bâtiments résidentiels collectifs et tertiaires&nbsp;»
+                offrent cette prime. <br />
                 <strong>
                   Le montant de la prime peut significativement varier d’une entreprise à l’autre, il est donc important de comparer les
                   offres proposées.
@@ -153,7 +155,7 @@ const City = ({ citySlug, network }: { citySlug: keyof typeof citiesData; networ
         )}
       </div>
       <div className="bg-[#f9f8f6] p-8">
-        <h2 className="text-center text-blue">Les différentes étapes en copropriété :</h2>
+        <h2 className="text-center text-blue">Les différentes étapes en copropriété&nbsp;:</h2>
         <div className="flex flex-col fr-container">
           {userExperience.map((props) => (
             <div key={`box-user-experience-${props.imgSrc}`} className="flex flex-row items-center space-between relative">

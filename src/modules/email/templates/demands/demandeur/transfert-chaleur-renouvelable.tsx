@@ -19,7 +19,7 @@ function TransfertChaleurRenouvelable({ demand, network }: TransfertChaleurRenou
       <Text>Vous avez déposé une demande d’accompagnement sur France Chaleur Urbaine pour le {demand.address}.</Text>
       <Text>
         {network.distance !== null
-          ? `Votre immeuble se situe à environ ${network.distance} m du réseau de chaleur `
+          ? `Votre immeuble se situe à environ ${network.distance} m du réseau de chaleur `
           : 'Votre immeuble se situe à proximité du réseau de chaleur '}
         <strong>{network.name}</strong>. Le raccordement à ce réseau est la piste à étudier en priorité. Nous avons donc transmis votre
         demande à son gestionnaire
@@ -32,7 +32,7 @@ function TransfertChaleurRenouvelable({ demand, network }: TransfertChaleurRenou
         )}
         .
       </Text>
-      <Title>Et ensuite ?</Title>
+      <Title>Et ensuite&nbsp;?</Title>
       <Text>
         Le gestionnaire du réseau va vous recontacter pour étudier la faisabilité technique et économique du raccordement de votre immeuble.
         Cette étude est gratuite et sans engagement.
@@ -52,8 +52,8 @@ function TransfertChaleurRenouvelable({ demand, network }: TransfertChaleurRenou
         </Link>
       </Text>
       <Text>
-        <strong>Ce n’était pas votre souhait ?</strong> Si vous préférez être accompagné vers une autre solution de chauffage renouvelable,
-        écrivez-nous via le <Link href="/contact">formulaire de contact</Link>.
+        <strong>Ce n’était pas votre souhait&nbsp;?</strong> Si vous préférez être accompagné vers une autre solution de chauffage
+        renouvelable, écrivez-nous via le <Link href="/contact">formulaire de contact</Link>.
       </Text>
       <Text>Bien cordialement,</Text>
       <Text>L’équipe France Chaleur Urbaine</Text>

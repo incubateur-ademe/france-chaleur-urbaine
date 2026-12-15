@@ -45,12 +45,12 @@ const EligibilityHistoryTooltip: React.FC<EligibilityHistoryTooltipProps> = ({ h
                     {eligibilityTitleByType[entry.eligibility.type]}
                   </div>
                   <div className={cx('text-xs', isRecent ? 'text-blue-700' : 'text-gray-600')}>
-                    {entry.eligibility.nom && <div>Réseau : {entry.eligibility.nom}</div>}
-                    {entry.eligibility.distance && <div>Distance : {entry.eligibility.distance}m</div>}
+                    {entry.eligibility.nom && <div>Réseau&nbsp;: {entry.eligibility.nom}</div>}
+                    {entry.eligibility.distance && <div>Distance&nbsp;: {entry.eligibility.distance}m</div>}
                     {entry.eligibility.contenu_co2_acv !== undefined && (
-                      <div>CO2 ACV : {(entry.eligibility.contenu_co2_acv * 1000).toFixed(0)} g/kWh</div>
+                      <div>CO2 ACV&nbsp;: {(entry.eligibility.contenu_co2_acv * 1000).toFixed(0)} g/kWh</div>
                     )}
-                    {entry.eligibility.taux_enrr !== undefined && <div>Taux EnR&R : {entry.eligibility.taux_enrr}%</div>}
+                    {entry.eligibility.taux_enrr !== undefined && <div>Taux EnR&R&nbsp;: {entry.eligibility.taux_enrr}%</div>}
                   </div>
                   <div className={cx('text-[10px] mt-1', isRecent ? 'text-blue-600' : 'text-gray-500')}>
                     {formatFrenchDateTime(new Date(entry.calculated_at))}
@@ -68,12 +68,12 @@ const EligibilityHistoryTooltip: React.FC<EligibilityHistoryTooltipProps> = ({ h
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
             <div className="font-medium text-gray-700 mb-1">{eligibilityTitleByType[initialEntry.eligibility.type]}</div>
             <div className="text-xs text-gray-600">
-              <div>Réseau : {initialEntry.eligibility.nom}</div>
-              <div>Distance : {initialEntry.eligibility.distance}m</div>
+              <div>Réseau&nbsp;: {initialEntry.eligibility.nom}</div>
+              <div>Distance&nbsp;: {initialEntry.eligibility.distance}m</div>
               {initialEntry.eligibility.contenu_co2_acv !== undefined && (
-                <div>CO2 ACV : {(initialEntry.eligibility.contenu_co2_acv * 1000).toFixed(0)} g/kWh</div>
+                <div>CO2 ACV&nbsp;: {(initialEntry.eligibility.contenu_co2_acv * 1000).toFixed(0)} g/kWh</div>
               )}
-              {initialEntry.eligibility.taux_enrr !== undefined && <div>Taux EnR&R : {initialEntry.eligibility.taux_enrr}%</div>}
+              {initialEntry.eligibility.taux_enrr !== undefined && <div>Taux EnR&R&nbsp;: {initialEntry.eligibility.taux_enrr}%</div>}
             </div>
             <div className="text-[10px] text-gray-500 mt-1">{formatFrenchDateTime(new Date(initialEntry.calculated_at))}</div>
           </div>

@@ -5,7 +5,10 @@ import Link from '@/components/ui/Link';
 
 function ContactPage() {
   return (
-    <SimplePage title="Contactez-nous" description="Une question sur les réseaux de chaleur et de froid ? N'hésitez pas à nous contacter.">
+    <SimplePage
+      title="Contactez-nous"
+      description="Une question sur les réseaux de chaleur et de froid&nbsp;? N'hésitez pas à nous contacter."
+    >
       <Hero variant="ressource">
         <HeroTitle>Nous contacter</HeroTitle>
         <Alert variant="info">
@@ -16,9 +19,9 @@ function ContactPage() {
           .
         </Alert>
         <HeroSubtitle>
-          Vous avez une question suite à votre demande sur France Chaleur Urbaine ? Vous souhaitez nous faire part de suggestions pour
-          améliorer notre service ? Vous êtes intéressé par un partenariat avec France Chaleur Urbaine ? Pour ces questions ou toute autre,
-          n'hésitez pas à nous contacter via le formulaire ci-dessous : nous reviendrons rapidement vers vous.
+          Vous avez une question suite à votre demande sur France Chaleur Urbaine&nbsp;? Vous souhaitez nous faire part de suggestions pour
+          améliorer notre service&nbsp;? Vous êtes intéressé par un partenariat avec France Chaleur Urbaine&nbsp;? Pour ces questions ou
+          toute autre, n'hésitez pas à nous contacter via le formulaire ci-dessous&nbsp;: nous reviendrons rapidement vers vous.
         </HeroSubtitle>
         <HeroSubtitle>
           Pour nous transmettre un tracé ou des informations sur votre réseau,{' '}

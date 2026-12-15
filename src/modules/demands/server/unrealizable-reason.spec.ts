@@ -10,12 +10,12 @@ type ResolveInput = { currentStatus: string | undefined; values: Parameters<type
 describe('resolveUnrealizableReasonColumns', () => {
   const acceptedCases: TestCase<ResolveInput, ReturnType<typeof resolveUnrealizableReasonColumns>>[] = [
     {
-      expectedOutput: { unrealizable_detail: 'Réseau à 450 m', unrealizable_reason: 'batiment_trop_eloigne' },
+      expectedOutput: { unrealizable_detail: 'Réseau à 450 m', unrealizable_reason: 'batiment_trop_eloigne' },
       input: {
         currentStatus: DEMANDE_STATUS.TO_PROCESS,
         values: {
           Status: DEMANDE_STATUS.UNREALISABLE,
-          unrealizable_detail: 'Réseau à 450 m',
+          unrealizable_detail: 'Réseau à 450 m',
           unrealizable_reason: 'batiment_trop_eloigne',
         },
       },
@@ -60,12 +60,12 @@ describe('resolveUnrealizableReasonColumns', () => {
 
   const rejectedCases: TestCase<ResolveInput, string>[] = [
     {
-      expectedOutput: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».',
+      expectedOutput: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».',
       input: { currentStatus: DEMANDE_STATUS.TO_PROCESS, values: { Status: DEMANDE_STATUS.UNREALISABLE } },
       label: 'passage en Non réalisable sans motif → refusé',
     },
     {
-      expectedOutput: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».',
+      expectedOutput: 'Un motif est obligatoire pour classer une demande en « Non réalisable ».',
       input: {
         currentStatus: DEMANDE_STATUS.TO_PROCESS,
         values: { Status: DEMANDE_STATUS.UNREALISABLE, unrealizable_reason: 'batiment_trop_eloigne_fcu' },
@@ -81,7 +81,7 @@ describe('resolveUnrealizableReasonColumns', () => {
       label: 'Autre motif avec une précision trop courte → refusé',
     },
     {
-      expectedOutput: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».',
+      expectedOutput: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».',
       input: {
         currentStatus: DEMANDE_STATUS.UNREALISABLE,
         values: { Status: DEMANDE_STATUS.UNREALISABLE, unrealizable_reason: 'maison_individuelle' },
@@ -89,7 +89,7 @@ describe('resolveUnrealizableReasonColumns', () => {
       label: 'motif envoyé sur une demande déjà Non réalisable → refusé',
     },
     {
-      expectedOutput: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».',
+      expectedOutput: 'Le motif ne peut être renseigné qu’au passage en « Non réalisable ».',
       input: {
         currentStatus: DEMANDE_STATUS.TO_PROCESS,
         values: { Status: DEMANDE_STATUS.RECONTACTED, unrealizable_reason: 'maison_individuelle' },

@@ -7,7 +7,7 @@ function OuvertureEspaceCcrt() {
       <Text>Bonjour,</Text>
       <Text>
         Nous vous informons que{' '}
-        <strong>vous pouvez dès aujourd'hui accéder à votre « Espace gestionnaire » sur France Chaleur Urbaine</strong>.
+        <strong>vous pouvez dès aujourd'hui accéder à votre «&nbsp;Espace gestionnaire&nbsp;» sur France Chaleur Urbaine</strong>.
       </Text>
       <Text>
         L'Espace gestionnaire vous permet d'accéder à l'ensemble des demandes d’accompagnement vers un nouveau système de chauffage reçues
@@ -17,7 +17,7 @@ function OuvertureEspaceCcrt() {
         Se connecter à l'espace gestionnaire
       </Button>
       <Callout style={{ marginTop: '16px' }}>
-        Lors de la première connexion, il est nécessaire de cliquer sur « Mot de passe oublié » pour définir votre mot de passe.
+        Lors de la première connexion, il est nécessaire de cliquer sur «&nbsp;Mot de passe oublié&nbsp;» pour définir votre mot de passe.
       </Callout>
       <Text style={{ marginTop: '24px' }}>
         Nous vous invitons à renseigner le statut des demandes dès lors qu'elles sont prises en charge.

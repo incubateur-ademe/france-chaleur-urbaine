@@ -95,30 +95,30 @@ export const FUNNEL_LEGEND: Record<FunnelColumn, FunnelLegendItem[]> = {
   entry: [
     {
       color: ENTRY_COLOR,
-      description: 'Formulaire de la page d’accueil validé en mode « comparer toutes les solutions ».',
+      description: 'Formulaire de la page d’accueil validé en mode « comparer toutes les solutions ».',
       label: SIMULATION_START_LABELS['/'],
     },
     {
       color: ENTRY_COLOR,
-      description: 'Formulaire de la page /chaleur-renouvelable validé (bouton « Comparer les solutions »).',
+      description: 'Formulaire de la page /chaleur-renouvelable validé (bouton « Comparer les solutions »).',
       label: SIMULATION_START_LABELS['/chaleur-renouvelable'],
     },
     {
       color: ENTRY_COLOR,
       description:
-        'Page de résultats ouverte sans passer par un formulaire : lien partagé, favori, rechargement de la page ou lien depuis un email.',
+        'Page de résultats ouverte sans passer par un formulaire : lien partagé, favori, rechargement de la page ou lien depuis un email.',
       label: SIMULATION_START_LABELS['/chaleur-renouvelable/resultat'],
     },
     {
       color: ENTRY_COLOR,
       description:
-        'Arrivée depuis l’email « Raccordement non réalisable » : le refus est connu, le réseau de chaleur est retiré des solutions. Prioritaire sur les autres entrées.',
+        'Arrivée depuis l’email « Raccordement non réalisable » : le refus est connu, le réseau de chaleur est retiré des solutions. Prioritaire sur les autres entrées.',
       label: 'Email de refus de raccordement',
     },
     {
       color: ENTRY_COLOR,
       description:
-        'Simulation démarrée depuis une intégration iframe partenaire (paramètre source de l’URL) : une entrée par intégration, nommée d’après le registre des intégrations.',
+        'Simulation démarrée depuis une intégration iframe partenaire (paramètre source de l’URL) : une entrée par intégration, nommée d’après le registre des intégrations.',
       label: 'Intégration (nom du partenaire)',
     },
   ],
@@ -135,7 +135,7 @@ export const FUNNEL_LEGEND: Record<FunnelColumn, FunnelLegendItem[]> = {
     },
     {
       color: OUTCOME_COLORS.france_renov_orientation,
-      description: 'Clic sur « Prendre rendez-vous avec un·e conseiller·ère » France Rénov’ : issue sans demande dans FCU.',
+      description: 'Clic sur « Prendre rendez-vous avec un·e conseiller·ère » France Rénov’ : issue sans demande dans FCU.',
       label: OUTCOME_LABELS.france_renov_orientation,
     },
     {
@@ -147,36 +147,36 @@ export const FUNNEL_LEGEND: Record<FunnelColumn, FunnelLegendItem[]> = {
   situation: [
     {
       color: SITUATION_COLOR,
-      description: `Demande de raccordement au gestionnaire du réseau, ou demande d’accompagnement CCRT si un refus a déjà été reçu. Réseau proposable : adresse éligible à moins de ${HEAT_NETWORK_MAX_DISTANCE} d’un réseau, radiateurs à eau, aucun refus connu. CCRT : immeuble en chauffage collectif dans un territoire couvert par un compte CCRT actif.`,
+      description: `Demande de raccordement au gestionnaire du réseau, ou demande d’accompagnement CCRT si un refus a déjà été reçu. Réseau proposable : adresse éligible à moins de ${HEAT_NETWORK_MAX_DISTANCE} d’un réseau, radiateurs à eau, aucun refus connu. CCRT : immeuble en chauffage collectif dans un territoire couvert par un compte CCRT actif.`,
       label: SITUATION_LABELS.heat_network_ccrt,
     },
     {
       color: SITUATION_COLOR,
       description:
-        'Demande de raccordement au gestionnaire du réseau, ou orientation France Rénov’ si un refus a déjà été reçu : réseau proposable, mais pas d’accompagnement CCRT (maison individuelle, ou territoire sans compte CCRT).',
+        'Demande de raccordement au gestionnaire du réseau, ou orientation France Rénov’ si un refus a déjà été reçu : réseau proposable, mais pas d’accompagnement CCRT (maison individuelle, ou territoire sans compte CCRT).',
       label: SITUATION_LABELS.heat_network_france_renov,
     },
     {
       color: SITUATION_COLOR,
-      description: `Formulaire d’accompagnement CCRT directement : immeuble en chauffage collectif dans un territoire couvert, sans réseau proposable (réseau à plus de ${HEAT_NETWORK_MAX_DISTANCE}, adresse non éligible, radiateurs électriques ou refus déjà connu).`,
+      description: `Formulaire d’accompagnement CCRT directement : immeuble en chauffage collectif dans un territoire couvert, sans réseau proposable (réseau à plus de ${HEAT_NETWORK_MAX_DISTANCE}, adresse non éligible, radiateurs électriques ou refus déjà connu).`,
       label: SITUATION_LABELS.ccrt,
     },
     {
       color: SITUATION_COLOR,
       description:
-        'Ni réseau proposable ni accompagnement CCRT : des solutions alternatives (géothermie, biomasse, pompes à chaleur…) sont affichées, avec l’orientation vers un·e conseiller·ère France Rénov’.',
+        'Ni réseau proposable ni accompagnement CCRT : des solutions alternatives (géothermie, biomasse, pompes à chaleur…) sont affichées, avec l’orientation vers un·e conseiller·ère France Rénov’.',
       label: SITUATION_LABELS.france_renov,
     },
     {
       color: SITUATION_COLOR,
       description:
-        'Aucune solution de chauffage compatible avec le logement et ses paramètres : la page affiche les gestes de sobriété et l’orientation France Rénov’ seulement.',
+        'Aucune solution de chauffage compatible avec le logement et ses paramètres : la page affiche les gestes de sobriété et l’orientation France Rénov’ seulement.',
       label: SITUATION_LABELS.france_renov_no_solution,
     },
     {
       color: SITUATION_COLOR,
       description:
-        'La Base Adresse Nationale n’a trouvé aucun numéro pour l’adresse saisie (voie sans numéro, adresse introuvable) : résultats calculés sans bâtiment, sans éligibilité réseau ni territoire, orientation France Rénov’ seulement.',
+        'La Base Adresse Nationale n’a trouvé aucun numéro pour l’adresse saisie (voie sans numéro, adresse introuvable) : résultats calculés sans bâtiment, sans éligibilité réseau ni territoire, orientation France Rénov’ seulement.',
       label: SITUATION_LABELS.france_renov_address_unresolved,
     },
   ],

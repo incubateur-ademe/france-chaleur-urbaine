@@ -6,13 +6,13 @@ const Livraisons = () => {
   return (
     <>
       <p>
-        <b>Notre pays dispose pourtant d’un fort potentiel de développement des réseaux de chaleur !</b>
+        <b>Notre pays dispose pourtant d’un fort potentiel de développement des réseaux de chaleur&nbsp;!</b>
       </p>
-      <Subtitle>En 2022, on compte :</Subtitle>
+      <Subtitle>En 2022, on compte&nbsp;:</Subtitle>
       <Statistics>
         <div>
           <Statistic>
-            <b>44 945</b>
+            <b>44&nbsp;945</b>
           </Statistic>
           Bâtiments raccordés
           <br />
@@ -20,7 +20,7 @@ const Livraisons = () => {
         </div>
         <div>
           <Statistic>
-            <b>6 529</b> km
+            <b>6&nbsp;529</b> km
           </Statistic>
           De longueurs desservies
         </div>
@@ -32,13 +32,13 @@ const Livraisons = () => {
         </div>
       </Statistics>
       <br />
-      Les principaux secteurs desservis par les réseaux de chaleur sont :
+      Les principaux secteurs desservis par les réseaux de chaleur sont&nbsp;:
       <ul>
         <li>
-          le secteur <b>résidentiel</b> : 52,7 % des livraisons.
+          le secteur <b>résidentiel</b>&nbsp;: 52,7&nbsp;% des livraisons.
         </li>
         <li>
-          le secteur <b>tertiaire</b> : 35,8 % des livraisons.
+          le secteur <b>tertiaire</b>&nbsp;: 35,8&nbsp;% des livraisons.
         </li>
       </ul>
       <br />
@@ -53,7 +53,7 @@ const Livraisons = () => {
       <Link href="/villes/strasbourg">Strasbourg</Link>, <Link href="/villes/metz">Metz</Link>,{' '}
       <Link href="/villes/grenoble">Grenoble</Link>, <Link href="/villes/lyon">Lyon</Link>,{' '}
       <Link href="/villes/aix-en-provence">Aix-en-Provence</Link>,...
-      <Source>Source : SNCU</Source>
+      <Source>Source&nbsp;: SNCU</Source>
     </>
   );
 };

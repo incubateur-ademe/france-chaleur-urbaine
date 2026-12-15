@@ -40,7 +40,7 @@ export function NoResultSection({ simulationId, espaceExterieur, onOutdoorSpaceC
         <CallOut className="mt-6" colorVariant="blue-ecume">
           <p>
             Vous avez indiqué que le bâtiment n'a aucun espace extérieur. La plupart des solutions renouvelables, comme la pompe à chaleur,
-            ont besoin d'un emplacement extérieur pour être installées. Le bâtiment a-t-il finalement l'un de ces espaces ?
+            ont besoin d'un emplacement extérieur pour être installées. Le bâtiment a-t-il finalement l'un de ces espaces&nbsp;?
           </p>
           <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
             <Button type="button" onClick={() => onOutdoorSpaceChange('jardinCours')}>
@@ -58,15 +58,15 @@ export function NoResultSection({ simulationId, espaceExterieur, onOutdoorSpaceC
           Aucune solution de chauffage alternatif n’est adaptée à votre situation
         </h3>
         <p className="mb-4 max-w-5xl">
-          Pas d’inquiétude, d’autres actions permettent de réduire vos consommations d’énergie, vos factures et votre impact environnemental
-          :
+          Pas d’inquiétude, d’autres actions permettent de réduire vos consommations d’énergie, vos factures et votre impact
+          environnemental&nbsp;:
         </p>
         <ul className="mb-4 space-y-2 pl-0">
           {renovationActions.map((action) => (
             <li key={action.title} className="flex items-start gap-2">
               <span className="mt-1.5 h-3 w-3 shrink-0 rounded-xs border border-blue" aria-hidden="true" />
               <span>
-                <strong>{action.title}</strong> : {action.description}
+                <strong>{action.title}</strong>&nbsp;: {action.description}
               </span>
             </li>
           ))}

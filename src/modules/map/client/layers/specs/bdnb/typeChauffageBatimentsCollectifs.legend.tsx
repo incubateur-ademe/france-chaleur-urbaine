@@ -12,7 +12,7 @@ import {
 
 const bdnbTooltip = (
   <>
-    Données :{' '}
+    Données&nbsp;:{' '}
     <Link href={dataSourcesVersions.bdnb.link} isExternal>
       {dataSourcesVersions.bdnb.version}
     </Link>

@@ -26,7 +26,7 @@ export function ExplainedValue({ engine, dottedName, className }: ExplainedValue
       <button
         type="button"
         onClick={() => setIsDialogOpen(true)}
-        title={`Comprendre le calcul de « ${dottedName} »`}
+        title={`Comprendre le calcul de « ${dottedName} »`}
         className={cx(
           'cursor-pointer whitespace-nowrap border border-gray-300 bg-white px-1.5 py-0.5 tabular-nums transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700',
           className

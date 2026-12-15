@@ -39,7 +39,7 @@ export function IncompatibleSolutionsSection({ rows, typeLogement }: Incompatibl
                           <span>{reason}</span>
                           <span className="w-fit shrink-0 whitespace-nowrap text-blue self-end md:self-auto">
                             <span className="fr-icon-stack-line mr-1 font-bold" aria-hidden="true" />
-                            source : {source}
+                            source&nbsp;: {source}
                           </span>
                         </div>
                       ))}

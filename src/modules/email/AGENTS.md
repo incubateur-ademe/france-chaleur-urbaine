@@ -98,6 +98,7 @@ export default MonEmail;
 **Règles** :
 - Les composants importent **uniquement** depuis `@/modules/email/react-email/components`,
   jamais directement depuis `react-email`.
+- Les textes suivent la typographie française de `.ai/context/conventions.md` (espaces insécables) : `&nbsp;` dans le JSX, U+00A0 littéral dans l'objet de l'email.
 - Tout template doit déclarer au moins un scénario (clé `defaut` en général).
 - Pour des templates avec branches conditionnelles (éligibilité, distance, type
   de bâtiment…), exposer un scénario par cas significatif — ils seront tous

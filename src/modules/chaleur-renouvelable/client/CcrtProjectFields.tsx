@@ -27,7 +27,7 @@ export function CcrtProjectFields({ demand, onSimulation }: CcrtProjectFieldsPro
       <p className="mb-1 text-sm leading-6 text-(--text-default-grey)">Commentaire laissé dans le formulaire</p>
       {demand.comments ? (
         <blockquote className="m-0 mb-6 whitespace-pre-wrap wrap-break-word text-base leading-6 text-(--text-default-grey)">
-          « {demand.comments} »
+          «&nbsp;{demand.comments}&nbsp;»
         </blockquote>
       ) : (
         <p className="mb-6 text-base leading-6 text-(--text-default-grey)">Non renseigné</p>
@@ -39,7 +39,7 @@ export function CcrtProjectFields({ demand, onSimulation }: CcrtProjectFieldsPro
             {eligibilityQuery.isPending
               ? 'Vérification de l’éligibilité au réseau de chaleur…'
               : eligibility
-                ? `${eligibility.isEligible ? 'Éligible' : 'Non éligible'}${eligibility.distance === null ? '' : ` · ${Math.round(eligibility.distance)} m`}`
+                ? `${eligibility.isEligible ? 'Éligible' : 'Non éligible'}${eligibility.distance === null ? '' : ` · ${Math.round(eligibility.distance)} m`}`
                 : 'Éligibilité au réseau de chaleur indisponible'}
           </p>
         </div>

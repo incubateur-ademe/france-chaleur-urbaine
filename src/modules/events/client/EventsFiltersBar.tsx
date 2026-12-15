@@ -126,7 +126,7 @@ export function EventsFiltersBar({
                 title: "Supprimer le filtre d'organisation",
               }}
             >
-              {`Organisation : ${organization?.name ?? organizationId}`}
+              {`Organisation : ${organization?.name ?? organizationId}`}
             </Tag>
           )}
         </div>

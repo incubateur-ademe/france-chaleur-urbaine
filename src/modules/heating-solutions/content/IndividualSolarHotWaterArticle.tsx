@@ -58,10 +58,10 @@ function OverviewSection() {
           <p>Maisons individuelles disposant d'une surface de toiture adaptée à l'installation de capteurs solaires.</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
-          <p>5000 à 6000 €</p>
+          <p>5000 à 6000&nbsp;€</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>une surface suffisante pour installer les capteurs solaires</SolutionListItem>
             <SolutionListItem>une exposition adaptée et peu ombragée</SolutionListItem>
@@ -103,7 +103,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Le système comprend :</p>
+      <p>Le système comprend&nbsp;:</p>
       <ul>
         <SolutionListItem>des capteurs solaires thermiques, qui récupèrent la chaleur du soleil</SolutionListItem>
         <SolutionListItem>un circuit contenant un fluide caloporteur, qui transporte cette chaleur</SolutionListItem>
@@ -129,7 +129,7 @@ function OperationSection() {
 function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
-      <p>Cette solution est particulièrement adaptée lorsque :</p>
+      <p>Cette solution est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>la maison présente des besoins réguliers en eau chaude toute l’année</SolutionListItem>
         <SolutionListItem>une surface suffisamment exposée au soleil est disponible pour installer les capteurs</SolutionListItem>
@@ -166,24 +166,25 @@ function CautionsSection() {
     <SolutionSection id="vigilance">
       <ul>
         <SolutionListItem>
-          <strong>Surface et exposition</strong> : les performances dépendent de l’implantation des capteurs et de l’ombrage.
+          <strong>Surface et exposition</strong>&nbsp;: les performances dépendent de l’implantation des capteurs et de l’ombrage.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Dimensionnement</strong> : la surface de capteurs et le volume du ballon doivent être adaptés aux besoins du foyer.
+          <strong>Dimensionnement</strong>&nbsp;: la surface de capteurs et le volume du ballon doivent être adaptés aux besoins du foyer.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Emplacement du ballon</strong> : il est préférable de limiter la distance entre les capteurs et le ballon afin de réduire
-          les pertes de chaleur.
+          <strong>Emplacement du ballon</strong>&nbsp;: il est préférable de limiter la distance entre les capteurs et le ballon afin de
+          réduire les pertes de chaleur.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Surchauffe</strong> : l’installation doit prévoir une gestion des périodes où la production solaire est importante mais
-          les besoins faibles.
+          <strong>Surchauffe</strong>&nbsp;: l’installation doit prévoir une gestion des périodes où la production solaire est importante
+          mais les besoins faibles.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Appoint</strong> : un autre système reste nécessaire lorsque l’énergie solaire est insuffisante.
+          <strong>Appoint</strong>&nbsp;: un autre système reste nécessaire lorsque l’énergie solaire est insuffisante.
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Entretien</strong> : un suivi régulier permet de vérifier le bon fonctionnement et les performances de l’installation.
+          <strong>Entretien</strong>&nbsp;: un suivi régulier permet de vérifier le bon fonctionnement et les performances de
+          l’installation.
         </SolutionListItem>
       </ul>
     </SolutionSection>
@@ -246,32 +247,32 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Le solaire thermique peut-il produire toute mon eau chaude ?'}>
+      <SolutionFaqItem question={'Le solaire thermique peut-il produire toute mon eau chaude ?'}>
         <p>
           Il peut couvrir une partie importante des besoins, mais un système d’appoint reste nécessaire lorsque l’énergie solaire est
           insuffisante.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-ce que cela fonctionne partout en France ?'}>
+      <SolutionFaqItem question={'Est-ce que cela fonctionne partout en France ?'}>
         <p>
           Oui. l’ensoleillement est suffisant sur tout le territoire français, y compris dans le nord de la France, pour envisager un
           chauffe-eau solaire.
         </p>
         <p>Le dimensionnement est adapté à la localisation.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Quelle différence avec des panneaux photovoltaïques ?'}>
+      <SolutionFaqItem question={'Quelle différence avec des panneaux photovoltaïques ?'}>
         <p>
           Les panneaux photovoltaïques produisent de l’électricité. Les capteurs solaires thermiques récupèrent directement la chaleur du
           soleil pour chauffer l’eau et le rendement est amélioré.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il toujours un système d’appoint ?'}>
+      <SolutionFaqItem question={'Faut-il toujours un système d’appoint ?'}>
         <p>Oui. Il assure la production d’eau chaude lorsque l’apport solaire est insuffisant.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-ce que cette solution chauffe aussi la maison ?'}>
+      <SolutionFaqItem question={'Est-ce que cette solution chauffe aussi la maison ?'}>
         <p>
-          Non, pas dans la configuration présentée ici : cette solution est destinée uniquement à l’eau chaude sanitaire. Un système solaire
-          combiné (SSC) peut, lui, contribuer à la fois au chauffage et à la production d’eau chaude
+          Non, pas dans la configuration présentée ici&nbsp;: cette solution est destinée uniquement à l’eau chaude sanitaire. Un système
+          solaire combiné (SSC) peut, lui, contribuer à la fois au chauffage et à la production d’eau chaude
         </p>
       </SolutionFaqItem>
     </SolutionSection>
@@ -285,7 +286,7 @@ function CostSection() {
   return (
     <SolutionSection id="cout">
       <p>
-        <strong>5 000 à 6 000 €</strong>
+        <strong>5 000 à 6 000&nbsp;€</strong>
       </p>
       <p>
         Le coût réel dépend notamment de la surface de capteurs, du volume du ballon, de la configuration de la maison et des travaux
@@ -309,10 +310,10 @@ function CostSection() {
 function FundingSection() {
   return (
     <SolutionSection id="aides">
-      <p>Plusieurs aides peuvent contribuer au financement d’une installation solaire thermique individuelle, sous conditions :</p>
+      <p>Plusieurs aides peuvent contribuer au financement d’une installation solaire thermique individuelle, sous conditions&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">
-          <strong>MaPrimeRénov’</strong> : le chauffe-eau solaire individuel peut être financé{' '}
+          <strong>MaPrimeRénov’</strong>&nbsp;: le chauffe-eau solaire individuel peut être financé{' '}
           <strong>dans le cadre d’une rénovation d’ampleur</strong>. Il n’est plus éligible à MaPrimeRénov’ en monogeste en métropole depuis
           le 1er septembre 2026.
         </SolutionFundingCard>
@@ -341,7 +342,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d’évaluer la pertinence du solaire thermique pour votre logement et
           de le comparer aux autres solutions adaptées à votre situation.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

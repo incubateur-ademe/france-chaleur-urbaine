@@ -40,7 +40,7 @@ export const validateFileNames = (fileNames: string[], allowedExtensions: string
   for (const name of fileNames) {
     const ext = `.${name.split('.').pop()?.toLowerCase()}`;
     if (!allowedExtensions.includes(ext)) {
-      return `L'extension "${ext}" du fichier "${name}" n'est pas autorisée. Extensions acceptées : ${allowedExtensions.join(', ')}.`;
+      return `L'extension "${ext}" du fichier "${name}" n'est pas autorisée. Extensions acceptées : ${allowedExtensions.join(', ')}.`;
     }
   }
 
@@ -49,7 +49,7 @@ export const validateFileNames = (fileNames: string[], allowedExtensions: string
   if (extensions.some((ext) => shapefileExtensions.includes(ext))) {
     const missing = requiredShapefileExtensions.filter((ext) => !extensions.includes(ext));
     if (missing.length > 0) {
-      return `Pour un Shapefile, les fichiers ${requiredShapefileExtensions.join(' et ')} sont requis. Fichier(s) manquant(s) : ${missing.join(', ')}.`;
+      return `Pour un Shapefile, les fichiers ${requiredShapefileExtensions.join(' et ')} sont requis. Fichier(s) manquant(s) : ${missing.join(', ')}.`;
     }
   }
 
@@ -108,7 +108,7 @@ const createZipInspector = (allowedExtensions: string[]) => {
         zipInspectionCache.set(file, zipError);
       }
       if (zipError) {
-        return `Dans "${file.name}" : ${zipError}`;
+        return `Dans "${file.name}" : ${zipError}`;
       }
     }
     return null;

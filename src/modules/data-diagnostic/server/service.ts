@@ -212,9 +212,9 @@ const checkCustomTerritoryOrphanRecipeRef: IssueBuilder = async () => {
   }
 
   const describeRefs = (prefix: string, refs: TerritoryRef[]) =>
-    refs.length > 0 ? `${prefix} : ${refs.map((ref) => `${permissionTypeLabels[ref.type]} ${ref.code}`).join(', ')}` : null;
+    refs.length > 0 ? `${prefix} : ${refs.map((ref) => `${permissionTypeLabels[ref.type]} ${ref.code}`).join(', ')}` : null;
   return truncate(rows, (row) => ({
-    context: [describeRefs('inclus', row.include), describeRefs('exclu', row.exclude)].filter(Boolean).join(' ; '),
+    context: [describeRefs('inclus', row.include), describeRefs('exclu', row.exclude)].filter(Boolean).join(' ; '),
     href: '/admin/territoires',
     label: row.name,
   }));
@@ -386,8 +386,8 @@ const checkPdpAmbiguousOperator: IssueBuilder = async () => {
 
   return truncate(ambiguousRows, (row) => ({
     context: [
-      !row.Gestionnaire && row.linked_gestionnaires.length > 1 ? `gestionnaires liés : ${row.linked_gestionnaires.join(' / ')}` : null,
-      !row.MO && row.linked_maitres_ouvrage.length > 1 ? `MO liés : ${row.linked_maitres_ouvrage.join(' / ')}` : null,
+      !row.Gestionnaire && row.linked_gestionnaires.length > 1 ? `gestionnaires liés : ${row.linked_gestionnaires.join(' / ')}` : null,
+      !row.MO && row.linked_maitres_ouvrage.length > 1 ? `MO liés : ${row.linked_maitres_ouvrage.join(' / ')}` : null,
     ]
       .filter(Boolean)
       .join(' — '),
@@ -430,8 +430,8 @@ const groupNetworksByPdp = (
     .sort(([a], [b]) => a - b)
     .map(([id_fcu, { sncu, rdc, zrc }]) => ({
       context: [
-        rdc.length > 0 ? `réseaux de chaleur : ${rdc.join(', ')}` : null,
-        zrc.length > 0 ? `en construction : ${zrc.join(', ')}` : null,
+        rdc.length > 0 ? `réseaux de chaleur : ${rdc.join(', ')}` : null,
+        zrc.length > 0 ? `en construction : ${zrc.join(', ')}` : null,
       ]
         .filter(Boolean)
         .join(' / '),
@@ -635,7 +635,7 @@ const checkDemandRecontactMismatch: IssueBuilder = async () => {
   }
 
   return truncate(rows, (row) => ({
-    context: `statut « ${row.status} » — « Non » répondu le ${formatDate(row.satisfaction_at)}`,
+    context: `statut « ${row.status} » — « Non » répondu le ${formatDate(row.satisfaction_at)}`,
     href: demandHref(row.adresse),
     label: row.adresse ?? '(adresse absente)',
     links: [{ href: demandEventsHref(row.id), label: 'Voir les événements' }],
@@ -670,7 +670,7 @@ const checkDemandRecontactMismatchLegacy: IssueBuilder = async () => {
   }
 
   return truncate(rows, (row) => ({
-    context: `statut « ${row.status} » — créée le ${formatDate(row.created_at)}`,
+    context: `statut « ${row.status} » — créée le ${formatDate(row.created_at)}`,
     href: demandHref(row.adresse),
     label: row.adresse ?? '(adresse absente)',
     links: [{ href: demandEventsHref(row.id), label: 'Voir les événements' }],
@@ -778,7 +778,7 @@ const checkGestionnaireSplitAcrossOrganizations: IssueBuilder = async () => {
   }
 
   return truncate(rows, (row) => ({
-    context: `${row.org_count} organisations : ${row.org_names.join(', ')}`,
+    context: `${row.org_count} organisations : ${row.org_names.join(', ')}`,
     href: '/admin/organizations',
     label: row.gestionnaire ?? '(gestionnaire vide)',
   }));

@@ -42,7 +42,7 @@ const StickyForm = ({ context, title }: { title?: string; context?: ContactFormC
     <>
       <SliceContactFormStyle />
       <Container>
-        <Title className="sticky-form-title">{title || 'Votre bâtiment est-il raccordable à un réseau de chaleur ?'}</Title>
+        <Title className="sticky-form-title">{title || 'Votre bâtiment est-il raccordable à un réseau de chaleur ?'}</Title>
         <EligibilityFormAddress
           onChange={handleOnChangeAddress}
           onFetch={handleOnFetchAddress}

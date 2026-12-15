@@ -11,6 +11,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 
 import Link from '@/components/ui/Link';
+import { formatFrenchSpacing } from '@/utils/strings';
 
 /**
  * MarkdownWrapper - A React component that processes markdown with custom directives
@@ -31,6 +32,19 @@ import Link from '@/components/ui/Link';
 
 import { isExternalLink, MarkdownWrapperStyled } from './MarkdownWrapper.style';
 
+type MarkdownNode = { type: string; value?: string; children?: MarkdownNode[] };
+
+/** Remark plugin: French non-breaking spaces in the text of the markdown. Code, URLs and raw HTML are other node types. */
+const remarkFrenchSpacing = () => {
+  const visit = (node: MarkdownNode) => {
+    if (node.type === 'text' && node.value) {
+      node.value = formatFrenchSpacing(node.value);
+    }
+    node.children?.forEach(visit);
+  };
+  return visit;
+};
+
 export const RoutedLink = ({ href = '', ...props }: any) => <Link href={href} isExternal={!!isExternalLink(href)} {...props} />;
 
 const processor = (extender: Record<string, unknown> = {}) =>
@@ -44,6 +58,7 @@ const processor = (extender: Record<string, unknown> = {}) =>
     .use(remarkDirective)
     // 4. Converts directive nodes to HTML elements for remark-rehype
     .use(remarkDirectiveRehype)
+    .use(remarkFrenchSpacing)
     // 5. Converts markdown AST to HTML AST (after this, no more markdown transformations possible)
     .use(remarkRehype, { allowDangerousHtml: true })
     // 6. Allows raw HTML in markdown (works on HTML AST)

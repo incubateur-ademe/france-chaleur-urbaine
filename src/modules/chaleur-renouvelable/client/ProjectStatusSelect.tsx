@@ -57,7 +57,7 @@ export function ProjectStatusSelect({
         stateRelatedMessage={stateRelatedMessage}
         label={
           <>
-            Où en êtes-vous de votre projet ?<small> (Optionnel)</small>
+            Où en êtes-vous de votre projet&nbsp;?<small> (Optionnel)</small>
           </>
         }
         className="mb-0"

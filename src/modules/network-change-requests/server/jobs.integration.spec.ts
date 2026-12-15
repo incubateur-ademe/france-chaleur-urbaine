@@ -143,7 +143,7 @@ describe('parse_request_geometries job', () => {
 
     const outcomes = await processParseRequestGeometriesJob(job(uuid(10)), { info: vi.fn(), warn: vi.fn() } as any);
 
-    const error = "Analyse antivirus en attente : relancez la conversion une fois l'analyse terminée";
+    const error = "Analyse antivirus en attente : relancez la conversion une fois l'analyse terminée";
     expect(outcomes).toStrictEqual([{ error, role: 'trace', status: 'error' }]);
     expect(await listGeometries(uuid(10))).toStrictEqual([{ error, geometry: null, role: 'trace' }]);
   });
@@ -155,7 +155,7 @@ describe('parse_request_geometries job', () => {
     const outcomes = await processParseRequestGeometriesJob(job(uuid(10)), { info: vi.fn(), warn: vi.fn() } as any);
 
     expect(outcomes).toStrictEqual([
-      { error: `Fichier « trace-${uuid(21).slice(-2)}.geojson » infecté ou non analysable`, role: 'pdp', status: 'error' },
+      { error: `Fichier « trace-${uuid(21).slice(-2)}.geojson » infecté ou non analysable`, role: 'pdp', status: 'error' },
     ]);
     expect(vi.mocked(convertGeoFilesToGeometry)).not.toHaveBeenCalled();
   });

@@ -46,7 +46,7 @@ function NetworkRawDataDialog({ control }: NetworkRawDataDialogProps) {
   const fields = (Object.keys(networkFieldDefinitions) as NetworkFieldName[]).filter((field) => data && field in data);
 
   return (
-    <Dialog {...control.dialogProps} title={target ? `Données brutes : ${target.label}` : 'Données brutes'} size="xl">
+    <Dialog {...control.dialogProps} title={target ? `Données brutes : ${target.label}` : 'Données brutes'} size="xl">
       {isLoading && <p>Chargement…</p>}
       {data && (
         <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto text-sm">

@@ -876,7 +876,7 @@ function DemandActions({ demand, onDelete }: { demand: DemandsListAdminItem; onD
       label: 'Supprimer la demande',
       loading: pendingItemId === 'delete-demand',
       onClick: () => {
-        if (!confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')) {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')) {
           return;
         }
         void runAction('delete-demand', () => onDelete(demand.id));

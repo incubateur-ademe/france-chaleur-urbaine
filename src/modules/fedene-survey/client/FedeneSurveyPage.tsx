@@ -98,7 +98,7 @@ function FedeneImportSection() {
       </Heading>
       <p className="mb-0 text-sm text-gray-600">
         Le fichier met à jour les données d'enquête des réseaux de chaleur et de froid (chiffres, et valeurs d'enquête du nom, du
-        gestionnaire et du maître d'ouvrage). Une correction FCU que l'enquête rejoint est retirée ; une correction qui diffère encore
+        gestionnaire et du maître d'ouvrage). Une correction FCU que l'enquête rejoint est retirée&nbsp;; une correction qui diffère encore
         devient un écart à trancher ci-dessous. La simulation montre d'abord ce que l'import va faire, sans rien écrire.
       </p>
       <Form form={form}>
@@ -106,7 +106,7 @@ function FedeneImportSection() {
           {(field) => (
             <field.UploadField
               label="Bibliothèque de données des réseaux de chaleur et de froid"
-              hint="Fichier xlsx publié par la FEDENE, onglet « BDD - complète »"
+              hint="Fichier xlsx publié par la FEDENE, onglet «&nbsp;BDD - complète&nbsp;»"
               nativeInputProps={{ accept: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }}
             />
           )}
@@ -142,7 +142,7 @@ function ImportReportSummary({ report }: ImportReportSummaryProps) {
     <Notice variant="info" size="sm">
       <p className="mb-2 font-semibold">
         {report.dryRun
-          ? `Simulation de ${report.filename} (${plural(report.rows, 'ligne')}) : rien n'est encore écrit.`
+          ? `Simulation de ${report.filename} (${plural(report.rows, 'ligne')}) : rien n'est encore écrit.`
           : `${report.filename} importé (${plural(report.rows, 'ligne')}).`}
         {report.ignoredRows > 0 ? ` ${plural(report.ignoredRows, 'ligne ignorée', 'lignes ignorées')} (identifiant SNCU invalide).` : ''}
       </p>
@@ -164,12 +164,12 @@ function ImportReportSummary({ report }: ImportReportSummaryProps) {
                   <Link href="/admin/reseaux" isExternal>
                     Gestion des réseaux
                   </Link>
-                  ) : {result.created.map((network) => `${network.sncu}${network.name ? ` (${network.name})` : ''}`).join(', ')}
+                  )&nbsp;: {result.created.map((network) => `${network.sncu}${network.name ? ` (${network.name})` : ''}`).join(', ')}
                 </li>
               )}
               {result.missing.length > 0 && (
                 <li>
-                  {result.missing.length} réseaux de la base absents du fichier, laissés tels quels : {result.missing.join(', ')}
+                  {result.missing.length} réseaux de la base absents du fichier, laissés tels quels&nbsp;: {result.missing.join(', ')}
                 </li>
               )}
             </ul>
@@ -227,11 +227,11 @@ function SurveyDiscrepanciesSection() {
         )}
       </div>
       <p className="mb-0 text-sm text-gray-600">
-        Pour chaque valeur corrigée par FCU qui diffère encore de l'enquête, choisissez la valeur à garder : «{' '}
-        {surveyDiscrepancyDecisionLabels.keep_fcu} » ne change rien sur le réseau, l'écart est simplement clos et ne sera pas reproposé tant
-        que l'enquête donne la même valeur ; « {surveyDiscrepancyDecisionLabels.restore_fedene} » retire la correction, la valeur de
-        l'enquête s'affiche aussitôt (la carte suit à la génération des tuiles). Chaque décision s'applique immédiatement. Les mots{' '}
-        <mark className={differentClass}>surlignés en rouge</mark> n'existent que d'un côté, les mots{' '}
+        Pour chaque valeur corrigée par FCU qui diffère encore de l'enquête, choisissez la valeur à garder&nbsp;: «{' '}
+        {surveyDiscrepancyDecisionLabels.keep_fcu}&nbsp;» ne change rien sur le réseau, l'écart est simplement clos et ne sera pas reproposé
+        tant que l'enquête donne la même valeur&nbsp;; «&nbsp;{surveyDiscrepancyDecisionLabels.restore_fedene}&nbsp;» retire la correction,
+        la valeur de l'enquête s'affiche aussitôt (la carte suit à la génération des tuiles). Chaque décision s'applique immédiatement. Les
+        mots <mark className={differentClass}>surlignés en rouge</mark> n'existent que d'un côté, les mots{' '}
         <mark className={variantClass}>surlignés en jaune</mark> ne diffèrent que par la casse ou les accents.
       </p>
       {isLoading ? (

@@ -78,9 +78,9 @@ const DiagnosticPage = () => {
 export default DiagnosticPage;
 
 const getCommandResultStatus = (commandResult: CommandResult) => {
-  return `Version : ${commandResult.success ? '' : '❌'} ${commandResult.output}`;
+  return `Version : ${commandResult.success ? '' : '❌'} ${commandResult.output}`;
 };
 
 const getFunctionalTestStatus = (functionalResult: CommandTestResult) => {
-  return functionalResult.success ? 'Test fonctionnel : ✅ Réussi' : `Test fonctionnel : ❌ ${functionalResult.error}`;
+  return functionalResult.success ? 'Test fonctionnel : ✅ Réussi' : `Test fonctionnel : ❌ ${functionalResult.error}`;
 };

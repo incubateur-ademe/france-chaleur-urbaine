@@ -68,7 +68,7 @@ export function InputWithSuffix({
           value={value}
         />
         <span id={suffixDescriptionId} className="sr-only">
-          Unité : {suffix}
+          Unité&nbsp;: {suffix}
         </span>
         <span
           aria-hidden="true"

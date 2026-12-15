@@ -93,7 +93,7 @@ function CredentialsStep({ connexionHref, defaultValues, onSubmit }: Credentials
 
   return (
     <>
-      <span className="block text-sm">Connectez-vous pour bénéficier de fonctionnalités avancées :</span>
+      <span className="block text-sm">Connectez-vous pour bénéficier de fonctionnalités avancées&nbsp;:</span>
       <ul className="list-disc pl-4 my-5 text-sm">
         <li>
           <strong>Comparez</strong> les <strong>coûts et émissions de CO2</strong> des différents systèmes de chauffage et de

@@ -13,7 +13,7 @@ const contents = [
   {
     list: [
       'Des tarifs plus stables et en moyenne plus compétitifs que ceux des autres énergies de chauffage.',
-      'Un taux de TVA réduit à 5,5 % sur l’abonnement pour tous les réseaux, et sur l’ensemble de la facture (abonnement+consommations) pour les réseaux alimentés à plus de 50 % par des énergies renouvelables et de récupération.',
+      'Un taux de TVA réduit à 5,5 % sur l’abonnement pour tous les réseaux, et sur l’ensemble de la facture (abonnement+consommations) pour les réseaux alimentés à plus de 50 % par des énergies renouvelables et de récupération.',
     ],
     title: 'Maîtrise des coûts :',
   },

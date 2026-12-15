@@ -132,7 +132,7 @@ describe('dataDiagnosticRouter', () => {
         {
           items: [
             {
-              context: 'réseaux de chaleur : 2 Réseau lié lointain (7502C) / en construction : 1 Extension liée lointaine',
+              context: 'réseaux de chaleur : 2 Réseau lié lointain (7502C) / en construction : 1 Extension liée lointaine',
               href,
               label: 'PDP #1',
             },
@@ -143,7 +143,7 @@ describe('dataDiagnosticRouter', () => {
         {
           items: [
             {
-              context: 'réseaux de chaleur : 3 Réseau non lié qui traverse / en construction : 2 Extension non liée',
+              context: 'réseaux de chaleur : 3 Réseau non lié qui traverse / en construction : 2 Extension non liée',
               href,
               label: 'PDP #1',
             },

@@ -15,10 +15,10 @@ export function formatDistance(distance: number): string {
   }
 
   if (distance < 2000) {
-    return `${round(distance).toLocaleString()} m`;
+    return `${round(distance).toLocaleString()} m`;
   }
 
-  return `${round(distance / 1000, 2).toLocaleString()} km`;
+  return `${round(distance / 1000, 2).toLocaleString()} km`;
 }
 
 /**

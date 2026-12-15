@@ -37,7 +37,7 @@ export function NetworkTrackingIndicators({ summary }: NetworkTrackingIndicators
               <>
                 <span>
                   {summary.oldestRecentPendingDemandAt && summary.newestRecentPendingDemandAt
-                    ? `déposées : ${formatDateRange(summary.oldestRecentPendingDemandAt, summary.newestRecentPendingDemandAt)}`
+                    ? `déposées : ${formatDateRange(summary.oldestRecentPendingDemandAt, summary.newestRecentPendingDemandAt)}`
                     : 'aucune demande en attente'}
                 </span>
                 <span>

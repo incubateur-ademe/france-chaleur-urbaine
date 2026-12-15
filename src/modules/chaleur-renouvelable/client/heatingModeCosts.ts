@@ -34,7 +34,7 @@ function formatEuroAmount(amount: number) {
 }
 
 function formatEuroRange(minimum: number, maximum: number) {
-  return `${formatEuroAmount(minimum)} € à ${formatEuroAmount(maximum)} €`;
+  return `${formatEuroAmount(minimum)} € à ${formatEuroAmount(maximum)} €`;
 }
 
 function getInstallationCost(mode: ModeDeChauffageResolved, engine: SimulatorEngine, costDisplayDivisor = 1) {

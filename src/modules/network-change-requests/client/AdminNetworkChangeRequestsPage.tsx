@@ -140,7 +140,7 @@ export default function AdminNetworkChangeRequestsPage() {
           onFiltersChange={setColumnFilters}
         />
         <Link href="/admin/enquete-fedene" variant="tertiary" className="ml-auto fr-btn--sm fr-btn--icon-left fr-icon-file-text-line">
-          Enquête FEDENE : import et écarts
+          Enquête FEDENE&nbsp;: import et écarts
         </Link>
       </div>
       <TableSimple

@@ -28,7 +28,7 @@ function PrerequisiteRowItem({ row }: { row: PrerequisiteRow }) {
         {row.source && (
           <span className="text-blue">
             <span className="fr-icon-stack-line mr-1 font-bold" aria-hidden="true" />
-            source : {row.source}
+            source&nbsp;: {row.source}
           </span>
         )}
       </span>
@@ -42,7 +42,7 @@ function InstallationCostPrerequisite({ coutInstallation, solutionType }: { cout
       <span className="flex flex-col md:flex-row items-start md:items-center gap-3">
         <PrerequisiteStatusBadge status="averifier" />
         <span>
-          <strong>Coûts d’installation : {coutInstallation}</strong> par logement. Vérifiez votre éligibilité aux aides
+          <strong>Coûts d’installation&nbsp;: {coutInstallation}</strong> par logement. Vérifiez votre éligibilité aux aides
         </span>
       </span>
       <Link
@@ -65,15 +65,15 @@ function InstallationCostPrerequisite({ coutInstallation, solutionType }: { cout
 function PrerequisitesLegend({ className }: { className?: string }) {
   return (
     <p className={cx('text-sm', className)}>
-      <strong className="block md:inline">STATUTS : </strong>
+      <strong className="block md:inline">STATUTS&nbsp;: </strong>
       <span className="block md:inline">
-        <strong className="text-success">FAVORABLE</strong> : vérifié, aucun obstacle
+        <strong className="text-success">FAVORABLE</strong>&nbsp;: vérifié, aucun obstacle
       </span>
       <span className="block md:ml-3 md:inline">
-        <strong className="text-error">CONTRAIGNANT</strong> : vérifié, contraintes supplémentaires
+        <strong className="text-error">CONTRAIGNANT</strong>&nbsp;: vérifié, contraintes supplémentaires
       </span>
       <span className="block md:ml-3 md:inline">
-        <strong className="text-[#716043] ">À VÉRIFIER</strong> : à vérifier par vous
+        <strong className="text-[#716043] ">À VÉRIFIER</strong>&nbsp;: à vérifier par vous
       </span>
     </p>
   );

@@ -58,10 +58,10 @@ function OverviewSection() {
           <p>Bâtiments équipés d'un chauffage collectif.</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
-          <p>4 000 à 6 000 €/logement, pouvant être réduit grâce à des aides financières.</p>
+          <p>4 000 à 6 000&nbsp;€/logement, pouvant être réduit grâce à des aides financières.</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Sa mise en œuvre nécessite :</p>
+          <p className="mb-0">Sa mise en œuvre nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un espace extérieur suffisant pour installer les unités de PAC</SolutionListItem>
             <SolutionListItem>un local technique</SolutionListItem>
@@ -106,7 +106,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Une PAC air/eau collective est composée de deux principaux éléments :</p>
+      <p>Une PAC air/eau collective est composée de deux principaux éléments&nbsp;:</p>
       <ul>
         <SolutionListItem>
           <strong>Une ou plusieurs unités extérieures</strong>, installées en toiture, dans les garages ou au sol, qui captent les calories
@@ -122,7 +122,7 @@ function OperationSection() {
         de l'immeuble.
       </p>
       <p>
-        <strong>Selon les besoins, l'installation peut assurer :</strong>
+        <strong>Selon les besoins, l'installation peut assurer&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>
@@ -171,7 +171,7 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
       <p>
         Avant d'engager le projet, il est recommandé de vérifier que le bâtiment présente un niveau de performance énergétique satisfaisant
@@ -182,7 +182,7 @@ function SuitabilitySection() {
         besoins de chauffage et aux équipements existants.
       </p>
       <p>
-        <strong>La PAC air/eau collective est particulièrement adaptée lorsque :</strong>
+        <strong>La PAC air/eau collective est particulièrement adaptée lorsque&nbsp;:</strong>
       </p>
       <ul>
         <SolutionListItem>le bâtiment est équipé d'un chauffage collectif</SolutionListItem>
@@ -221,7 +221,7 @@ function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
       <p>Comme toute solution de chauffage, une pompe à chaleur collective présente certaines contraintes.</p>
-      <p>Avant d'engager un projet, il convient notamment de vérifier :</p>
+      <p>Avant d'engager un projet, il convient notamment de vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>la place disponible pour installer les unités extérieures</SolutionListItem>
         <SolutionListItem>les contraintes acoustiques liées au fonctionnement des équipements</SolutionListItem>
@@ -244,7 +244,7 @@ function CautionsSection() {
 function ProjectStepsSection() {
   return (
     <SolutionSection id="etapes">
-      <p>Un projet de pompe à chaleur collective comprend plusieurs étapes :</p>
+      <p>Un projet de pompe à chaleur collective comprend plusieurs étapes&nbsp;:</p>
       <SolutionSteps
         steps={[
           { title: 'Recherche d’un AMO (assistant à maitrise d’ouvrage), non obligatoire mais fortement conseillé' },
@@ -271,25 +271,25 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={"Une pompe à chaleur air/eau collective fonctionne-t-elle lorsqu'il fait froid ?"}>
+      <SolutionFaqItem question={"Une pompe à chaleur air/eau collective fonctionne-t-elle lorsqu'il fait froid ?"}>
         <p>
           Oui. Elle continue de fonctionner en hiver, mais ses performances diminuent progressivement lorsque la température extérieure
           baisse. Son dimensionnement est donc une étape essentielle.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
+      <SolutionFaqItem question={"Peut-elle produire l'eau chaude sanitaire ?"}>
         <p>Oui. Selon la configuration retenue, elle peut assurer à la fois le chauffage et la production d'eau chaude sanitaire.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une pompe à chaleur peut-elle être associée à une chaudière existante ?'}>
+      <SolutionFaqItem question={'Une pompe à chaleur peut-elle être associée à une chaudière existante ?'}>
         <p>Oui, dans certains projets, une solution hybride est retenue.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
+      <SolutionFaqItem question={'Une pompe à chaleur est-elle bruyante ?'}>
         <p>
           Les unités extérieures produisent un niveau sonore qu'il convient de prendre en compte dès la conception du projet. Leur
           implantation est étudiée afin de limiter les nuisances.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Toutes les copropriétés peuvent-elles installer une pompe à chaleur collective ?'}>
+      <SolutionFaqItem question={'Toutes les copropriétés peuvent-elles installer une pompe à chaleur collective ?'}>
         <p>
           Non. La faisabilité dépend notamment du bâtiment, des équipements existants, de l'espace disponible et des contraintes techniques
           ou réglementaires.
@@ -310,7 +310,7 @@ function CostSection() {
         éventuels travaux.
       </p>
       <p>
-        À titre indicatif, il est généralement compris entre <strong>4 000 et 6 000 € par logement</strong>, avant déduction des aides
+        À titre indicatif, il est généralement compris entre <strong>4 000 et 6 000&nbsp;€ par logement</strong>, avant déduction des aides
         financières.
       </p>
       <p>Une étude de faisabilité est indispensable pour obtenir un chiffrage précis et dimensionner correctement l’installation.</p>
@@ -333,7 +333,7 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>L’installation peut bénéficier de plusieurs dispositifs d’aide, sous réserve de respecter les critères d’éligibilité.</p>
-      <p>Selon les projets, il est notamment possible de mobiliser :</p>
+      <p>Selon les projets, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="cee">les Certificats d’économies d’énergie (CEE)</SolutionFundingCard>
         <SolutionFundingCard kind="renovation">
@@ -363,7 +363,7 @@ function ResourcesSection() {
           Le simulateur réalisé par <strong>France Chaleur Urbaine</strong> vous permet d'évaluer la pertinence d'une PAC air/eau collective
           pour votre bâtiment.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>des ressources pour vous accompagner dans votre projet</SolutionListItem>
           <SolutionListItem>des ressources pour identifier les aides financières et les interlocuteurs adaptés</SolutionListItem>

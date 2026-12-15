@@ -7,7 +7,7 @@ const Advantages = () => {
     <>
       <Title>
         <h2>
-          <b>Le chauffage urbain :</b> la garantie d’un service public, et des énergies locales et renouvelables
+          <b>Le chauffage urbain&nbsp;:</b> la garantie d’un service public, et des énergies locales et renouvelables
         </h2>
       </Title>
       <Container>

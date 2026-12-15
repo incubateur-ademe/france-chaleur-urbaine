@@ -60,7 +60,7 @@ function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDelive
       {data.blocked ? (
         <Alert variant="error" size="sm" title="Emails bloqués côté Scaleway TEM">
           <p className="m-0">
-            Depuis le <strong>{formatFrenchDateTime(new Date(data.blocked.blocked_at))}</strong> :{' '}
+            Depuis le <strong>{formatFrenchDateTime(new Date(data.blocked.blocked_at))}</strong>&nbsp;:{' '}
             <strong>{getEmailBlockReasonLabel(data.blocked.reason_code)}</strong>
           </p>
           <p className="m-0 mt-1 text-xs text-faded">Plus aucun email ne lui est envoyé tant que le blocage est actif ({lastSyncLabel}).</p>
@@ -84,7 +84,7 @@ function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDelive
       )}
       {showEvents ? (
         <div>
-          <div className="text-sm font-bold mb-1">Derniers statuts Scaleway TEM (200 emails, 90 jours maximum)</div>
+          <div className="text-sm font-bold mb-1">Derniers statuts Scaleway TEM (200 emails, 90&nbsp;jours maximum)</div>
           {isLoadingEvents || !eventsData ? (
             <Loader size="sm" />
           ) : (

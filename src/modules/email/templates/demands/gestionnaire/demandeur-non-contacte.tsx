@@ -16,12 +16,17 @@ const DemandeurNonContacte = ({ address, handledDate, status }: DemandeurNonCont
     <Text>Bonjour,</Text>
     <Text>
       Le demandeur du <b>{address}</b> nous indique ne pas avoir été contacté à ce jour
-      {handledDate ? `, alors que sa demande a été prise en charge le ${handledDate} (statut actuel : « ${status} »)` : ''}.
+      {handledDate && (
+        <>
+          , alors que sa demande a été prise en charge le {handledDate} (statut actuel&nbsp;: «&nbsp;{status}&nbsp;»)
+        </>
+      )}
+      .
     </Text>
     <Text>
-      Nous l'avions invité à vérifier ses courriers indésirables avant de répondre : il peut donc s'agir d'un message resté sans réponse,
-      d'un numéro erroné ou d'un courrier jamais reçu. <b>Nous vous invitons à reprendre contact avec cette personne</b> depuis votre Espace
-      Gestionnaire, où vous retrouverez ses coordonnées et l'historique des échanges.
+      Nous l'avions invité à vérifier ses courriers indésirables avant de répondre&nbsp;: il peut donc s'agir d'un message resté sans
+      réponse, d'un numéro erroné ou d'un courrier jamais reçu. <b>Nous vous invitons à reprendre contact avec cette personne</b> depuis
+      votre Espace Gestionnaire, où vous retrouverez ses coordonnées et l'historique des échanges.
     </Text>
     <Button href="/pro/demandes" campaign="demands.gestionnaire.demandeur-non-contacte">
       Voir mes demandes

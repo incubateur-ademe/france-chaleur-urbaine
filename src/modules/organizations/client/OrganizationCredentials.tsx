@@ -82,7 +82,7 @@ const OrganizationCredentials = ({ organizationId }: OrganizationCredentialsProp
                   size="small"
                   disabled={revokeCredential.isPending}
                   onClick={() => {
-                    if (window.confirm("Révoquer ce token ? Le CRM qui l'utilise perdra l'accès immédiatement.")) {
+                    if (window.confirm("Révoquer ce token ? Le CRM qui l'utilise perdra l'accès immédiatement.")) {
                       revokeCredential.mutate({ id: credential.id });
                     }
                   }}

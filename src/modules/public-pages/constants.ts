@@ -11,12 +11,12 @@ export type HomeFormMode = (typeof HOME_FORM_MODES)[number];
 
 export const BENEFITS = [
   {
-    description: 'Prix du gaz et fioul : instables. Énergies renouvelables locales : stables sur le long terme.',
+    description: 'Prix du gaz et fioul : instables. Énergies renouvelables locales : stables sur le long terme.',
     icon: 'icon-money.png',
     title: 'Protégez-vous des hausses du gaz ou du fioul',
   },
   {
-    description: "MaPrimeRénov', CEE, aides locales : des financements publics couvrant une grande partie des travaux.",
+    description: "MaPrimeRénov', CEE, aides locales : des financements publics couvrant une grande partie des travaux.",
     icon: 'icon-immeuble.png',
     title: 'Bénéficiez d’aides pour financer votre projet',
   },
@@ -27,7 +27,7 @@ export const BENEFITS = [
   },
   {
     description:
-      'Passer à un système de chauffage écologique peut diviser par deux les émissions de votre chauffage : un geste concret pour la transition écologique.',
+      'Passer à un système de chauffage écologique peut diviser par deux les émissions de votre chauffage : un geste concret pour la transition écologique.',
     icon: 'icon-feuille.png',
     title: 'Réduisez vos émissions de CO2',
   },
@@ -90,25 +90,25 @@ export const FAQS = [
   {
     answer: `Un <strong>réseau de chaleur</strong> est un système qui produit la chaleur de manière centralisée puis la distribue à plusieurs bâtiments grâce à des canalisations enterrées. C’est comparable à un chauffage central… mais à l’échelle d’un quartier entier.<br />
 La chaleur est majoritairement produite à partir d’<strong>énergies renouvelables ou de récupération</strong> comme la biomasse, la géothermie ou la chaleur issue d’installations industrielles, ce qui en fait une solution particulièrement écologique.`,
-    question: 'Comment fonctionne un réseau de chaleur ?',
+    question: 'Comment fonctionne un réseau de chaleur ?',
   },
   {
     answer:
-      "De nombreux dispositifs existent : MaPrimeRénov', les Certificats d'Économies d'Énergie (CEE), l'éco-prêt à taux zéro (éco-PTZ), ou encore des aides locales des collectivités. Les montants varient selon les revenus, le type de système installé et le gain énergétique obtenu.",
+      "De nombreux dispositifs existent : MaPrimeRénov', les Certificats d'Économies d'Énergie (CEE), l'éco-prêt à taux zéro (éco-PTZ), ou encore des aides locales des collectivités. Les montants varient selon les revenus, le type de système installé et le gain énergétique obtenu.",
     question: 'Quelles aides financières puis-je obtenir pour financer mon projet',
   },
   {
-    answer: `Tous les systèmes écologiques ne peuvent pas assurer le rafraichissement, c'est l'un des avantages des pompes à chaleur collectives réversibles : elles peuvent inverser leur cycle pour fonctionner comme une climatisation. Certains systèmes géothermiques permettent également un "free cooling" passif, en faisant simplement circuler l'eau fraîche du sous-sol sans compresseur.`,
-    question: 'Les systèmes de chauffage écologiques peuvent-ils aussi assurer le rafraîchissement en été ?',
+    answer: `Tous les systèmes écologiques ne peuvent pas assurer le rafraichissement, c'est l'un des avantages des pompes à chaleur collectives réversibles : elles peuvent inverser leur cycle pour fonctionner comme une climatisation. Certains systèmes géothermiques permettent également un "free cooling" passif, en faisant simplement circuler l'eau fraîche du sous-sol sans compresseur.`,
+    question: 'Les systèmes de chauffage écologiques peuvent-ils aussi assurer le rafraîchissement en été ?',
   },
   {
     answer:
       "Absolument, et c'est même souvent conseillé. Un système hybride associant par exemple une PAC et des panneaux solaires thermiques, ou une chaudière biomasse couplée à du solaire, permet d'optimiser les performances selon les saisons et de réduire la dépendance à une seule source d'énergie.",
-    question: 'Peut-on combiner plusieurs systèmes de chauffage ?',
+    question: 'Peut-on combiner plusieurs systèmes de chauffage ?',
   },
   {
     answer:
-      'Le système collectif de chauffage a de nombreux avantages : gain de place, coûts partagés, puissance réduite …\nC’est surtout celui qui permet d’installer plus facilement un chauffage écologique : réseau de chaleur, géothermie, biomasse, solaire thermique, pompe à chaleur… tout est possible !',
+      'Le système collectif de chauffage a de nombreux avantages : gain de place, coûts partagés, puissance réduite …\nC’est surtout celui qui permet d’installer plus facilement un chauffage écologique : réseau de chaleur, géothermie, biomasse, solaire thermique, pompe à chaleur… tout est possible !',
     question: 'Quels sont les avantages d’un système de chauffage collectif par rapport à un chauffage individuel',
   },
 ] as const satisfies readonly { answer: string; question: string }[];
@@ -146,7 +146,7 @@ export const TOOL_TABS = [
         title: 'Coût',
       },
       {
-        description: 'Mon bâtiment est-il concerné ?',
+        description: 'Mon bâtiment est-il concerné ?',
         eventKey: 'Outil|Obligations de raccordement',
         href: '/ressources/obligations-raccordement#contenu',
         icon: 'fr-icon-scales-3-line',

@@ -71,9 +71,9 @@ const MixEnergetiqueFieldsList = [
 
 export const defaultInterval: Interval = [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
 
-const sourceFedene = `Source : ${dataSourcesVersions.bibliothequeFedene.title}`;
+const sourceFedene = `Source : ${dataSourcesVersions.bibliothequeFedene.title}`;
 const columnSources = {
-  arreteDpe: `Source : arrêté DPE du ${dataSourcesVersions.arreteDpe.releaseDate}, portant sur l'année ${dataSourcesVersions.arreteDpe.referenceYear} ou la moyenne des années ${dataSourcesVersions.arreteDpe.averageYears}`,
+  arreteDpe: `Source : arrêté DPE du ${dataSourcesVersions.arreteDpe.releaseDate}, portant sur l'année ${dataSourcesVersions.arreteDpe.referenceYear} ou la moyenne des années ${dataSourcesVersions.arreteDpe.averageYears}`,
   communes: 'Communes traversées par le tracé du réseau, calculées par France Chaleur Urbaine à partir des données IGN',
   fedene: sourceFedene,
   fedeneCompletedByFcu: `${sourceFedene}, complétée par France Chaleur Urbaine`,
@@ -620,18 +620,18 @@ const NetworksList = () => {
           </Text>
         )}
         <Text size="xs" className="fr-hint-text" mt="2w">
-          Sources : Les données sont issues des enquêtes réalisées par la Fedene Réseaux de chaleur et de froid avec le concours de
+          Sources&nbsp;: Les données sont issues des enquêtes réalisées par la Fedene Réseaux de chaleur et de froid avec le concours de
           l’association AMORCE, sous tutelle du service des données et études statistiques (SDES) du ministère de la transition écologique,
           et des informations reçues par France Chaleur Urbaine. L'année considérée varie en fonction de la disponibilité actuelle des
-          données. Livraisons et mix énergétique : 2024. Données tarifaires : 2024. Taux ENRR et contenu CO2 (direct et ACV) :{' '}
-          {dataSourcesVersions.arreteDpe.referenceYear} ou moyenne des années {dataSourcesVersions.arreteDpe.averageYears}, sur la base de
-          l'
+          données. Livraisons et mix énergétique&nbsp;: 2024. Données tarifaires&nbsp;: 2024. Taux ENRR et contenu CO2 (direct et
+          ACV)&nbsp;: {dataSourcesVersions.arreteDpe.referenceYear} ou moyenne des années {dataSourcesVersions.arreteDpe.averageYears}, sur
+          la base de l'
           <Link href={dataSourcesVersions.arreteDpe.link} isExternal>
             arrêté DPE du {dataSourcesVersions.arreteDpe.releaseDate}
           </Link>
           . <br />
-          <strong>Label Écoréseau</strong> : ce label attribué par AMORCE, en partenariat avec l’ADEME, a pour objectif de valoriser les
-          performances environnementales, économiques et sociales des réseaux de chaleur.{` `}
+          <strong>Label Écoréseau</strong>&nbsp;: ce label attribué par AMORCE, en partenariat avec l’ADEME, a pour objectif de valoriser
+          les performances environnementales, économiques et sociales des réseaux de chaleur.{` `}
           <Link
             href={ECORESEAU_LINK}
             isExternal

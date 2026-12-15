@@ -10,7 +10,9 @@ type SolutionFlowProps = {
 export function SolutionFlow({ steps }: SolutionFlowProps) {
   return (
     <div className="my-4 rounded-2xl bg-[#ededff] p-4 print:break-inside-avoid">
-      <p className="mb-3 text-center text-sm font-normal uppercase text-(--text-title-blue-france)">Comment la chaleur circule-t-elle ?</p>
+      <p className="mb-3 text-center text-sm font-normal uppercase text-(--text-title-blue-france)">
+        Comment la chaleur circule-t-elle&nbsp;?
+      </p>
       <ol className="m-0 list-none space-y-2 p-0 [&>li::marker]:content-none">
         {steps.map((step, index) => (
           <li key={`${index}-${step.label}`} className="text-center">

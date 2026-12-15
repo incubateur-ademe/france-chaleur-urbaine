@@ -32,7 +32,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
           <button
             type="button"
             onClick={() => setExplainedRule(key)}
-            title={`Comprendre le calcul de « ${key} »`}
+            title={`Comprendre le calcul de « ${key} »`}
             className="ml-auto cursor-pointer px-0.5 text-blue-600 transition-colors hover:text-blue-800"
           >
             <Icon name="fr-icon-article-line" />
@@ -53,7 +53,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
           <button
             type="button"
             onClick={() => setExplainedRule(key)}
-            title={`Comprendre le calcul de « ${key} »`}
+            title={`Comprendre le calcul de « ${key} »`}
             className="ml-auto cursor-pointer px-0.5 text-blue-600 transition-colors hover:text-blue-800"
           >
             <Icon name="fr-icon-article-line" />
@@ -71,7 +71,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
           <button
             type="button"
             onClick={() => setExplainedRule(key)}
-            title={`Comprendre le calcul de « ${key} »`}
+            title={`Comprendre le calcul de « ${key} »`}
             className="ml-auto cursor-pointer px-0.5 text-blue-600 transition-colors hover:text-blue-800"
           >
             <Icon name="fr-icon-article-line" />
@@ -295,7 +295,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
               caption="Puissance totale des installations"
               columns={[
                 { accessorKey: 'installation', header: 'Installation' },
-                { accessorKey: 'productionEcs', header: 'Production eau chaude sanitaire ?' },
+                { accessorKey: 'productionEcs', header: 'Production eau chaude sanitaire ?' },
                 { accessorKey: 'puissanceChauffage', header: 'Puissance nécessaire équipement chauffage (kW)' },
                 { accessorKey: 'puissanceEcs', header: 'Puissance nécessaire pour ECS avec équipement (kW)' },
                 { accessorKey: 'puissanceRefroidissement', header: 'Puissance nécessaire pour refroidissement équipement (kW)' },
@@ -446,7 +446,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
               caption="Si besoins équipements ECS différenciés"
               columns={[
                 { accessorKey: 'installation', header: 'Installation' },
-                { accessorKey: 'besoinInstallation', header: "Besoin d'installation supplémentaire pour produire l'ECS ?" },
+                { accessorKey: 'besoinInstallation', header: "Besoin d'installation supplémentaire pour produire l'ECS ?" },
                 { accessorKey: 'volumeBallon', header: 'Volume du ballon ECS (L)' },
                 { accessorKey: 'consommationElectricite', header: "Consommation d'électricité (kWh/an)" },
                 { accessorKey: 'appointElectricite', header: "Appoint d'éléctricité (kWh/an)" },
@@ -502,7 +502,7 @@ const DebugDrawer = ({ engine }: { engine: SimulatorEngine }) => {
               caption="Emissions de CO2"
               columns={[
                 { accessorKey: 'installation', header: 'Installation' },
-                { accessorKey: 'besoinInstallation', header: "Besoin d'installation supplémentaire pour produire l'ECS ?" },
+                { accessorKey: 'besoinInstallation', header: "Besoin d'installation supplémentaire pour produire l'ECS ?" },
                 { accessorKey: 'scope1', header: 'Scope 1 - Besoin de chauffage et ECS si même équipement (kgCO2 équ.)' },
                 { accessorKey: 'scope2Auxiliaires', header: 'Scope 2 - Auxiliaires et combustible électrique (kgCO2 équ.)' },
                 { accessorKey: 'scope2EcsSolaire', header: 'Scope 2 - Ecs solaire thermique' },

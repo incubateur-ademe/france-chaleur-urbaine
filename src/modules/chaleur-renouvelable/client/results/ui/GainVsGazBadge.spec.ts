@@ -10,7 +10,7 @@ import { SolutionConsumptionPanel } from './SolutionConsumptionPanel';
 const SOLAR_THERMAL_HOT_WATER_MODE = {
   avantages: [],
   classement: 2,
-  coutInstallation: '790 € à 1 186 €',
+  coutInstallation: '790 € à 1 186 €',
   coutParAn: 10_000,
   description: 'Solaire thermique',
   estPossible: () => true,
@@ -28,8 +28,8 @@ const SOLAR_THERMAL_HOT_WATER_MODE = {
 
 describe('getGainPercentVsGaz', () => {
   it.each([
-    [100, '-50 % vs gaz'],
-    [300, '+50 % vs gaz'],
+    [100, '-50 % vs gaz'],
+    [300, '+50 % vs gaz'],
   ])('uses a neutral comparison label for an annual cost of %s', (coutParAn, expected) => {
     const props = { coutParAnGaz: 1_000, coutParAnGazHotWaterOnly: 200, item: { ...SOLAR_THERMAL_HOT_WATER_MODE, coutParAn } };
     const badge = renderToStaticMarkup(createElement(GainVsGazBadge, props));

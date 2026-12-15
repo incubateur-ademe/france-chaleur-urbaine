@@ -24,7 +24,7 @@ const statusGroupsTooltip = (
     <span>Demandes déposées depuis {recentWindowLabel}.</span>
     {demandStatusGroupOrder.map((group) => (
       <span key={group}>
-        <strong>{demandStatusGroupLabels[group]}</strong> : {demandStatusGroups[group].join(', ')}
+        <strong>{demandStatusGroupLabels[group]}</strong>&nbsp;: {demandStatusGroups[group].join(', ')}
       </span>
     ))}
   </span>
@@ -136,7 +136,7 @@ const columns: ColumnDef<NetworkTrackingSummary>[] = [
     filtersDialogLabel: `Demandes à traiter (${recentWindowLabel})`,
     filterType: 'Range',
     header: 'Demandes',
-    headerTooltip: `Demandes validées déposées depuis ${recentWindowLabel} : celles « À traiter », avec les dates de la plus ancienne et de la plus récente, puis leur ensemble. En dessous, les demandes plus anciennes, dénombrées à part, avec la date de la première.`,
+    headerTooltip: `Demandes validées déposées depuis ${recentWindowLabel} : celles « À traiter », avec les dates de la plus ancienne et de la plus récente, puis leur ensemble. En dessous, les demandes plus anciennes, dénombrées à part, avec la date de la première.`,
     id: 'recentPending',
     sortDialogLabel: `Demandes à traiter (${recentWindowLabel})`,
     width: '160px',

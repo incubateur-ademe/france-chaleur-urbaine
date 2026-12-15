@@ -18,32 +18,32 @@ export type CronDefinition = {
 export const cronDefinitions = [
   {
     description:
-      'Prévient les gestionnaires des nouvelles demandes validées affectées à un réseau de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.',
+      'Prévient les gestionnaires des nouvelles demandes validées affectées à un réseau de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.',
     name: 'notifyGestionnairesOfNewDemands',
     schedule: '00 10 * * 1-5',
     scheduleLabel: 'Lundi à vendredi, 10h00',
   },
   {
-    description: `Relance les gestionnaires sur les demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire), si la préférence « Rappel des demandes en attente » est activée.`,
+    description: `Relance les gestionnaires sur les demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire), si la préférence « Rappel des demandes en attente » est activée.`,
     name: 'notifyGestionnairesOfUnhandledDemands',
     schedule: '55 9 * * 2',
     scheduleLabel: 'Mardi, 9h55',
   },
   {
     description:
-      "Prévient les CCRT des nouvelles demandes d'accompagnement chaleur renouvelable validées sur un territoire de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien, un email détaillé par demande) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.",
+      "Prévient les CCRT des nouvelles demandes d'accompagnement chaleur renouvelable validées sur un territoire de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien, un email détaillé par demande) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.",
     name: 'notifyCcrtOfNewDemands',
     schedule: '10 10 * * 1-5',
     scheduleLabel: 'Lundi à vendredi, 10h10',
   },
   {
-    description: `Relance les CCRT sur les demandes d'accompagnement « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire), si la préférence « Rappel des demandes en attente » est activée.`,
+    description: `Relance les CCRT sur les demandes d'accompagnement « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire), si la préférence « Rappel des demandes en attente » est activée.`,
     name: 'notifyCcrtOfUnhandledDemands',
     schedule: '50 9 * * 2',
     scheduleLabel: 'Mardi, 9h50',
   },
   {
-    description: `Demande aux demandeurs s'ils ont bien été contactés, ${businessRules.contactCheckDelayDays.display} après le premier passage de leur demande au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement). Un seul email par demande ; rien n'est envoyé si la demande est revenue à « À traiter », a été refusée, n'a pas de réseau affecté (raccordement), a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
+    description: `Demande aux demandeurs s'ils ont bien été contactés, ${businessRules.contactCheckDelayDays.display} après le premier passage de leur demande au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement). Un seul email par demande ; rien n'est envoyé si la demande est revenue à « À traiter », a été refusée, n'a pas de réseau affecté (raccordement), a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
     name: 'sendContactChecks',
     schedule: '05 10 * * 1-5',
     scheduleLabel: 'Lundi à vendredi, 10h05',
@@ -62,7 +62,7 @@ export const cronDefinitions = [
     scheduleLabel: 'Toutes les heures de 7h à 21h',
   },
   {
-    description: `Purge les IP et user-agents des événements de conversion et des simulations chaleur renouvelable de plus de ${businessRules.conversionIpRetentionDays.display}, ainsi que l'adresse et l'identifiant de bâtiment de ces simulations (anti-abus et débogage, rétention courte ; le domaine est conservé).`,
+    description: `Purge les IP et user-agents des événements de conversion et des simulations chaleur renouvelable de plus de ${businessRules.conversionIpRetentionDays.display}, ainsi que l'adresse et l'identifiant de bâtiment de ces simulations (anti-abus et débogage, rétention courte ; le domaine est conservé).`,
     name: 'purgeOldConversionEventIps',
     schedule: '30 03 * * *',
     scheduleLabel: 'Tous les jours, 3h30',

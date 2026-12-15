@@ -59,13 +59,13 @@ function OverviewSection() {
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
           <p>
-            <strong>2 000 à 3 000 € par logement</strong>, avant déduction des aides financières.
+            <strong>2 000 à 3 000&nbsp;€ par logement</strong>, avant déduction des aides financières.
           </p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Sa mise en œuvre nécessite :</p>
+          <p className="mb-0">Sa mise en œuvre nécessite&nbsp;:</p>
           <ul>
-            <SolutionListItem>un emplacement adapté pour l’installation de l’équipement ;</SolutionListItem>
+            <SolutionListItem>un emplacement adapté pour l’installation de l’équipement&nbsp;;</SolutionListItem>
             <SolutionListItem>de prendre en compte les éventuelles contraintes acoustiques et architecturales.</SolutionListItem>
           </ul>
         </SolutionSummaryCard>
@@ -90,8 +90,8 @@ function DefinitionSection() {
         Un chauffe-eau thermodynamique (CET) est un équipement dédié à la <strong>production d’eau chaude sanitaire</strong>.
       </p>
       <p>
-        Il fonctionne sur le principe d’une pompe à chaleur : il récupère les calories présentes dans l’air pour chauffer l’eau stockée dans
-        un ballon.
+        Il fonctionne sur le principe d’une pompe à chaleur&nbsp;: il récupère les calories présentes dans l’air pour chauffer l’eau stockée
+        dans un ballon.
       </p>
       <p>
         Il est destiné aux logements disposant d’une <strong>production d’eau chaude sanitaire indépendante</strong>.
@@ -106,7 +106,7 @@ function DefinitionSection() {
 function OperationSection() {
   return (
     <SolutionSection id="fonctionnement">
-      <p>Le chauffe-eau thermodynamique associe principalement :</p>
+      <p>Le chauffe-eau thermodynamique associe principalement&nbsp;:</p>
       <ul>
         <SolutionListItem>une pompe à chaleur, qui récupère les calories présentes dans l’air</SolutionListItem>
         <SolutionListItem>un ballon de stockage, dans lequel l’eau chaude sanitaire est produite et conservée</SolutionListItem>
@@ -144,9 +144,9 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
-      <p>Le chauffe-eau thermodynamique est particulièrement adapté lorsque :</p>
+      <p>Le chauffe-eau thermodynamique est particulièrement adapté lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>le logement dispose d’une production d’eau chaude sanitaire indépendante</SolutionListItem>
         <SolutionListItem>le remplacement d’un chauffe-eau électrique classique est envisagé</SolutionListItem>
@@ -180,7 +180,7 @@ function BenefitsSection() {
 function CautionsSection() {
   return (
     <SolutionSection id="vigilance">
-      <p>Avant d’engager un projet, il convient notamment de vérifier :</p>
+      <p>Avant d’engager un projet, il convient notamment de vérifier&nbsp;:</p>
       <ul>
         <SolutionListItem>l’espace disponible pour installer l’équipement</SolutionListItem>
         <SolutionListItem>la configuration permettant la prise et le rejet d’air</SolutionListItem>
@@ -199,7 +199,7 @@ function CautionsSection() {
 function ProjectStepsSection() {
   return (
     <SolutionSection id="etapes">
-      <p>Un projet de chauffe-eau thermodynamique comprend plusieurs étapes :</p>
+      <p>Un projet de chauffe-eau thermodynamique comprend plusieurs étapes&nbsp;:</p>
       <SolutionSteps
         steps={[
           { title: 'Vérification de la faisabilité de l’installation' },
@@ -225,16 +225,16 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Un chauffe-eau thermodynamique assure-t-il également le chauffage du logement ?'}>
+      <SolutionFaqItem question={'Un chauffe-eau thermodynamique assure-t-il également le chauffage du logement ?'}>
         <p>Non. Le chauffe-eau thermodynamique présenté ici est dédié à la production d’eau chaude sanitaire.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Un chauffe-eau thermodynamique consomme-t-il de l’électricité ?'}>
+      <SolutionFaqItem question={'Un chauffe-eau thermodynamique consomme-t-il de l’électricité ?'}>
         <p>
           Oui. Il utilise de l’électricité pour fonctionner, mais récupère également les calories présentes dans l’air pour chauffer l’eau,
           ce qui permet de réduire sa consommation par rapport à un chauffe-eau électrique classique.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-on installer un chauffe-eau thermodynamique dans tous les logements ?'}>
+      <SolutionFaqItem question={'Peut-on installer un chauffe-eau thermodynamique dans tous les logements ?'}>
         <p>
           Non. La faisabilité dépend notamment de l’espace disponible, de la configuration du logement et des possibilités de prise et de
           rejet d’air.
@@ -252,7 +252,7 @@ function CostSection() {
     <SolutionSection id="cout">
       <p>Le coût dépend notamment du type d’équipement, de sa capacité et de la configuration du logement.</p>
       <p>
-        À titre indicatif, le coût d’installation est généralement compris entre <strong>2 000 et 3 000 € par logement</strong>, avant
+        À titre indicatif, le coût d’installation est généralement compris entre <strong>2 000 et 3 000&nbsp;€ par logement</strong>, avant
         déduction des aides financières.
       </p>
       <p>
@@ -274,11 +274,11 @@ function FundingSection() {
   return (
     <SolutionSection id="aides">
       <p>Plusieurs dispositifs peuvent contribuer au financement d’un chauffe-eau thermodynamique, sous conditions.</p>
-      <p>Selon le projet, il est notamment possible de mobiliser :</p>
+      <p>Selon le projet, il est notamment possible de mobiliser&nbsp;:</p>
       <SolutionFundingList>
         <SolutionFundingCard kind="renovation">
-          MaPrimeRénov’ : depuis le 1er septembre 2026, le chauffe-eau thermodynamique n’est plus financé en tant que geste seul. Il peut
-          être pris en compte lorsqu’il s’intègre dans un projet MaPrimeRénov’ Rénovation d’ampleur
+          MaPrimeRénov’&nbsp;: depuis le 1er septembre 2026, le chauffe-eau thermodynamique n’est plus financé en tant que geste seul. Il
+          peut être pris en compte lorsqu’il s’intègre dans un projet MaPrimeRénov’ Rénovation d’ampleur
         </SolutionFundingCard>
         <SolutionFundingCard kind="cee">les Certificats d’économies d’énergie (CEE), sous conditions</SolutionFundingCard>
         <SolutionFundingCard kind="local">des aides locales, selon le territoire.</SolutionFundingCard>
@@ -304,7 +304,7 @@ function ResourcesSection() {
           Le simulateur réalisé par <strong>France Chaleur Urbaine</strong> vous permet d'évaluer la pertinence d'un chauffe-eau
           thermodynamique pour votre logement.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

@@ -10,7 +10,7 @@ export function DemandTrackingEmailPreview() {
   return (
     <div className="flex flex-col gap-3 border border-(--border-default-grey) bg-white p-4 text-sm" aria-label="Aperçu de l'email reçu">
       <p className="mb-0 text-xs font-bold uppercase text-(--text-mention-grey)">Aperçu de l'email</p>
-      <p className="mb-0 font-bold">Objet : [France Chaleur Urbaine] Où en est votre demande ?</p>
+      <p className="mb-0 font-bold">Objet&nbsp;: [France Chaleur Urbaine] Où en est votre demande&nbsp;?</p>
       <p className="mb-0">Bonjour Marie, voici où en est votre demande aujourd'hui.</p>
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-(--border-default-grey) pt-3">
         <dt className="font-bold">Adresse</dt>

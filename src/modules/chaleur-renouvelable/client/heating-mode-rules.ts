@@ -69,7 +69,7 @@ export const geothermalZoningIncompatibilities = [
   {
     isIncompatible: (situation) =>
       !hasFavorableGeothermalArea(situation) && [situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(3),
-    reason: 'Zone GMI rouge : risques géologiques élevés',
+    reason: 'Zone GMI rouge : risques géologiques élevés',
     source: 'BRGM',
   },
   {
@@ -146,7 +146,7 @@ export const getArchitecturalProtectionPrerequisites = (situation: Situation): P
   return labels.length > 0
     ? [
         {
-          label: `Votre bâtiment se trouve dans une zone architecturale classée « ${labels.join(', ')} », ce qui peut présenter des contraintes d’intégration`,
+          label: `Votre bâtiment se trouve dans une zone architecturale classée « ${labels.join(', ')} », ce qui peut présenter des contraintes d’intégration`,
           source: 'CEREMA',
           status: 'contraignant',
         },
@@ -182,7 +182,7 @@ export const getGeothermalPrerequisites = (situation: Situation): PrerequisiteRo
   ...([situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(1)
     ? [
         {
-          label: 'Zone GMI verte : Forage soumis à une simple déclaration',
+          label: 'Zone GMI verte : Forage soumis à une simple déclaration',
           source: 'BRGM',
           status: 'favorable' as const,
         },
@@ -191,7 +191,7 @@ export const getGeothermalPrerequisites = (situation: Situation): PrerequisiteRo
   ...([situation.geothermalNappeGmi, situation.geothermalSondeGmi].includes(2)
     ? [
         {
-          label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé',
+          label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé',
           source: 'BRGM',
           status: 'contraignant' as const,
         },
@@ -211,7 +211,7 @@ export const getGeothermalPrerequisites = (situation: Situation): PrerequisiteRo
 export const outdoorPacPrerequisites = [
   { label: 'Espace requis pour les modules extérieurs', status: 'averifier' },
   {
-    label: 'Réglementation acoustique : le bruit ne doit pas dépasser les seuils du Code de la santé publique',
+    label: 'Réglementation acoustique : le bruit ne doit pas dépasser les seuils du Code de la santé publique',
     status: 'averifier',
   },
 ] satisfies PrerequisiteRow[];
@@ -219,7 +219,7 @@ export const outdoorPacPrerequisites = [
 export const outdoorSinglePacPrerequisites = [
   { label: 'Espace requis pour le module extérieur', status: 'averifier' },
   {
-    label: 'Réglementation acoustique : le bruit ne doit pas dépasser les seuils du Code de la santé publique',
+    label: 'Réglementation acoustique : le bruit ne doit pas dépasser les seuils du Code de la santé publique',
     status: 'averifier',
   },
 ] satisfies PrerequisiteRow[];

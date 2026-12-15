@@ -261,7 +261,7 @@ async function normalizeInet(value: string): Promise<string> {
     const { rows } = await sql<{ ip: string }>`select ${value}::inet::text as ip`.execute(kdb);
     return rows[0].ip;
   } catch {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `IP ou plage CIDR invalide : ${value}` });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `IP ou plage CIDR invalide : ${value}` });
   }
 }
 

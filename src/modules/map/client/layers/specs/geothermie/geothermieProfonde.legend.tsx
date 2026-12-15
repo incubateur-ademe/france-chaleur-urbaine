@@ -24,16 +24,16 @@ export function GeothermieProfondeLegend() {
       trackingEvent="Carto|Géothermie profonde"
       tooltip={
         <>
-          Sources :
+          Sources&nbsp;:
           <ul className="list-disc pl-4">
             <li>
-              installations :{' '}
+              installations&nbsp;:{' '}
               <Link href="https://www.geothermies.fr/espace-cartographique" isExternal>
                 BRGM
               </Link>
             </li>
             <li>
-              périmètres d'exploitation :{' '}
+              périmètres d'exploitation&nbsp;:{' '}
               <Link href="https://www.drieat.ile-de-france.developpement-durable.gouv.fr/" isExternal>
                 DRIEAT
               </Link>

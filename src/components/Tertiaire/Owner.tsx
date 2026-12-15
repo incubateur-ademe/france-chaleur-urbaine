@@ -13,7 +13,7 @@ const Owner = () => {
         <Box flex>
           <Box>
             <Text size="lg">
-              Si vos bâtiments présentent une surface d’activités tertiaires (ou un cumul de surfaces) égale ou supérieure à 1 000 m²
+              Si vos bâtiments présentent une surface d’activités tertiaires (ou un cumul de surfaces) égale ou supérieure à 1 000&nbsp;m²
             </Text>
             <Text size="lg" mt="3w">
               &rarr;&nbsp;vous êtes assujettis au dispositif Éco-Énergie Tertiaire&nbsp;!
@@ -33,7 +33,7 @@ const Owner = () => {
                   Obligation
                 </Text>
                 <Text size="md" fontWeight="bold">
-                  de réduction des consommations d’énergie finale de l’ensemble parc tertaire d’au moins* :
+                  de réduction des consommations d’énergie finale de l’ensemble parc tertaire d’au moins*&nbsp;:
                 </Text>
                 <Text size="xs">
                   <Link href="https://www.ecologie.gouv.fr/sites/default/files/20064_EcoEnergieTertiaire-4pages-web.pdf" isExternal>
@@ -73,7 +73,7 @@ const Owner = () => {
             </Text>
           </Box>
           <Box backgroundColor="blue-france-main-525" mt="3w" px="4w" py="2w" textColor="#ffffff" fontWeight="bold">
-            <Text size="lg">Se raccorder à un réseau de chaleur, c’est :</Text>
+            <Text size="lg">Se raccorder à un réseau de chaleur, c’est&nbsp;:</Text>
             <ResponsiveRow alignItems="center" mt="2w">
               <Box textColor="#F8D86E">
                 <Text fontSize="45px">23&nbsp;%</Text>

@@ -27,7 +27,7 @@ export function MeasureFeatureListItem({ feature, onColorUpdate, onDelete, disab
       </Popover>
 
       <div className="flex-1">
-        Distance totale : <strong>{formatDistance(feature.properties.distance)}</strong>
+        Distance totale&nbsp;: <strong>{formatDistance(feature.properties.distance)}</strong>
       </div>
 
       <Button

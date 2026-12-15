@@ -58,7 +58,7 @@ export function UnrealizableReasonDialog({ demand, open, source, onCancel, onCon
 
   return (
     <Dialog
-      title="Pourquoi cette demande n'est-elle pas réalisable ?"
+      title="Pourquoi cette demande n'est-elle pas réalisable&nbsp;?"
       size="lg"
       open={open}
       onOpenChange={(isOpen) => {
@@ -117,11 +117,11 @@ function UnrealizableReasonFormContent({ onCancel, onConfirm }: UnrealizableReas
           />
         )}
       </form.AppField>
-      <p className="font-bold mb-1">Ce n'est pas un refus ?</p>
+      <p className="font-bold mb-1">Ce n'est pas un refus&nbsp;?</p>
       <ul className="mb-4">
-        <li>Le demandeur ne donne pas suite : choisissez « Projet abandonné par le prospect ».</li>
-        <li>L'étude est en cours : choisissez « Recontacté pour étude ».</li>
-        <li>La demande ne concerne pas votre réseau : changez son affectation.</li>
+        <li>Le demandeur ne donne pas suite&nbsp;: choisissez «&nbsp;Projet abandonné par le prospect&nbsp;».</li>
+        <li>L'étude est en cours&nbsp;: choisissez «&nbsp;Recontacté pour étude&nbsp;».</li>
+        <li>La demande ne concerne pas votre réseau&nbsp;: changez son affectation.</li>
       </ul>
       {selectedReasonKey !== UNREALIZABLE_REASON_INVALID_DEMAND && (
         <p>

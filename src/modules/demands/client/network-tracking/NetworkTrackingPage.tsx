@@ -68,9 +68,10 @@ export default function NetworkTrackingPage() {
       <CallOut size="sm">
         <p>
           Cet écran repère les réseaux dont les gestionnaires ne répondent plus aux demandes validées. L'état d'un réseau et ses indicateurs
-          portent sur les demandes déposées depuis {recentWindowLabel} ; les demandes plus anciennes sont seulement dénombrées à part.
-          L'activité des gestionnaires est connue depuis {historyStartLabel} : un réseau sans action depuis cette date est signalé comme
-          tel. Les boutons « Trier » et « Filtres » donnent accès à chaque indicateur, y compris ceux regroupés dans une même colonne.
+          portent sur les demandes déposées depuis {recentWindowLabel}&nbsp;; les demandes plus anciennes sont seulement dénombrées à part.
+          L'activité des gestionnaires est connue depuis {historyStartLabel}&nbsp;: un réseau sans action depuis cette date est signalé
+          comme tel. Les boutons «&nbsp;Trier&nbsp;» et «&nbsp;Filtres&nbsp;» donnent accès à chaque indicateur, y compris ceux regroupés
+          dans une même colonne.
         </p>
       </CallOut>
 

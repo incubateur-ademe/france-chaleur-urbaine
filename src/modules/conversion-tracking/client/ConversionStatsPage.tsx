@@ -150,8 +150,8 @@ const ConversionStatsPage = () => {
                   </span>
                 )}
               </span>
-              {groupByPage && r.page && <span className="text-xs text-(--text-mention-grey)">Page : {r.page}</span>}
-              {groupByHost && r.host && <span className="text-xs text-(--text-mention-grey)">Hôte : {r.host}</span>}
+              {groupByPage && r.page && <span className="text-xs text-(--text-mention-grey)">Page&nbsp;: {r.page}</span>}
+              {groupByHost && r.host && <span className="text-xs text-(--text-mention-grey)">Hôte&nbsp;: {r.host}</span>}
               {showCreatedAt && r.sourceCreatedAt && (
                 <span className="text-xs text-(--text-mention-grey)">Créée le {formatFrenchDate(new Date(r.sourceCreatedAt))}</span>
               )}

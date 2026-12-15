@@ -66,7 +66,7 @@ type NewDemandPanelProps = {
 function NewDemandPanel({ nextStepsContext, showEmailNotice, showHeatNetworkActions, submissionResult }: NewDemandPanelProps) {
   const networkLabel =
     submissionResult.isEligible && submissionResult.networkName
-      ? `${submissionResult.networkName}${submissionResult.distance != null ? ` (~${Math.round(submissionResult.distance)} m)` : ''}`
+      ? `${submissionResult.networkName}${submissionResult.distance != null ? ` (~${Math.round(submissionResult.distance)} m)` : ''}`
       : null;
 
   return (
@@ -83,7 +83,7 @@ function NewDemandPanel({ nextStepsContext, showEmailNotice, showHeatNetworkActi
       )}
 
       <div className="flex flex-col gap-2">
-        <p className="fr-text--xs font-bold uppercase text-(--text-mention-grey) mb-0">Prochaines étapes :</p>
+        <p className="fr-text--xs font-bold uppercase text-(--text-mention-grey) mb-0">Prochaines étapes&nbsp;:</p>
         {nextStepsContext === 'renewable-advisor' ? <RenewableAdvisorNextSteps /> : <HeatNetworkNextSteps />}
       </div>
 
@@ -163,8 +163,8 @@ function ExistingDemandPanel({ showEmailNotice, submissionResult }: ExistingDema
           Vous avez déjà déposé une demande pour cette adresse au cours des {businessRules.demandDedupWindowDays.value} derniers jours.
         </p>
         <p className="mb-0">
-          Cette nouvelle demande n'a donc pas été prise en compte : inutile de la renvoyer, votre demande a déjà été enregistrée. Veuillez
-          consulter son statut ci-dessous.
+          Cette nouvelle demande n'a donc pas été prise en compte&nbsp;: inutile de la renvoyer, votre demande a déjà été enregistrée.
+          Veuillez consulter son statut ci-dessous.
         </p>
       </div>
 

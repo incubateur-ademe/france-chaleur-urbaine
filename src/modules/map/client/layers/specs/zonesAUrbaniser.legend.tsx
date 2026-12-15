@@ -16,7 +16,7 @@ export function ZonesAUrbaniserLegend() {
         <>
           Zones destinées à être ouvertes à l'urbanisation selon les documents d'urbanisme en vigueur.
           <br />
-          Source : Cerema
+          Source&nbsp;: Cerema
         </>
       }
       className="pl-3 pr-9"

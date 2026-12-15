@@ -44,7 +44,7 @@ export function CcrtDemandMobileCard({ demand, onOpen, onContact, onValidate }: 
       {onValidate && demand.origin && <DemandOriginCell origin={demand.origin} />}
       <p className="mb-0 wrap-break-word font-medium leading-6">{formatCcrtAddress(demand.address)}</p>
       <p className="mb-0 text-sm leading-6">
-        {demand.alternative_heating_solutions[0] ? `Reco n°1 : ${demand.alternative_heating_solutions[0]}` : 'Aucune solution enregistrée'}
+        {demand.alternative_heating_solutions[0] ? `Reco n°1 : ${demand.alternative_heating_solutions[0]}` : 'Aucune solution enregistrée'}
       </p>
       {onValidate && demand.access_users && <CcrtDemandAccessColumn demandId={demand.id} users={demand.access_users} />}
       <div className="flex items-stretch gap-2">

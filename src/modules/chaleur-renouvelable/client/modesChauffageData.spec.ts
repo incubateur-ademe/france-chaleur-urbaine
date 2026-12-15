@@ -159,11 +159,11 @@ const heatingModeCases: HeatingModeCase[] = [
         overrides: { eligibiliteReseauChaleur: createHeatNetwork({ isEligible: false }) },
       },
       {
-        description: 'quand le réseau éligible est à 200 m',
+        description: 'quand le réseau éligible est à 200 m',
         overrides: { eligibiliteReseauChaleur: createHeatNetwork({ distance: 200 }) },
       },
       {
-        description: 'dans un PDP au-delà de 200 m',
+        description: 'dans un PDP au-delà de 200 m',
         overrides: { eligibiliteReseauChaleur: createHeatNetwork({ distance: 450, inPDP: true }) },
       },
       {
@@ -666,7 +666,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Réseau de chaleur',
     overrides: { hasAlreadyReceivedHeatNetworkRefusal: true },
-    reason: 'Une précédente demande de raccordement à cette adresse a été classée « Non réalisable »',
+    reason: 'Une précédente demande de raccordement à cette adresse a été classée « Non réalisable »',
     source: 'France Chaleur Urbaine',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -674,7 +674,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'Réseau de chaleur',
     overrides: { eligibiliteReseauChaleur: createHeatNetwork({ distance: 200 }) },
-    reason: 'Distance au réseau > 200 m, votre bâtiment est trop éloigné d’un réseau de chaleur',
+    reason: 'Distance au réseau > 200 m, votre bâtiment est trop éloigné d’un réseau de chaleur',
     source: 'France Chaleur Urbaine',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -706,7 +706,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
   {
     label: 'PAC géothermique',
     overrides: { geothermalNappeGmi: 3, geothermalSondeGmi: 3, modeEauChaudeSanitaire: 'Collectif' },
-    reason: 'Zone GMI rouge : risques géologiques élevés',
+    reason: 'Zone GMI rouge : risques géologiques élevés',
     source: 'BRGM',
     typeLogement: 'immeuble_chauffage_collectif',
     usage: 'heatingAndHotWater',
@@ -823,7 +823,7 @@ const incompatibilityCases: IncompatibilityCase[] = [
       geothermalSondeGmi: 3,
       modeEauChaudeSanitaire: 'Couplé au chauffage',
     },
-    reason: 'Zone GMI rouge : risques géologiques élevés',
+    reason: 'Zone GMI rouge : risques géologiques élevés',
     source: 'BRGM',
     typeLogement: 'maison_individuelle',
     usage: 'heatingAndHotWater',
@@ -1172,10 +1172,10 @@ describe('modesDeChauffage', () => {
     );
     expect(heatingMode.prerequis(situation).filter((row) => String(row.label).startsWith('Zone GMI'))).toStrictEqual([
       ...([testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(1)
-        ? [{ label: 'Zone GMI verte : Forage soumis à une simple déclaration', source: 'BRGM', status: 'favorable' }]
+        ? [{ label: 'Zone GMI verte : Forage soumis à une simple déclaration', source: 'BRGM', status: 'favorable' }]
         : []),
       ...([testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(2)
-        ? [{ label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé', source: 'BRGM', status: 'contraignant' }]
+        ? [{ label: 'Zone GMI orange : forage conditionné à l’avis d’un géologue agréé', source: 'BRGM', status: 'contraignant' }]
         : []),
     ]);
     expect(
@@ -1188,7 +1188,7 @@ describe('modesDeChauffage', () => {
         : [
             {
               reason: [testCase.geothermalNappeGmi, testCase.geothermalSondeGmi].includes(3)
-                ? 'Zone GMI rouge : risques géologiques élevés'
+                ? 'Zone GMI rouge : risques géologiques élevés'
                 : 'Le zonage GMI est inconnu',
               source: 'BRGM',
             },

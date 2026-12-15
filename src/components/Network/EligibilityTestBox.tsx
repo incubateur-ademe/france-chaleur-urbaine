@@ -129,7 +129,7 @@ const EligibilityTestBox = ({ networkId }: EligibilityTestBoxProps) => {
               },
             }}
           >
-            {(field) => <field.RadioField label="Mode de chauffage actuel :" orientation="horizontal" options={heatingTypeOptions} />}
+            {(field) => <field.RadioField label="Mode de chauffage actuel&nbsp;:" orientation="horizontal" options={heatingTypeOptions} />}
           </form.AppField>
           <form.AppField name="geoAddress">
             {(field) => (

@@ -16,7 +16,7 @@ export function RessourcesGeothermalesNappesLegend() {
         <>
           Potentiel de géothermie sur nappes pour la production de chaleur ou de froid.
           <br />
-          Source :{' '}
+          Source&nbsp;:{' '}
           <Link href="https://www.geothermies.fr/espace-cartographique" isExternal>
             BRGM-Ademe
           </Link>

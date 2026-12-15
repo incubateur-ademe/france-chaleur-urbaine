@@ -238,52 +238,52 @@ export function LinearHeatDensityTool() {
           <div className="font-bold">Sur la base des consommations de gaz&nbsp;:</div>
           <div>Consommation de gaz</div>
           <div className="flex justify-between pl-4">
-            <span>À 10 mètres</span>
+            <span>À 10&nbsp;mètres</span>
             <strong>{densite.consommationGaz.cumul['10m']}</strong>
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 50 mètres</span>
+            <span>À 50&nbsp;mètres</span>
             <strong>{densite.consommationGaz.cumul['50m']}</strong>
           </div>
           <div className="flex items-center">
             Densité thermique linéaire
             <Tooltip
-              title="Densité thermique calculée sur la base des consommations de gaz à l'adresse situées à 10 ou 50 m du tracé."
+              title="Densité thermique calculée sur la base des consommations de gaz à l'adresse situées à 10 ou 50&nbsp;m du tracé."
               iconProps={{ className: 'ml-2' }}
             />
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 10 mètres</span>
+            <span>À 10&nbsp;mètres</span>
             <strong>{densite.consommationGaz.densitéThermiqueLinéaire['10m']}</strong>
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 50 mètres</span>
+            <span>À 50&nbsp;mètres</span>
             <strong>{densite.consommationGaz.densitéThermiqueLinéaire['50m']}</strong>
           </div>
 
           <div className="font-bold">Sur la base des besoins en chaleur (modélisés par le Cerema)&nbsp;:</div>
           <div>Besoins en chaleur</div>
           <div className="flex justify-between pl-4">
-            <span>À 10 mètres</span>
+            <span>À 10&nbsp;mètres</span>
             <strong>{densite.besoinsEnChaleur.cumul['10m']}</strong>
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 50 mètres</span>
+            <span>À 50&nbsp;mètres</span>
             <strong>{densite.besoinsEnChaleur.cumul['50m']}</strong>
           </div>
           <div className="flex items-center">
             Densité thermique linéaire
             <Tooltip
-              title="Densité thermique calculée sur la base des besoins en chaleur des bâtiments à 10 ou 50 m du tracé."
+              title="Densité thermique calculée sur la base des besoins en chaleur des bâtiments à 10 ou 50&nbsp;m du tracé."
               iconProps={{ className: 'ml-2' }}
             />
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 10 mètres</span>
+            <span>À 10&nbsp;mètres</span>
             <strong>{densite.besoinsEnChaleur.densitéThermiqueLinéaire['10m']}</strong>
           </div>
           <div className="flex justify-between pl-4">
-            <span>À 50 mètres</span>
+            <span>À 50&nbsp;mètres</span>
             <strong>{densite.besoinsEnChaleur.densitéThermiqueLinéaire['50m']}</strong>
           </div>
         </div>

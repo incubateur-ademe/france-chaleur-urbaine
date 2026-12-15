@@ -64,7 +64,7 @@ export function CcrtDemandHistory({ followUp, offset, onPageChange, onEmailClick
                 <ul className="m-0 pl-4">
                   {getVisibleChanges(event).map((change) => (
                     <li key={change.field}>
-                      {fieldLabels[change.field] ?? change.field} : {change.from} → {change.to}
+                      {fieldLabels[change.field] ?? change.field}&nbsp;: {change.from} → {change.to}
                     </li>
                   ))}
                 </ul>
@@ -118,7 +118,7 @@ const getEventLabel = (event: CcrtFollowUp['history'][number]) =>
         ? 'Changement de statut'
         : 'Informations de la demande modifiées'
       : event.type === 'email_sent'
-        ? `Email automatique « ${event.data.email_label} »`
+        ? `Email automatique « ${event.data.email_label} »`
         : event.type === 'demand_satisfaction_submitted'
           ? `Le demandeur indique ${event.data.recontacted ? 'avoir été recontacté' : 'ne pas avoir été recontacté'}`
           : (eventLabels[event.type] ?? 'Suivi');

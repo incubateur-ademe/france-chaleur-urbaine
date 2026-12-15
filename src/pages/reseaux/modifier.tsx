@@ -51,7 +51,7 @@ const zModificationReseauForm = z
     type: z.enum(['collectivite', 'exploitant'], { error: 'Ce choix est obligatoire' }),
   })
   .refine((values) => (values.fichiers?.length ?? 0) <= maxDocuments - (values.publishedDocumentsCount - values.documentsToRemove.length), {
-    error: `La fiche ne peut pas avoir plus de ${maxDocuments} documents : retirez-en ou déposez-en moins.`,
+    error: `La fiche ne peut pas avoir plus de ${maxDocuments} documents : retirez-en ou déposez-en moins.`,
     path: ['fichiers'],
     when: () => true,
   });
@@ -189,7 +189,7 @@ function ModifierReseauxPage() {
         <Text mt="2w" mb="6w">
           Vous avez également la possibilité de télécharger jusqu'à {maxDocuments} documents PDF que vous jugez utiles à porter à la
           connaissance des usagers de France chaleur Urbaine. Nous vous encourageons notamment à déposer le schéma directeur du réseau, qui
-          nous est souvent demandé. Les documents déjà publiés sont listés une fois le réseau choisi : vous pouvez les consulter, et
+          nous est souvent demandé. Les documents déjà publiés sont listés une fois le réseau choisi&nbsp;: vous pouvez les consulter, et
           demander le retrait de ceux qui ne sont plus à jour.
         </Text>
 
@@ -264,7 +264,7 @@ function ModifierReseauxPage() {
               <form.AppField name="documentsToRemove">
                 {(field) => (
                   <div className="mb-2w">
-                    Document(s) déjà publié(s) :{' '}
+                    Document(s) déjà publié(s)&nbsp;:{' '}
                     {selectedNetwork.documents.map((document) => {
                       const removed = field.state.value.includes(document.id);
                       return (

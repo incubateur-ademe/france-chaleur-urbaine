@@ -123,7 +123,7 @@ const EmailsPage = () => {
                   {selectedEmail.scenarios.length > 1 && (
                     <div className="p-4 border-b border-(--border-default-grey) flex flex-wrap items-center gap-2">
                       <label htmlFor="scenario-select" className="text-sm font-semibold">
-                        Scénario :
+                        Scénario&nbsp;:
                       </label>
                       <select
                         id="scenario-select"
@@ -142,7 +142,7 @@ const EmailsPage = () => {
 
                   <div className="p-4">
                     <div className="bg-(--background-alt-grey) px-4 py-2 border border-(--border-default-grey) border-b-0 text-sm">
-                      <span className="font-semibold">Sujet : </span>
+                      <span className="font-semibold">Sujet&nbsp;: </span>
                       {selectedEmail.subject || <span className="italic text-faded">(Sans sujet)</span>}
                     </div>
                     <div className="border border-(--border-default-grey) bg-(--background-alt-grey) px-4 py-2 flex gap-2">

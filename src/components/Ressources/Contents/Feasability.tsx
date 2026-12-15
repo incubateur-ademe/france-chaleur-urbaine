@@ -5,14 +5,14 @@ import { LeftImage, List, Subtitle } from './Contents.styles';
 const Feasability = () => {
   return (
     <>
-      <Subtitle>La faisabilité d’un raccordement au réseau de chaleur dépend :</Subtitle>
+      <Subtitle>La faisabilité d’un raccordement au réseau de chaleur dépend&nbsp;:</Subtitle>
       <List>
         <li>
           De la distance au réseau
           <br />
           <br />
         </li>
-        <li>Du mode de chauffage actuel :</li>
+        <li>Du mode de chauffage actuel&nbsp;:</li>
         <Box className="fr-grid-row fr-my-4w">
           <Box className="fr-col-sm-0 fr-col-md-2 fr-hidden fr-unhidden-md">
             <LeftImage src="/img/ressources-feasability-3.svg" alt="" />

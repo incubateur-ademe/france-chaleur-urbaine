@@ -82,7 +82,7 @@ const SimulateurCoutRaccordement = (props: { embedded?: boolean }) => {
           <Heading as="h6" mt="1w" mb="1w">
             Estimer le coût d’un raccordement*
           </Heading>
-          <Box mb="3w">pour une longueur de branchement de 50 m</Box>
+          <Box mb="3w">pour une longueur de branchement de 50&nbsp;m</Box>
           <SimulatorFormFields
             addressErrorMessage={addressErrorMessage}
             formState={formState}
@@ -112,7 +112,7 @@ const SimulateurCoutRaccordement = (props: { embedded?: boolean }) => {
             <Box mt="2w">
               <Badge severity="warning">
                 Le simulateur n'est pour le moment pas disponible pour des bâtiments de plus de{' '}
-                {formState.typeBatiment === 'résidentiel' ? '330 logements' : '20 000 m²'}
+                {formState.typeBatiment === 'résidentiel' ? '330 logements' : '20 000 m²'}
               </Badge>
             </Box>
           ) : (
@@ -128,7 +128,7 @@ const SimulateurCoutRaccordement = (props: { embedded?: boolean }) => {
                 {prettyPrintCout(montantAide)}
               </Heading>
               <Text size="sm" mt="1w">
-                Montant indicatif calculé avec une valeur CEE actuelle de <strong>{currentCeeValueDisplay} €/MWh cumac</strong>.
+                Montant indicatif calculé avec une valeur CEE actuelle de <strong>{currentCeeValueDisplay}&nbsp;€/MWh cumac</strong>.
               </Text>
               <Box border="1px solid #e7e7e7" my="3w" />
               <Badge severity="info">Après déduction des aides</Badge>

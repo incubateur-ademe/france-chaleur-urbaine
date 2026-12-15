@@ -12,7 +12,7 @@ import dataNumberFcu from '@/data/home/data-number-fcu';
 const QuiSommesNous = () => {
   return (
     <SimplePage
-      title="Qu'est-ce que France Chaleur Urbaine ?"
+      title="Qu'est-ce que France Chaleur Urbaine&nbsp;?"
       noTitleSuffix
       description="Un service de l'Etat pour accélérer le développement du chauffage urbain, un mode de chauffage écologique et local."
     >
@@ -22,9 +22,9 @@ const QuiSommesNous = () => {
           <span className="fr-logo inline-block w-[135px]">République Française</span>
           <span>
             France Chaleur Urbaine est un <b>service gratuit proposé par l'ADEME</b> qui oriente les bâtiments vers les solutions de
-            chauffage écologique les plus adaptées. France Chaleur Urbaine répond à trois enjeux majeurs : la lutte contre le changement
-            climatique, la maîtrise du tarif des énergies et la sécurité d'approvisionnement. Afin d'accompagner les bâtiments dans la mise
-            en oeuvre concrète de solutions telles que les réseaux de chaleur, France Chaleur Urbaine agit en{' '}
+            chauffage écologique les plus adaptées. France Chaleur Urbaine répond à trois enjeux majeurs&nbsp;: la lutte contre le
+            changement climatique, la maîtrise du tarif des énergies et la sécurité d'approvisionnement. Afin d'accompagner les bâtiments
+            dans la mise en oeuvre concrète de solutions telles que les réseaux de chaleur, France Chaleur Urbaine agit en{' '}
             <strong>tiers de confiance</strong> en mettant en relation les copropriétaires et gestionnaires de bâtiments tertiaires avec les
             opérateurs des réseaux de chaleur.
           </span>
@@ -35,15 +35,15 @@ const QuiSommesNous = () => {
         <SectionContent>
           <List>
             <li>
-              <b>Outiller</b> : Mise à disposition d’outils afin de valoriser les réseaux de chaleur : test de raccordement, cartographie
-              des réseaux, simulateur de CO2...
+              <b>Outiller</b>&nbsp;: Mise à disposition d’outils afin de valoriser les réseaux de chaleur&nbsp;: test de raccordement,
+              cartographie des réseaux, simulateur de CO2...
             </li>
             <li>
-              <b>Informer</b> : Centralisation d’informations et de données sur les réseaux de chaleur et potentiels de raccordement.
+              <b>Informer</b>&nbsp;: Centralisation d’informations et de données sur les réseaux de chaleur et potentiels de raccordement.
             </li>
             <li>
-              <b>Mettre en lien</b> : Mise en relation de prospects intéressés par la solution réseau de chaleur avec les gestionnaires des
-              réseaux les plus proches
+              <b>Mettre en lien</b>&nbsp;: Mise en relation de prospects intéressés par la solution réseau de chaleur avec les gestionnaires
+              des réseaux les plus proches
             </li>
           </List>
         </SectionContent>
@@ -53,10 +53,10 @@ const QuiSommesNous = () => {
         <SectionContent>
           <ul className="list-none p-0 [&>li]:mb-2">
             <li>
-              <b>L'ADEME</b> : Agence de la transition écologique, porte le service France Chaleur Urbaine. Céline LARUELLE, en tant
+              <b>L'ADEME</b>&nbsp;: Agence de la transition écologique, porte le service France Chaleur Urbaine. Céline LARUELLE, en tant
               qu’intrapreneuse et Adrien ZEMOUR, en tant qu’entrepreneur d’intérêt général pilotent le projet.
               <br />
-              En savoir plus :{' '}
+              En savoir plus&nbsp;:{' '}
               <Link href="https://www.ademe.fr" isExternal>
                 https://www.ademe.fr
               </Link>
@@ -69,7 +69,7 @@ const QuiSommesNous = () => {
               , animé par la Direction interministérielle du numérique (DINUM), qui aide les administrations publiques à construire des
               services numériques utiles, simples et faciles à utiliser.
               <br />
-              En savoir plus :{' '}
+              En savoir plus&nbsp;:{' '}
               <Link href="https://beta.gouv.fr" isExternal>
                 beta.gouv.fr
               </Link>
@@ -83,7 +83,7 @@ const QuiSommesNous = () => {
           <p>
             En tant que service public numérique, nous sommes transparents sur les ressources allouées et la manière dont elles sont
             employées. Les dépenses réalisées dans le cadre de France Chaleur Urbaine sont présentées ci-dessous par source de financement.{' '}
-            <strong>Elles servent à plus de 95 % à financer l’équipe de freelances impliquée sur le projet</strong>. La répartition par
+            <strong>Elles servent à plus de 95&nbsp;% à financer l’équipe de freelances impliquée sur le projet</strong>. La répartition par
             poste est également précisée ci-dessous. En complément de ces dépenses, un ETP (EIG) est mis à disposition par la Direction
             interministérielle du numérique (DINUM).
           </p>
@@ -114,7 +114,7 @@ const QuiSommesNous = () => {
         </SectionContent>
       </Section>
       <Section variant="accent">
-        <SectionHeading as="h3">Au {dataNumberFcu.date}, France Chaleur Urbaine c’est :</SectionHeading>
+        <SectionHeading as="h3">Au {dataNumberFcu.date}, France Chaleur Urbaine c’est&nbsp;:</SectionHeading>
         <TextList data={dataNumberFcu.data} />
         <i>{dataNumberFcu.note}</i>
       </Section>
@@ -204,7 +204,7 @@ function BudgetChart() {
             <ul className="list-none p-0 mb-0">
               {chartData.map((expenses) => (
                 <li key={expenses.year}>
-                  <strong>{expenses.year}</strong> : {formatAmount(expenses.total)} (
+                  <strong>{expenses.year}</strong>&nbsp;: {formatAmount(expenses.total)} (
                   {fundingSources
                     .filter((source) => expenses[source.key])
                     .map((source) => `${source.key} ${formatAmount(expenses[source.key])}`)

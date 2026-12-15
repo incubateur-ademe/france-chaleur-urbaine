@@ -105,10 +105,10 @@ describe('getHeatingModeCosts', () => {
         },
       }).toStrictEqual({
         heatNetwork: {
-          coutInstallation: '2 967 € à 4 451 €',
+          coutInstallation: '2 967 € à 4 451 €',
         },
         solarThermal: {
-          coutInstallation: '790 € à 1 186 €',
+          coutInstallation: '790 € à 1 186 €',
           coutParAn: 68.01,
         },
       });
@@ -146,14 +146,14 @@ describe('getHeatingModeCosts', () => {
         },
       }).toStrictEqual({
         airWaterHeatPump: {
-          coutInstallation: '12 000 € à 15 000 €',
+          coutInstallation: '12 000 € à 15 000 €',
         },
         combinedSolarSystem: {
-          coutInstallation: '20 400 € à 30 600 €',
+          coutInstallation: '20 400 € à 30 600 €',
           coutParAn: 1523.78,
         },
         solarThermal: {
-          coutInstallation: '2 400 € à 3 600 €',
+          coutInstallation: '2 400 € à 3 600 €',
           coutParAn: 141.31,
         },
       });

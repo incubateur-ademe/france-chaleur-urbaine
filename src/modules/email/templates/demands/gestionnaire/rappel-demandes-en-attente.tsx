@@ -6,11 +6,11 @@ const RappelDemandesEnAttente = () => {
     <Layout>
       <Text>Bonjour,</Text>
       <Text>
-        Vous avez une ou plusieurs demandes de raccordement en attente sur votre « 
+        Vous avez une ou plusieurs demandes de raccordement en attente sur votre «&nbsp;
         <Link href="/pro/demandes" campaign="demands.gestionnaire.rappel-demandes-en-attente">
           Espace Gestionnaire
-        </Link>{' '}
-        ».
+        </Link>
+        &nbsp;».
       </Text>
       <Text>
         Pour rappel, le statut par défaut est À traiter.{' '}
@@ -18,7 +18,7 @@ const RappelDemandesEnAttente = () => {
         uniquement pour but de nous permettre d’évaluer l’impact de notre service à l’échelle nationale.
       </Text>
       <Callout>
-        Lors de la première connexion, il est nécessaire de cliquer sur « Mot de passe oublié » pour créer votre mot de passe.
+        Lors de la première connexion, il est nécessaire de cliquer sur «&nbsp;Mot de passe oublié&nbsp;» pour créer votre mot de passe.
       </Callout>
       <Text>Bien cordialement,</Text>
       <Text>L'équipe France Chaleur Urbaine</Text>

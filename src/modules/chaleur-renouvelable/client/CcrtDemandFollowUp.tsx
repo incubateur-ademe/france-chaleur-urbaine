@@ -39,7 +39,7 @@ export function CcrtDemandFollowUp({ demand, isUpdating, onUpdate, onContact, sh
             {isToProcess ? 'Action Attendue' : demand.status}
           </Badge>
           <h3 className="mb-2 text-lg">{isToProcess ? 'Contacter l’usager' : 'Relancer l’usager'}</h3>
-          {isToProcess && <p className="mb-4 leading-6">Depuis {Math.max(0, dayjs().diff(demand.created_at, 'day'))} jours</p>}
+          {isToProcess && <p className="mb-4 leading-6">Depuis {Math.max(0, dayjs().diff(demand.created_at, 'day'))}&nbsp;jours</p>}
           <Button full iconId="fr-icon-mail-line" iconPosition="right" onClick={() => onContact()}>
             Contacter par email
           </Button>

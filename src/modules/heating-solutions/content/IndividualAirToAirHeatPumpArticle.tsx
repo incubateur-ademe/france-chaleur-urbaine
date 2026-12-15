@@ -56,10 +56,10 @@ function OverviewSection() {
           <p>Bâtiments comprenant des logements équipés d’un chauffage individuel ou maisons individuelles.</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="cost">
-          <p>3 000–5 000 €</p>
+          <p>3 000–5 000&nbsp;€</p>
         </SolutionSummaryCard>
         <SolutionSummaryCard tone="feasibility">
-          <p className="mb-0">Nécessite :</p>
+          <p className="mb-0">Nécessite&nbsp;:</p>
           <ul>
             <SolutionListItem>un emplacement adapté pour installer l’unité extérieure</SolutionListItem>
             <SolutionListItem>la possibilité d’installer une ou plusieurs unités intérieures dans le logement</SolutionListItem>
@@ -90,7 +90,7 @@ function DefinitionSection() {
       </p>
       <p>Elle est composée d’une unité extérieure et d’une ou plusieurs unités intérieures qui diffusent la chaleur dans les pièces.</p>
       <p>Selon la configuration, elle peut chauffer une seule pièce (monosplit) ou plusieurs pièces (multisplit).</p>
-      <p>La PAC air/air est réversible : elle peut également rafraîchir le logement en été.</p>
+      <p>La PAC air/air est réversible&nbsp;: elle peut également rafraîchir le logement en été.</p>
       <p>En revanche, elle ne produit généralement pas l’eau chaude sanitaire, qui doit être assurée par un autre équipement.</p>
     </SolutionSection>
   );
@@ -107,10 +107,10 @@ function OperationSection() {
         l’électricité avant de diffuser la chaleur directement dans le logement grâce aux unités intérieures.
       </p>
       <p>
-        Contrairement à une PAC air/eau, la chaleur n’est pas transmise à un circuit d’eau : elle est directement diffusée dans l’air des
-        pièces.
+        Contrairement à une PAC air/eau, la chaleur n’est pas transmise à un circuit d’eau&nbsp;: elle est directement diffusée dans l’air
+        des pièces.
       </p>
-      <p>Selon l’installation :</p>
+      <p>Selon l’installation&nbsp;:</p>
       <ul>
         <SolutionListItem>un système monosplit dessert une pièce</SolutionListItem>
         <SolutionListItem>un système multisplit peut desservir plusieurs pièces</SolutionListItem>
@@ -146,9 +146,9 @@ function SuitabilitySection() {
   return (
     <SolutionSection id="conditions">
       <p>
-        <strong>Pré-requis :</strong>
+        <strong>Pré-requis&nbsp;:</strong>
       </p>
-      <p>La PAC air/air est particulièrement adaptée lorsque :</p>
+      <p>La PAC air/air est particulièrement adaptée lorsque&nbsp;:</p>
       <ul>
         <SolutionListItem>
           le logement dispose d’un <strong>chauffage individuel</strong>
@@ -192,23 +192,24 @@ function CautionsSection() {
     <SolutionSection id="vigilance">
       <ul>
         <SolutionListItem>
-          <strong>Bruit :</strong> les unités intérieures et extérieures peuvent générer des nuisances sonores
+          <strong>Bruit&nbsp;:</strong> les unités intérieures et extérieures peuvent générer des nuisances sonores
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Impact esthétique :</strong> l’unité extérieure peut modifier l’aspect du bâtiment
+          <strong>Impact esthétique&nbsp;:</strong> l’unité extérieure peut modifier l’aspect du bâtiment
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Copropriété et urbanisme :</strong> le règlement doit être vérifié et une autorisation peut être nécessaire lorsque
+          <strong>Copropriété et urbanisme&nbsp;:</strong> le règlement doit être vérifié et une autorisation peut être nécessaire lorsque
           l’installation affecte les parties communes ou l’aspect extérieur
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Contraintes architecturales :</strong> des règles particulières peuvent s’appliquer dans certaines zones protégées
+          <strong>Contraintes architecturales&nbsp;:</strong> des règles particulières peuvent s’appliquer dans certaines zones protégées
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Raccordement électrique :</strong> la capacité de l’installation électrique doit être vérifiée
+          <strong>Raccordement électrique&nbsp;:</strong> la capacité de l’installation électrique doit être vérifiée
         </SolutionListItem>
         <SolutionListItem>
-          <strong>Eau chaude sanitaire :</strong> la PAC air/air ne la produit généralement pas ; un autre équipement doit donc être prévu
+          <strong>Eau chaude sanitaire&nbsp;:</strong> la PAC air/air ne la produit généralement pas&nbsp;; un autre équipement doit donc
+          être prévu
         </SolutionListItem>
       </ul>
     </SolutionSection>
@@ -270,28 +271,28 @@ function ProjectStepsSection() {
 function FaqSection() {
   return (
     <SolutionSection id="questions">
-      <SolutionFaqItem question={'Une PAC air/air peut-elle chauffer tout mon logement ?'}>
+      <SolutionFaqItem question={'Une PAC air/air peut-elle chauffer tout mon logement ?'}>
         <p>
           Oui, selon la configuration. Un système monosplit chauffe une pièce, tandis qu’un système multisplit peut chauffer plusieurs
           pièces du logement.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-elle rafraîchir mon logement en été ?'}>
+      <SolutionFaqItem question={'Peut-elle rafraîchir mon logement en été ?'}>
         <p>Oui. La PAC air/air est réversible et peut également produire du froid.</p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Peut-elle produire l’eau chaude sanitaire ?'}>
+      <SolutionFaqItem question={'Peut-elle produire l’eau chaude sanitaire ?'}>
         <p>
           Généralement non. L’eau chaude sanitaire doit être assurée par un autre équipement, par exemple un ballon électrique ou
           thermodynamique.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Est-elle adaptée si mon logement est chauffé avec des radiateurs électriques ?'}>
+      <SolutionFaqItem question={'Est-elle adaptée si mon logement est chauffé avec des radiateurs électriques ?'}>
         <p>
           Oui. C’est l’une des configurations particulièrement adaptées à la PAC air/air puisqu’elle permet de changer de système sans créer
           de réseau de chauffage à eau.
         </p>
       </SolutionFaqItem>
-      <SolutionFaqItem question={'Faut-il l’autorisation de la copropriété ?'}>
+      <SolutionFaqItem question={'Faut-il l’autorisation de la copropriété ?'}>
         <p>
           Dans la majorité des cas, l’installation doit être vérifiée au regard du règlement de copropriété et peut nécessiter une
           autorisation, notamment lorsqu’elle affecte les parties communes ou l’aspect extérieur du bâtiment.
@@ -307,9 +308,9 @@ function FaqSection() {
 function CostSection() {
   return (
     <SolutionSection id="cout">
-      <p>Le coût d’investissement est estimé à :</p>
+      <p>Le coût d’investissement est estimé à&nbsp;:</p>
       <p>
-        <strong>3 000 à 5 000 €</strong>
+        <strong>3 000 à 5 000&nbsp;€</strong>
       </p>
       <p>Le coût réel dépend notamment de la puissance nécessaire, du nombre d’unités intérieures et des contraintes d’installation.</p>
       <p>
@@ -364,7 +365,7 @@ function ResourcesSection() {
           Le simulateur réalisé par France Chaleur Urbaine vous permet d’évaluer la pertinence d’une PAC air/air pour votre logement et de
           la comparer aux autres solutions adaptées à votre situation.
         </p>
-        <p className="mb-0">Vous y trouverez :</p>
+        <p className="mb-0">Vous y trouverez&nbsp;:</p>
         <ul>
           <SolutionListItem>une estimation des coûts de consommation et du prix de l’installation</SolutionListItem>
           <SolutionListItem>

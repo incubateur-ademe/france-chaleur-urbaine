@@ -38,7 +38,7 @@ export function DemandTrackingForm({ source }: DemandTrackingFormProps) {
       <Alert variant="info" size="sm">
         Si une ou plusieurs demandes sont associées à <strong>{submittedEmail}</strong>, vous allez recevoir un email de{' '}
         <strong>{clientConfig.noReplyEmail}</strong> dans quelques minutes. Pensez à vérifier vos courriers indésirables. Vous ne le recevez
-        pas ? Vérifiez que vous avez saisi l'adresse utilisée lors de votre demande.
+        pas&nbsp;? Vérifiez que vous avez saisi l'adresse utilisée lors de votre demande.
       </Alert>
     );
   }
@@ -51,7 +51,7 @@ export function DemandTrackingForm({ source }: DemandTrackingFormProps) {
             {(field) => (
               <field.EmailField
                 label="Email utilisé lors de votre demande"
-                hintText="Format attendu : nom@domaine.fr"
+                hintText="Format attendu&nbsp;: nom@domaine.fr"
                 className="mb-0!"
                 nativeInputProps={{ placeholder: 'nom@domaine.fr' }}
               />

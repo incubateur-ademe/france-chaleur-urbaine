@@ -63,7 +63,7 @@ const ModifiedIcon = <T extends Record<string, any>>(record: T & { geom_delete: 
         name="fr-icon-map-pin-2-line"
         size="sm"
         color="warning"
-        title="Sans tracé : à dessiner ou déposer avec « Modifier la géométrie », puis à synchroniser"
+        title="Sans tracé&nbsp;: à dessiner ou déposer avec «&nbsp;Modifier la géométrie&nbsp;», puis à synchroniser"
         className="flex items-center"
       />
     );
@@ -1854,7 +1854,7 @@ const GestionDesReseaux = () => {
                         {isPlacingPoint ? (
                           <Notice variant="info" size="sm" className="mx-2">
                             {updatedGeom
-                              ? 'Point placé en rouge : cliquez ailleurs pour le déplacer'
+                              ? 'Point placé en rouge : cliquez ailleurs pour le déplacer'
                               : 'Cliquez sur la carte pour placer le point (recherchez une adresse pour vous y rendre)'}
                           </Notice>
                         ) : !updatedGeom ? (

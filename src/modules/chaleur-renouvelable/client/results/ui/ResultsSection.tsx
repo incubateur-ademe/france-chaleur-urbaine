@@ -108,8 +108,8 @@ export function ResultsSection({
         <div>
           <p className="mb-1 font-bold text-blue">
             {isHotWaterModeMissing
-              ? `Mode d’eau chaude sanitaire actuel : ${currentHotWaterModeLabel}`
-              : `Mode actuel : ${currentHotWaterModeLabel}`}
+              ? `Mode d’eau chaude sanitaire actuel : ${currentHotWaterModeLabel}`
+              : `Mode actuel : ${currentHotWaterModeLabel}`}
           </p>
           {isHotWaterModeMissing ? (
             <p className="mb-0 text-sm">
@@ -182,7 +182,7 @@ export function ResultsSection({
         {activeTab === 'hotWaterOnly' && activeItems.length > 0 && (
           <div className="px-5">
             {hotWaterModeNotice}
-            <p>Voici des solutions qui produisent uniquement de l’eau chaude, en complément d’un système de chauffage existant :</p>
+            <p>Voici des solutions qui produisent uniquement de l’eau chaude, en complément d’un système de chauffage existant&nbsp;:</p>
           </div>
         )}
         {activeTab === 'hotWaterOnly' && activeItems.length === 0 && (
@@ -201,7 +201,7 @@ export function ResultsSection({
                 Chauffage + Eau chaude
               </button>
             </p>
-            <p>D'autres actions permettent de réduire vos consommations d'énergie, vos factures et votre impact environnemental :</p>
+            <p>D'autres actions permettent de réduire vos consommations d'énergie, vos factures et votre impact environnemental&nbsp;:</p>
             <ul>
               <li>
                 <strong>Isoler votre logement</strong>: toiture, murs, fenêtres, planchers, c'est souvent le geste le plus efficace
@@ -263,7 +263,7 @@ function SolarThermalHotWaterNotice({ onClick }: { onClick: () => void }) {
   return (
     <div className="mb-6 ml-5 border border-dotted border-[#E4794A] bg-[#FEF7DA] px-4 py-3 text-sm text-[#B34000]">
       <span className="fr-icon-sun-line mr-2" aria-hidden="true" />
-      <strong>Solaire thermique :</strong> à combiner avec votre chauffage pour couvrir une partie des besoins en eau chaude.{' '}
+      <strong>Solaire thermique&nbsp;:</strong> à combiner avec votre chauffage pour couvrir une partie des besoins en eau chaude.{' '}
       <button type="button" className="inline-flex items-center gap-1 border-b border-current text-blue" onClick={onClick}>
         Voir la solution <span className="fr-icon--sm fr-icon-arrow-right-line" aria-hidden="true" />
       </button>

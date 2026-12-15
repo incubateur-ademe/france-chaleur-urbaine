@@ -18,7 +18,7 @@ const Popup = defineLayerPopup<QuartierPrioritairePolitiqueVille2024>((qpv, { Pr
   return (
     <>
       <Title>
-        QPV {qpv.is2015 ? 'NPNRU' : '2024'} : {qpv.nom_quartier}
+        QPV {qpv.is2015 ? 'NPNRU' : '2024'}&nbsp;: {qpv.nom_quartier}
       </Title>
       <TwoColumns>
         <Property label="Code quartier" value={qpv.code_quartier} />

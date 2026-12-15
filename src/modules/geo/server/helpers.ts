@@ -122,7 +122,7 @@ const isWithinLambert93Extent = (geom: GeoJSON.Geometry): boolean =>
   );
 const acceptedCrsNames = ['2154', '4326', 'CRS84'];
 const unsupportedProjectionError = () =>
-  new Error('Projection du fichier non prise en charge : attendu WGS84 (longitude / latitude) ou Lambert 93 (EPSG:2154)');
+  new Error('Projection du fichier non prise en charge : attendu WGS84 (longitude / latitude) ou Lambert 93 (EPSG:2154)');
 
 /**
  * Processes a GeoJSON (see `processGeometry`) and returns its geometry in WGS84, the GeoJSON standard read by the maps:

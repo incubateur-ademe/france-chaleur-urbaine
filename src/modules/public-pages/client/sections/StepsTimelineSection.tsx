@@ -13,7 +13,7 @@ type StepsTimelineSectionProps = Pick<SectionProps, 'variant'>;
 export function StepsTimelineSection({ variant }: StepsTimelineSectionProps) {
   return (
     <Section variant={variant} size="compact">
-      <SectionIntro eyebrow="Le parcours" title="De la simulation à l’installation : 7 étapes" />
+      <SectionIntro eyebrow="Le parcours" title="De la simulation à l’installation&nbsp;: 7 étapes" />
 
       <div className="mt-8 space-y-6 md:hidden">
         {STEPS.map((step, index) => (

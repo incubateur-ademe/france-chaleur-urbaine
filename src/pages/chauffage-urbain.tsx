@@ -22,12 +22,12 @@ const ChauffageUrbain = () => {
     <SimplePage
       currentPage="/"
       title="Découvrez le chauffage urbain"
-      description="Remplacez votre chaudière gaz ou fioul par un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français !"
+      description="Remplacez votre chaudière gaz ou fioul par un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français&nbsp;!"
     >
       <Header
         title="Découvrez le chauffage urbain"
         titleAs="h2"
-        description="Changez pour un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français !"
+        description="Changez pour un chauffage écologique à prix compétitif déjà adopté par 6 millions de Français&nbsp;!"
       />
       <div id="contenu" />
       <StickyForm />
@@ -39,25 +39,25 @@ const ChauffageUrbain = () => {
           <div className="my-8 [&_li]:cursor-pointer">
             <ul>
               <li onClick={() => chauffageUrbainRef.current?.scrollIntoView()}>
-                <u>Qu’est-ce que le chauffage urbain ?</u>
+                <u>Qu’est-ce que le chauffage urbain&nbsp;?</u>
               </li>
               <li onClick={() => avantagesRef.current?.scrollIntoView()}>
-                <u>Quels sont les avantages du chauffage urbain ?</u>
+                <u>Quels sont les avantages du chauffage urbain&nbsp;?</u>
               </li>
               <li onClick={() => chargeRef.current?.scrollIntoView()}>
-                <u>Qui est en charge du chauffage urbain ?</u>
+                <u>Qui est en charge du chauffage urbain&nbsp;?</u>
               </li>
               <li onClick={() => critereRef.current?.scrollIntoView()}>
-                <u>Quels critères faut-il satisfaire pour être raccordable ?</u>
+                <u>Quels critères faut-il satisfaire pour être raccordable&nbsp;?</u>
               </li>
               <li onClick={() => obligationRef.current?.scrollIntoView()}>
-                <u>Existe-t-il des obligations de raccordement au chauffage urbain ?</u>
+                <u>Existe-t-il des obligations de raccordement au chauffage urbain&nbsp;?</u>
               </li>
               <li onClick={() => accompagnementRef.current?.scrollIntoView()}>
-                <u>Comment être accompagné dans mon projet de raccordement ?</u>
+                <u>Comment être accompagné dans mon projet de raccordement&nbsp;?</u>
               </li>
               <li onClick={() => aidesRef.current?.scrollIntoView()}>
-                <u>Quelles sont les aides financières disponibles ?</u>
+                <u>Quelles sont les aides financières disponibles&nbsp;?</u>
               </li>
             </ul>
           </div>

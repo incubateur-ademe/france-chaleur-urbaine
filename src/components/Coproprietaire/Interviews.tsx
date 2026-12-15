@@ -24,11 +24,11 @@ const Interviews = ({ from }: { from: 'henry' | 'florence' }) => {
       <Container className="fr-grid-row">
         <div className="fr-col-12 fr-col-md-6">
           <h3>
-            Le chauffage urbain, <b>ce sont eux qui en parlent le mieux !</b>
+            Le chauffage urbain, <b>ce sont eux qui en parlent le mieux&nbsp;!</b>
           </h3>
           <p>
             Qu’ils soient présidents de conseils syndicaux, syndic ou élus, ils expliquent leur choix des réseaux de chaleur. Profitez de
-            ces témoignages sur le terrain pour découvrir les atouts du chauffage urbain !
+            ces témoignages sur le terrain pour découvrir les atouts du chauffage urbain&nbsp;!
           </p>
           <Icon className="fr-icon-quote-line" />
           <Quote>“{quote}”</Quote>

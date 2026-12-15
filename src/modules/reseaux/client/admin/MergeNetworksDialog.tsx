@@ -71,7 +71,7 @@ function MergeNetworksForm({ table, onMerged, close }: MergeNetworksFormProps) {
         keptId,
         table,
       });
-      notify('success', `Réseaux fusionnés : ${impacts.demands} demande(s) et ${impacts.permissions.length} permission(s) repointées`);
+      notify('success', `Réseaux fusionnés : ${impacts.demands} demande(s) et ${impacts.permissions.length} permission(s) repointées`);
       close();
       onMerged();
     }),
@@ -165,7 +165,7 @@ function MergeNetworksForm({ table, onMerged, close }: MergeNetworksFormProps) {
               </form.AppField>
             ))}
             {differingFields.length === 0 && (
-              <p className="mb-0 text-sm text-faded">Les réseaux portent les mêmes valeurs : rien à choisir.</p>
+              <p className="mb-0 text-sm text-faded">Les réseaux portent les mêmes valeurs&nbsp;: rien à choisir.</p>
             )}
 
             {kept && <MergeNetworkImpacts absorbed={absorbed as MergeCandidate[]} keptLabel={networkLabel(kept)} />}

@@ -59,7 +59,7 @@ export function HeatNetworkRecommendedSolutionCard({
   );
 
   const networkName = heatNetwork?.name ? ` de ${heatNetwork.name}` : '';
-  const distanceLabel = heatNetwork?.distance !== null && heatNetwork?.distance !== undefined ? `${heatNetwork.distance} m` : 'proximité';
+  const distanceLabel = heatNetwork?.distance !== null && heatNetwork?.distance !== undefined ? `${heatNetwork.distance} m` : 'proximité';
 
   useEffect(() => {
     if (!geoAddress) {
@@ -82,7 +82,7 @@ export function HeatNetworkRecommendedSolutionCard({
       <p>
         Votre bâtiment est situé à <strong>{distanceLabel}</strong> du réseau de chaleur{networkName}. C’est la solution à privilégier pour
         un chauffage collectif. Une énergie majoritairement <strong>renouvelable et locale</strong>, un <strong>prix stable</strong> et une{' '}
-        <strong>TVA réduite à 5,5 %</strong>, le tout garanti par un service public.
+        <strong>TVA réduite à 5,5&nbsp;%</strong>, le tout garanti par un service public.
         <SolutionArticleLink modeId={item.id} solutionName={item.label} />
       </p>
       {item.rafraichissementPossible && <CoolingPossibleTag />}

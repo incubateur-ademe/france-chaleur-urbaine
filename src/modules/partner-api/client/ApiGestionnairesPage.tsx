@@ -177,7 +177,7 @@ const demandExampleLines: ExampleLine[] = (() => {
 const ApiGestionnairesPage = () => (
   <SimplePage
     title="API gestionnaires — synchronisez votre CRM avec France Chaleur Urbaine"
-    description="Pilotez vos demandes de raccordement depuis votre CRM : récupération et mise à jour du statut."
+    description="Pilotez vos demandes de raccordement depuis votre CRM&nbsp;: récupération et mise à jour du statut."
     noIndex
     layout="center"
   >
@@ -199,7 +199,7 @@ const ApiGestionnairesPage = () => (
     <Heading as="h2" color="blue-france" mt="6w" mb="1w">
       Routes disponibles
     </Heading>
-    <p className="mb-2w">L'API expose deux routes, dont l'accès requiert une authentification par token :</p>
+    <p className="mb-2w">L'API expose deux routes, dont l'accès requiert une authentification par token&nbsp;:</p>
     <TableBasic bordered>
       <thead>
         <tr>
@@ -230,7 +230,7 @@ const ApiGestionnairesPage = () => (
     </Heading>
     <p className="mb-0">
       Chaque organisation dispose d'un <strong>token</strong> propre, fourni par l'équipe FCU. Il se transmet dans l'en-tête{' '}
-      <code>Authorization</code> et porte le périmètre de l'organisation : vous n'accédez qu'aux demandes des réseaux que vous gérez.
+      <code>Authorization</code> et porte le périmètre de l'organisation&nbsp;: vous n'accédez qu'aux demandes des réseaux que vous gérez.
     </p>
     <div className="my-2w overflow-x-auto rounded bg-grey-975 p-3">
       <code>Authorization: Bearer &lt;votre-token&gt;</code>
@@ -257,8 +257,8 @@ const ApiGestionnairesPage = () => (
     </Heading>
     <p className="mb-2w">
       Chaque demande est renvoyée sous une forme stable et versionnée (indépendante du stockage interne), regroupée par thème. Les groupes{' '}
-      <strong>contact</strong> et <strong>localisation</strong> relèvent du RGPD ; seuls <code>statut</code> et <code>commentaire</code>{' '}
-      sont modifiables (voir <a href="#mettre-a-jour-une-demande">Mettre à jour une demande</a>).
+      <strong>contact</strong> et <strong>localisation</strong> relèvent du RGPD&nbsp;; seuls <code>statut</code> et{' '}
+      <code>commentaire</code> sont modifiables (voir <a href="#mettre-a-jour-une-demande">Mettre à jour une demande</a>).
     </p>
     <TableBasic bordered>
       <thead>
@@ -296,7 +296,7 @@ const ApiGestionnairesPage = () => (
       Exemple de réponse
     </Heading>
     <p className="mb-2w">
-      Exemple commenté pour une demande (les annotations <code>{'//'}</code> ne font pas partie de la réponse) :
+      Exemple commenté pour une demande (les annotations <code>{'//'}</code> ne font pas partie de la réponse)&nbsp;:
     </p>
     <pre className="my-2w overflow-x-auto rounded bg-grey-975 p-4 text-sm leading-relaxed">
       {'[\n  {\n'}
@@ -314,7 +314,7 @@ const ApiGestionnairesPage = () => (
       Valeurs du statut
     </Heading>
     <p className="mb-2w">
-      Le champ <code>statut</code> prend l'une des valeurs suivantes (libellé métier, tel qu'affiché dans France Chaleur Urbaine) :
+      Le champ <code>statut</code> prend l'une des valeurs suivantes (libellé métier, tel qu'affiché dans France Chaleur Urbaine)&nbsp;:
     </p>
     <TableBasic bordered>
       <thead>
@@ -340,8 +340,8 @@ const ApiGestionnairesPage = () => (
       </code>
     </Heading>
     <p className="mb-0">
-      Seuls deux champs sont modifiables : <code>statut</code> (l'une des valeurs ci-dessus) et <code>commentaire</code>. Tous les autres
-      champs (contact, adresse, affectation du réseau) restent gérés par FCU et sont ignorés s'ils sont envoyés.
+      Seuls deux champs sont modifiables&nbsp;: <code>statut</code> (l'une des valeurs ci-dessus) et <code>commentaire</code>. Tous les
+      autres champs (contact, adresse, affectation du réseau) restent gérés par FCU et sont ignorés s'ils sont envoyés.
     </p>
     <div className="my-2w overflow-x-auto rounded bg-grey-975 p-3">
       <code>{`curl -X PATCH -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"statut":"Recontacté pour étude","commentaire":"RDV technique planifié"}' "https://france-chaleur-urbaine.beta.gouv.fr/api/v2/demands/<id>"`}</code>
@@ -352,17 +352,17 @@ const ApiGestionnairesPage = () => (
     </Heading>
     <p className="mb-4w">
       L'API applique une limitation de débit globale de l'ordre de <strong>60 requêtes par minute et par adresse IP</strong>. Cette limite
-      est largement suffisante pour une synchronisation régulière ; il est toutefois recommandé de privilégier la synchronisation
+      est largement suffisante pour une synchronisation régulière&nbsp;; il est toutefois recommandé de privilégier la synchronisation
       incrémentale (paramètre <code>updated_since</code>) plutôt que des récupérations complètes répétées. En cas de dépassement, l'API
-      répond <code>429 Too Many Requests</code> ; les en-têtes standards <code>RateLimit-*</code> indiquent le quota restant.
+      répond <code>429 Too Many Requests</code>&nbsp;; les en-têtes standards <code>RateLimit-*</code> indiquent le quota restant.
     </p>
 
     <Heading as="h2" color="blue-france" mt="6w" mb="1w">
       Données personnelles
     </Heading>
     <p className="mb-4w">
-      Les demandes contiennent des données personnelles (nom, e-mail, téléphone du prospect). Leur traitement via l'API est soumis au RGPD :
-      limitez la conservation à l'usage de raccordement et sécurisez les accès à votre CRM.
+      Les demandes contiennent des données personnelles (nom, e-mail, téléphone du prospect). Leur traitement via l'API est soumis au
+      RGPD&nbsp;: limitez la conservation à l'usage de raccordement et sécurisez les accès à votre CRM.
     </p>
 
     <div className="rounded border border-blue-300 bg-blue-50/30 p-4">

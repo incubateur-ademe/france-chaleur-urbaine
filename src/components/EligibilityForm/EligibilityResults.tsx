@@ -81,7 +81,7 @@ export const getEligibilityResult = (
   const AutreSolutionsChauffageItem = ({ collectif = false, showCTA = true }) => (
     <ArrowItem>
       <div className="flex flex-col">
-        Il existe d’autres solutions de chauffage écologiques et économiques adaptées à votre bâtiment :{' '}
+        Il existe d’autres solutions de chauffage écologiques et économiques adaptées à votre bâtiment&nbsp;:{' '}
         {showCTA && (
           <Link
             href={`/chaleur-renouvelable?adresse=${encodeURIComponent(address)}${collectif ? `&typeLogement=immeuble_chauffage_collectif` : ''}`}
@@ -112,8 +112,8 @@ export const getEligibilityResult = (
 
   const FranceRenovItem = (
     <ArrowItem>
-      Sans attendre, pour réduire votre facture énergétique et limiter votre impact écologique, pensez à améliorer l’isolation thermique de
-      votre immeuble. Pour être accompagné dans vos projets de rénovation énergétique, rendez-vous sur{' '}
+      Sans attendre, pour réduire votre facture énergétique et limiter votre impact écologique,&nbsp;pensez à améliorer l’isolation
+      thermique de votre immeuble. Pour être accompagné dans vos projets de rénovation énergétique, rendez-vous sur{' '}
       <Link href="https://france-renov.gouv.fr/" isExternal>
         France Rénov’
       </Link>
@@ -224,8 +224,8 @@ export const getEligibilityResult = (
         {isClasse && !hasPDP && !inPDP && ReseauClasseItem}
         {inPDP && <ObligationsRaccordementLink proche />}
         <ArrowItem>
-          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong> : il s’agit du cas le plus
-          favorable pour un raccordement&nbsp;!
+          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong>&nbsp;: il s’agit du cas le
+          plus favorable pour un raccordement&nbsp;!
         </ArrowItem>
         {gestionnaire && (
           <ArrowItem>
@@ -402,8 +402,8 @@ export const getEligibilityResult = (
         </ArrowItem>
         {inPDP && <ObligationsRaccordementLink proche />}
         <ArrowItem>
-          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong> : il s’agit du cas le plus
-          favorable pour un raccordement&nbsp;!
+          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong>&nbsp;: il s’agit du cas le
+          plus favorable pour un raccordement&nbsp;!
         </ArrowItem>
         {gestionnaire && (
           <ArrowItem>
@@ -479,8 +479,8 @@ export const getEligibilityResult = (
         </ArrowItem>
         {isClasse && ReseauClasseItem}
         <ArrowItem>
-          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong> : il s’agit du cas le plus
-          favorable pour un raccordement&nbsp;!
+          Avec un chauffage collectif, <strong>votre immeuble dispose déjà des équipements nécessaires</strong>&nbsp;: il s’agit du cas le
+          plus favorable pour un raccordement&nbsp;!
         </ArrowItem>
         {gestionnaire && (
           <ArrowItem>

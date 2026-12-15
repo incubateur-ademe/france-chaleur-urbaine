@@ -444,7 +444,7 @@ export const replaceNetworkChangeRequestGeometryFile = async ({ fileId, id, role
     // a single Feature is read as a collection of one; a Lambert 93 file (declared `crs` or not) is reprojected to WGS84
     geometry = await processGeometryToWgs84(parsed.type === 'Feature' ? { features: [parsed], type: 'FeatureCollection' } : parsed);
   } catch (error) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `GeoJSON illisible : ${error instanceof Error ? error.message : String(error)}` });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `GeoJSON illisible : ${error instanceof Error ? error.message : String(error)}` });
   }
   await kdb.transaction().execute(async (trx) => {
     await trx
@@ -888,7 +888,7 @@ const createHeatNetworkFromTrace = async (
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message:
-        'Pour créer le réseau, il faut un tracé exploitable : rattachez la demande à un réseau de la base, ou remplacez le PDF par un GeoJSON',
+        'Pour créer le réseau, il faut un tracé exploitable : rattachez la demande à un réseau de la base, ou remplacez le PDF par un GeoJSON',
     });
   }
   const perimeter = isIncluded('pdp') ? await getRequestGeometry(request.id, 'pdp') : null;
@@ -1029,7 +1029,7 @@ const findRequestGeometry = async (requestId: string, role: NetworkChangeRequest
     .where('role', '=', role)
     .executeTakeFirst();
   if (row?.error) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `La conversion des fichiers (${role}) a échoué : ${row.error}` });
+    throw new TRPCError({ code: 'BAD_REQUEST', message: `La conversion des fichiers (${role}) a échoué : ${row.error}` });
   }
   return row?.geometry ?? null;
 };
@@ -1103,7 +1103,7 @@ const assertFicheDocumentsAreConsistent = async (input: Extract<CreateNetworkCha
   if (published.length - removals.length + added > MAX_NETWORK_DOCUMENTS) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
-      message: `La fiche ne peut pas avoir plus de ${MAX_NETWORK_DOCUMENTS} documents : retirez-en ou déposez-en moins`,
+      message: `La fiche ne peut pas avoir plus de ${MAX_NETWORK_DOCUMENTS} documents : retirez-en ou déposez-en moins`,
     });
   }
 };

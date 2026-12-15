@@ -36,7 +36,7 @@ export function ReseauxDeChaleurLegend() {
           Pour les réseaux classés, le raccordement des bâtiments neufs ou renouvelant leur installation de chauffage au-dessus d'une
           certaine puissance est obligatoire dès lors qu'ils sont situés dans le périmètre de développement prioritaire (sauf dérogation).
           <br />
-          Les réseaux affichés comme classés sont ceux listés par arrêté du 22 décembre 2023. Collectivités : pour signaler un
+          Les réseaux affichés comme classés sont ceux listés par arrêté du 22 décembre 2023. Collectivités&nbsp;: pour signaler un
           dé-classement, cliquez sur Contribuer.
         </>
       }
