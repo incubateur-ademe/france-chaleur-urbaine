@@ -40,6 +40,18 @@
 - **UTF-8**: always use real characters (`é`, `è`, `ê`, `à`, `ç`, `ù`), never unicode escapes (`\u00e9`).
 - **Accents**: when writing in French (UI text, docs, responses), use correct accents. Don't translate code/scripts that are in English — respect the existing language of each file.
 
+### French typography
+
+Applies to every French text a user reads: UI, emails, the admin documentation (`src/modules/doc/content/*.mdx`). Not to code, comments, AI docs or commit messages.
+
+- **Non-breaking space** wherever French puts a space that must not wrap:
+  - before `:` `;` `?` `!` — `Destinataires&nbsp;: …`, `Êtes-vous sûr&nbsp;?`
+  - inside guillemets — `«&nbsp;texte&nbsp;»`
+  - between a number and its unit or symbol — `60&nbsp;jours`, `10&nbsp;%`, `150&nbsp;€`. The number is usually computed, so pick the form from where the unit is written: `{distance}&nbsp;m` in JSX text, a literal U+00A0 between `${distance}` and `m` in a template literal — an `&nbsp;` inside a string is displayed as is.
+- **Which form**: the `&nbsp;` entity wherever the text is parsed as markup — JSX text, JSX attributes written as string literals (`title="Statut&nbsp;:"`), MDX. A literal U+00A0 only where an entity would be displayed as is: JavaScript strings (`{'…'}`, template literals, Zod messages, toasts, email subjects). A literal is invisible and editing tools flatten it to a plain space: prefer the entity whenever the text can live in JSX, and check the diff after touching such a line (`rg --pcre2 '\x{00a0}'`).
+- **One kind of space**: no narrow non-breaking space (U+202F) typed before `;` `?` `!`, fonts and email clients do not render it reliably.
+- **Not where the space is syntax or the text is matched, not read**: URLs, times (`10:30`), code and identifiers, keys and stored values, a text that a test or a search compares exactly.
+
 ## Markdown formatting
 
 - **Never hard-wrap prose.** One paragraph is one line, however long it gets — line breaks are reserved for new paragraphs and list items, soft-wrapping is the editor's job. Applies to every markdown file: `README.md`, `AGENTS.md`, `.ai/context/*.md`.
