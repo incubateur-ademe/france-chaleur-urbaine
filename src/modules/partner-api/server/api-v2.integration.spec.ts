@@ -260,6 +260,26 @@ describe('API v2 partenaire (/api/v2/demands)', () => {
       expect(await getReason()).toStrictEqual({ unrealizable_detail: null, unrealizable_reason: null });
     });
 
+    it('date la prise en charge quand le statut devient Recontacté pour étude, pas quand il est réécrit', async () => {
+      const patchStatus = (statut: DEMANDE_STATUS) =>
+        patchDemand(mockRequest({ body: { statut }, query: { id: DEMAND_VISIBLE_OLD } }), createMockResponse().response, auth);
+      const getHandledAt = async () =>
+        (await kdb.selectFrom('demands').select('handled_at').where('id', '=', DEMAND_VISIBLE_OLD).executeTakeFirstOrThrow()).handled_at;
+      // demande prise en charge avant le suivi : statut déjà posé, date inconnue
+      await kdb
+        .updateTable('demands')
+        .set({ handled_at: null, legacy_values: JSON.stringify({ Mail: 'prospect@example.com', Status: DEMANDE_STATUS.RECONTACTED }) })
+        .where('id', '=', DEMAND_VISIBLE_OLD)
+        .execute();
+
+      await patchStatus(DEMANDE_STATUS.RECONTACTED);
+      expect(await getHandledAt()).toStrictEqual(null);
+
+      await patchStatus(DEMANDE_STATUS.TO_PROCESS);
+      await patchStatus(DEMANDE_STATUS.RECONTACTED);
+      expect(await getHandledAt()).toStrictEqual(expect.any(Date));
+    });
+
     it("renvoie 404 (sans divulgation) pour une demande hors périmètre de l'organisation", async () => {
       const { response, state } = createMockResponse();
 

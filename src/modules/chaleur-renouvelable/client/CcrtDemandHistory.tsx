@@ -59,6 +59,7 @@ export function CcrtDemandHistory({ followUp, offset, onPageChange, onEmailClick
                 </div>
               )}
               {event.type === 'ccrt_demand_note_created' && !note && <p className="mb-1">Note supprimée</p>}
+              {event.type === 'demand_satisfaction_comment_submitted' && <p className="mb-0 whitespace-pre-wrap">{event.data.comment}</p>}
               {event.type === 'ccrt_demand_updated' && (
                 <ul className="m-0 pl-4">
                   {getVisibleChanges(event).map((change) => (
@@ -118,7 +119,9 @@ const getEventLabel = (event: CcrtFollowUp['history'][number]) =>
         : 'Informations de la demande modifiées'
       : event.type === 'email_sent'
         ? `Email automatique « ${event.data.email_label} »`
-        : (eventLabels[event.type] ?? 'Suivi');
+        : event.type === 'demand_satisfaction_submitted'
+          ? `Le demandeur indique ${event.data.recontacted ? 'avoir été recontacté' : 'ne pas avoir été recontacté'}`
+          : (eventLabels[event.type] ?? 'Suivi');
 const eventLabels: Record<string, string> = {
   ccrt_demand_admin_comment_updated: 'Commentaire interne FCU modifié',
   ccrt_demand_email_sent: 'Mail envoyé',
@@ -126,6 +129,7 @@ const eventLabels: Record<string, string> = {
   ccrt_demand_note_created: 'Note interne',
   ccrt_demand_note_deleted: 'Note supprimée',
   ccrt_demand_note_updated: 'Note modifiée',
+  demand_satisfaction_comment_submitted: 'Commentaire du demandeur après la vérification du contact',
 };
 const formatValue = (value: unknown): string =>
   value == null || (typeof value === 'string' && !value.trim())

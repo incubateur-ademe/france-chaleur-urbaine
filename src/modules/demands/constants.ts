@@ -12,11 +12,6 @@ import { type ExtractKeys, nonEmptyArray } from '@/utils/typescript';
 export const COMMENT_USER_MAX_LENGTH = 500;
 const COMMENT_USER_MAX_LENGTH_ERROR_MESSAGE = `Votre commentaire ne doit pas dépasser ${COMMENT_USER_MAX_LENGTH} caractères`;
 
-export const zAddRelanceCommentInput = z.object({
-  comment: z.string().min(1, 'Le commentaire est requis'),
-  relanceId: z.string(),
-});
-
 export const zDeleteDemandInput = z.object({
   demandId: z.string(),
 });
@@ -341,10 +336,8 @@ export const zAdminDemandUpdateValues = z
   .object({
     // Status & Contact
     Status: zDemandStatus,
-    'Relance à activer': z.boolean(),
-    'Relance ID': z.string().nullable(),
     'Notification envoyé': z.string().nullable(),
-    'Recontacté par le gestionnaire': z.enum(['Oui', 'Non', '']),
+    requester_contacted: z.boolean().nullable(),
 
     // Communication
     comment_fcu: z.string(),

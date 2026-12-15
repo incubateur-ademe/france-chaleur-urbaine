@@ -23,6 +23,7 @@ import Tooltip from '@/components/ui/Tooltip';
 import TableSimple, { type ColumnDef, type QuickFilterPreset } from '@/components/ui/table/TableSimple';
 import { DemandOriginCell } from '@/modules/analytics/client/DemandOriginCell';
 import { demandOriginFields, getDemandOriginValue, originChannels } from '@/modules/analytics/demand-origin';
+import { getRequesterContactedLabel } from '@/modules/demand-contact-check/constants';
 import AccessCountsCell from '@/modules/demands/client/AccessCountsCell';
 import AffectedNetworkCell from '@/modules/demands/client/AffectedNetworkCell';
 import Comment from '@/modules/demands/client/Comment';
@@ -340,7 +341,7 @@ function DemandesAdmin(): React.ReactElement {
         visible: false,
       },
       {
-        accessorKey: 'Recontacté par le gestionnaire',
+        accessorFn: (row) => getRequesterContactedLabel(row.requester_contacted),
         align: 'center',
         cell: ({ row }) => (
           <Select
@@ -354,10 +355,8 @@ function DemandesAdmin(): React.ReactElement {
             nativeSelectProps={{
               'aria-label': 'Recontacté par le gestionnaire',
               onChange: (e) =>
-                updateDemand(row.original.id, {
-                  'Recontacté par le gestionnaire': e.target.value as Demand['Recontacté par le gestionnaire'],
-                }),
-              value: row.original['Recontacté par le gestionnaire'] || '',
+                updateDemand(row.original.id, { requester_contacted: e.target.value === '' ? null : e.target.value === 'Oui' }),
+              value: getRequesterContactedLabel(row.original.requester_contacted),
             }}
           />
         ),
@@ -369,6 +368,7 @@ function DemandesAdmin(): React.ReactElement {
             le gestionnaire
           </>
         ),
+        id: 'requester_contacted',
         width: '155px',
       },
       {
@@ -549,7 +549,7 @@ function DemandesAdmin(): React.ReactElement {
         width: '100px',
       },
       {
-        accessorKey: 'Commentaire relance',
+        accessorKey: 'requester_contact_comment',
         header: 'Commentaire relance',
         width: '280px',
       },

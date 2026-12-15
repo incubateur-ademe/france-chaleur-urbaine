@@ -22,6 +22,7 @@ import type {
 } from '@/modules/chaleur-renouvelable/constants';
 import type { ConversionEventType, ConversionIpDisposition, ConversionSourceConfig } from '@/modules/conversion-tracking/constants';
 import type { CustomTerritoryRecipe } from '@/modules/custom-territories/constants';
+import type { DemandSentEmails } from '@/modules/demand-contact-check/constants';
 import type { UnrealizableReason } from '@/modules/demands/constants';
 import type { LegacyDemandValues, PendingAssignmentChange } from '@/modules/demands/types';
 import type { EventType } from '@/modules/events/constants';
@@ -319,6 +320,8 @@ export interface DemandsChaleurRenouvelable {
   dpe: DPE;
   email: string;
   first_name: string;
+  /** First time the demand got its « Recontacté » status, known since the contact check exists: starts the delay of that check. */
+  handled_at: Timestamp | null;
   heating_energy: HeatingEnergy;
   hot_water_system_type: ModeEauChaudeSanitaire | null;
   housing_count: number;
@@ -338,9 +341,17 @@ export interface DemandsChaleurRenouvelable {
   refusal_period: string | null;
   refusal_reason: string | null;
   reopened_at: Timestamp | null;
+  /** Free comment left by the requester after answering the contact check. */
+  requester_contact_comment: string | null;
+  /** Answer of the requester to the contact check (« have you been contacted? »), null while unanswered. Editable by an admin. */
+  requester_contacted: boolean | null;
+  /** Secret of the links sent to the requester to answer without account, set with the first email carrying them. */
+  requester_token: string | null;
   rnic_nom_copropriete: string | null;
   rnic_numero_immatriculation: string | null;
   rnic_siret_representant_legal: string | null;
+  /** Once-only emails already sent for the demand: claimed here before the send, see `DemandSentEmails`. */
+  sent_emails: Generated<JSONColumnType<DemandSentEmails>>;
   simulation_url: string;
   status: Generated<DemandeChaleurRenouvelableStatus>;
   surface_area: number | null;
@@ -405,6 +416,8 @@ export interface Demands {
   ept_code: string | null;
   /** Nearest network when it is an extension linked to a heat network; `network_id` is then its parent network. */
   extension_id: number | null;
+  /** First time the demand got its « Recontacté » status, known since the contact check exists: starts the delay of that check. */
+  handled_at: Timestamp | null;
   id: Generated<string>;
   origin_host: string | null;
   origin_page: string | null;
@@ -414,6 +427,14 @@ export interface Demands {
   network_type: NetworkType | null;
   pending_assignment_change: JSONColumnType<PendingAssignmentChange> | null;
   region_code: string | null;
+  /** Free comment left by the requester after answering the contact check. */
+  requester_contact_comment: string | null;
+  /** Answer of the requester to the contact check (« have you been contacted? »), null while unanswered. Editable by an admin. */
+  requester_contacted: boolean | null;
+  /** Secret of the links sent to the requester to answer without account, set with the first email carrying them. */
+  requester_token: string | null;
+  /** Once-only emails already sent for the demand: claimed here before the send, see `DemandSentEmails`. */
+  sent_emails: Generated<JSONColumnType<DemandSentEmails>>;
   /** Free-text precision of `unrealizable_reason`, written and cleared with it. */
   unrealizable_detail: string | null;
   /** Why the demand is « Non réalisable »: set when it enters this status, cleared when it leaves it. */

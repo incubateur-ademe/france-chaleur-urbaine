@@ -10,6 +10,7 @@ import { conversionTrackingRouter } from '@/modules/conversion-tracking/server/t
 import { customTerritoriesRouter } from '@/modules/custom-territories/server/trpc-routes';
 import { dataRouter } from '@/modules/data/server/trpc-routes';
 import { dataDiagnosticRouter } from '@/modules/data-diagnostic/server/trpc-routes';
+import { demandContactCheckRouter } from '@/modules/demand-contact-check/server/trpc-routes';
 import { demandTrackingRouter } from '@/modules/demand-tracking/server/trpc-routes';
 import { demandsRouter } from '@/modules/demands/server/trpc-routes';
 import { diagnosticRouter } from '@/modules/diagnostic/server/trpc-routes';
@@ -59,6 +60,7 @@ export const appRouter = router({
   customTerritories: customTerritoriesRouter,
   data: dataRouter,
   dataDiagnostic: dataDiagnosticRouter,
+  demandContactCheck: demandContactCheckRouter,
   demands: demandsRouter,
   demandTracking: demandTrackingRouter,
   diagnostic: diagnosticRouter,

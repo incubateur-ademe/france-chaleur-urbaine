@@ -65,6 +65,20 @@ export const businessRules = {
     label: 'Rayon de recherche réseau (comparateur)',
     value: 1000,
   },
+  contactCheckDelayDays: {
+    description:
+      "Délai après le premier passage d'une demande au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement) avant l'envoi au demandeur de l'email de vérification du contact.",
+    display: '60 jours',
+    label: 'Vérification du contact : délai après la prise en charge',
+    value: 60,
+  },
+  contactCheckMaxDemandAgeMonths: {
+    description:
+      "Ancienneté maximale d'une demande, entre son dépôt et sa prise en charge, pour que le demandeur reçoive l'email de vérification du contact : au-delà, la demande est trop ancienne pour être vérifiée.",
+    display: '12 mois',
+    label: 'Vérification du contact : ancienneté maximale de la demande',
+    value: 12,
+  },
   conversionIpRetentionDays: {
     description:
       "Durée de conservation des IP et user-agents des événements de conversion et des simulations chaleur renouvelable (anti-abus), ainsi que de l'adresse et de l'identifiant de bÃ¢timent des simulations, avant effacement.",
@@ -192,12 +206,6 @@ export const businessRules = {
     label: 'Taille de fichier maximale',
     value: 50,
   },
-  firstRelanceDelayMonths: {
-    description: 'Délai après le dépôt avant la première relance de satisfaction du demandeur.',
-    display: '1 mois',
-    label: 'Première relance du demandeur',
-    value: 1,
-  },
   heatNetworkPriceCommunicatedMin: {
     description:
       "En dessous, le prix d'un réseau de chaleur est considéré comme non communiqué (saisies à 0 € ou en centimes dans l'enquête FEDENE).",
@@ -317,12 +325,6 @@ export const businessRules = {
     display: '3 ans',
     label: 'Conservation des demandes de modification de réseau traitées',
     value: 3,
-  },
-  secondRelanceDelayDays: {
-    description: 'Délai après le dépôt avant la seconde relance de satisfaction du demandeur.',
-    display: '45 jours',
-    label: 'Seconde relance du demandeur',
-    value: 45,
   },
   unhandledDemandReminderDays: {
     description: "Ancienneté d'une demande « À traiter » (depuis sa notification) déclenchant le rappel au gestionnaire.",
