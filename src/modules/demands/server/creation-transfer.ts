@@ -6,7 +6,7 @@ import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { omitEmptyStringValues } from '@/utils/objects';
 
 import { type CreateDemandInput, formatDataToLegacyValues } from '../constants';
-import { syncDemandArrondissementCodes } from './eligibility';
+import { syncDemandCommuneTerritories } from './territory';
 
 type CreateTransferredDemandInput = {
   values: CreateDemandInput;
@@ -43,7 +43,7 @@ export const createTransferredDemand = async (transaction: Transaction<DB>, inpu
     })
     .returning('id')
     .executeTakeFirstOrThrow();
-  await syncDemandArrondissementCodes(transaction, demand.id);
+  await syncDemandCommuneTerritories(demand.id, transaction);
   await transaction
     .insertInto('pro_eligibility_tests_addresses')
     .values({

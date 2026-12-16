@@ -12,6 +12,7 @@ import {
   seedReseauDeChaleur,
   seedTableUser,
 } from '@/tests/fixtures';
+import { uuid } from '@/tests/helpers';
 import { createTestCaller, forbiddenError, type TestCaseBoolean, testUsers } from '@/tests/trpc-helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { fetchJSON } from '@/utils/network';
@@ -131,7 +132,7 @@ describe('CCRT moderation lifecycle', () => {
     ]);
   });
 
-  it('attaches the transferred demand to the municipal arrondissement of its address', async () => {
+  it('gives the transferred demand the custom territories and the municipal arrondissement of its commune', async () => {
     const demand = await seedDemandeChaleurRenouvelable({ commune_code: '75056' });
     await seedNetwork();
     await seedArrondissementMunicipal({
@@ -140,16 +141,20 @@ describe('CCRT moderation lifecycle', () => {
       insee_com: '75056',
       nom: 'Paris 4e Arrondissement',
     });
+    await kdb
+      .insertInto('custom_territories')
+      .values({ commune_codes: ['75056'], id: uuid(1), name: 'Paris', recipe: JSON.stringify({ exclude: [], include: [] }) })
+      .execute();
 
     const transfer = await createTestCaller(testUsers.admin).batEnr.admin.transferDemand({ demandId: demand.id, networkId: 500 });
 
     expect(
       await kdb
         .selectFrom('demands')
-        .select(['arrondissement_code', 'commune_code'])
+        .select(['arrondissement_code', 'commune_code', 'custom_territory_ids'])
         .where('id', '=', transfer.transferredDemandId)
         .executeTakeFirstOrThrow()
-    ).toStrictEqual({ arrondissement_code: '75104', commune_code: '75056' });
+    ).toStrictEqual({ arrondissement_code: '75104', commune_code: '75056', custom_territory_ids: [uuid(1)] });
   });
 
   it('rolls back a transfer completely when its classic-demand audit cannot be recorded', async () => {

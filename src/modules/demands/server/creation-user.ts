@@ -14,14 +14,10 @@ import { kdb, sql } from '@/server/db/kysely';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { omitEmptyStringValues } from '@/utils/objects';
 
-import {
-  autoAssignNetworkFromEligibility,
-  fillDemandTerritoryFromCoords,
-  getBatimentInfoAtCoords,
-  getConsommationGazAdresse,
-} from './eligibility';
+import { autoAssignNetworkFromEligibility, getBatimentInfoAtCoords, getConsommationGazAdresse } from './eligibility';
 import { getDemandById } from './helpers';
 import type { LegacyValuesPatch } from './legacy-values';
+import { fillDemandTerritoryFromCoords } from './territory';
 
 /** Fenêtre de dédoublonnage : une demande identique (email + adresse) dans cette fenêtre bloque une nouvelle création. */
 const DEMAND_DEDUP_WINDOW_DAYS = businessRules.demandDedupWindowDays.value;

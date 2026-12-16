@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { syncDemandArrondissementCodes } from '@/modules/demands/server/eligibility';
+import { syncDemandArrondissementCodes } from '@/modules/demands/server/territory';
 import { createGeometryExpression } from '@/modules/geo/server/helpers';
 import { kdb, sql } from '@/server/db/kysely';
 import type { Logger } from '@/server/helpers/logger';

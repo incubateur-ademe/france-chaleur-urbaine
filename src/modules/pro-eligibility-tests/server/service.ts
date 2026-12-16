@@ -1,6 +1,7 @@
 import { businessRules } from '@/modules/app/business-rules';
 import { getBANAddressFromAddress, getBANAddressFromCoordinates } from '@/modules/ban/server/service';
 import { mergeLegacyValues } from '@/modules/demands/server/legacy-values';
+import { fillDemandTerritoryFromCoords } from '@/modules/demands/server/territory';
 import { createUserEvent } from '@/modules/events/server/service';
 import type { BoundingBox } from '@/modules/geo/types';
 import {
@@ -577,6 +578,8 @@ export const updateEligibilityTestAddress = async (addressId: string, address: s
       })
       .where('id', '=', updatedAddress.demand_id)
       .execute();
+    // the corrected address can lie in another commune: the territory decides who sees the demand
+    await fillDemandTerritoryFromCoords(updatedAddress.demand_id, longitude, latitude);
   }
 
   return {
