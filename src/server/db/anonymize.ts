@@ -46,6 +46,7 @@ type TableWithoutPersonalData =
   | 'ept'
   | 'etudes_en_cours'
   | 'files'
+  | 'ign_arrondissements_municipaux'
   | 'ign_communes'
   | 'ign_departements'
   | 'ign_regions'

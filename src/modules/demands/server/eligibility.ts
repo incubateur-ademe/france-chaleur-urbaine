@@ -1,4 +1,5 @@
 import { TRPCError } from '@trpc/server';
+import type { ExpressionBuilder, Kysely } from 'kysely';
 
 import { businessRules } from '@/modules/app/business-rules';
 import { syncDemandCustomTerritoryIds } from '@/modules/custom-territories/server/service';
@@ -6,7 +7,7 @@ import { createEvent } from '@/modules/events/server/service';
 import { getAddressEligibilityHistoryEntry, updateEligibilityTestAddress } from '@/modules/pro-eligibility-tests/server/service';
 import type { ProEligibilityTestHistoryEntry } from '@/modules/pro-eligibility-tests/types';
 import type { NetworkType } from '@/modules/reseaux/constants';
-import { kdb, sql } from '@/server/db/kysely';
+import { type DB, kdb, sql } from '@/server/db/kysely';
 import type { EligibilityType } from '@/server/services/addresseInformation';
 import { processInParallel } from '@/utils/async';
 
@@ -39,6 +40,43 @@ export const fillDemandTerritoryFromCoords = async (demandId: string, lon: numbe
   `.execute(kdb);
 
   await syncDemandCustomTerritoryIds('demands', demandId);
+  await syncDemandArrondissementCodes(kdb, demandId);
+};
+
+/**
+ * Municipal arrondissement of a demand: among the arrondissements of its commune (Paris, Lyon and Marseille only), the
+ * nearest to its coordinates, i.e. the one that contains them. Taking the nearest instead of the containing one keeps an
+ * address attached when the arrondissement and commune layers do not share the exact same border.
+ */
+const arrondissementCodeOfDemand = (eb: ExpressionBuilder<DB, 'demands'>) => {
+  const legacyValues = eb.ref('demands.legacy_values');
+  const coordinates = sql`ST_Transform(ST_SetSRID(ST_MakePoint((${legacyValues}->>'Longitude')::float8, (${legacyValues}->>'Latitude')::float8), 4326), 2154)`;
+  return (
+    eb
+      .selectFrom('ign_arrondissements_municipaux as arrondissement')
+      .select('arrondissement.insee_arm')
+      .whereRef('arrondissement.insee_com', '=', 'demands.commune_code')
+      // without coordinates every distance is null and the order would pick an arbitrary arrondissement
+      .where(sql<boolean>`${coordinates} is not null`)
+      .orderBy((order) => sql`ST_Distance(${order.ref('arrondissement.geom')}, ${coordinates})`)
+      .orderBy('arrondissement.insee_arm')
+      .limit(1)
+  );
+};
+
+/**
+ * Stores on the demands the municipal arrondissement they lie in (null outside Paris, Lyon and Marseille), from their
+ * commune and their coordinates: one demand right after its commune is set, or all of them after an import of the
+ * arrondissements. Only the rows whose arrondissement changes are written.
+ */
+export const syncDemandArrondissementCodes = async (db: Kysely<DB> = kdb, demandId?: string): Promise<number> => {
+  const result = await db
+    .updateTable('demands')
+    .set((eb) => ({ arrondissement_code: arrondissementCodeOfDemand(eb) }))
+    .where((eb) => eb('arrondissement_code', 'is distinct from', arrondissementCodeOfDemand(eb)))
+    .where((eb) => (demandId ? eb('id', '=', demandId) : eb.lit(true)))
+    .executeTakeFirst();
+  return Number(result.numUpdatedRows);
 };
 
 const getNetworkTypeFromEligibilityType = (type: EligibilityType): NetworkType | null => {

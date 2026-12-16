@@ -8,7 +8,9 @@ import {
   cleanDatabase,
   createLineGeometry,
   createPolygonGeometry,
+  seedArrondissementMunicipal,
   seedCommune,
+  seedDemand,
   seedDepartement,
   seedProEligibilityTestsAddress,
   seedRegion,
@@ -23,6 +25,7 @@ import {
   countNetworkDemands,
   reassignDemandsOfDeletedNetworks,
   resolveDemandAssignment,
+  syncDemandArrondissementCodes,
 } from './eligibility';
 
 const PARIS = { lat: 48.8566, lon: 2.3522 };
@@ -421,5 +424,99 @@ describe('countNetworkDemands()', () => {
   ];
   it.each(cases)('$label', async ({ input, expectedOutput }) => {
     expect(await countNetworkDemands(...input)).toStrictEqual(expectedOutput);
+  });
+});
+
+describe('syncDemandArrondissementCodes()', () => {
+  // two squares of 900 m around these points, 400 m apart
+  const WEST = { lat: PARIS.lat, lon: PARIS.lon - 0.01 };
+  const EAST = { lat: PARIS.lat, lon: PARIS.lon + 0.01 };
+  const BETWEEN_NEARER_EAST = { lat: PARIS.lat, lon: PARIS.lon + 0.001 };
+
+  type Coordinates = { lat: number; lon: number };
+  type Input = { communeCode: string; coordinates?: Coordinates; storedCode?: string };
+
+  const seedLocatedDemand = ({ communeCode, coordinates, storedCode }: Input) =>
+    seedDemand({
+      arrondissement_code: storedCode,
+      commune_code: communeCode,
+      legacy: coordinates ? { Latitude: coordinates.lat, Longitude: coordinates.lon } : {},
+    });
+
+  const getArrondissementCode = async (demandId: string) =>
+    (await kdb.selectFrom('demands').select('arrondissement_code').where('id', '=', demandId).executeTakeFirstOrThrow())
+      .arrondissement_code;
+
+  beforeEach(async () => {
+    await cleanDatabase();
+    await Promise.all([
+      seedArrondissementMunicipal({
+        geom: sql`ST_Multi(${createPolygonGeometry(WEST.lon, WEST.lat, 900)})`,
+        insee_arm: '75101',
+        insee_com: '75056',
+        nom: 'Paris 1er Arrondissement',
+      }),
+      seedArrondissementMunicipal({
+        geom: sql`ST_Multi(${createPolygonGeometry(EAST.lon, EAST.lat, 900)})`,
+        insee_arm: '75102',
+        insee_com: '75056',
+        nom: 'Paris 2e Arrondissement',
+      }),
+      // same place as the 1er, another commune: the arrondissement is only looked for in the commune of the demand
+      seedArrondissementMunicipal({
+        geom: sql`ST_Multi(${createPolygonGeometry(WEST.lon, WEST.lat, 900)})`,
+        insee_arm: '69381',
+        insee_com: '69123',
+        nom: 'Lyon 1er Arrondissement',
+      }),
+    ]);
+  });
+
+  const cases: TestCase<Input, string | null>[] = [
+    { expectedOutput: '75101', input: { communeCode: '75056', coordinates: WEST }, label: 'address inside an arrondissement → its code' },
+    {
+      expectedOutput: '75102',
+      input: { communeCode: '75056', coordinates: EAST },
+      label: 'address inside another arrondissement → its code',
+    },
+    {
+      expectedOutput: '75102',
+      input: { communeCode: '75056', coordinates: BETWEEN_NEARER_EAST },
+      label: 'address between two arrondissements → the nearest one',
+    },
+    {
+      expectedOutput: '69381',
+      input: { communeCode: '69123', coordinates: WEST },
+      label: 'same place, arrondissement of the commune of the demand',
+    },
+    { expectedOutput: null, input: { communeCode: '93001', coordinates: WEST }, label: 'commune without arrondissement → null' },
+    { expectedOutput: null, input: { communeCode: '75056' }, label: 'demand without coordinates → null' },
+    {
+      expectedOutput: null,
+      input: { communeCode: '93001', coordinates: WEST, storedCode: '75101' },
+      label: 'code left on a demand out of these communes → cleared',
+    },
+  ];
+
+  it.each(cases)('$label', async ({ input, expectedOutput }) => {
+    const demand = await seedLocatedDemand(input);
+
+    await syncDemandArrondissementCodes();
+
+    expect(await getArrondissementCode(demand.id)).toStrictEqual(expectedOutput);
+  });
+
+  it('only writes the given demand, then nothing once it is up to date', async () => {
+    const [demand, otherDemand] = await Promise.all([
+      seedLocatedDemand({ communeCode: '75056', coordinates: WEST }),
+      seedLocatedDemand({ communeCode: '75056', coordinates: EAST }),
+    ]);
+
+    const updatedCounts = [await syncDemandArrondissementCodes(kdb, demand.id), await syncDemandArrondissementCodes(kdb, demand.id)];
+
+    expect({
+      codes: [await getArrondissementCode(demand.id), await getArrondissementCode(otherDemand.id)],
+      updatedCounts,
+    }).toStrictEqual({ codes: ['75101', null], updatedCounts: [1, 0] });
   });
 });

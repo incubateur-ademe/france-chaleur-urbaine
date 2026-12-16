@@ -30,6 +30,7 @@ The platform serves several audiences:
 | BAN | `ban` module | Base Adresse Nationale: national address database (geocoding) |
 | DPE | `Moyenne-annee-DPE` | Diagnostic de Performance Énergétique: building energy rating |
 | Commune | `ign_communes` | French municipality |
+| Arrondissement municipal | `ign_arrondissements_municipaux`, `demands.arrondissement_code` | Subdivision of Paris, Lyon and Marseille (45 in all, INSEE code shaped like a commune code: 75101…75120). Not `ign_communes.insee_arr`, the departmental arrondissement, a level above the commune |
 | EPCI | `ign_epci` | Intercommunal cooperation establishment (group of municipalities) |
 | Territoire personnalisé | `custom_territories` | Admin-defined set of communes (e.g. a département minus its métropole) usable as a permission; see `src/modules/custom-territories/AGENTS.md` |
 | Publicodes | publicodes library | French rule engine for regulatory/financial calculations |

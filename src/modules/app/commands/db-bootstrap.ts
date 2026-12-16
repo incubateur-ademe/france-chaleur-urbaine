@@ -253,6 +253,11 @@ export const allDatabaseTables = [
   },
   {
     bundle: 'geo',
+    description: 'Données IGN des arrondissements municipaux (Paris, Lyon, Marseille)',
+    name: 'ign_arrondissements_municipaux',
+  },
+  {
+    bundle: 'geo',
     description: 'Données IGN des communes',
     name: 'ign_communes',
   },
