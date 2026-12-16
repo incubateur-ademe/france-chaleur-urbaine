@@ -17,8 +17,13 @@ export {
 // ─── Read ────────────────────────────────────────────────────────────────────
 
 export const getUserPermissions = async (userId: string): Promise<Permission[]> => {
-  const rows = await kdb.selectFrom('user_permissions').select(['type', 'resource_id']).where('user_id', '=', userId).execute();
-  return rows as Permission[];
+  const rows = await kdb
+    .selectFrom('user_permissions')
+    .select(['type', 'resource_id', 'territory_codes'])
+    .where('user_id', '=', userId)
+    .execute();
+  // the restriction is only carried by the permissions that have one, so that the others keep their two-field shape
+  return rows.map(({ territory_codes, ...permission }) => (territory_codes ? { ...permission, territory_codes } : permission));
 };
 
 // ─── Write ───────────────────────────────────────────────────────────────────
@@ -43,6 +48,7 @@ export const setUserPermissions = async (userId: string, permissions: Permission
         .values(
           permissions.map((p) => ({
             resource_id: p.resource_id,
+            territory_codes: p.territory_codes ?? null,
             type: p.type,
             user_id: userId,
           }))
@@ -51,7 +57,10 @@ export const setUserPermissions = async (userId: string, permissions: Permission
     }
   });
 
-  const sameKey = (a: Permission, b: Permission) => a.type === b.type && a.resource_id === b.resource_id;
+  // a changed territory restriction is traced as the permission removed, then added with its new territories
+  const territoryKey = (permission: Permission) => [...(permission.territory_codes ?? [])].sort().join(',');
+  const sameKey = (a: Permission, b: Permission) =>
+    a.type === b.type && a.resource_id === b.resource_id && territoryKey(a) === territoryKey(b);
   const added = permissions.filter((p) => !oldPermissions.some((b) => sameKey(b, p)));
   const removed = oldPermissions.filter((b) => !permissions.some((p) => sameKey(p, b)));
 

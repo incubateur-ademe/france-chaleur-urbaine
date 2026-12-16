@@ -1,15 +1,14 @@
-import Tag from '@codegouvfr/react-dsfr/Tag';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import Button from '@/components/ui/Button';
 import trpc from '@/modules/trpc/client';
 
-import { permissionTypeLabels } from '../constants';
 import type { Permission } from '../types';
 import { permissionTypes } from '../types';
 import BulkAddNetworksDialog from './BulkAddNetworksDialog';
 import PermissionAutocomplete from './PermissionAutocomplete';
+import PermissionTags, { withTerritoryCodes } from './PermissionTags';
 
 type PermissionsEditorProps = {
   userId: string;
@@ -56,6 +55,11 @@ const PermissionsEditor = ({ userId }: PermissionsEditorProps) => {
     setPermissions.mutate({ permissions: updated, userId });
   };
 
+  const handleRestrict = (index: number, territoryCodes: string[] | null) => {
+    const updated = (permissions ?? []).map((permission, i) => (i === index ? withTerritoryCodes(permission, territoryCodes) : permission));
+    setPermissions.mutate({ permissions: updated, userId });
+  };
+
   const handleClearAll = () => {
     setPermissions.mutate({ permissions: [], userId });
     setConfirmingClear(false);
@@ -66,22 +70,7 @@ const PermissionsEditor = ({ userId }: PermissionsEditorProps) => {
       <label className="fr-label">Permissions</label>
 
       {permissions && permissions.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {permissions.map((p, i) => (
-            <Tag
-              key={`${p.type}-${p.resource_id}`}
-              dismissible
-              small
-              nativeButtonProps={{
-                onClick: () => handleRemove(i),
-                title: 'Supprimer',
-                type: 'button',
-              }}
-            >
-              {permissionTypeLabels[p.type]}&nbsp;: {p.label}
-            </Tag>
-          ))}
-        </div>
+        <PermissionTags permissions={permissions} onRemove={handleRemove} onRestrict={handleRestrict} />
       ) : (
         <p className="text-sm text-faded">Aucune permission configurée</p>
       )}

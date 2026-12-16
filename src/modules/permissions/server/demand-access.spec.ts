@@ -22,6 +22,7 @@ const ccrt: UserWithRole = { id: '1', role: 'ccrt' };
 const professionnel: UserWithRole = { id: '1', role: 'professionnel' };
 
 const baseDemand: DemandForAccess = {
+  arrondissement_code: '75110',
   commune_code: '75056',
   custom_territory_ids: ['ct-paris'],
   departement_code: '75',
@@ -38,10 +39,15 @@ const unvalidated: DemandForAccess = { ...baseDemand, validated: false };
 const constructionDemand: DemandForAccess = { ...baseDemand, network_type: 'reseau_en_construction' };
 const orgDemand: DemandForAccess = { ...baseDemand, network_organization_id: 'org-1' };
 const orgDemandUnvalidated: DemandForAccess = { ...orgDemand, validated: false };
+const suburbDemand: DemandForAccess = { ...baseDemand, arrondissement_code: null, commune_code: '93001' };
 
 const networkExistant: Permission = { resource_id: '1', type: 'reseau_de_chaleur' };
 const networkConstruction: Permission = { resource_id: '1', type: 'reseau_en_construction' };
 const networkWrongId: Permission = { resource_id: '999', type: 'reseau_de_chaleur' };
+// network permissions restricted to territories: the arrondissement of the demand and a suburb, the whole commune, other places
+const networkOnSector: Permission = { resource_id: '1', territory_codes: ['75110', '93001'], type: 'reseau_de_chaleur' };
+const networkOnCommune: Permission = { resource_id: '1', territory_codes: ['75056'], type: 'reseau_de_chaleur' };
+const networkOnOtherSector: Permission = { resource_id: '1', territory_codes: ['75113', '93070'], type: 'reseau_de_chaleur' };
 const org1: Permission = { resource_id: 'org-1', type: 'organization' };
 const org2: Permission = { resource_id: 'org-2', type: 'organization' };
 const commune75056: Permission = { resource_id: '75056', type: 'commune' };
@@ -57,7 +63,9 @@ const customTerritoryWrong: Permission = { resource_id: 'ct-other', type: 'custo
 const testLabel = ({ user, permissions, demand }: TestInput): string => {
   const parts: string[] = [user.role];
   if (permissions.length > 0) {
-    parts.push(`[${permissions.map((p) => `${p.type}:${p.resource_id ?? 'null'}`).join(', ')}]`);
+    parts.push(
+      `[${permissions.map((p) => `${p.type}:${p.resource_id ?? 'null'}${p.territory_codes ? `@${p.territory_codes.join('+')}` : ''}`).join(', ')}]`
+    );
   } else {
     parts.push('[no perms]');
   }
@@ -66,6 +74,9 @@ const testLabel = ({ user, permissions, demand }: TestInput): string => {
   }
   if (demand.network_type === 'reseau_en_construction') {
     parts.push('(construction)');
+  }
+  if (demand.commune_code !== baseDemand.commune_code) {
+    parts.push(`(commune ${demand.commune_code})`);
   }
   return parts.join(' ');
 };
@@ -143,6 +154,21 @@ describe('canUserAccessDemand', () => {
     { expectedOutput: false, input: { demand: orgDemandUnvalidated, permissions: [org1], user: gestionnaire } },
     // Org perm covering a network the explicit network perm misses → still granted
     { expectedOutput: true, input: { demand: orgDemand, permissions: [networkWrongId, org1], user: gestionnaire } },
+
+    // Network permission restricted to territories — only the demands of the network lying in one of them
+    { expectedOutput: true, input: { demand: baseDemand, permissions: [networkOnSector], user: gestionnaire } },
+    { expectedOutput: true, input: { demand: suburbDemand, permissions: [networkOnSector], user: gestionnaire } },
+    { expectedOutput: true, input: { demand: baseDemand, permissions: [networkOnCommune], user: gestionnaire } },
+    { expectedOutput: false, input: { demand: baseDemand, permissions: [networkOnOtherSector], user: gestionnaire } },
+    { expectedOutput: false, input: { demand: suburbDemand, permissions: [networkOnOtherSector], user: gestionnaire } },
+    { expectedOutput: false, input: { demand: suburbDemand, permissions: [networkOnCommune], user: gestionnaire } },
+    // the restriction does not open the demands of another network in the same territory
+    {
+      expectedOutput: false,
+      input: { demand: { ...baseDemand, network_id: 2 }, permissions: [networkOnSector], user: gestionnaire },
+    },
+    // a territory permission still shows the demand the restricted network permission leaves out
+    { expectedOutput: true, input: { demand: baseDemand, permissions: [networkOnOtherSector, commune75056], user: gestionnaire } },
   ];
 
   cases.forEach(({ input, expectedOutput }) => {
@@ -207,6 +233,13 @@ describe('isUserResponsibleForDemand', () => {
       expectedOutput: false,
       input: { demand: { ...unaffectedDemand, network_organization_id: 'org-1' }, permissions: [org1], user: gestionnaire },
     },
+
+    // Network permission restricted to territories — responsible only inside them
+    { expectedOutput: true, input: { demand: baseDemand, permissions: [networkOnSector], user: gestionnaire } },
+    { expectedOutput: true, input: { demand: suburbDemand, permissions: [networkOnSector], user: gestionnaire } },
+    { expectedOutput: false, input: { demand: baseDemand, permissions: [networkOnOtherSector], user: gestionnaire } },
+    // seen through the territory permission, but still not processed
+    { expectedOutput: false, input: { demand: baseDemand, permissions: [networkOnOtherSector, commune75056], user: gestionnaire } },
 
     // No permissions
     { expectedOutput: false, input: { demand: baseDemand, permissions: [], user: gestionnaire } },

@@ -16,6 +16,16 @@ type TerritoryFeatureProperties = {
   label: string;
 };
 
+type SectorFeatureProperties = {
+  code: string;
+  label: string;
+};
+
+type SectorNetworkFeatureProperties = {
+  type: PermissionType;
+  code: string;
+};
+
 type BoundingBox = [west: number, south: number, east: number, north: number];
 
 export type PermissionsMapData = {
@@ -23,6 +33,10 @@ export type PermissionsMapData = {
   highlightReseauxEnConstruction: number[];
   highlightPdpIdsFcu: number[];
   territories: GeoJSON.FeatureCollection<GeoJSON.Geometry, TerritoryFeatureProperties>;
+  /** Communes and municipal arrondissements the network permissions are restricted to. */
+  sectors: GeoJSON.FeatureCollection<GeoJSON.Geometry, SectorFeatureProperties>;
+  /** The part of each restricted network lying inside its sector: the only part of it to highlight. */
+  sectorNetworks: GeoJSON.FeatureCollection<GeoJSON.Geometry, SectorNetworkFeatureProperties>;
   bounds: BoundingBox | null;
   perPermissionBounds: Record<string, BoundingBox>;
 };
@@ -35,8 +49,10 @@ export type PermissionsMapData = {
 export const getPermissionsMapData = async (permissions: Permission[]): Promise<PermissionsMapData> => {
   const networkPerms = permissions.filter((p): p is NetworkPermission => isNetworkPermissionType(p.type));
 
-  const existingIds = networkPerms.filter((p) => p.type === 'reseau_de_chaleur').map((p) => Number(p.resource_id));
-  const constructionIds = networkPerms.filter((p) => p.type === 'reseau_en_construction').map((p) => Number(p.resource_id));
+  // a network restricted to a sector is not highlighted as a whole: only its part inside the sector is (`sectorNetworks`)
+  const wholeNetworkPerms = networkPerms.filter((p) => !p.territory_codes);
+  const existingIds = wholeNetworkPerms.filter((p) => p.type === 'reseau_de_chaleur').map((p) => Number(p.resource_id));
+  const constructionIds = wholeNetworkPerms.filter((p) => p.type === 'reseau_en_construction').map((p) => Number(p.resource_id));
 
   const pdpPromise =
     existingIds.length > 0 || constructionIds.length > 0
@@ -70,8 +86,10 @@ export const getPermissionsMapData = async (permissions: Permission[]): Promise<
           .then((rows) => rows.map((row) => row.id_fcu))
       : Promise.resolve([]);
 
-  const [territories, boundsData, pdpIds, extensionIds] = await Promise.all([
+  const [territories, sectors, sectorNetworks, boundsData, pdpIds, extensionIds] = await Promise.all([
     getTerritoryGeometries(permissions),
+    getSectorGeometries(networkPerms),
+    getSectorNetworkGeometries(networkPerms),
     getBoundsData(permissions),
     pdpPromise,
     extensionsPromise,
@@ -83,8 +101,109 @@ export const getPermissionsMapData = async (permissions: Permission[]): Promise<
     highlightReseauxEnConstruction: [...constructionIds, ...extensionIds],
     highlightReseauxExistants: existingIds,
     perPermissionBounds: boundsData.perPermissionBounds,
+    sectorNetworks,
+    sectors,
     territories,
   };
+};
+
+// ─── Sectors of the restricted network permissions ──────────────────────────
+
+/**
+ * Outlines of the communes and municipal arrondissements that restrict network permissions (`territory_codes`): both
+ * share one INSEE code space, so each code is looked for in the two tables.
+ */
+const getSectorGeometries = async (
+  networkPermissions: NetworkPermission[]
+): Promise<GeoJSON.FeatureCollection<GeoJSON.Geometry, SectorFeatureProperties>> => {
+  const codes = [...new Set(networkPermissions.flatMap((permission) => permission.territory_codes ?? []))];
+  if (codes.length === 0) {
+    return { features: [], type: 'FeatureCollection' };
+  }
+  const outline = (geom: Expression<string | null>) =>
+    sql<GeoJSON.Geometry>`ST_AsGeoJSON(ST_SimplifyPreserveTopology(ST_Transform(${geom}, 4326), 0.0001))::json`;
+  const [communes, arrondissements] = await Promise.all([
+    kdb
+      .selectFrom('ign_communes')
+      .select((eb) => ['insee_com as code', 'nom as label', outline(eb.ref('geom')).as('geometry')])
+      .where('insee_com', 'in', codes)
+      .where('geom', 'is not', null)
+      .execute(),
+    kdb
+      .selectFrom('ign_arrondissements_municipaux')
+      .select((eb) => ['insee_arm as code', 'nom as label', outline(eb.ref('geom')).as('geometry')])
+      .where('insee_arm', 'in', codes)
+      .execute(),
+  ]);
+  return {
+    features: [...communes, ...arrondissements].map(({ geometry, code, label }) => ({
+      geometry,
+      properties: { code: code ?? '', label: label ?? '' },
+      type: 'Feature' as const,
+    })),
+    type: 'FeatureCollection',
+  };
+};
+
+/**
+ * For each network permission restricted to a sector, the part of the network — and, for a heat network, of its
+ * extensions under construction — lying inside that sector. Clipped by PostGIS: a map style can only keep or drop a
+ * whole feature.
+ */
+const getSectorNetworkGeometries = async (
+  networkPermissions: NetworkPermission[]
+): Promise<GeoJSON.FeatureCollection<GeoJSON.Geometry, SectorNetworkFeatureProperties>> => {
+  const features = await Promise.all(
+    networkPermissions.map(async (permission) => {
+      const codes = permission.territory_codes;
+      if (!codes) {
+        return [];
+      }
+      const id = Number(permission.resource_id);
+      const sector = sql<string>`(${kdb
+        .selectFrom(
+          kdb
+            .selectFrom('ign_communes')
+            .select((eb) => eb.ref('geom').$castTo<string | null>().as('geom'))
+            .where('insee_com', 'in', codes)
+            .unionAll(
+              kdb
+                .selectFrom('ign_arrondissements_municipaux')
+                .select((eb) => eb.ref('geom').$castTo<string | null>().as('geom'))
+                .where('insee_arm', 'in', codes)
+            )
+            .as('territory')
+        )
+        .select((eb) => sql<string>`ST_Union(${eb.ref('territory.geom')})`.as('geom'))})`;
+      const insideSector = (geom: Expression<string | null>) =>
+        sql<GeoJSON.Geometry>`ST_AsGeoJSON(ST_Transform(ST_Intersection(${geom}, ${sector}), 4326), 5)::json`;
+      const crossesSector = (geom: Expression<string | null>) => sql<SqlBool>`ST_Intersects(${geom}, ${sector})`;
+
+      const constructionParts = kdb
+        .selectFrom('zones_et_reseaux_en_construction')
+        .select((eb) => insideSector(eb.ref('geom')).as('geometry'))
+        .where((eb) => crossesSector(eb.ref('geom')));
+      const parts =
+        permission.type === 'reseau_de_chaleur'
+          ? await Promise.all([
+              kdb
+                .selectFrom('reseaux_de_chaleur')
+                .select((eb) => insideSector(eb.ref('geom')).as('geometry'))
+                .where('id_fcu', '=', id)
+                .where((eb) => crossesSector(eb.ref('geom')))
+                .execute(),
+              constructionParts.where('reseau_de_chaleur_id', '=', id).execute(),
+            ])
+          : [await constructionParts.where('id_fcu', '=', id).execute()];
+
+      return parts.flat().map(({ geometry }) => ({
+        geometry,
+        properties: { code: permission.resource_id, type: permission.type },
+        type: 'Feature' as const,
+      }));
+    })
+  );
+  return { features: features.flat(), type: 'FeatureCollection' };
 };
 
 // ─── Territory geometries (single UNION ALL query) ──────────────────────────
@@ -231,10 +350,33 @@ const buildPermissionGeomParts = (permissions: Permission[]): RawBuilder<Permiss
   const epciCodes = territoryPerms.filter((p) => p.type === 'epci').map((p) => p.resource_id!);
   const eptCodes = territoryPerms.filter((p) => p.type === 'ept').map((p) => p.resource_id!);
   const customTerritoryIds = territoryPerms.filter((p) => p.type === 'custom_territory').map((p) => p.resource_id);
-  const reseauxExistantsIds = networkPerms.filter((p) => p.type === 'reseau_de_chaleur').map((p) => Number(p.resource_id));
-  const reseauxEnConstructionIds = networkPerms.filter((p) => p.type === 'reseau_en_construction').map((p) => Number(p.resource_id));
+  // a network permission restricted to a sector is framed on that sector, not on the whole network
+  const unrestrictedNetworkPerms = networkPerms.filter((p) => !p.territory_codes);
+  const reseauxExistantsIds = unrestrictedNetworkPerms.filter((p) => p.type === 'reseau_de_chaleur').map((p) => Number(p.resource_id));
+  const reseauxEnConstructionIds = unrestrictedNetworkPerms
+    .filter((p) => p.type === 'reseau_en_construction')
+    .map((p) => Number(p.resource_id));
 
   const parts: RawBuilder<PermissionGeomRow>[] = [];
+
+  for (const permission of networkPerms) {
+    if (!permission.territory_codes) {
+      continue;
+    }
+    const type = sql.lit<PermissionType>(permission.type).as('type');
+    const code = sql<string>`${permission.resource_id}::text`.as('code');
+    parts.push(
+      sql<PermissionGeomRow>`${kdb
+        .selectFrom('ign_communes')
+        .select((eb) => [type, code, sql<string>`ST_Transform(${eb.ref('geom')}, 4326)`.as('geom')])
+        .where('insee_com', 'in', permission.territory_codes)
+        .where('geom', 'is not', null)}`,
+      sql<PermissionGeomRow>`${kdb
+        .selectFrom('ign_arrondissements_municipaux')
+        .select((eb) => [type, code, sql<string>`ST_Transform(${eb.ref('geom')}, 4326)`.as('geom')])
+        .where('insee_arm', 'in', permission.territory_codes)}`
+    );
+  }
 
   if (communeCodes.length > 0) {
     parts.push(

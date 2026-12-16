@@ -87,17 +87,37 @@ type TerritorySearchResult = {
   code: string;
   label: string;
   type: TerritoryPermissionType;
+  /** A municipal arrondissement, returned with the type `commune` whose code space it shares. */
+  isArrondissement?: true;
 };
 
 /**
- * Search territories by label or code. Returns matching communes, EPCI, EPT, départements, régions.
+ * Search territories by label or code. Returns matching communes, EPCI, EPT, départements, régions, and the municipal
+ * arrondissements when asked: they are no permission of their own, only a possible restriction of a network permission.
  */
-export const searchTerritories = async (query: string, types?: string[]): Promise<TerritorySearchResult[]> => {
+export const searchTerritories = async (
+  query: string,
+  types?: string[],
+  { includeArrondissements = false }: { includeArrondissements?: boolean } = {}
+): Promise<TerritorySearchResult[]> => {
   const search = `%${query}%`;
   const results: TerritorySearchResult[] = [];
   const searchTypes = types ?? territoryPermissionResourceTypes;
 
   const searches = [];
+
+  if (includeArrondissements) {
+    searches.push(
+      kdb
+        .selectFrom('ign_arrondissements_municipaux')
+        .select(['insee_arm as code', 'nom as label'])
+        .where((eb) => eb.or([eb('nom', 'ilike', search), eb('insee_arm', 'like', search)]))
+        .orderBy('insee_arm')
+        .limit(10)
+        .execute()
+        .then((rows) => results.unshift(...rows.map((row) => ({ ...row, isArrondissement: true as const, type: 'commune' as const }))))
+    );
+  }
 
   if (searchTypes.includes('commune')) {
     searches.push(
@@ -345,19 +365,39 @@ export const resolvePermissionLabels = async (permissions: Permission[]): Promis
 };
 
 /**
+ * Names of the territories restricting network permissions, by INSEE code: municipal arrondissements and communes
+ * share one code space.
+ */
+const resolveTerritoryCodeLabels = async (permissions: Permission[]): Promise<Map<string, string>> => {
+  const codes = [...new Set(permissions.flatMap((permission) => permission.territory_codes ?? []))];
+  if (codes.length === 0) {
+    return new Map();
+  }
+  const [communes, arrondissements] = await Promise.all([
+    kdb.selectFrom('ign_communes').select(['insee_com as code', 'nom']).where('insee_com', 'in', codes).execute(),
+    kdb.selectFrom('ign_arrondissements_municipaux').select(['insee_arm as code', 'nom']).where('insee_arm', 'in', codes).execute(),
+  ]);
+  return new Map([...communes, ...arrondissements].flatMap(({ code, nom }) => (code && nom ? [[code, nom]] : [])));
+};
+
+/** Adds to a permission the names of the territories it is restricted to, when it is. */
+const withTerritoryLabels = <T extends Permission>(permission: T, territoryLabels: Map<string, string>) =>
+  permission.territory_codes
+    ? { ...permission, territory_labels: permission.territory_codes.map((code) => territoryLabels.get(code) ?? code) }
+    : permission;
+
+/**
  * Resolves labels for an already-loaded list of permissions.
  */
 export const resolvePermissionsWithLabels = async (permissions: Permission[]): Promise<PermissionWithLabel[]> => {
   if (permissions.length === 0) {
     return [];
   }
-  const labels = await resolvePermissionLabels(permissions);
+  const [labels, territoryLabels] = await Promise.all([resolvePermissionLabels(permissions), resolveTerritoryCodeLabels(permissions)]);
   const labelMap = new Map(labels.map((l) => [`${l.type}:${l.resource_id}`, l.label]));
   return permissions.map(
-    (p): PermissionWithLabel => ({
-      ...p,
-      label: labelMap.get(`${p.type}:${p.resource_id}`) ?? p.resource_id,
-    })
+    (p): PermissionWithLabel =>
+      withTerritoryLabels({ ...p, label: labelMap.get(`${p.type}:${p.resource_id}`) ?? p.resource_id }, territoryLabels)
   );
 };
 
@@ -373,25 +413,28 @@ export const getUserPermissionsWithLabels = async (userId: string): Promise<Perm
  * Deduplicates permissions for efficient batch label resolution.
  */
 export const getAllPermissionsWithLabels = async (): Promise<Record<string, PermissionWithLabel[]>> => {
-  const permissions = (await kdb.selectFrom('user_permissions').select(['user_id', 'type', 'resource_id']).execute()) as (Permission & {
-    user_id: string;
-  })[];
-  if (permissions.length === 0) {
+  const rows = await kdb.selectFrom('user_permissions').select(['user_id', 'type', 'resource_id', 'territory_codes']).execute();
+  if (rows.length === 0) {
     return {};
   }
+  // same shape as `getUserPermissions`: the restriction is only carried by the permissions that have one
+  const permissions = rows.map(({ territory_codes, ...permission }) => (territory_codes ? { ...permission, territory_codes } : permission));
 
   const uniquePerms = new Map<string, Permission>();
   for (const permission of permissions) {
     uniquePerms.set(`${permission.type}:${permission.resource_id}`, permission);
   }
 
-  const labels = await resolvePermissionLabels([...uniquePerms.values()]);
+  const [labels, territoryLabels] = await Promise.all([
+    resolvePermissionLabels([...uniquePerms.values()]),
+    resolveTerritoryCodeLabels(permissions),
+  ]);
   const labelMap = new Map(labels.map((l) => [`${l.type}:${l.resource_id}`, l.label]));
 
   const result: Record<string, PermissionWithLabel[]> = {};
   for (const permission of permissions) {
     const label = labelMap.get(`${permission.type}:${permission.resource_id}`) ?? permission.resource_id;
-    (result[permission.user_id] ??= []).push({ ...permission, label } as PermissionWithLabel);
+    (result[permission.user_id] ??= []).push(withTerritoryLabels({ ...permission, label }, territoryLabels));
   }
 
   return result;

@@ -1,13 +1,12 @@
-import Tag from '@codegouvfr/react-dsfr/Tag';
 import { useState } from 'react';
 
 import Button from '@/components/ui/Button';
 import trpc from '@/modules/trpc/client';
 
-import { permissionTypeLabels } from '../constants';
 import type { Permission, PermissionType } from '../types';
 import BulkAddNetworksDialog from './BulkAddNetworksDialog';
 import PermissionAutocomplete from './PermissionAutocomplete';
+import PermissionTags, { withTerritoryCodes } from './PermissionTags';
 
 type PermissionsInputProps = {
   availableTypes: readonly PermissionType[];
@@ -27,7 +26,8 @@ const PermissionsInput = ({ value, onChange, availableTypes }: PermissionsInputP
     enabled: value.length > 0,
   });
 
-  const labelMap = new Map(resolvedLabels.data?.map((r) => [`${r.type}:${r.resource_id}`, r.label]) ?? []);
+  // the resolved permissions carry the names of the network and of its territories; the value alone is shown until they load
+  const resolvedByKey = new Map(resolvedLabels.data?.map((resolved) => [`${resolved.type}:${resolved.resource_id}`, resolved]) ?? []);
 
   const handleAdd = (permission: Permission) => {
     const exists = value.some((p) => p.type === permission.type && p.resource_id === permission.resource_id);
@@ -48,27 +48,18 @@ const PermissionsInput = ({ value, onChange, availableTypes }: PermissionsInputP
     onChange(value.filter((_, i) => i !== index));
   };
 
-  const getLabel = (p: Permission) => labelMap.get(`${p.type}:${p.resource_id}`) ?? p.resource_id;
+  const handleRestrict = (index: number, territoryCodes: string[] | null) => {
+    onChange(value.map((permission, i) => (i === index ? withTerritoryCodes(permission, territoryCodes) : permission)));
+  };
 
   return (
     <div className="space-y-3">
       {value.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {value.map((p, i) => (
-            <Tag
-              key={`${p.type}-${p.resource_id}`}
-              dismissible
-              small
-              nativeButtonProps={{
-                onClick: () => handleRemove(i),
-                title: 'Supprimer',
-                type: 'button',
-              }}
-            >
-              {permissionTypeLabels[p.type]}&nbsp;: {getLabel(p)}
-            </Tag>
-          ))}
-        </div>
+        <PermissionTags
+          permissions={value.map((permission) => ({ ...resolvedByKey.get(`${permission.type}:${permission.resource_id}`), ...permission }))}
+          onRemove={handleRemove}
+          onRestrict={handleRestrict}
+        />
       )}
 
       <PermissionAutocomplete availableTypes={availableTypes} onAdd={handleAdd} />

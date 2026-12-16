@@ -6,6 +6,7 @@ import Loader from '@/components/ui/Loader';
 import trpc from '@/modules/trpc/client';
 import cx from '@/utils/cx';
 
+import { getTerritoryRestrictionLabels } from '../constants';
 import { type PermissionWithLabel, permissionBoundsKey } from '../types';
 import PermissionsMap from './PermissionsMap';
 
@@ -69,10 +70,15 @@ const formatPermission = (p: PermissionWithLabel): string => {
     case 'custom_territory':
       return `sur le territoire ${p.label}`;
     case 'reseau_de_chaleur':
-      return `liées au réseau existant ${p.label}`;
+      return `liées au réseau existant ${p.label}${formatTerritoryRestriction(p)}`;
     case 'reseau_en_construction':
-      return `liées au réseau en construction ${p.label}`;
+      return `liées au réseau en construction ${p.label}${formatTerritoryRestriction(p)}`;
   }
+};
+
+const formatTerritoryRestriction = (p: PermissionWithLabel): string => {
+  const territoryLabels = getTerritoryRestrictionLabels(p);
+  return territoryLabels ? `, uniquement sur ${territoryLabels.join(', ')}` : '';
 };
 
 type PermissionsListProps = {
@@ -85,7 +91,7 @@ const PermissionsList = ({ permissions, selectedKey, onSelect }: PermissionsList
   return (
     <div>
       <p className="text-sm font-medium mb-1">J'ai accès aux demandes&nbsp;:</p>
-      <ul className="list-disc list-inside text-sm space-y-1">
+      <ul className="list-disc list-outside pl-5 text-sm space-y-1">
         {permissions.map((p) => {
           const key = permissionBoundsKey(p.type, p.resource_id);
           const isSelected = selectedKey === key;
@@ -94,7 +100,7 @@ const PermissionsList = ({ permissions, selectedKey, onSelect }: PermissionsList
               <button
                 type="button"
                 onClick={() => onSelect(p)}
-                className={cx('text-left hover:underline cursor-pointer', isSelected ? 'font-semibold text-info' : 'text-current')}
+                className={cx('block text-left hover:underline cursor-pointer', isSelected ? 'font-semibold text-info' : 'text-current')}
               >
                 {formatPermission(p)}
               </button>

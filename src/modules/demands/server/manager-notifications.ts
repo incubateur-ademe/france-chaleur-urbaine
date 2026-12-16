@@ -1,6 +1,7 @@
 import { businessRules } from '@/modules/app/business-rules';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
+import { networkPermissionCoversTerritory } from '@/modules/permissions/server/demand-access';
 import type { NewDemandsNotificationFrequency } from '@/modules/users/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
@@ -21,14 +22,22 @@ const notNotified = sql<boolean>`${notifiedDate} is null`;
 
 /**
  * Base : jointure (user, permission, demande) avec les filtres communs aux notifications.
- * On match strictement sur la permission réseau (`up.type` = `d.network_type`, `up.resource_id` = `d.network_id`).
+ * On match strictement sur la permission réseau (`up.type` = `d.network_type`, `up.resource_id` = `d.network_id`),
+ * limitée le cas échéant aux territoires de la permission (`up.territory_codes`).
  * Les demandes sans réseau, supprimées ou non validées sont écartées.
  */
 const baseNotifiableQuery = () =>
   kdb
     .selectFrom('users as u')
     .innerJoin('user_permissions as up', 'up.user_id', 'u.id')
-    .innerJoin('demands as d', (join) => join.onRef('up.type', '=', 'd.network_type').on(sql<boolean>`up.resource_id = d.network_id::text`))
+    .innerJoin('demands as d', (join) =>
+      join
+        .onRef('up.type', '=', 'd.network_type')
+        .on(sql<boolean>`up.resource_id = d.network_id::text`)
+        .on((eb) =>
+          networkPermissionCoversTerritory(eb.ref('up.territory_codes'), eb.ref('d.commune_code'), eb.ref('d.arrondissement_code'))
+        )
+    )
     .where('u.active', '=', true)
     .where('d.validated', '=', true)
     .where('d.deleted_at', 'is', null)

@@ -45,6 +45,18 @@ Les rôles territoriaux ne voient rien par défaut&nbsp;: leur périmètre est d
 
 L’administrateur peut attribuer et modifier les permissions d’un CCRT depuis la gestion des utilisateurs, et simuler ce rôle avec des permissions depuis [Impostures](/admin/impostures). Dans «&nbsp;Mon compte&nbsp;», le CCRT dispose des sections «&nbsp;Mes permissions&nbsp;», «&nbsp;Signature des emails&nbsp;» et «&nbsp;Notifications&nbsp;».
 
+### Limiter une permission réseau à un secteur
+
+Un gestionnaire organisé par secteurs (le réseau parisien, découpé par arrondissements entre ses commerciaux) n'a pas à voir toutes les demandes de son réseau. Dans [Gestion des utilisateurs](/admin/users), le bouton en forme de filtre à côté d'une permission réseau la **limite à des communes ou à des arrondissements municipaux** (Paris, Lyon, Marseille)&nbsp;: le compte ne voit, ne traite et ne reçoit par email que les demandes de ce réseau situées dans l'un de ces territoires. La permission affiche alors «&nbsp;limité à…&nbsp;», et le compte retrouve son secteur dans «&nbsp;Mon compte&nbsp;»&nbsp;: la carte l'entoure d'un pointillé et ne met en évidence que la partie du réseau qui s'y trouve, le reste gardant la couleur des autres réseaux.
+
+- Sans limite, la permission couvre tout le réseau&nbsp;: c'est le cas du référent, qui voit aussi les demandes situées hors de tout secteur.
+- La limite ne donne accès à rien d'autre&nbsp;: ni aux demandes d'un autre réseau, ni aux demandes sans réseau du même territoire.
+- Chaque ajout ou retrait de territoire est enregistré aussitôt&nbsp;; retirer le dernier territoire rend la permission à tout le réseau. La modification est tracée comme un retrait suivi d'un ajout de la permission ([événement «&nbsp;Modification permissions&nbsp;»](/admin/events?types=user_permissions_updated)).
+- Modifier un secteur ne renvoie pas l'email «&nbsp;Nouvelles demandes à traiter&nbsp;» pour les demandes déjà notifiées&nbsp;: le compte les trouve dans sa liste, et le rappel du mardi les lui signale si elles sont encore «&nbsp;À traiter&nbsp;».
+- Une permission **organisation** n'a pas de limite&nbsp;: elle ouvre tous les réseaux de l'organisation, en entier.
+
+L'arrondissement d'une demande est déterminé à partir de son adresse, comme sa commune, et suit une correction d'adresse. Le référentiel des arrondissements se recharge par `pnpm cli data import arrondissements-municipaux`.
+
 ### Les territoires personnalisés
 
 Certains périmètres d'intervention ne suivent pas les découpages administratifs&nbsp;: un département **hors** sa métropole, un parc naturel régional, une liste de communes. Plutôt que d'attribuer des centaines de permissions communales, l'admin définit un **territoire personnalisé** dans [Territoires personnalisés](/admin/territoires)&nbsp;: un nom et une **recette**, c'est-à-dire des territoires inclus (commune, EPCI, EPT, département, région) dont on retire des territoires exclus. L'écran affiche en direct, avant l'enregistrement, le nombre de communes couvertes par département et une carte du résultat (le territoire obtenu en rouge, les territoires exclus en gris)&nbsp;; une recette qui ne couvre aucune commune ou un nom déjà utilisé sont refusés.
@@ -63,7 +75,7 @@ Pour un rôle territorial, l'accès à une demande **validée** ne dépend que d
 
 | Permission qui correspond | Demande affectée à un réseau | Demande sans réseau |
 | --- | --- | --- |
-| **Réseau** (ce réseau) ou **organisation** (celle de ce réseau) | **Traiter** — l'utilisateur est dit «&nbsp;responsable&nbsp;» | *(ne peut pas correspondre&nbsp;: pas de réseau)* |
+| **Réseau** (ce réseau, et son secteur si la permission est limitée) ou **organisation** (celle de ce réseau) | **Traiter** — l'utilisateur est dit «&nbsp;responsable&nbsp;» | *(ne peut pas correspondre&nbsp;: pas de réseau)* |
 | **Territoire** uniquement | Lecture seule | **Traiter** — «&nbsp;rôle de tri&nbsp;», peut aussi proposer une affectation |
 | Aucune | Invisible | Invisible |
 

@@ -30,9 +30,19 @@ export const territoryPermissionToColumn = {
   region: 'region_code',
 } as const satisfies Record<(typeof territoryPermissionResourceTypes)[number], string>;
 
+// INSEE code of a commune or of a municipal arrondissement (Paris, Lyon, Marseille): both share one code space.
+const zTerritoryCode = z.string().regex(/^(\d{2}|2[AB])\d{3}$/, 'Code INSEE invalide');
+
+/**
+ * Optional restriction of a network permission: the account only sees, processes and is notified of the demands of the
+ * network lying in one of these communes or municipal arrondissements. Absent or null: the whole network.
+ */
+const zTerritoryCodes = z.array(zTerritoryCode).min(1).max(100).nullish();
+
 // Zod schemas (source of truth for Permission types)
 export const zNetworkPermission = z.object({
   resource_id: z.string(),
+  territory_codes: zTerritoryCodes,
   type: z.enum(networkTypes),
 });
 
@@ -40,10 +50,14 @@ export const zTerritoryPermission = z.object({ resource_id: z.string(), type: z.
 
 // A custom territory id is interpolated as `::uuid[]` in SQL filters: reject anything else upfront.
 export const zPermission = z
-  .object({ resource_id: z.string(), type: z.enum(permissionTypes) })
+  .object({ resource_id: z.string(), territory_codes: zTerritoryCodes, type: z.enum(permissionTypes) })
   .refine((permission) => permission.type !== customTerritoryPermissionType || z.uuid().safeParse(permission.resource_id).success, {
     message: 'Identifiant de territoire personnalisé invalide',
     path: ['resource_id'],
+  })
+  .refine((permission) => !permission.territory_codes || (networkTypes as readonly string[]).includes(permission.type), {
+    message: 'Seule une permission réseau peut être limitée à des territoires',
+    path: ['territory_codes'],
   });
 
 export const MAX_PERMISSIONS_PER_USER = businessRules.maxPermissionsPerUser.value;
@@ -56,8 +70,8 @@ export type NetworkPermission = z.infer<typeof zNetworkPermission>;
 export type TerritoryPermission = z.infer<typeof zTerritoryPermission>;
 export type Permission = z.infer<typeof zPermission>;
 
-// Permission with resolved human-readable label
-export type PermissionWithLabel = Permission & { label: string };
+// Permission with resolved human-readable label, and the labels of its territory restriction (same order as `territory_codes`)
+export type PermissionWithLabel = Permission & { label: string; territory_labels?: string[] };
 
 // Stable key for a permission (used as map bounds dictionary key, React list key, etc.)
 export const permissionBoundsKey = (type: PermissionType, resource_id: string): string => `${type}:${resource_id}`;

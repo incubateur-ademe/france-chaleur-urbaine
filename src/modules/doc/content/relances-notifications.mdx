@@ -41,7 +41,7 @@ Chaque compte choisit la fréquence dans «&nbsp;Mon compte&nbsp;», section Not
 Conditions communes&nbsp;:
 
 - Demande **validée**, non supprimée, **affectée à un réseau**, et dont le statut n'est pas «&nbsp;Non réalisable&nbsp;».
-- Destinataires&nbsp;: tout compte **actif** ayant une **permission sur le réseau** de la demande. Le rôle n'est pas filtré&nbsp;: une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
+- Destinataires&nbsp;: tout compte **actif** ayant une **permission sur le réseau** de la demande — et, si cette permission est [limitée à un secteur](/admin/doc/roles-permissions), seulement pour les demandes situées dans ce secteur. Le rôle n'est pas filtré&nbsp;: une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
 - La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe**&nbsp;: une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus).
 
 ## 2. Rappel des demandes en attente — mardi, 9h55
@@ -85,7 +85,7 @@ La réponse&nbsp;: deux boutons «&nbsp;Oui, j'ai été contacté(e)&nbsp;» / �
 
 **Une réponse «&nbsp;Non&nbsp;» relance les responsables de la demande, une seule fois par demande**&nbsp;:
 
-- raccordement&nbsp;: email [«&nbsp;Demandeur non contacté (gestionnaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte) à tous les comptes actifs ayant une permission sur le réseau de la demande&nbsp;;
+- raccordement&nbsp;: email [«&nbsp;Demandeur non contacté (gestionnaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.demandeur-non-contacte) à tous les comptes actifs ayant une permission sur le réseau de la demande (limitée ou non à un secteur qui la couvre)&nbsp;;
 - accompagnement&nbsp;: email [«&nbsp;Demandeur non recontacté (CCRT)&nbsp;»](/admin/emails?type=demands.ccrt.demandeur-non-contacte) à tous les comptes CCRT actifs ayant accès à la demande.
 
 Les préférences de notification ne s'appliquent pas à cette relance. L'équipe FCU n'en est pas destinataire&nbsp;: elle consulte la réponse dans l'admin.
