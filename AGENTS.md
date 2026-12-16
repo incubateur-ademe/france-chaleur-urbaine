@@ -47,6 +47,7 @@ Load before working on the related area.
 | [maps.md](.ai/context/maps.md) | Vector tiles pipeline (generate/serve/cache), geo data. **Client map rendering → `src/modules/map/AGENTS.md`** |
 | [nextjs-patterns.md](.ai/context/nextjs-patterns.md) | Pages, routing, data fetching, client↔server patterns |
 | [security.md](.ai/context/security.md) | Auth, roles, permissions, input validation, headers |
+| [specifications.md](.ai/context/specifications.md) | Someone describes a feature, a change or an idea to specify; writing, completing, reviewing or challenging a Notion ticket or a spec, whoever asks (product, design, dev) — load BEFORE answering |
 | [stack.md](.ai/context/stack.md) | Choosing a library, checking versions, upgrading deps |
 | [state-management.md](.ai/context/state-management.md) | React state, forms, URL params (`nuqs`), Jotai, React Query |
 | [styling.md](.ai/context/styling.md) | Any UI `.tsx`: Tailwind, DSFR, responsive, icons |
