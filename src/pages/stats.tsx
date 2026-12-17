@@ -5,7 +5,7 @@ function Statistiques() {
   return (
     <SimplePage
       title="Statistiques de France Chaleur Urbaine"
-      description="Découvrez l'impact de France Chaleur Urbaine, un service du ministère de la Transition écologique (demandes de raccordement, tests d'adresse, visites…)."
+      description="Découvrez l'impact de France Chaleur Urbaine, un service de l'ADEME (demandes de raccordement, tests d'adresse, visites…)."
     >
       <Statistics />
     </SimplePage>
