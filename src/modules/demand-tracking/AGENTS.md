@@ -14,6 +14,7 @@ Account-less tracking of demands: a visitor types the email used when submitting
 ## Purpose & boundaries
 
 - No DB table: nothing about the submitted addresses is stored. The cap is the project's in-memory tRPC rate limiter (per IP, per process); beyond it the mutation fails and the generic error toast is shown.
+- Excluded addresses: `skipExcludedEmail` preserves the neutral public reply, without recording an email as sent.
 - Never reveals whether demands exist: no demand → no email, cap reached → no email, same confirmation whether or not demands match.
 - Status wording: the public label and explanation come from the tables owned by the demand modules, never from the internal status. A raccordement demand still « À traiter » and not validated by the admin gets the dedicated "not yet forwarded" wording. Multi-ENR statuses outside the product ticket (France Rénov’, études…) are provisional.
 - Reads the demand tables of `demands` and `chaleur-renouvelable` directly (read-only); does not write to them.

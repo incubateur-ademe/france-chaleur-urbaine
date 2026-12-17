@@ -102,6 +102,24 @@ describe('manager-notifications', () => {
   };
 
   describe('notifyGestionnairesOfNewDemands', () => {
+    it('does not send or mark a demand as notified when its only eligible account is excluded', async () => {
+      const demand = await seedDemand();
+      const user = await kdb.selectFrom('users').select('email').where('id', '=', userMatching).executeTakeFirstOrThrow();
+      await kdb
+        .insertInto('email_blocked_contacts')
+        .values({ blocked_at: new Date(), email: user.email.toLowerCase(), reason_code: 'hardBounce' })
+        .execute();
+      runAt(WEDNESDAY_10H);
+      await notifyGestionnairesOfNewDemands();
+      expect(recipientIds()).toStrictEqual([]);
+      expect(
+        (await kdb.selectFrom('demands').select('legacy_values').where('id', '=', demand.id).executeTakeFirstOrThrow()).legacy_values[
+          'Notification envoyé'
+        ]
+      ).toStrictEqual(undefined);
+      expect(await kdb.selectFrom('events').select('id').where('type', '=', 'email_sent').execute()).toStrictEqual([]);
+    });
+
     it('notifie uniquement les users avec perm réseau matchante, actifs, et new_demands=daily', async () => {
       await seedDemand();
 

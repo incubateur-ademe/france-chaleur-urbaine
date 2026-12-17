@@ -1,6 +1,7 @@
 import { businessRules } from '@/modules/app/business-rules';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
+import { skipExcludedEmail } from '@/modules/email/server/exclusions';
 import type { CcrtNewDemandDigestItem } from '@/modules/email/templates/demands/ccrt/nouvelles-demandes-a-traiter-weekly';
 import type { CcrtPendingDemandReminder } from '@/modules/email/templates/demands/ccrt/rappel-demandes-en-attente';
 import { permissionMatchesCustomTerritoryIds } from '@/modules/permissions/server/demand-access';
@@ -51,6 +52,13 @@ const baseNotifiableQuery = () =>
       )
     )
     .where('u.active', '=', true)
+    .where((expression) =>
+      expression.not(
+        expression.exists(
+          expression.selectFrom('email_blocked_contacts').select('email').where('email', '=', sql<string>`lower(trim(u.email))`)
+        )
+      )
+    )
     .where('u.role', '=', 'ccrt')
     .where('d.validated', '=', true)
     .where('d.archived_at', 'is', null);
@@ -219,36 +227,40 @@ export const notifyCcrtOfNewDemands = async () => {
     );
 
   try {
-    await processInParallel(recipients, businessRules.emailSendConcurrency.value, async (recipient) => {
-      const recipientDemands = demands.filter((demand) => recipient.demand_ids.includes(demand.id));
-      const pendingDemandCount = pendingCounts.get(recipient.id) ?? 0;
-      const emailRecipient = { email: recipient.email, id: recipient.id };
+    await processInParallel(
+      recipients,
+      businessRules.emailSendConcurrency.value,
+      skipExcludedEmail(async (recipient) => {
+        const recipientDemands = demands.filter((demand) => recipient.demand_ids.includes(demand.id));
+        const pendingDemandCount = pendingCounts.get(recipient.id) ?? 0;
+        const emailRecipient = { email: recipient.email, id: recipient.id };
 
-      if (recipient.frequency === 'weekly') {
-        const sent = await sendEmailTemplate(
-          'demands.ccrt.nouvelles-demandes-a-traiter-weekly',
-          emailRecipient,
-          { demandListUrl: CCRT_DEMANDES_PATH, demands: recipientDemands.map(toDigestItem), pendingDemandCount },
-          { trace: false }
-        );
-        traceSentEmail('demands.ccrt.nouvelles-demandes-a-traiter-weekly', recipient.id, sent.messageId, recipient.demand_ids);
-      } else {
-        for (const demand of recipientDemands) {
+        if (recipient.frequency === 'weekly') {
           const sent = await sendEmailTemplate(
-            'demands.ccrt.nouvelle-demande-chaleur-renouvelable',
+            'demands.ccrt.nouvelles-demandes-a-traiter-weekly',
             emailRecipient,
-            {
-              demand: toEmailPayload(demand),
-              demandUrl: getCcrtDemandesUrl(demand.id),
-              pendingDemandCount,
-              status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
-            },
+            { demandListUrl: CCRT_DEMANDES_PATH, demands: recipientDemands.map(toDigestItem), pendingDemandCount },
             { trace: false }
           );
-          traceSentEmail('demands.ccrt.nouvelle-demande-chaleur-renouvelable', recipient.id, sent.messageId, [demand.id]);
+          traceSentEmail('demands.ccrt.nouvelles-demandes-a-traiter-weekly', recipient.id, sent.messageId, recipient.demand_ids);
+        } else {
+          for (const demand of recipientDemands) {
+            const sent = await sendEmailTemplate(
+              'demands.ccrt.nouvelle-demande-chaleur-renouvelable',
+              emailRecipient,
+              {
+                demand: toEmailPayload(demand),
+                demandUrl: getCcrtDemandesUrl(demand.id),
+                pendingDemandCount,
+                status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
+              },
+              { trace: false }
+            );
+            traceSentEmail('demands.ccrt.nouvelle-demande-chaleur-renouvelable', recipient.id, sent.messageId, [demand.id]);
+          }
         }
-      }
-    });
+      })
+    );
   } finally {
     // the emails already sent are traced even when a later one fails
     await recordEmailsSent(sentEmails);
@@ -297,22 +309,26 @@ export const notifyCcrtOfUnhandledDemands = async () => {
     recipients.set(row.id, recipient);
   }
 
-  await processInParallel(recipients, businessRules.emailSendConcurrency.value, async ([id, { email, demands }]) => {
-    await sendEmailTemplate(
-      'demands.ccrt.rappel-demandes-en-attente',
-      { email, id },
-      {
-        demandListUrl: CCRT_DEMANDES_PATH,
-        demands: demands.slice(0, businessRules.ccrtReminderListedDemands.value),
-        pendingDemandCount: demands.length,
-      },
-      {
-        subject: `[France Chaleur Urbaine] ${demands.length} demande(s) d'accompagnement en attente de traitement`,
-        // one event per reminded account: one per pending demand would flood the audit log every week
-        userId: id,
-      }
-    );
-  });
+  await processInParallel(
+    recipients,
+    businessRules.emailSendConcurrency.value,
+    skipExcludedEmail(async ([id, { email, demands }]) => {
+      await sendEmailTemplate(
+        'demands.ccrt.rappel-demandes-en-attente',
+        { email, id },
+        {
+          demandListUrl: CCRT_DEMANDES_PATH,
+          demands: demands.slice(0, businessRules.ccrtReminderListedDemands.value),
+          pendingDemandCount: demands.length,
+        },
+        {
+          subject: `[France Chaleur Urbaine] ${demands.length} demande(s) d'accompagnement en attente de traitement`,
+          // one event per reminded account: one per pending demand would flood the audit log every week
+          userId: id,
+        }
+      );
+    })
+  );
 
   console.info(`${recipients.size} email(s) envoyé(s) aux CCRT pour les demandes en attente.`);
 };

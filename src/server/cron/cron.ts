@@ -5,7 +5,6 @@ import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from '@/modules/
 import { purgeOldConversionEventIps } from '@/modules/conversion-tracking/server/service';
 import { sendContactChecks } from '@/modules/demand-contact-check/server/demandeur-contact-check';
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from '@/modules/demands/server/manager-notifications';
-import { syncBlockedContacts } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
 import { type CronName, cronDefinitions } from '@/modules/jobs/cron.config';
 import { parentLogger } from '@/server/helpers/logger';
@@ -26,7 +25,6 @@ const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   purgeOldConversionEventIps: () => purgeOldConversionEventIps(),
   purgeOrphanFiles,
   sendContactChecks,
-  syncEmailBlockedContacts: syncBlockedContacts,
 };
 
 export function registerCrons() {

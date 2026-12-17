@@ -2,6 +2,7 @@ import { businessRules } from '@/modules/app/business-rules';
 import { getCcrtDemandesUrl } from '@/modules/chaleur-renouvelable/server/ccrt-notifications';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
+import { skipExcludedEmail } from '@/modules/email/server/exclusions';
 import { getUsersWithAccessToDemand, networkPermissionCoversTerritory } from '@/modules/permissions/server/demand-access';
 import { kdb } from '@/server/db/kysely';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
@@ -25,14 +26,18 @@ export const remindPeopleInCharge = async (demand: DemandRef) => {
   const reminder = demand.kind === 'demand' ? await buildHeatNetworkReminder(demand.id) : await buildRenewableHeatReminder(demand.id);
   const sentEmails: SentEmail[] = [];
   try {
-    await processInParallel(reminder.accounts, businessRules.emailSendConcurrency.value, async (account) => {
-      const sent = await reminder.send(account);
-      sentEmails.push({
-        emailType: reminder.emailType,
-        recipient: { id: account.id, message_id: sent.messageId, type: 'user' },
-        trace: demand.kind === 'demand' ? { demandId: demand.id } : { ccrtDemandId: demand.id },
-      });
-    });
+    await processInParallel(
+      reminder.accounts,
+      businessRules.emailSendConcurrency.value,
+      skipExcludedEmail(async (account) => {
+        const sent = await reminder.send(account);
+        sentEmails.push({
+          emailType: reminder.emailType,
+          recipient: { id: account.id, message_id: sent.messageId, type: 'user' },
+          trace: demand.kind === 'demand' ? { demandId: demand.id } : { ccrtDemandId: demand.id },
+        });
+      })
+    );
   } finally {
     await recordEmailsSent(sentEmails);
   }

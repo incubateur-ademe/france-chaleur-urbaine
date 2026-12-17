@@ -19,7 +19,7 @@ type EmailDeliverabilityPanelProps = {
 };
 
 /**
- * Admin view of the Scaleway TEM deliverability of an address: blocked or not (mirrored blocklist), reason,
+ * Admin view of the Scaleway TEM deliverability of an address: excluded or not (local list), reason,
  * unblock action and the live event history. Used in the user dialog, the demand email modal and the inventory page.
  */
 function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDeliverabilityPanelProps) {
@@ -35,7 +35,7 @@ function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDelive
 
   const handleUnblock = toastErrors(async () => {
     const result = await unblockContact.mutateAsync({ email });
-    notify('success', result.wasBlocked ? 'Réception des emails réactivée' : "L'adresse n'était plus bloquée côté Scaleway TEM");
+    notify('success', result.wasBlocked ? 'Réception des emails réactivée' : "L'adresse n'était plus exclue des envois");
     await utils.email.deliverability.invalidate();
   });
 
@@ -43,27 +43,22 @@ function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDelive
     return <Loader variant="section" />;
   }
 
-  if (!data.configured) {
-    return (
-      <Notice variant="info" size="sm">
-        Suivi de délivrabilité non configuré sur cet environnement (clé API, projet ou domaine Scaleway TEM manquant).
-      </Notice>
-    );
-  }
-
-  const lastSyncLabel = data.lastSyncAt
-    ? `dernière synchronisation le ${formatFrenchDateTime(new Date(data.lastSyncAt))}`
-    : 'aucune synchronisation connue';
-
   return (
     <div className="flex flex-col gap-4">
+      {!data.configured && (
+        <Notice variant="info" size="sm">
+          La lecture automatique des rejets Scaleway n’est pas configurée sur cette instance.
+        </Notice>
+      )}
       {data.blocked ? (
-        <Alert variant="error" size="sm" title="Emails bloqués côté Scaleway TEM">
+        <Alert variant="error" size="sm" title="Adresse exclue des envois">
           <p className="m-0">
             Depuis le <strong>{formatFrenchDateTime(new Date(data.blocked.blocked_at))}</strong>&nbsp;:{' '}
             <strong>{getEmailBlockReasonLabel(data.blocked.reason_code)}</strong>
           </p>
-          <p className="m-0 mt-1 text-xs text-faded">Plus aucun email ne lui est envoyé tant que le blocage est actif ({lastSyncLabel}).</p>
+          <p className="m-0 mt-1 text-xs text-faded">
+            Aucun email ne lui est envoyé jusqu’à un déblocage explicite. Le compte reste accessible.
+          </p>
           <div className="mt-2">
             <AsyncButton
               size="small"
@@ -79,7 +74,7 @@ function EmailDeliverabilityPanel({ email, autoLoadEvents = false }: EmailDelive
         </Alert>
       ) : (
         <Notice variant="info" size="sm">
-          Aucun blocage connu côté Scaleway TEM ({lastSyncLabel}).
+          Cette adresse n’est pas exclue des envois.
         </Notice>
       )}
       {showEvents ? (

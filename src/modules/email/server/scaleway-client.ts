@@ -8,7 +8,7 @@ const PAGE_SIZE = 100;
 const EMAILS_LIMIT = 200;
 const HISTORY_DAYS = 90;
 
-// Validate the API boundary before replacing the local mirror: a malformed page must never clear it.
+// Validate provider responses before using them to mutate exclusions.
 const zBlocklist = z.object({
   created_at: z.iso.datetime({ offset: true }),
   custom: z.boolean(),
@@ -32,11 +32,71 @@ const zEmailsResponse = z.object({
   total_count: z.number().int().nonnegative(),
 });
 
-export type ScalewayBlockedContact = {
-  email: string;
-  reason: { code: string };
-  blockedAt: string;
-};
+const zPermanentFailuresResponse = z.object({
+  emails: z.array(
+    z.object({
+      created_at: z.iso.datetime({ offset: true }),
+      flags: z.array(z.string()),
+      id: z.uuid(),
+      mail_rcpt: z.string().trim().toLowerCase().pipe(z.email()),
+      updated_at: z.iso.datetime({ offset: true }).nullable(),
+    })
+  ),
+  total_count: z.number().int().nonnegative(),
+});
+
+const permanentFailureReasons = [
+  { flag: 'mailbox_not_found', reason: 'mailbox_not_found' },
+  { flag: 'hard_bounce', reason: 'hardBounce' },
+  { flag: 'spam', reason: 'spam' },
+] as const;
+
+/** Scan retained failures on every run: late bounces and downtime must not be skipped by a creation-date cursor. */
+export async function listPermanentEmailFailures() {
+  const until = new Date().toISOString();
+  const failures = new Map<string, { id: string; email: string; reason: string; createdAt: Date }>();
+  for (const filter of permanentFailureReasons) {
+    let page = 1;
+    let receivedCount = 0;
+    while (true) {
+      const response = zPermanentFailuresResponse.parse(
+        await fetchJSON<unknown>(`${SCALEWAY_API_BASE_URL}/emails`, {
+          headers: getHeaders(),
+          params: {
+            domain_id: serverConfig.SCW_TEM_DOMAIN_ID,
+            flags: filter.flag,
+            order_by: 'created_at_asc',
+            page,
+            page_size: PAGE_SIZE,
+            project_id: serverConfig.SCW_DEFAULT_PROJECT_ID,
+            until,
+          },
+          signal: AbortSignal.timeout(30_000),
+        })
+      );
+      response.emails.forEach((email) => {
+        const failure = permanentFailureReasons.find((candidate) => email.flags.includes(candidate.flag));
+        if (failure && !failures.has(email.id)) {
+          failures.set(email.id, {
+            createdAt: new Date(email.updated_at ?? email.created_at),
+            email: email.mail_rcpt,
+            id: email.id,
+            reason: failure.reason,
+          });
+        }
+      });
+      receivedCount += response.emails.length;
+      if (receivedCount >= response.total_count) {
+        break;
+      }
+      if (response.emails.length === 0) {
+        throw new Error('Scaleway TEM returned an incomplete failure list');
+      }
+      page += 1;
+    }
+  }
+  return [...failures.values()];
+}
 
 export const isScalewayConfigured = () =>
   !!(serverConfig.SCW_SECRET_KEY && serverConfig.SCW_DEFAULT_PROJECT_ID && serverConfig.SCW_TEM_DOMAIN_ID);
@@ -66,18 +126,6 @@ async function listBlocklists(email?: string) {
     }
     page += 1;
   }
-}
-
-/** Mirrors only active blocks; Scaleway timestamps carry their actual UTC offset. */
-export async function listAllBlockedContacts(): Promise<ScalewayBlockedContact[]> {
-  const blocklists = await listBlocklists();
-  return blocklists
-    .filter((blocklist) => !blocklist.ends_at || new Date(blocklist.ends_at).getTime() > Date.now())
-    .map((blocklist) => ({
-      blockedAt: blocklist.created_at,
-      email: blocklist.email,
-      reason: { code: blocklist.custom ? 'manual' : blocklist.type },
-    }));
 }
 
 /** Latest known delivery status of the 200 most recent emails created in the last 90 days, within TEM retention. */

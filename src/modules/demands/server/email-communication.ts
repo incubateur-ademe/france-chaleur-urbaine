@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 
 import type { Context } from '@/modules/config/server/context-builder';
 import { sendEmailTemplate } from '@/modules/email';
+import { ensureEmailRecipientsAllowed } from '@/modules/email/server/exclusions';
 import { createUserEvent } from '@/modules/events/server/service';
 import { getUserPreferences, updateUserPreferences } from '@/modules/users/server/service';
 import { kdb } from '@/server/db/kysely';
@@ -39,8 +40,9 @@ export const sendDemandEmail = async (
   const { user } = ctx;
 
   await ensureUserCanProcessDemand(ctx, demandId);
+  await ensureEmailRecipientsAllowed(emailContent.to, emailContent.cc);
 
-  await kdb.transaction().execute(async (transaction) => {
+  const emailRecord = await kdb.transaction().execute(async (transaction) => {
     await transaction
       .selectFrom('demands')
       .select('id')
@@ -48,7 +50,7 @@ export const sendDemandEmail = async (
       .where('deleted_at', 'is', null)
       .forUpdate()
       .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Demande introuvable' }));
-    await transaction
+    return transaction
       .insertInto('demand_emails')
       .values({
         body: emailContent.body,
@@ -58,13 +60,14 @@ export const sendDemandEmail = async (
         email_key: key,
         object: emailContent.object,
         reply_to: emailContent.replyTo,
-        sent_at: new Date(),
+        sent_at: null,
         signature: emailContent.signature,
         to: emailContent.to,
         updated_at: new Date(),
         user_email: user.email,
       })
-      .execute();
+      .returning('id')
+      .executeTakeFirstOrThrow();
   });
 
   const preferences = await getUserPreferences(user.id);
@@ -86,6 +89,8 @@ export const sendDemandEmail = async (
       trace: false, // traced by the `demand_email_sent` event below
     }
   );
+
+  await kdb.updateTable('demand_emails').set({ sent_at: new Date() }).where('id', '=', emailRecord.id).execute();
 
   await createUserEvent({
     author_id: user.id,
