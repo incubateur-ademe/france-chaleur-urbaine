@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import * as eventsService from '@/modules/events/server/service';
 import { createUserEvent } from '@/modules/events/server/service';
 import type { Permission } from '@/modules/permissions/types';
@@ -487,6 +488,21 @@ describe('CCRT heat-network eligibility', () => {
 });
 
 describe('CCRT email delivery', () => {
+  it('reports an exclusion without archiving a sent message or updating the demand', async () => {
+    const demand = await seedWorkspace();
+    vi.mocked(sendEmailTemplate).mockRejectedValueOnce(new EmailExcludedError());
+    await expect(
+      createTestCaller(testUsers.ccrt).batEnr.ccrt.sendEmail({
+        demandId: demand.id,
+        emailContent,
+        messageId: uuid(513),
+        updateStatusOnSend: true,
+      })
+    ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    const followUp = await createTestCaller(otherCcrtUser).batEnr.ccrt.getFollowUp({ demandId: demand.id });
+    expect({ emails: followUp.emails, history: followUp.history }).toStrictEqual({ emails: [], history: [] });
+  });
+
   it.each([true, false])('sends once, archives the message and honors updateStatusOnSend=%s', async (updateStatusOnSend) => {
     const demand = await seedWorkspace();
     const preferences = { ...defaultUserPreferences, notifications: { new_demands: 'weekly', pending_demands_reminder: false } } as const;

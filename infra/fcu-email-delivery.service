@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect Scaleway TEM delivery failures into permanent local exclusions
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/fcu/email-delivery.env
+ExecStart=/usr/bin/bash /usr/local/sbin/fcu-collect-email-delivery-failures
+TimeoutStartSec=infinity

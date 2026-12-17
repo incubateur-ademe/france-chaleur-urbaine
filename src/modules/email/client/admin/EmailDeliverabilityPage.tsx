@@ -2,19 +2,15 @@ import type { ColumnFiltersState } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 
 import SimplePage from '@/components/shared/page/SimplePage';
-import AsyncButton from '@/components/ui/AsyncButton';
 import Button from '@/components/ui/Button';
 import Dialog from '@/components/ui/Dialog';
 import Heading from '@/components/ui/Heading';
 import Link from '@/components/ui/Link';
-import Text from '@/components/ui/Text';
 import TableSimple, { type ColumnDef } from '@/components/ui/table/TableSimple';
 import EmailDeliverabilityPanel from '@/modules/email/client/EmailDeliverabilityPanel';
 import EmailUnblockButton from '@/modules/email/client/EmailUnblockButton';
 import { getEmailBlockReasonLabel } from '@/modules/email/constants';
-import { notify, toastErrors } from '@/modules/notification';
 import trpc, { type RouterOutput } from '@/modules/trpc/client';
-import { formatFrenchDateTime } from '@/utils/date';
 
 type BlockedContact = RouterOutput['email']['deliverability']['listBlockedContacts'][number];
 
@@ -25,36 +21,13 @@ const accountLabel = (contact: BlockedContact) =>
 const defaultColumnFilters: ColumnFiltersState = [{ id: 'user', value: { [accountLabels.active]: true, [accountLabels.none]: true } }];
 
 /**
- * Admin inventory of the addresses blocked by Scaleway TEM for transactional emails: reason, date, linked account
- * and demands, manual sync and per-address detail / unblock.
+ * Admin inventory of the locally excluded addresses for transactional emails: reason, date, linked account
+ * and demands, per-address detail and explicit unblock.
  */
 const EmailDeliverabilityPage = () => {
   const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
   const utils = trpc.useUtils();
   const { data: blockedContacts, isLoading } = trpc.email.deliverability.listBlockedContacts.useQuery();
-  const syncBlockedContacts = trpc.email.deliverability.syncBlockedContacts.useMutation();
-
-  // ISO strings compare chronologically, so the max is the latest sync.
-  const lastSyncAt = useMemo(
-    () =>
-      blockedContacts?.reduce<string | null>(
-        (latest, contact) => (latest && latest > contact.synced_at ? latest : contact.synced_at),
-        null
-      ),
-    [blockedContacts]
-  );
-
-  const handleSync = toastErrors(async () => {
-    const result = await syncBlockedContacts.mutateAsync();
-    notify(
-      result.skipped ? 'error' : 'success',
-      result.skipped
-        ? 'Synchronisation impossible : suivi Scaleway TEM non configuré (clé, projet ou domaine manquant)'
-        : `Synchronisation terminée : ${result.total} bloqué(s), ${result.added} nouveau(x), ${result.removed} débloqué(s)`
-    );
-    await utils.email.deliverability.invalidate();
-  });
-
   const columns: ColumnDef<BlockedContact>[] = useMemo(
     () => [
       {
@@ -137,19 +110,11 @@ const EmailDeliverabilityPage = () => {
       <Heading as="h1" color="blue-france">
         Délivrabilité des emails
       </Heading>
-      <Text className="mb-4">
-        Adresses pour lesquelles Scaleway TEM n'envoie plus nos emails (boîte pleine, adresse inexistante, blocage manuel). La liste est
-        synchronisée automatiquement toutes les heures en journée. Cliquer sur une adresse affiche les statuts d’envoi Scaleway TEM et
-        permet de la débloquer.
-      </Text>
-      <div className="flex flex-wrap items-center gap-4 mb-4">
-        <AsyncButton size="small" priority="secondary" iconId="ri-refresh-line" onClick={handleSync}>
-          Synchroniser maintenant
-        </AsyncButton>
-        <span className="text-sm text-faded">
-          {lastSyncAt ? `Dernière synchronisation le ${formatFrenchDateTime(new Date(lastSyncAt))}` : 'Aucune synchronisation connue'}
-        </span>
-      </div>
+      <p className="mb-4">
+        Adresses exclues de tous les envois après un rejet définitif ou une détection de spam chez Scaleway TEM. Le blocage est appliqué dès
+        la détection par la vérification périodique, sans expiration. Un déblocage explicite est nécessaire pour reprendre les envois.
+        Cliquer sur une adresse affiche le détail et permet de la débloquer.
+      </p>
       <TableSimple
         columns={columns}
         data={blockedContacts ?? []}

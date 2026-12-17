@@ -11,6 +11,7 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { DEMAND_NOT_VALIDATED_STATUS_DISPLAY, demandStatusDisplays } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { sharedStore } from '@/modules/security/server/rate-limit';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedDemandeChaleurRenouvelable } from '@/tests/fixtures';
@@ -63,6 +64,18 @@ describe('demandTracking.request', () => {
     expect(await listTrackingEvents()).toStrictEqual([
       { author_id: null, context_id: null, context_type: null, data: { demand_types: [], demands_count: 0, outcome: 'no_match' } },
     ]);
+  });
+
+  it('keeps the public response neutral for excluded recipients without counting a sent recap', async () => {
+    await seedRaccordementDemand({
+      address: '1 rue du Test',
+      createdAt: '2026-01-01',
+      status: DEMANDE_STATUS.RECONTACTED,
+      validated: true,
+    });
+    vi.mocked(sendEmailTemplate).mockRejectedValueOnce(new EmailExcludedError());
+    await expect(createTestCaller(null).demandTracking.request({ email })).resolves.toStrictEqual(undefined);
+    expect(await listTrackingEvents()).toStrictEqual([]);
   });
 
   it('sends one recap with every matching demand, open first then closed, with public wording only', async () => {

@@ -7,6 +7,7 @@ import { logger } from '@/server/helpers/logger';
 import type { EmailTraceKey } from './constants';
 import { type EmailType, renderEmail } from './email.config';
 import { type EmailTrace, recordEmailsSent } from './server/audit';
+import { ensureEmailRecipientsAllowed } from './server/exclusions';
 
 /** `id` is the account of the recipient: leave it out for a recipient without account (requester of a demand or of a network change request). */
 type EmailRecipient = { id?: string; email: string };
@@ -49,9 +50,11 @@ export async function sendEmailTemplate<Type extends EmailType>(
   templateProps: Parameters<typeof renderEmail<Type>>[1],
   options: SendEmailOptions
 ) {
+  await ensureEmailRecipientsAllowed(recipient.email, options.cc, options.bcc);
   const { subject: defaultSubject, html, text } = await renderEmail(type, templateProps);
 
   const info = await mailTransport.sendMail({
+    bcc: options.bcc,
     cc: options.cc,
     from: options.from || serverConfig.MAIL_FROM,
     html,

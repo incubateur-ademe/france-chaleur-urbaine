@@ -4,6 +4,7 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { DEMAND_NOT_VALIDATED_STATUS_DISPLAY, demandStatusDisplays } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
+import { skipExcludedEmail } from '@/modules/email/server/exclusions';
 import { createEvent } from '@/modules/events/server/service';
 import { kdb, sql } from '@/server/db/kysely';
 import { createLogger } from '@/server/helpers/logger';
@@ -23,7 +24,7 @@ type TrackedDemand = DemandTrackingEmailRow & {
  * Sends the "Où en est votre demande ?" recap to the given address when at least one demand matches it.
  * Silent otherwise, so the caller can show the same message whether or not a demand exists.
  */
-export async function requestDemandTracking(email: string): Promise<void> {
+export const requestDemandTracking = skipExcludedEmail(async (email: string): Promise<void> => {
   const demands = await findDemandsByEmail(email);
 
   if (demands.length === 0) {
@@ -44,7 +45,7 @@ export async function requestDemandTracking(email: string): Promise<void> {
   );
   logger.info('demand tracking email sent', { demands_count: demands.length, email_fingerprint: emailFingerprint(email) });
   await recordRequest('sent', demands);
-}
+});
 
 /** Audit event counting every request, so the share of requests ending in an email can be computed. Nothing personal. */
 const recordRequest = (outcome: 'sent' | 'no_match', demands: TrackedDemand[]) =>

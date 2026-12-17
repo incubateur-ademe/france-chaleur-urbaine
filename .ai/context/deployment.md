@@ -28,6 +28,7 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 
 ## Background processing
 - Job processor: `pnpm start:clock` (or `pnpm cli jobs start`); crons gated by `CLOCK_CRONS_ENABLE=true`.
+- Email failure collection is a separate host systemd timer (`infra/fcu-email-delivery.timer`, daily at 07:00 Europe/Paris, `Persistent=true`). Its one-shot service runs `src/modules/email/server/collect-delivery-failures.ts` in exactly one deployed application container selected by `/etc/fcu/email-delivery.env`; it reuses container credentials and logs to journald. It does not depend on clock cron settings; installation is documented in `infra/README.md`.
 - Job types: `build_tiles`, `pro_eligibility_test`, `pro_eligibility_test_notify_changes`, `scan_file` (antivirus, when `FILE_SCANNER=clamav`), `parse_request_geometries` (ogr2ogr conversion of the geo files of a network change request: runs in the clock process, GDAL required there).
 
 ## Backups
@@ -40,7 +41,7 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 - `infra/copy-database.sh` copies a database into another (dump, restore as the target role, row count comparison): the tool to move production to the managed PostgreSQL.
 - `fcu_template` is refreshed on demand by `infra/refresh-template.sh`, run on the server as root (`ssh root@preprod.fcu.incubateur.ademe.dev 'bash -s' < infra/refresh-template.sh`): production is dumped with `pg_dump` from `SOURCE_DATABASE_URL` (`/etc/fcu/refresh-template.env` on the server), restored into `fcu_template_next`, anonymized there by `pnpm cli db:anonymize` (production image, `<head of main>-prod`), vacuumed, then swapped with `fcu_template`. Only new review apps get the new data; an existing environment is reset by dropping its database and redeploying it.
 
-- `infra/cleanup-review-databases.sh` removes only exact `fcu_web-pr-<number>` databases whose PR is explicitly closed on GitHub (unauthenticated API, checked again before each drop). A failed inventory prevents all deletions; a later failure stops the remaining drops. Install the script and `infra/cleanup-review-databases.cron` manually on the server for nightly cleanup at 03:30 server time; see `infra/README.md`.
+- `infra/cleanup-review-databases.sh` removes only exact `fcu_web-pr-<number>` databases whose PR is explicitly closed on GitHub (unauthenticated API, checked again before each drop). A failed inventory prevents all deletions; a later failure stops the remaining drops. Install the script manually on the server; its host systemd scheduling is managed outside this checkout. See `infra/README.md` for script setup.
 
 ## Monitoring
 - **Sentry** (errors, sentry.incubateur.net, betagouv/fcu-prod): init options shared by the 3 runtimes in `src/config/sentry.ts`; `environment` is `production` only on the production site (`clientConfig.isProductionSite`, derived from `NEXT_PUBLIC_SITE_URL`), `development` everywhere else. **Matomo** (stats.beta.gouv.fr), **PostHog** (product analytics, tunneled via Next rewrites), **Winston** (structured logs via the tRPC context logger — no PII).

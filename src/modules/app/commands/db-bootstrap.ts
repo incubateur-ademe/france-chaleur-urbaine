@@ -97,8 +97,13 @@ export const allDatabaseTables = [
   },
   {
     bundle: 'fcu',
-    description: 'Contacts bloqués chez Brevo (bounces, plaintes, désinscriptions)',
+    description: 'Adresses exclues des envois',
     name: 'email_blocked_contacts',
+  },
+  {
+    bundle: 'fcu',
+    description: 'Identifiants des notifications de délivrabilité déjà traitées (sans données personnelles)',
+    name: 'email_delivery_events',
   },
   {
     bundle: 'fcu',

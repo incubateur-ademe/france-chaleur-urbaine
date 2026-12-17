@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { serverConfig } from '@/server/config';
+import { uuid } from '@/tests/helpers';
 import { FetchError, fetchJSON, fetchText } from '@/utils/network';
 
-import { isScalewayConfigured, listAllBlockedContacts, listEmailEvents, unblockContact } from './scaleway-client';
+import { isScalewayConfigured, listEmailEvents, listPermanentEmailFailures, unblockContact } from './scaleway-client';
 
 vi.mock('@/utils/network', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utils/network')>()),
@@ -46,37 +47,91 @@ describe('Scaleway configuration', () => {
   });
 });
 
-describe('listAllBlockedContacts', () => {
-  it('paginates, excludes expired blocks and preserves UTC dates and manual reasons', async () => {
-    vi.mocked(fetchJSON)
-      .mockResolvedValueOnce({
-        blocklists: [blocklist('first'), blocklist('expired', { ends_at: '2026-12-09T12:00:00Z' })],
-        total_count: 3,
-      })
-      .mockResolvedValueOnce({ blocklists: [blocklist('manual', { custom: true })], total_count: 3 });
+const failedEmail = (id: number, overrides = {}) => ({
+  created_at: '2026-09-11T12:00:00Z',
+  flags: ['hard_bounce'],
+  id: uuid(id),
+  mail_rcpt: 'RECIPIENT@example.fr',
+  updated_at: '2026-12-09T11:00:00Z',
+  ...overrides,
+});
 
-    expect(await listAllBlockedContacts()).toStrictEqual([
-      { blockedAt: '2026-09-01T12:00:00Z', email: 'recipient@example.com', reason: { code: 'mailbox_not_found' } },
-      { blockedAt: '2026-09-01T12:00:00Z', email: 'recipient@example.com', reason: { code: 'manual' } },
-    ]);
-    expect(fetchJSON).toHaveBeenLastCalledWith(expect.stringContaining('/blocklists'), {
-      headers: { accept: 'application/json', 'X-Auth-Token': 'test-secret' },
-      params: { domain_id: 'test-domain', email: undefined, order_by: 'created_at_desc', page: 2, page_size: 100 },
+describe('listPermanentEmailFailures', () => {
+  it('paginates without the admin history cap, scopes the domain/project and deduplicates flags', async () => {
+    vi.mocked(fetchJSON)
+      .mockResolvedValueOnce({ emails: Array.from({ length: 100 }, (_, index) => failedEmail(index + 1)), total_count: 202 })
+      .mockResolvedValueOnce({ emails: Array.from({ length: 100 }, (_, index) => failedEmail(index + 101)), total_count: 202 })
+      .mockResolvedValueOnce({ emails: [failedEmail(201), failedEmail(202)], total_count: 202 })
+      .mockResolvedValueOnce({ emails: [failedEmail(1)], total_count: 1 })
+      .mockResolvedValueOnce({ emails: [failedEmail(203, { flags: ['spam'] })], total_count: 1 });
+    const failures = await listPermanentEmailFailures();
+    expect(failures).toHaveLength(203);
+    expect(failures[0]).toStrictEqual({
+      createdAt: new Date('2026-12-09T11:00:00Z'),
+      email: 'recipient@example.fr',
+      id: uuid(1),
+      reason: 'hardBounce',
     });
+    expect(fetchJSON).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('/emails'),
+      expect.objectContaining({
+        params: {
+          domain_id: 'test-domain',
+          flags: 'mailbox_not_found',
+          order_by: 'created_at_asc',
+          page: 2,
+          page_size: 100,
+          project_id: 'test-project',
+          until: '2026-12-09T12:00:00.000Z',
+        },
+      })
+    );
+    expect(vi.mocked(fetchJSON).mock.calls.map(([, options]) => options?.params?.flags)).toStrictEqual([
+      'mailbox_not_found',
+      'mailbox_not_found',
+      'mailbox_not_found',
+      'hard_bounce',
+      'spam',
+    ]);
   });
 
-  it('rejects malformed or incomplete lists instead of returning an empty mirror', async () => {
-    vi.mocked(fetchJSON).mockResolvedValueOnce({ total_count: 1 });
-    await expect(listAllBlockedContacts()).rejects.toThrow();
-    vi.mocked(fetchJSON).mockResolvedValueOnce({ blocklists: [], total_count: 1 });
-    await expect(listAllBlockedContacts()).rejects.toThrow('incomplete blocklist');
+  it.each([
+    { flags: ['mailbox_not_found', 'hard_bounce'], reason: 'mailbox_not_found' },
+    { flags: ['hard_bounce'], reason: 'hardBounce' },
+    { flags: ['spam'], reason: 'spam' },
+  ])('uses the permanent reason from $flags', async ({ flags, reason }) => {
+    vi.mocked(fetchJSON).mockResolvedValue({ emails: [failedEmail(1, { flags })], total_count: 1 });
+    expect(await listPermanentEmailFailures()).toStrictEqual([
+      { createdAt: new Date('2026-12-09T11:00:00Z'), email: 'recipient@example.fr', id: uuid(1), reason },
+    ]);
   });
 
-  it('propagates a failed page instead of returning a partial mirror', async () => {
+  it('does not permanently exclude soft bounces, full mailboxes or successful deliveries', async () => {
+    vi.mocked(fetchJSON).mockResolvedValue({
+      emails: [failedEmail(1, { flags: ['soft_bounce', 'mailbox_full'] }), failedEmail(2, { flags: [] })],
+      total_count: 2,
+    });
+    expect(await listPermanentEmailFailures()).toStrictEqual([]);
+  });
+
+  it('uses the creation date when the provider has no update date', async () => {
+    vi.mocked(fetchJSON).mockResolvedValue({ emails: [failedEmail(1, { updated_at: null })], total_count: 1 });
+    expect((await listPermanentEmailFailures())[0].createdAt).toStrictEqual(new Date('2026-09-11T12:00:00Z'));
+  });
+
+  it('rejects an incomplete page or an invalid recipient', async () => {
+    vi.mocked(fetchJSON).mockResolvedValueOnce({ emails: [], total_count: 1 });
+    await expect(listPermanentEmailFailures()).rejects.toThrow('incomplete failure list');
+    vi.mocked(fetchJSON).mockResolvedValueOnce({ emails: [failedEmail(1, { mail_rcpt: 'invalid' })], total_count: 1 });
+    await expect(listPermanentEmailFailures()).rejects.toThrow();
+  });
+
+  it('propagates a failed page instead of returning partial results', async () => {
     vi.mocked(fetchJSON)
-      .mockResolvedValueOnce({ blocklists: [blocklist('first')], total_count: 2 })
+      .mockResolvedValueOnce({ emails: [failedEmail(1)], total_count: 2 })
       .mockRejectedValueOnce(new Error('API unavailable'));
-    await expect(listAllBlockedContacts()).rejects.toThrow('API unavailable');
+    await expect(listPermanentEmailFailures()).rejects.toThrow('API unavailable');
   });
 });
 

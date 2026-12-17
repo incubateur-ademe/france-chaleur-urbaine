@@ -25,6 +25,7 @@ const emailBlockReasonLabels: Record<string, string> = {
   mailbox_full: 'Boîte du destinataire pleine',
   mailbox_not_found: 'Adresse du destinataire inexistante',
   manual: 'Bloqué manuellement dans Scaleway TEM',
+  spam: 'Email identifié comme indésirable',
   unknown_type: 'Blocage automatique Scaleway TEM',
   unsubscribedViaApi: "Désinscription via l'API Brevo",
   unsubscribedViaEmail: 'Désinscription depuis un email (lien « se désabonner »)',

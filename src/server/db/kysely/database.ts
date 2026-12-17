@@ -477,6 +477,11 @@ export interface EmailBlockedContacts {
   synced_at: Generated<Timestamp>;
 }
 
+export interface EmailDeliveryEvents {
+  id: string;
+  received_at: Generated<Timestamp>;
+}
+
 export interface EmailTemplates {
   body: string;
   created_at: Generated<Timestamp>;
@@ -1275,6 +1280,7 @@ export interface DB {
   donnees_de_consos: DonneesDeConsos;
   donnees_de_consos_tiles: DonneesDeConsosTiles;
   email_blocked_contacts: EmailBlockedContacts;
+  email_delivery_events: EmailDeliveryEvents;
   email_templates: EmailTemplates;
   enrr_mobilisables_friches_tiles: EnrrMobilisablesFrichesTiles;
   enrr_mobilisables_parkings_tiles: EnrrMobilisablesParkingsTiles;
