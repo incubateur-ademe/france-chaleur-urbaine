@@ -3,7 +3,7 @@ const termOfUse = `
 
 _CGU v.1.3, valables à compter du 22 juillet 2022_
 
-France Chaleur Urbaine est un service numérique de l’État édité par le Ministère de la transition écologique, avec l’appui de la Direction régionale et interdépartementale de l’Environnement, de l’Aménagement et des Transports d’Île-de-France (DRIEAT), la Fabrique numérique, l’incubateur ministériel de services numériques innovants, et beta.gouv.fr, l’incubateur de la direction interministérielle du numérique de l’État (DINUM).
+France Chaleur Urbaine est un service numérique de l’État édité par l'ADEME, avec l’appui de la Direction régionale et interdépartementale de l’Environnement, de l’Aménagement et des Transports d’Île-de-France (DRIEAT), la Fabrique numérique, l’incubateur ministériel de services numériques innovants, et beta.gouv.fr, l’incubateur de la direction interministérielle du numérique de l’État (DINUM).
 
 ### Présentation du service
 
@@ -30,11 +30,11 @@ Le service est une application web qui vous permet de :
 
 ### Fonctionnalités
 
-- __*Formulaire pour savoir si le bâtiment est situé à proximité d’un réseau de chaleur*__  
+- __*Formulaire pour savoir si le bâtiment est situé à proximité d’un réseau de chaleur*__
 L’Utilisateur peut renseigner l’adresse d’un bâtiment pour savoir s’il est situé à proximité d’un réseau de chaleur.
 
-- __*Formulaire de contact et d’information*__  
-L’Utilisateur peut demander à être mis en relation avec le gestionnaire du réseau de chaleur, ou à ce que sa demande soit portée à la connaissance de la collectivité (en l’absence de réseau de chaleur notamment). La localisation de l’ensemble des demandes de contact reçues sur le site a vocation à être affichée [sur la cartographie](/carte), sans divulguer l’identité ni les coordonnées du demandeur. L’utilisateur accepte que ses données soient collectées et utilisées à des fin d’analyse par le ministère de la transition écologique. Il accepte que sa demande soit communiquée au gestionnaire du réseau le plus proche, à la collectivité territoriale sur laquelle est située son adresse, ainsi qu’à l’espace France Rénov local.
+- __*Formulaire de contact et d’information*__
+L’Utilisateur peut demander à être mis en relation avec le gestionnaire du réseau de chaleur, ou à ce que sa demande soit portée à la connaissance de la collectivité (en l’absence de réseau de chaleur notamment). La localisation de l’ensemble des demandes de contact reçues sur le site a vocation à être affichée [sur la cartographie](/carte), sans divulguer l’identité ni les coordonnées du demandeur. L’utilisateur accepte que ses données soient collectées et utilisées à des fin d’analyse par l'ADEME. Il accepte que sa demande soit communiquée au gestionnaire du réseau le plus proche, à la collectivité territoriale sur laquelle est située son adresse, ainsi qu’à l’espace France Rénov local.
 
 - __*Formulaire de contribution à la cartographie*__
 L’utilisateur peut transmettre des informations et données/tracés à afficher [sur la cartographie](/carte), ou signaler une erreur.
@@ -77,7 +77,7 @@ Les données et informations personnelles ou relevant du secret des affaires ne 
 
 ### Crédits photo
 
-Les photos et les illustrations de tous les supports et du site sont issues de [Adobe Stock](https://stock.adobe.com/fr/) via la licence de Caroline Fournier, designer pour France Chaleur Urbaine.  
+Les photos et les illustrations de tous les supports et du site sont issues de [Adobe Stock](https://stock.adobe.com/fr/) via la licence de Caroline Fournier, designer pour France Chaleur Urbaine.
 
 ### Mise à jour des conditions d’utilisation
 

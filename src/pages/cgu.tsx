@@ -44,7 +44,7 @@ function CGUPage() {
   return (
     <SimplePage
       title="Conditions générales d'utilisation"
-      description="France Chaleur Urbaine est un service du Ministère de la transition écologique qui vise à faciliter et multiplier les raccordements aux réseaux de chaleur."
+      description="Conditions générales d'utilisation de France Chaleur Urbaine, le service public de l'ADEME qui vous aide à trouver votre solution de chauffage écologique."
       layout="center"
     >
       <StyledMarkdown value={termOfUse} />

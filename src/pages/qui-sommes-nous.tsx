@@ -14,7 +14,7 @@ const QuiSommesNous = () => {
     <SimplePage
       title="Qu'est-ce que France Chaleur Urbaine&nbsp;?"
       noTitleSuffix
-      description="Un service de l'Etat pour accélérer le développement du chauffage urbain, un mode de chauffage écologique et local."
+      description="Un service public de l'ADEME qui oriente les bâtiments vers la solution de chauffage écologique la plus adaptée, à commencer par les réseaux de chaleur."
     >
       <Hero variant="ressource">
         <HeroTitle>Qui sommes-nous&nbsp;?</HeroTitle>
@@ -35,15 +35,16 @@ const QuiSommesNous = () => {
         <SectionContent>
           <List>
             <li>
-              <b>Outiller</b>&nbsp;: Mise à disposition d’outils afin de valoriser les réseaux de chaleur&nbsp;: test de raccordement,
-              cartographie des réseaux, simulateur de CO2...
+              <b>Outiller</b>&nbsp;: Mise à disposition d'outils&nbsp;: test d'adresse, carte des réseaux de chaleur, simulateur de
+              solutions de chauffage écologique, comparateur de coûts et émissions.
             </li>
             <li>
-              <b>Informer</b>&nbsp;: Centralisation d’informations et de données sur les réseaux de chaleur et potentiels de raccordement.
+              <b>Informer</b>&nbsp;: Centralisation d'informations et de données sur les réseaux de chaleur et les autres solutions de
+              chauffage écologique.
             </li>
             <li>
-              <b>Mettre en lien</b>&nbsp;: Mise en relation de prospects intéressés par la solution réseau de chaleur avec les gestionnaires
-              des réseaux les plus proches
+              <b>Mettre en lien</b>&nbsp;: Mise en relation avec le gestionnaire du réseau le plus proche ou orientation vers un conseiller
+              du service public.
             </li>
           </List>
         </SectionContent>

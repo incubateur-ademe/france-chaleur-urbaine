@@ -33,15 +33,15 @@ export default function GlobalNotFound() {
           <h1 className="text-2xl font-bold text-primary mb-4">Page non trouvée</h1>
 
           <p className="text-base text-faded leading-relaxed mb-8">
-            France Chaleur Urbaine est un service public gratuit qui facilite le raccordement des bâtiments aux réseaux de chaleur. Nous
-            accompagnons copropriétaires, collectivités et professionnels dans la transition énergétique.
+            France Chaleur Urbaine est un service public gratuit qui vous aide à trouver votre solution de chauffage écologique. Nous
+            accompagnons copropriétaires, collectivités et professionnels dans leur transition énergétique.
           </p>
 
           <div className="flex flex-col md:flex-row gap-4 text-left">
             <LinkCard
               href="/"
               title="Accueil"
-              description="Testez l'éligibilité de votre adresse au raccordement et découvrez nos services."
+              description="Testez votre adresse et découvrez les solutions de chauffage écologique adaptées à votre bâtiment."
             />
             <LinkCard
               href="/carte"

@@ -200,8 +200,8 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet de
-          découvrir <strong>instantanément</strong> si un réseau passe près de chez vous
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet de découvrir{' '}
+          <strong>instantanément</strong> si un réseau passe près de chez vous
         </p>
         <p>
           Votre situation n’est pas favorable{' '}
@@ -246,7 +246,7 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet d’être{' '}
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet d’être{' '}
           <strong>mis en relation avec le gestionnaire</strong> du réseau le plus proche{' '}
           <strong>
             afin de vérifier la faisabilité du raccordement et de bénéficier d’une première estimation tarifaire gratuite et sans
@@ -275,8 +275,8 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet de
-          découvrir <strong>instantanément</strong> si un réseau passe près de chez vous
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet de découvrir{' '}
+          <strong>instantanément</strong> si un réseau passe près de chez vous
         </p>
         <p>
           Votre situation n’est pas favorable{' '}
@@ -301,8 +301,8 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet de
-          découvrir <strong>instantanément</strong> si un réseau passe près de chez vous
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet de découvrir{' '}
+          <strong>instantanément</strong> si un réseau passe près de chez vous
         </p>
         <p>
           <strong>Contribuez au développement des réseaux de chaleur en faisant connaître votre souhait de vous raccorder&nbsp;!</strong>{' '}
@@ -378,7 +378,7 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet d’être{' '}
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet d’être{' '}
           <strong>mis en relation avec le gestionnaire</strong> du réseau le plus proche de chez vous{' '}
           <strong>afin d’en savoir plus et de bénéficier d’une première estimation tarifaire gratuite et sans engagement.</strong>
         </p>
@@ -424,7 +424,7 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet d’être{' '}
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet d’être{' '}
           <strong>mis en relation avec le gestionnaire</strong> du réseau le plus proche{' '}
           <strong>
             afin de vérifier la faisabilité du raccordement et de bénéficier d’une première estimation tarifaire gratuite et sans
@@ -458,8 +458,8 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet de
-          découvrir <strong>instantanément</strong> si un réseau passe près de chez vous
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet de découvrir{' '}
+          <strong>instantanément</strong> si un réseau passe près de chez vous
         </p>
         <p>
           Votre situation n’est pas favorable{' '}
@@ -500,7 +500,7 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet d’être{' '}
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet d’être{' '}
           <strong>mis en relation avec le gestionnaire</strong> du réseau le plus proche{' '}
           <strong>
             afin de vérifier la faisabilité du raccordement et de bénéficier d’une première estimation tarifaire gratuite et sans
@@ -531,8 +531,8 @@ export const getEligibilityResult = (
     text: (
       <>
         <p>
-          <strong>France Chaleur Urbaine</strong> est un service gratuit du Ministère de la transition écologique qui vous permet de
-          découvrir <strong>instantanément</strong> si un réseau passe près de chez vous
+          <strong>France Chaleur Urbaine</strong> est un service gratuit de l'ADEME qui vous permet de découvrir{' '}
+          <strong>instantanément</strong> si un réseau passe près de chez vous
         </p>
         <p>
           Votre situation n’est pas favorable{' '}

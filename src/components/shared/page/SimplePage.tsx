@@ -596,7 +596,7 @@ const PageHeader = (props: PageHeaderProps) => {
         imgUrl: '/FCU_logo_Monogramme.svg',
         orientation: 'horizontal',
       }}
-      serviceTagline="Faciliter les raccordements aux réseaux de chaleur"
+      serviceTagline="Trouvez votre solution de chauffage écologique"
       serviceTitle="France Chaleur Urbaine"
       quickAccessItems={quickAccessItems}
       navigation={
@@ -636,8 +636,8 @@ const PageFooter = () => (
     id="main-footer"
     contentDescription={
       <>
-        France Chaleur Urbaine est un projet d'innovation pour accélérer le raccordement des bâtiments aux réseaux de chaleur en vue de
-        l'atteinte des objectifs de développement de la chaleur d'origine renouvelable.
+        France Chaleur Urbaine est un service public numérique de l'ADEME qui aide les copropriétés et les bâtiments tertiaires à trouver
+        leur solution de chauffage écologique&nbsp;: raccordement à un réseau de chaleur en priorité, ou autre énergie renouvelable.
         <br />
         <br />
         <span className="font-bold">
