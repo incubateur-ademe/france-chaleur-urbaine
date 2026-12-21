@@ -76,6 +76,12 @@ describe('email.deliverability', () => {
     describe('getSettings', () => {
       testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.getSettings());
     });
+    describe('getLastSyncAt', () => {
+      testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.getLastSyncAt());
+    });
+    describe('sync', () => {
+      testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.sync());
+    });
     describe('listBlockedContacts', () => {
       testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.listBlockedContacts());
     });
@@ -198,6 +204,34 @@ describe('email.deliverability', () => {
   });
 
   describe('collectEmailDeliveryFailures', () => {
+    it('records a successful empty collection for both manual and cron runs', async () => {
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toBeNull();
+      expect(await createTestCaller(testUsers.admin).email.deliverability.sync()).toStrictEqual({ processed: 0, skipped: false });
+      const manualSyncAt = await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt();
+      expect(manualSyncAt).toBeInstanceOf(Date);
+      await collectEmailDeliveryFailures();
+      const collections = await kdb
+        .selectFrom('events')
+        .select(['created_at', 'data'])
+        .where('type', '=', 'email_delivery_collected')
+        .orderBy('created_at', 'desc')
+        .execute();
+      expect(collections).toHaveLength(2);
+      expect(collections.map((collection) => collection.data)).toStrictEqual([{ processed: 0 }, { processed: 0 }]);
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toStrictEqual(collections[0].created_at);
+    });
+
+    it('preserves the last success when the API fails or configuration is missing', async () => {
+      await createTestCaller(testUsers.admin).email.deliverability.sync();
+      const lastSyncAt = await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt();
+      vi.mocked(listPermanentEmailFailures).mockRejectedValueOnce(new Error('API unavailable'));
+      await expect(createTestCaller(testUsers.admin).email.deliverability.sync()).rejects.toThrow('API unavailable');
+      vi.mocked(isScalewayConfigured).mockReturnValueOnce(false);
+      await expect(createTestCaller(testUsers.admin).email.deliverability.sync()).rejects.toThrow('Scaleway TEM n’est pas configuré');
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toStrictEqual(lastSyncAt);
+      expect(await listEvents('email_delivery_collected')).toHaveLength(1);
+    });
+
     it('permanently excludes a detected failure and preserves it when it disappears from the provider history', async () => {
       vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([
         { createdAt: blockedAt, email: blockedUserEmail, id: uuid(9100), reason: 'hardBounce' },

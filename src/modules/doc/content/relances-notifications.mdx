@@ -123,6 +123,8 @@ La collecte ajoute uniquement de nouvelles exclusions&nbsp;: elle ne remplace ja
 
 Chaque passage relit les rejets encore conservés par Scaleway, avec toutes les pages de résultats, pour retrouver aussi les échecs tardifs et ceux survenus pendant une indisponibilité de la tâche. Le premier passage reprend donc les incidents présents dans cet historique. Les emails en erreur déjà traités sont mémorisés pour éviter les doublons, y compris après un déblocage manuel. Un nouvel email en échec peut de nouveau bloquer une adresse débloquée.
 
+Dans [Délivrabilité des emails](/admin/email-delivery), le bouton «&nbsp;Synchroniser maintenant&nbsp;» permet aux admins de lancer immédiatement la même collecte, sans attendre le cron. Il est désactivé si Scaleway TEM n’est pas configuré. La date de dernière synchronisation correspond au dernier passage entièrement réussi, manuel ou automatique, même si aucun rejet n’a été trouvé. Un échec ne modifie pas cette date. Chaque succès est tracé par l’événement [«&nbsp;Collecte des rejets Scaleway TEM&nbsp;»](/admin/events?types=email_delivery_collected).
+
 Chaque nouveau blocage est tracé sur le compte et sur les demandes de raccordement non supprimées utilisant cette adresse, à la date de l’incident&nbsp;: [«&nbsp;Emails bloqués (compte)&nbsp;»](/admin/events?types=user_email_blocked) et [«&nbsp;Emails bloqués (demande)&nbsp;»](/admin/events?types=demand_email_blocked). Les lectures répétées du même email en erreur ne créent pas de doublon.
 
 Où l’information apparaît&nbsp;:

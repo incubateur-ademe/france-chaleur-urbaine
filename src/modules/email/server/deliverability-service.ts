@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import type { Kysely } from 'kysely';
 
+import { createEvent } from '@/modules/events/server/service';
 import { serverConfig } from '@/server/config';
 import { type DB, kdb, sql } from '@/server/db/kysely';
 import { logger } from '@/server/helpers/logger';
@@ -20,8 +21,34 @@ export async function collectEmailDeliveryFailures() {
   for (const failure of failures) {
     await blockEmailFromDeliveryEvent(failure);
   }
+  await createEvent({
+    context_type: 'email_delivery',
+    data: { processed: failures.length },
+    type: 'email_delivery_collected',
+  });
   logger.info('email failure collection completed', { processed: failures.length });
   return { processed: failures.length, skipped: false };
+}
+
+/** Last fully successful collection, including runs with no failures or no new exclusions. */
+export async function getLastSyncAt() {
+  const collection = await kdb
+    .selectFrom('events')
+    .select('created_at')
+    .where('type', '=', 'email_delivery_collected')
+    .orderBy('created_at', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  return collection?.created_at ?? null;
+}
+
+/** Manual collection uses the same exclusions and deduplication rules as the daily cron. */
+export async function syncBlockedContacts() {
+  const result = await collectEmailDeliveryFailures();
+  if (result.skipped) {
+    throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Scaleway TEM n’est pas configuré sur cette instance' });
+  }
+  return result;
 }
 
 /** Local exclusions always apply, independently of access to the provider API. */

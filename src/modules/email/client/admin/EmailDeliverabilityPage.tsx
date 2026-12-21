@@ -2,6 +2,7 @@ import type { ColumnFiltersState } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 
 import SimplePage from '@/components/shared/page/SimplePage';
+import AsyncButton from '@/components/ui/AsyncButton';
 import Button from '@/components/ui/Button';
 import Dialog from '@/components/ui/Dialog';
 import Heading from '@/components/ui/Heading';
@@ -10,7 +11,9 @@ import TableSimple, { type ColumnDef } from '@/components/ui/table/TableSimple';
 import EmailDeliverabilityPanel from '@/modules/email/client/EmailDeliverabilityPanel';
 import EmailUnblockButton from '@/modules/email/client/EmailUnblockButton';
 import { getEmailBlockReasonLabel } from '@/modules/email/constants';
+import { notify, toastErrors } from '@/modules/notification';
 import trpc, { type RouterOutput } from '@/modules/trpc/client';
+import { formatFrenchDateTime } from '@/utils/date';
 
 type BlockedContact = RouterOutput['email']['deliverability']['listBlockedContacts'][number];
 
@@ -28,6 +31,14 @@ const EmailDeliverabilityPage = () => {
   const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
   const utils = trpc.useUtils();
   const { data: blockedContacts, isLoading } = trpc.email.deliverability.listBlockedContacts.useQuery();
+  const { data: settings } = trpc.email.deliverability.getSettings.useQuery();
+  const { data: lastSyncAt } = trpc.email.deliverability.getLastSyncAt.useQuery();
+  const sync = trpc.email.deliverability.sync.useMutation();
+  const handleSync = toastErrors(async () => {
+    await sync.mutateAsync();
+    await utils.email.deliverability.invalidate();
+    notify('success', 'Synchronisation avec Scaleway TEM terminée');
+  });
   const columns: ColumnDef<BlockedContact>[] = useMemo(
     () => [
       {
@@ -115,6 +126,14 @@ const EmailDeliverabilityPage = () => {
         la détection par la vérification périodique, sans expiration. Un déblocage explicite est nécessaire pour reprendre les envois.
         Cliquer sur une adresse affiche le détail et permet de la débloquer.
       </p>
+      <div className="flex flex-wrap items-center gap-4 mb-4">
+        <AsyncButton size="small" priority="secondary" iconId="ri-refresh-line" disabled={!settings?.configured} onClick={handleSync}>
+          Synchroniser maintenant
+        </AsyncButton>
+        <span className="text-sm text-faded">
+          {lastSyncAt ? `Dernière synchronisation le ${formatFrenchDateTime(new Date(lastSyncAt))}` : 'Aucune synchronisation connue'}
+        </span>
+      </div>
       <TableSimple
         columns={columns}
         data={blockedContacts ?? []}

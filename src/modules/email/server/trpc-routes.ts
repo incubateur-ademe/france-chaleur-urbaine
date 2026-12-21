@@ -7,8 +7,10 @@ import { ObjectKeys } from '@/utils/typescript';
 import {
   getDeliverabilitySettings,
   getEmailDeliverability,
+  getLastSyncAt,
   listBlockedContacts,
   listEmailEventsForAdmin,
+  syncBlockedContacts,
   unblockEmail,
 } from './deliverability-service';
 
@@ -18,9 +20,11 @@ export const emailRouter = router({
   // Scaleway TEM deliverability (admin only): local exclusions + live events, see deliverability-service.ts
   deliverability: {
     getEmailDeliverability: adminRoute.input(z.object({ email: z.email() })).query(({ input }) => getEmailDeliverability(input.email)),
+    getLastSyncAt: adminRoute.query(() => getLastSyncAt()),
     getSettings: adminRoute.query(() => getDeliverabilitySettings()),
     listBlockedContacts: adminRoute.query(() => listBlockedContacts()),
     listEmailEvents: adminRoute.input(z.object({ email: z.email() })).query(({ input }) => listEmailEventsForAdmin(input.email)),
+    sync: adminRoute.mutation(() => syncBlockedContacts()),
     unblockContact: adminRoute
       .input(z.object({ email: z.email() }))
       .mutation(({ input, ctx }) => unblockEmail(input.email, { adminUserId: ctx.user.id })),

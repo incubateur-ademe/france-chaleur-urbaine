@@ -15,6 +15,7 @@ export const eventTypes = [
 
   // Every template email sent by the platform, except the ones already traced by a dedicated event (see `email/AGENTS.md`).
   'email_sent',
+  'email_delivery_collected',
 
   'user_login',
   'user_activated',
@@ -136,6 +137,7 @@ export const eventTypeLabels: Record<EventType, string> = {
   demand_updated: 'Mise à jour demande',
   demand_updated_by_system: 'Mise à jour demande (automatique)',
   demand_validated: 'Validation demande',
+  email_delivery_collected: 'Collecte des rejets Scaleway TEM',
   email_sent: 'Email automatique envoyé',
   fedene_survey_discrepancies_cleared: 'Écarts FEDENE en attente vidés',
   fedene_survey_imported: 'Import de la bibliothèque FEDENE',
@@ -293,6 +295,7 @@ export type EventDataMap = {
    * `recipients` is empty for the notifications sent before recipients were recorded.
    */
   email_sent: { email_type: string; email_label: string; recipients: EmailEventRecipient[] };
+  email_delivery_collected: { processed: number };
   api_demands_listed: {
     organization_id: string;
     organization_name: string;
