@@ -116,7 +116,7 @@ describe('demandContactCheck.submitAnswer', () => {
         'demands.gestionnaire.demandeur-non-contacte',
         { email: expect.any(String), id: managerId },
         { address: '15 rue Victor Renelle 93240 Stains', handledDate: formatDate(daysAgo(61)), status: DEMANDE_STATUS.RECONTACTED },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ],
     ]);
     const answerEvent = {
@@ -179,7 +179,7 @@ describe('demandContactCheck.submitAnswer', () => {
           handledDate: formatDate(daysAgo(61)),
           status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT,
         },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ],
     ]);
     expect(recipientIds()).toStrictEqual([ccrtId]);

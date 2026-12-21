@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/modules/email', () => ({
-  sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 
 import { businessRules } from '@/modules/app/business-rules';
@@ -11,7 +11,6 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { DEMAND_NOT_VALIDATED_STATUS_DISPLAY, demandStatusDisplays } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
-import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { sharedStore } from '@/modules/security/server/rate-limit';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedDemandeChaleurRenouvelable } from '@/tests/fixtures';
@@ -73,7 +72,7 @@ describe('demandTracking.request', () => {
       status: DEMANDE_STATUS.RECONTACTED,
       validated: true,
     });
-    vi.mocked(sendEmailTemplate).mockRejectedValueOnce(new EmailExcludedError());
+    vi.mocked(sendEmailTemplate).mockResolvedValueOnce(null);
     await expect(createTestCaller(null).demandTracking.request({ email })).resolves.toStrictEqual(undefined);
     expect(await listTrackingEvents()).toStrictEqual([]);
   });
@@ -146,7 +145,7 @@ describe('demandTracking.request', () => {
           ],
           firstName: 'Marie',
         },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ],
     ]);
     expect(await listTrackingEvents()).toStrictEqual([

@@ -9,7 +9,6 @@ import { createContact, updateContact } from '@/modules/ademe-connect/server/cli
 import { businessRules } from '@/modules/app/business-rules';
 import { linkDemandsByEmail } from '@/modules/demands/server/account-linking';
 import { sendEmailTemplate } from '@/modules/email';
-import { skipExcludedEmail } from '@/modules/email/server/exclusions';
 import { createUserEvent } from '@/modules/events/server/service';
 import { ensurePasswordNotPwned } from '@/modules/security/server/pwned-passwords';
 import type { Entreprise, StructureType } from '@/modules/users/constants';
@@ -189,7 +188,7 @@ export const activateUser = async (activationToken: string) => {
   });
 };
 
-export const requestPassword = skipExcludedEmail(async (email: string) => {
+export const requestPassword = async (email: string) => {
   const lowerCaseEmail = email.trim().toLowerCase();
   const user = await kdb.selectFrom('users').selectAll().where('email', '=', lowerCaseEmail).where('active', 'is', true).executeTakeFirst();
 
@@ -207,7 +206,15 @@ export const requestPassword = skipExcludedEmail(async (email: string) => {
 
   const token = jwt.sign(payload, process.env.NEXTAUTH_SECRET as string);
   await kdb.updateTable('users').set({ reset_token: resetToken }).where('id', '=', user.id).execute();
-  await sendEmailTemplate('auth.utilisateur.reinitialisation-mot-de-passe', user, { token }, { userId: user.id });
+  const sent = await sendEmailTemplate(
+    'auth.utilisateur.reinitialisation-mot-de-passe',
+    user,
+    { token },
+    { onExcluded: 'skip', userId: user.id }
+  );
+  if (!sent) {
+    return;
+  }
 
   await createUserEvent({
     author_id: user.id,
@@ -215,7 +222,7 @@ export const requestPassword = skipExcludedEmail(async (email: string) => {
     context_type: 'user',
     type: 'user_password_reset_requested',
   });
-});
+};
 
 export const changePasswordWithResetToken = async (params: { password: string; token: { email: string; resetToken: string } }) => {
   const { password, token } = params;

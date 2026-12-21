@@ -6,7 +6,6 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { getNearestNetwork } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
-import { skipExcludedEmail } from '@/modules/email/server/exclusions';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { logger } from '@/server/helpers/logger';
@@ -34,13 +33,16 @@ export const sendContactChecks = async () => {
 const oldestCheckedDeposit = sql<Date>`${sql.ref('handled_at')} - ${sql.lit(`${businessRules.contactCheckMaxDemandAgeMonths.value} months`)}::interval`;
 
 /** Sends the contact check of a demand unless another run already did, and frees the reservation when the send fails. */
-const sendContactCheck = async (demand: DemandRef, send: (token: string) => Promise<unknown>) => {
+const sendContactCheck = async (demand: DemandRef, send: (token: string) => Promise<{ messageId: string } | null>) => {
   const claim = await claimOnceOnlyEmail(demand, 'contact_check');
   if (!claim) {
     return;
   }
   try {
-    await send(claim.token);
+    const sent = await send(claim.token);
+    if (!sent) {
+      await releaseOnceOnlyEmail(demand, 'contact_check');
+    }
   } catch (error) {
     await releaseOnceOnlyEmail(demand, 'contact_check');
     throw error;
@@ -64,29 +66,25 @@ const sendHeatNetworkChecks = async (handledBefore: Date) => {
     .execute();
   const networkLabels = await getNetworkLabels(demands.flatMap((demand) => getNearestNetwork(demand) ?? []));
 
-  await processInParallel(
-    demands,
-    businessRules.emailSendConcurrency.value,
-    skipExcludedEmail(async (demand) => {
-      const network = getNearestNetwork(demand);
-      const networkLabel = network ? networkLabels.get(getNetworkKey(network)) : undefined;
-      await sendContactCheck({ id: demand.id, kind: 'demand' }, (token) =>
-        sendEmailTemplate(
-          'demands.demandeur.verification-contact',
-          { email: demand.legacy_values.Mail },
-          {
-            address: demand.legacy_values.Adresse,
-            date: formatEmailDate(demand.legacy_values['Date de la demande']),
-            firstName: demand.legacy_values.Prénom ?? '',
-            managerName: networkLabel?.managerName || null,
-            networkName: networkLabel?.networkName || null,
-            token,
-          },
-          { demandId: demand.id }
-        )
-      );
-    })
-  );
+  await processInParallel(demands, businessRules.emailSendConcurrency.value, async (demand) => {
+    const network = getNearestNetwork(demand);
+    const networkLabel = network ? networkLabels.get(getNetworkKey(network)) : undefined;
+    await sendContactCheck({ id: demand.id, kind: 'demand' }, (token) =>
+      sendEmailTemplate(
+        'demands.demandeur.verification-contact',
+        { email: demand.legacy_values.Mail },
+        {
+          address: demand.legacy_values.Adresse,
+          date: formatEmailDate(demand.legacy_values['Date de la demande']),
+          firstName: demand.legacy_values.Prénom ?? '',
+          managerName: networkLabel?.managerName || null,
+          networkName: networkLabel?.networkName || null,
+          token,
+        },
+        { demandId: demand.id, onExcluded: 'skip' }
+      )
+    );
+  });
   return demands.length;
 };
 
@@ -146,26 +144,22 @@ const sendRenewableHeatChecks = async (handledBefore: Date) => {
     .execute();
   const advisorNames = await getAdvisorNames(demands.map((demand) => demand.id));
 
-  await processInParallel(
-    demands,
-    businessRules.emailSendConcurrency.value,
-    skipExcludedEmail(async (demand) => {
-      await sendContactCheck({ id: demand.id, kind: 'ccrt_demand' }, (token) =>
-        sendEmailTemplate(
-          'demands.demandeur.verification-contact-chaleur-renouvelable',
-          { email: demand.email },
-          {
-            address: demand.address,
-            advisorName: advisorNames.get(demand.id) || null,
-            date: formatEmailDate(demand.created_at),
-            firstName: demand.first_name,
-            token,
-          },
-          { ccrtDemandId: demand.id }
-        )
-      );
-    })
-  );
+  await processInParallel(demands, businessRules.emailSendConcurrency.value, async (demand) => {
+    await sendContactCheck({ id: demand.id, kind: 'ccrt_demand' }, (token) =>
+      sendEmailTemplate(
+        'demands.demandeur.verification-contact-chaleur-renouvelable',
+        { email: demand.email },
+        {
+          address: demand.address,
+          advisorName: advisorNames.get(demand.id) || null,
+          date: formatEmailDate(demand.created_at),
+          firstName: demand.first_name,
+          token,
+        },
+        { ccrtDemandId: demand.id, onExcluded: 'skip' }
+      )
+    );
+  });
   return demands.length;
 };
 

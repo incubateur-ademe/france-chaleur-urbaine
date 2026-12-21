@@ -38,6 +38,19 @@ beforeEach(async () => {
 });
 
 describe('sendContactChecks', () => {
+  it.each([
+    { label: 'connection demand', seed: seedDueDemand, table: 'demands' },
+    { label: 'renewable heat demand', seed: seedDueRenewableHeatDemand, table: 'demands_chaleur_renouvelable' },
+  ] as const)('releases the once-only reservation for an excluded $label and retries on a later run', async ({ seed, table }) => {
+    const demand = await seed();
+    sentMail.mockResolvedValueOnce(null);
+    await sendContactChecks();
+    expect((await getContactCheckState(table, demand.id)).sent_emails).toStrictEqual({});
+    await sendContactChecks();
+    expect((await getContactCheckState(table, demand.id)).sent_emails).toStrictEqual({ contact_check: expect.any(String) });
+    expect(sentMail).toHaveBeenCalledTimes(2);
+  });
+
   describe('connection demands', () => {
     const cases: TestCase<SeedDemandInput, boolean>[] = [
       { expectedOutput: true, input: {}, label: 'sends 60 days after the demand was taken in charge' },
@@ -111,7 +124,7 @@ describe('sendContactChecks', () => {
             networkName: 'Réseau de Stains',
             token: state.requester_token,
           },
-          { demandId: demand.id },
+          { demandId: demand.id, onExcluded: 'skip' },
         ],
       ]);
     });
@@ -205,7 +218,7 @@ describe('sendContactChecks', () => {
             firstName: demand.first_name,
             token: (await getContactCheckState('demands_chaleur_renouvelable', demand.id)).requester_token,
           },
-          { ccrtDemandId: demand.id },
+          { ccrtDemandId: demand.id, onExcluded: 'skip' },
         ],
       ]);
     });

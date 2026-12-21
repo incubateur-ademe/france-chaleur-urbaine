@@ -118,6 +118,44 @@ describe('sendEmailTemplate', () => {
     expect(await listEmailEvents()).toHaveLength(1);
   });
 
+  it('skips an excluded recipient and continues with the next email without SMTP or audit for the skipped send', async () => {
+    await kdb
+      .insertInto('email_blocked_contacts')
+      .values({ blocked_at: new Date(), email: 'blocked@test.local', reason_code: 'hardBounce' })
+      .execute();
+    const skipped = await sendEmailTemplate(
+      'auth.utilisateur.double-authentification-activee',
+      { email: 'blocked@test.local' },
+      {},
+      { onExcluded: 'skip', userId }
+    );
+    expect(skipped).toBeNull();
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(await listEmailEvents()).toStrictEqual([]);
+    const sent = await sendEmailTemplate(
+      'auth.utilisateur.double-authentification-activee',
+      { email: 'allowed@test.local' },
+      {},
+      { onExcluded: 'skip', userId }
+    );
+    expect(sent).toStrictEqual({ messageId: '<message-1@fcu>' });
+    expect(sendMail.mock.calls.map(([mail]) => mail.to)).toStrictEqual(['allowed@test.local']);
+    expect(await listEmailEvents()).toHaveLength(1);
+  });
+
+  it('propagates SMTP errors even when excluded recipients may be skipped', async () => {
+    sendMail.mockRejectedValueOnce(new Error('SMTP failure'));
+    await expect(
+      sendEmailTemplate(
+        'auth.utilisateur.double-authentification-activee',
+        { email: 'allowed@test.local' },
+        {},
+        { onExcluded: 'skip', userId }
+      )
+    ).rejects.toThrow('SMTP failure');
+    expect(await listEmailEvents()).toStrictEqual([]);
+  });
+
   it('records nothing when the email could not be sent', async () => {
     sendMail.mockRejectedValue(new Error('SMTP failure'));
 

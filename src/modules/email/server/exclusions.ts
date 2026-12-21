@@ -3,7 +3,6 @@ import type { SendMailOptions } from 'nodemailer';
 import addressparser from 'nodemailer/lib/addressparser';
 
 import { kdb } from '@/server/db/kysely';
-import { logger } from '@/server/helpers/logger';
 
 /** A refused send is an error, so callers cannot audit it or mark it as successfully sent. */
 export class EmailExcludedError extends TRPCError {
@@ -44,17 +43,3 @@ function getRecipientAddresses(recipient: SendMailOptions['to']): string[] {
   }
   return [...(recipient.address ? [recipient.address] : []), ...(recipient.group ?? []).flatMap(getRecipientAddresses)];
 }
-
-/** Skip excluded sends in batches and privacy-preserving public replies; other failures still propagate. */
-export const skipExcludedEmail =
-  <Value>(operation: (value: Value) => Promise<void>) =>
-  async (value: Value) => {
-    try {
-      await operation(value);
-    } catch (error) {
-      if (!(error instanceof EmailExcludedError)) {
-        throw error;
-      }
-      logger.info('email skipped: recipient excluded');
-    }
-  };

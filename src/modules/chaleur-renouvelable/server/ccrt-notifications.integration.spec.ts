@@ -137,7 +137,7 @@ describe('ccrt-notifications', () => {
           pendingDemandCount: 1,
           status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
         },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ]);
     });
 
@@ -243,7 +243,7 @@ describe('ccrt-notifications', () => {
             ]),
             pendingDemandCount: 3,
           },
-          { trace: false },
+          { onExcluded: 'skip', trace: false },
         ],
       ]);
       expect((callsFor(ccrtWeekly)[0][2] as { demands: unknown[] }).demands).toHaveLength(2);
@@ -288,6 +288,7 @@ describe('ccrt-notifications', () => {
           pendingDemandCount: 1,
         },
         {
+          onExcluded: 'skip',
           subject: "[France Chaleur Urbaine] 1 demande(s) d'accompagnement en attente de traitement",
           userId: ccrtMatching,
         },
