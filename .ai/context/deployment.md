@@ -28,7 +28,7 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 
 ## Background processing
 - Job processor: `pnpm start:clock` (or `pnpm cli jobs start`); crons gated by `CLOCK_CRONS_ENABLE=true`.
-- Email failure collection is a separate host systemd timer (`infra/fcu-email-delivery.timer`, daily at 07:00 Europe/Paris, `Persistent=true`). Its one-shot service runs `src/modules/email/server/collect-delivery-failures.ts` in exactly one deployed application container selected by `/etc/fcu/email-delivery.env`; it reuses container credentials and logs to journald. It does not depend on clock cron settings; installation is documented in `infra/README.md`.
+- Email failure collection runs in the application clock through `collectEmailDeliveryFailures` (daily at 07:00 Europe/Paris, defined in `src/modules/jobs/cron.config.ts`). Enable `CLOCK_CRONS_ENABLE=true` on one production clock and configure its TEM credentials. Errors are logged by the cron runner and sent to Sentry. A missed run waits until the next daily scan of retained provider history; disable any previously installed `fcu-email-delivery.timer` before enabling the cron. See `infra/README.md`.
 - Job types: `build_tiles`, `pro_eligibility_test`, `pro_eligibility_test_notify_changes`, `scan_file` (antivirus, when `FILE_SCANNER=clamav`), `parse_request_geometries` (ogr2ogr conversion of the geo files of a network change request: runs in the clock process, GDAL required there).
 
 ## Backups

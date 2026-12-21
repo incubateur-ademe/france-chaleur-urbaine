@@ -1,9 +1,0 @@
-[Unit]
-Description=Daily collection of Scaleway TEM delivery failures
-
-[Timer]
-OnCalendar=*-*-* 07:00:00 Europe/Paris
-Persistent=true
-
-[Install]
-WantedBy=timers.target

@@ -18,6 +18,13 @@ export type CronDefinition = {
 export const cronDefinitions = [
   {
     description:
+      'Collecte les rejets définitifs des emails Scaleway TEM et ajoute les adresses concernées à la liste locale d’exclusion permanente, sans rétablir les blocages explicitement levés pour un incident déjà traité.',
+    name: 'collectEmailDeliveryFailures',
+    schedule: '00 07 * * *',
+    scheduleLabel: 'Tous les jours, 7h00',
+  },
+  {
+    description:
       'Prévient les gestionnaires des nouvelles demandes validées affectées à un réseau de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.',
     name: 'notifyGestionnairesOfNewDemands',
     schedule: '00 10 * * 1-5',

@@ -350,37 +350,16 @@ Variables, communes aux deux applications :
 
 Pour la liste locale d’exclusion des emails, appliquer la migration `20261216120000_email_delivery_events` au déploiement, puis configurer `SCW_SECRET_KEY`, `SCW_DEFAULT_PROJECT_ID` et `SCW_TEM_DOMAIN_ID` dans le conteneur applicatif de production (par exemple la clock). Les mêmes variables sur le web permettent le diagnostic et le déblocage par les admins. Le contrôle avant SMTP utilise la base partagée, sans appel API par envoi. Référence&nbsp;: [liste des emails et indicateurs de rejet](https://www.scaleway.com/en/developers/api/transactional-email/emails).
 
-La collecte est lancée par **systemd sur le serveur de production**, indépendamment des crons applicatifs&nbsp;: [`fcu-email-delivery.timer`](fcu-email-delivery.timer) active [`fcu-email-delivery.service`](fcu-email-delivery.service) chaque jour à 7h00, heure de Paris. `Persistent=true` rattrape un passage manqué pendant l’arrêt du serveur. L’horaire est défini uniquement dans `OnCalendar` du timer. Les sorties et erreurs vont dans journald. Le service ne lance pas une seconde instance tant que la précédente tourne, et un verrou protège aussi les lancements directs du script.
+La collecte est exécutée par le cron applicatif `collectEmailDeliveryFailures` dans la **clock de production**, chaque jour à 7h00, heure de Paris. L’horaire est défini dans `src/modules/jobs/cron.config.ts` et le traitement est enregistré dans `src/server/cron/cron.ts`, comme les autres automatismes. Activer `CLOCK_CRONS_ENABLE=true` sur une seule clock à la bascule, avec les identifiants TEM configurés dans son environnement. Les sorties et erreurs sont dans les journaux de la clock et les échecs remontent à Sentry. Une configuration TEM manquante ou une erreur API fait échouer le passage.
 
-Le service appelle [`collect-email-delivery-failures.sh`](collect-email-delivery-failures.sh), qui sélectionne le conteneur en cours avec un filtre Docker stable, puis exécute `pnpm exec tsx src/modules/email/server/collect-delivery-failures.ts` dans `/app`. Le script refuse zéro ou plusieurs conteneurs correspondants&nbsp;: il ne choisit jamais arbitrairement une instance pendant un déploiement. Les identifiants restent dans le conteneur, aucun secret applicatif n’est copié sur l’hôte. L’entrée ponctuelle n’utilise pas la CLI interactive générale et ferme la connexion à la base après exécution. Une configuration TEM manquante ou une erreur API produit un échec du service.
+La collecte ajoute des exclusions permanentes et ne retire jamais les anciennes. Chaque passage relit l’historique encore conservé par le fournisseur pour détecter les échecs tardifs et reprendre après une indisponibilité. Les identifiants des emails déjà traités sont conservés dans `email_delivery_events`&nbsp;: un déblocage explicite reste valable lors des passages suivants pour ce même incident. Si la clock est arrêtée à l’heure prévue, il n’y a pas de rattrapage immédiat au redémarrage&nbsp;: le prochain passage quotidien reprend cet historique. Les incidents sortis de la conservation Scaleway ne peuvent pas être repris. Aucun webhook ni abonnement Topics and Events n’est utilisé.
 
-Installation, après déploiement de l’image contenant cette entrée ponctuelle&nbsp;: copier les trois fichiers `collect-email-delivery-failures.sh`, `fcu-email-delivery.service` et `fcu-email-delivery.timer` sur le serveur de production, puis exécuter en root depuis leur dossier&nbsp;:
-
-```bash
-install --owner=root --group=root --mode=755 collect-email-delivery-failures.sh /usr/local/sbin/fcu-collect-email-delivery-failures
-install --owner=root --group=root --mode=644 fcu-email-delivery.service fcu-email-delivery.timer /etc/systemd/system/
-install --directory --owner=root --group=root --mode=700 /etc/fcu
-```
-
-Créer `/etc/fcu/email-delivery.env` (root, mode `600`) avec un filtre qui correspond **uniquement à l’application de production sélectionnée**, par exemple `EMAIL_DELIVERY_CONTAINER_FILTER=label=coolify.applicationId=<identifiant-de-l-application-clock>`. Relever la clé et sa valeur dans les labels du conteneur avec `docker inspect --format '{{json .Config.Labels}}' <conteneur>`, sans afficher son environnement. L’identifiant du label est celui réellement présent dans Docker, pas nécessairement l’UUID de l’interface Coolify. Vérifier qu’un seul identifiant ressort avec `docker ps --quiet --filter status=running --filter 'label=coolify.applicationId=<identifiant>'`, puis activer le timer&nbsp;:
+Si l’ancien timer systemd a été installé, le désactiver avant d’activer ce cron pour éviter une double planification&nbsp;:
 
 ```bash
-systemd-analyze verify /etc/systemd/system/fcu-email-delivery.service /etc/systemd/system/fcu-email-delivery.timer
-systemctl daemon-reload
-systemctl enable --now fcu-email-delivery.timer
-systemctl list-timers fcu-email-delivery.timer
+systemctl disable --now fcu-email-delivery.timer
+systemctl stop fcu-email-delivery.service
 ```
-
-Contrôle du dernier passage et lancement manuel&nbsp;:
-
-```bash
-journalctl --unit=fcu-email-delivery.service --since=today
-systemctl start fcu-email-delivery.service
-```
-
-Un lancement manuel applique réellement les exclusions. Installer le timer uniquement sur le serveur de production. Aucun webhook ni abonnement Topics and Events n’est utilisé. Les mises à jour des fichiers d’infrastructure doivent être recopiées sur le serveur, suivies de `systemctl daemon-reload` et `systemctl restart fcu-email-delivery.timer`&nbsp;; le code applicatif utilisé est celui du conteneur déployé.
-
-La collecte ajoute des exclusions permanentes et ne retire jamais les anciennes. Elle relit l’historique encore conservé par le fournisseur pour détecter les échecs tardifs et reprendre après une indisponibilité. Les identifiants des emails déjà traités sont conservés dans `email_delivery_events`&nbsp;: un déblocage explicite reste valable lors des passages suivants pour ce même incident. Surveiller les échecs du service dans journald et le statut du timer&nbsp;; une indisponibilité allonge le délai de détection. Après un échec, corriger la cause et relancer le service, ou attendre le prochain passage quotidien. Les incidents sortis de la conservation Scaleway ne peuvent pas être repris.
 
 Le serveur de production construit lui-même l'image finale : il doit être connecté à ghcr.io (`docker login`), et l'enregistrement DNS du domaine doit pointer sur lui, pas sur le serveur du hors production que désigne le DNS générique.
 

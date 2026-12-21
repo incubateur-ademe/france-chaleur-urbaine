@@ -5,6 +5,7 @@ import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from '@/modules/
 import { purgeOldConversionEventIps } from '@/modules/conversion-tracking/server/service';
 import { sendContactChecks } from '@/modules/demand-contact-check/server/demandeur-contact-check';
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from '@/modules/demands/server/manager-notifications';
+import { collectEmailDeliveryFailures } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
 import { type CronName, cronDefinitions } from '@/modules/jobs/cron.config';
 import { parentLogger } from '@/server/helpers/logger';
@@ -18,6 +19,13 @@ const logger = parentLogger.child({ module: 'cron' });
 // Handlers bound by name to the definitions in cron.config.ts (kept separate so the metadata stays client-safe).
 const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   aggregateMonthlyStats,
+  collectEmailDeliveryFailures: async () => {
+    const result = await collectEmailDeliveryFailures();
+    if (result.skipped) {
+      throw new Error('Scaleway TEM API configuration is required for scheduled delivery collection');
+    }
+    return result;
+  },
   notifyCcrtOfNewDemands,
   notifyCcrtOfUnhandledDemands,
   notifyGestionnairesOfNewDemands,
