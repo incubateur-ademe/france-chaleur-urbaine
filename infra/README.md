@@ -350,16 +350,9 @@ Variables, communes aux deux applications :
 
 Pour la liste locale d’exclusion des emails, appliquer la migration `20261216120000_email_delivery_events` au déploiement, puis configurer `SCW_SECRET_KEY`, `SCW_DEFAULT_PROJECT_ID` et `SCW_TEM_DOMAIN_ID` dans le conteneur applicatif de production (par exemple la clock). Les mêmes variables sur le web permettent le diagnostic et le déblocage par les admins. Le contrôle avant SMTP utilise la base partagée, sans appel API par envoi. Référence&nbsp;: [liste des emails et indicateurs de rejet](https://www.scaleway.com/en/developers/api/transactional-email/emails).
 
-La collecte est exécutée par le cron applicatif `collectEmailDeliveryFailures` dans la **clock de production**, chaque jour à 7h00, heure de Paris. L’horaire est défini dans `src/modules/jobs/cron.config.ts` et le traitement est enregistré dans `src/server/cron/cron.ts`, comme les autres automatismes. Activer `CLOCK_CRONS_ENABLE=true` sur une seule clock à la bascule, avec les identifiants TEM configurés dans son environnement. Les sorties et erreurs sont dans les journaux de la clock et les échecs remontent à Sentry. Une configuration TEM manquante ou une erreur API fait échouer le passage.
+La collecte est exécutée par le cron applicatif `collectEmailDeliveryFailures` dans la **clock de production**, chaque jour à 7h00, heure de Paris. L’horaire est défini dans `src/modules/jobs/cron.config.ts` et le traitement est enregistré dans `src/server/cron/cron.ts`, comme les autres automatismes. Configurer les identifiants TEM dans son environnement. Les sorties et erreurs sont dans les journaux de la clock et les échecs remontent à Sentry. Une configuration TEM manquante ou une erreur API fait échouer le passage.
 
-La collecte ajoute des exclusions permanentes et ne retire jamais les anciennes. Chaque passage relit l’historique encore conservé par le fournisseur pour détecter les échecs tardifs et reprendre après une indisponibilité. Les identifiants des emails déjà traités sont conservés dans `email_delivery_events`&nbsp;: un déblocage explicite reste valable lors des passages suivants pour ce même incident. Si la clock est arrêtée à l’heure prévue, il n’y a pas de rattrapage immédiat au redémarrage&nbsp;: le prochain passage quotidien reprend cet historique. Les incidents sortis de la conservation Scaleway ne peuvent pas être repris. Aucun webhook ni abonnement Topics and Events n’est utilisé.
-
-Si l’ancien timer systemd a été installé, le désactiver avant d’activer ce cron pour éviter une double planification&nbsp;:
-
-```bash
-systemctl disable --now fcu-email-delivery.timer
-systemctl stop fcu-email-delivery.service
-```
+La collecte ajoute des exclusions permanentes et ne retire jamais les anciennes. Chaque passage relit l’historique encore conservé par le fournisseur pour détecter les échecs tardifs et reprendre après une indisponibilité. Les identifiants des emails déjà traités sont conservés dans `email_delivery_events`&nbsp;: un déblocage explicite reste valable lors des passages suivants pour ce même incident. Les incidents sortis de la conservation Scaleway ne peuvent pas être repris. Aucun webhook ni abonnement Topics and Events n’est utilisé.
 
 Le serveur de production construit lui-même l'image finale : il doit être connecté à ghcr.io (`docker login`), et l'enregistrement DNS du domaine doit pointer sur lui, pas sur le serveur du hors production que désigne le DNS générique.
 
