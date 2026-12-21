@@ -1,7 +1,7 @@
 import { Badge } from '@codegouvfr/react-dsfr/Badge';
 
 import Tooltip from '@/components/ui/Tooltip';
-import { NetworkUsersCell } from '@/modules/demands/client/NetworkUsersCell';
+import { NetworkUsersCell, type NetworkUsersCellProps } from '@/modules/demands/client/NetworkUsersCell';
 
 import type { NetworkTrackingSummary } from './types';
 import { useNetworkTrackingRefresh } from './useNetworkTrackingRefresh';
@@ -11,21 +11,23 @@ export const managersTooltip =
 
 type NetworkTrackingManagersCellProps = {
   network: NetworkTrackingSummary;
+  /** The managers with a detail to show (their sector), instead of those of the summary. */
+  managers?: NetworkUsersCellProps['users'];
 };
 
 /**
  * Managers of a tracked network, flagged when recent demands are pending and nobody is notified of them.
  * Unblocking an address refreshes the tracking screens.
  */
-export function NetworkTrackingManagersCell({ network }: NetworkTrackingManagersCellProps) {
+export function NetworkTrackingManagersCell({ network, managers = network.managers }: NetworkTrackingManagersCellProps) {
   const refresh = useNetworkTrackingRefresh();
-  return network.managers.length === 0 && network.recentPending > 0 ? (
+  return managers.length === 0 && network.recentPending > 0 ? (
     <Tooltip title="Des demandes sont à traiter mais aucun compte n'a de permission sur ce réseau&nbsp;: personne n'est prévenu de ses demandes.">
       <Badge small severity="warning" className="cursor-help whitespace-nowrap">
         Aucun gestionnaire
       </Badge>
     </Tooltip>
   ) : (
-    <NetworkUsersCell users={network.managers} emptyLabel="Aucun gestionnaire" copyable onEmailUnblocked={refresh} />
+    <NetworkUsersCell users={managers} emptyLabel="Aucun gestionnaire" copyable onEmailUnblocked={refresh} />
   );
 }

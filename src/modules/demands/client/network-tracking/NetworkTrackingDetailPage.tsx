@@ -80,7 +80,7 @@ export default function NetworkTrackingDetailPage() {
               <Heading as="h2" size="h5" className="mb-0!">
                 Comptes et suivi
               </Heading>
-              <NetworkTrackingFollowUp network={tracking.summary} organization={tracking.organization} />
+              <NetworkTrackingFollowUp network={tracking.summary} accounts={tracking.accounts} organization={tracking.organization} />
             </section>
 
             <section className="flex flex-col gap-2">

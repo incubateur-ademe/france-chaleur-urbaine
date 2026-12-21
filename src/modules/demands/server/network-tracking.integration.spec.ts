@@ -3,8 +3,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { createEvents } from '@/modules/events/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
-import { kdb } from '@/server/db/kysely';
-import { cleanDatabase, seedReseauDeChaleur, seedTableUser, seedZoneEtReseauEnConstruction } from '@/tests/fixtures';
+import { kdb, sql } from '@/server/db/kysely';
+import {
+  cleanDatabase,
+  createPolygonGeometry,
+  seedArrondissementMunicipal,
+  seedCommune,
+  seedDepartement,
+  seedReseauDeChaleur,
+  seedTableUser,
+  seedZoneEtReseauEnConstruction,
+} from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 import { createTestCaller, forbiddenError, type TestCase, testUsers } from '@/tests/trpc-helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
@@ -189,6 +198,8 @@ const emptySummary = {
 
 const accountOf = (id: string) => ({ email: `user-${id}@test.local`, email_blocked_reason: null, id, last_connection: null });
 const gestionnaireAccount = accountOf(gestionnaireId);
+/** A manager of the whole network, as listed among the accounts of the detail. */
+const gestionnaireManager = { ...gestionnaireAccount, sector: null };
 
 const networkAIdentity = {
   managers: [gestionnaireAccount],
@@ -465,6 +476,7 @@ describe('network tracking', () => {
       const result = await createTestCaller(testUsers.admin).demands.admin.getNetworkTracking({ ...input, networkId: 2 });
 
       expect(result).toStrictEqual({
+        accounts: { managers: [gestionnaireManager], territoryAccounts: [] },
         months: activityMonths.map((month) => ({ handled: 0, month, received: 0 })),
         organization: {
           hasApiAccess: false,
@@ -523,12 +535,85 @@ describe('network tracking', () => {
       expect({ count: months.length, first: months[0], last: months.at(-1) }).toStrictEqual(expectedOutput);
     });
 
+    it('lists the accounts reaching the network: its managers with their sector, then the accounts of the territories it serves', async () => {
+      const [sectorManagerId, cityId, departmentId, energyAgencyId, elsewhereId] = [uuid(71), uuid(72), uuid(73), uuid(74), uuid(75)];
+      await Promise.all([
+        seedTableUser([
+          { id: sectorManagerId, last_connection: null, role: 'gestionnaire' },
+          { id: cityId, last_connection: null, role: 'collectivite' },
+          { id: departmentId, last_connection: null, role: 'collectivite' },
+          { id: energyAgencyId, last_connection: null, role: 'alec' },
+          { id: elsewhereId, last_connection: null, role: 'collectivite' },
+        ]),
+        // the network serves Paris and Aubervilliers
+        kdb
+          .updateTable('reseaux_de_chaleur')
+          .set({ communes_insee: ['75056', '93001'] })
+          .where('id_fcu', '=', 1)
+          .execute(),
+        seedCommune({ geom: createPolygonGeometry(2.35, 48.86, 5000), insee_com: '75056', insee_dep: '75', insee_reg: '11', nom: 'Paris' }),
+        seedCommune({
+          geom: createPolygonGeometry(2.39, 48.91, 1000),
+          insee_com: '93001',
+          insee_dep: '93',
+          insee_reg: '11',
+          nom: 'Aubervilliers',
+        }),
+        seedCommune({
+          geom: createPolygonGeometry(5.37, 43.3, 5000),
+          insee_com: '13055',
+          insee_dep: '13',
+          insee_reg: '93',
+          nom: 'Marseille',
+        }),
+        seedDepartement({ insee_dep: '93', insee_reg: '11', nom: 'Seine-Saint-Denis' }),
+        seedArrondissementMunicipal({
+          geom: sql`ST_Multi(${createPolygonGeometry(2.35, 48.86, 900)})`,
+          insee_arm: '75104',
+          insee_com: '75056',
+          nom: 'Paris 4e Arrondissement',
+        }),
+      ]);
+      await kdb
+        .insertInto('user_permissions')
+        .values([
+          { resource_id: '1', territory_codes: ['75104', '93001'], type: 'reseau_de_chaleur', user_id: sectorManagerId },
+          // a manager of the network is not repeated among the territories, even when one of its permissions covers it
+          { resource_id: '75056', type: 'commune', user_id: gestionnaireId },
+          { resource_id: '75056', type: 'commune', user_id: cityId },
+          { resource_id: '93001', type: 'commune', user_id: cityId },
+          { resource_id: '93', type: 'departement', user_id: departmentId },
+          { resource_id: '75056', type: 'commune', user_id: energyAgencyId },
+          // a territory the network does not serve
+          { resource_id: '13055', type: 'commune', user_id: elsewhereId },
+        ])
+        .execute();
+
+      const result = await createTestCaller(testUsers.admin).demands.admin.getNetworkTracking(input);
+
+      expect(result.accounts).toStrictEqual({
+        managers: [{ ...accountOf(sectorManagerId), sector: ['Paris 4e Arrondissement', 'Aubervilliers'] }, gestionnaireManager],
+        territoryAccounts: [
+          {
+            ...accountOf(cityId),
+            territories: [
+              { label: 'Paris', type: 'commune' },
+              { label: 'Aubervilliers', type: 'commune' },
+            ],
+          },
+          { ...accountOf(departmentId), territories: [{ label: 'Seine-Saint-Denis', type: 'departement' }] },
+          { ...accountOf(energyAgencyId), territories: [{ label: 'Paris', type: 'commune' }] },
+        ],
+      });
+    });
+
     it('details the activity, the response by quarter and the statuses of a network', async () => {
       await seedTrackedDemands();
 
       const result = await createTestCaller(testUsers.admin).demands.admin.getNetworkTracking(input);
 
       expect(result).toStrictEqual({
+        accounts: { managers: [gestionnaireManager], territoryAccounts: [] },
         months: activityMonths.map((month) =>
           month === '2026-09' ? { handled: 2, month, received: 4 } : { handled: 0, month, received: 0 }
         ),
