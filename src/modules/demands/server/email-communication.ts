@@ -14,7 +14,13 @@ import { ensureUserCanAccessDemand, ensureUserCanProcessDemand } from './helpers
  */
 export const listDemandEmails = async (ctx: Context, { demandId }: { demandId: string }) => {
   await ensureUserCanAccessDemand(ctx, demandId);
-  return await kdb.selectFrom('demand_emails').selectAll().where('demand_id', '=', demandId).where('deleted_at', 'is', null).execute();
+  return await kdb
+    .selectFrom('demand_emails')
+    .selectAll()
+    .where('demand_id', '=', demandId)
+    .where('deleted_at', 'is', null)
+    .where('sent_at', 'is not', null)
+    .execute();
 };
 
 /**

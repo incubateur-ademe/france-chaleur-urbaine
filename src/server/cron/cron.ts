@@ -19,13 +19,7 @@ const logger = parentLogger.child({ module: 'cron' });
 // Handlers bound by name to the definitions in cron.config.ts (kept separate so the metadata stays client-safe).
 const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   aggregateMonthlyStats,
-  collectEmailDeliveryFailures: async () => {
-    const result = await collectEmailDeliveryFailures();
-    if (result.skipped) {
-      throw new Error('Scaleway TEM API configuration is required for scheduled delivery collection');
-    }
-    return result;
-  },
+  collectEmailDeliveryFailures,
   notifyCcrtOfNewDemands,
   notifyCcrtOfUnhandledDemands,
   notifyGestionnairesOfNewDemands,

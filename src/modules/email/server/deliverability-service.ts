@@ -14,8 +14,7 @@ const normalizeEmail = (email: string) => email.trim().toLowerCase();
 /** Add permanent local exclusions from TEM history; never mirror provider removals or expiration. */
 export async function collectEmailDeliveryFailures() {
   if (!isScalewayConfigured()) {
-    logger.info('email failure collection skipped: Scaleway TEM API not configured');
-    return { processed: 0, skipped: true };
+    throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Scaleway TEM n’est pas configuré sur cette instance' });
   }
   const failures = await listPermanentEmailFailures();
   for (const failure of failures) {
@@ -27,7 +26,7 @@ export async function collectEmailDeliveryFailures() {
     type: 'email_delivery_collected',
   });
   logger.info('email failure collection completed', { processed: failures.length });
-  return { processed: failures.length, skipped: false };
+  return { processed: failures.length };
 }
 
 /** Last fully successful collection, including runs with no failures or no new exclusions. */
@@ -40,15 +39,6 @@ export async function getLastSyncAt() {
     .limit(1)
     .executeTakeFirst();
   return collection?.created_at ?? null;
-}
-
-/** Manual collection uses the same exclusions and deduplication rules as the daily cron. */
-export async function syncBlockedContacts() {
-  const result = await collectEmailDeliveryFailures();
-  if (result.skipped) {
-    throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Scaleway TEM n’est pas configuré sur cette instance' });
-  }
-  return result;
 }
 
 /** Local exclusions always apply, independently of access to the provider API. */

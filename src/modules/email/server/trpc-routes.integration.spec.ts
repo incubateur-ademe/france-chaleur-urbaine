@@ -206,7 +206,7 @@ describe('email.deliverability', () => {
   describe('collectEmailDeliveryFailures', () => {
     it('records a successful empty collection for both manual and cron runs', async () => {
       expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toBeNull();
-      expect(await createTestCaller(testUsers.admin).email.deliverability.sync()).toStrictEqual({ processed: 0, skipped: false });
+      expect(await createTestCaller(testUsers.admin).email.deliverability.sync()).toStrictEqual({ processed: 0 });
       const manualSyncAt = await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt();
       expect(manualSyncAt).toBeInstanceOf(Date);
       await collectEmailDeliveryFailures();
@@ -236,9 +236,9 @@ describe('email.deliverability', () => {
       vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([
         { createdAt: blockedAt, email: blockedUserEmail, id: uuid(9100), reason: 'hardBounce' },
       ]);
-      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 1, skipped: false });
+      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 1 });
       vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([]);
-      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 0, skipped: false });
+      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 0 });
       expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([{ email: blockedUserEmail }]);
       expect(await listEvents('user_email_blocked')).toHaveLength(1);
     });
@@ -269,9 +269,9 @@ describe('email.deliverability', () => {
       ]);
     });
 
-    it('skips collection without the TEM API configuration', async () => {
+    it('rejects collection without the TEM API configuration', async () => {
       vi.mocked(isScalewayConfigured).mockReturnValueOnce(false);
-      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 0, skipped: true });
+      await expect(collectEmailDeliveryFailures()).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
       expect(listPermanentEmailFailures).not.toHaveBeenCalled();
     });
   });

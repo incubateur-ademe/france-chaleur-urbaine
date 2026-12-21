@@ -5,12 +5,12 @@ import { adminRoute, router } from '@/modules/trpc/server';
 import { ObjectKeys } from '@/utils/typescript';
 
 import {
+  collectEmailDeliveryFailures,
   getDeliverabilitySettings,
   getEmailDeliverability,
   getLastSyncAt,
   listBlockedContacts,
   listEmailEventsForAdmin,
-  syncBlockedContacts,
   unblockEmail,
 } from './deliverability-service';
 
@@ -24,7 +24,7 @@ export const emailRouter = router({
     getSettings: adminRoute.query(() => getDeliverabilitySettings()),
     listBlockedContacts: adminRoute.query(() => listBlockedContacts()),
     listEmailEvents: adminRoute.input(z.object({ email: z.email() })).query(({ input }) => listEmailEventsForAdmin(input.email)),
-    sync: adminRoute.mutation(() => syncBlockedContacts()),
+    sync: adminRoute.mutation(() => collectEmailDeliveryFailures()),
     unblockContact: adminRoute
       .input(z.object({ email: z.email() }))
       .mutation(({ input, ctx }) => unblockEmail(input.email, { adminUserId: ctx.user.id })),
