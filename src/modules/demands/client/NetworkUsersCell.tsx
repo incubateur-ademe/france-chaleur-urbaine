@@ -1,4 +1,5 @@
 import Tag from '@codegouvfr/react-dsfr/Tag';
+import type { ReactNode } from 'react';
 
 import Button from '@/components/ui/Button';
 import { useCopy } from '@/components/ui/ButtonCopy';
@@ -17,8 +18,9 @@ export type NetworkUser = {
   email_blocked_reason: string | null;
 };
 
-type NetworkUsersCellProps = {
-  users: NetworkUser[];
+export type NetworkUsersCellProps = {
+  /** `detail` is what sets an account apart from the others of the list (its sector, its territory), under its last connection. */
+  users: (NetworkUser & { detail?: ReactNode })[];
   emptyLabel: string;
   /** Shows a button copying all the addresses, for the accounts that get reminded. */
   copyable?: boolean;
@@ -27,7 +29,7 @@ type NetworkUsersCellProps = {
 };
 
 /**
- * Accounts holding a permission on a network or its organization: email, last connection, blocked-email badge,
+ * Accounts reaching a network through a permission: email, last connection, blocked-email badge, optional detail,
  * and optionally a button copying all the addresses.
  */
 export function NetworkUsersCell({ users, emptyLabel, copyable = false, onEmailUnblocked }: NetworkUsersCellProps) {
@@ -60,6 +62,7 @@ export function NetworkUsersCell({ users, emptyLabel, copyable = false, onEmailU
                     <EmailBlockedBadge email={user.email} reasonCode={user.email_blocked_reason} size="xs" onUnblocked={onEmailUnblocked} />
                   )}
                 </span>
+                {user.detail && <span className="break-normal text-(--text-mention-grey)">{user.detail}</span>}
               </div>
             </Tag>
           );

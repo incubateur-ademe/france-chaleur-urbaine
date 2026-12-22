@@ -18,6 +18,7 @@ import {
   getRecentDemandsStart,
   type NetworkTrackingState,
 } from '../constants';
+import { getNetworkAccounts } from './network-accounts';
 
 const TIMEZONE = 'Europe/Paris';
 const SECONDS_PER_DAY = 86_400;
@@ -40,15 +41,16 @@ export const listNetworkTracking = async () => {
 };
 
 /**
- * Admin: tracking detail of one network (indicators, organization, monthly activity, quarterly response, breakdown by status).
+ * Admin: tracking detail of one network (indicators, accounts reaching it, organization, monthly activity, quarterly response, breakdown by status).
  */
 export const getNetworkTracking = async (network: NetworkRef) => {
   const now = new Date();
   const activityMonths = getActivityMonths(now);
   const activityStart = dayjs.tz(`${activityMonths[0]}-01`, TIMEZONE).toDate();
 
-  const [summaryRow, organization, receivedByMonth, handledByMonth, quarters, statuses] = await Promise.all([
+  const [summaryRow, accounts, organization, receivedByMonth, handledByMonth, quarters, statuses] = await Promise.all([
     networkSummariesQuery(now, network).executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Réseau introuvable' })),
+    getNetworkAccounts(network),
     organizationQuery(network).executeTakeFirst(),
     receivedByMonthQuery(network, activityStart).execute(),
     handledByMonthQuery(network, activityStart).execute(),
@@ -57,6 +59,7 @@ export const getNetworkTracking = async (network: NetworkRef) => {
   ]);
 
   return {
+    accounts,
     months: activityMonths.map((month) => ({
       handled: handledByMonth.find((row) => row.month === month)?.count ?? 0,
       month,
