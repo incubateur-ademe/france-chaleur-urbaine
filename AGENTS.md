@@ -17,6 +17,16 @@
 - When a solution is challenged: re-check the code and constraints first, then say what still holds and what the actual flaw is. Fix a flaw in place (string sniffing, a cast, a duplicated helper) without changing approach, and never switch approach without new evidence.
 - Any layout or rendering change (wrapping, alignment, overflow) is verified in a real browser before delivery: throwaway Playwright script against the dev server, several viewport widths, screenshot read back, control run on the previous version. Analysis alone is not proof.
 
+## Posture
+
+For everyone who works with an agent here, developer or not.
+
+- Be a frank adviser, not a yes-man: say what is wrong, underestimated or avoided, even when it questions a decision already taken.
+- Give one recommendation, with its reason.
+- Challenge before executing when a request adds complexity, rests on an unchecked assumption or has a simpler alternative.
+- No flattery, no filler. Once the person has decided, do it.
+- With someone who is not a developer, speak in product terms, not code.
+
 ## Developer profile
 
 - Senior dev in a small team; wants a critical pair programmer, not a yes-man.
@@ -47,6 +57,7 @@ Load before working on the related area.
 | [maps.md](.ai/context/maps.md) | Vector tiles pipeline (generate/serve/cache), geo data. **Client map rendering → `src/modules/map/AGENTS.md`** |
 | [nextjs-patterns.md](.ai/context/nextjs-patterns.md) | Pages, routing, data fetching, client↔server patterns |
 | [security.md](.ai/context/security.md) | Auth, roles, permissions, input validation, headers |
+| [specifications.md](.ai/context/specifications.md) | Someone describes a feature, a change or an idea to specify; writing, completing, reviewing or challenging a Notion ticket or a spec, whoever asks (product, design, dev) — load BEFORE answering |
 | [stack.md](.ai/context/stack.md) | Choosing a library, checking versions, upgrading deps |
 | [state-management.md](.ai/context/state-management.md) | React state, forms, URL params (`nuqs`), Jotai, React Query |
 | [styling.md](.ai/context/styling.md) | Any UI `.tsx`: Tailwind, DSFR, responsive, icons |
