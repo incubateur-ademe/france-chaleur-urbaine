@@ -29,7 +29,7 @@ const unrealizableEmailCall = (demandId: string) => [
   'demands.demandeur.raccordement-non-realisable',
   { email: 'demandeur@example.fr' },
   { address: '10 Rue de Rivoli 75001 Paris', originDemandId: demandId },
-  { demandId },
+  { demandId, onExcluded: 'skip' },
 ];
 
 const sentEmail = vi.mocked(sendEmailTemplate);

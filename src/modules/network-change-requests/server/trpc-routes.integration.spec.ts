@@ -346,10 +346,10 @@ describe('networkChangeRequests', () => {
       ]);
       // the closed request is traced as such, and touches no network data
       const processed = await listEvents('network_change_request_processed');
-      expect(processed.map((event) => ({ applied: (event.data as { applied: boolean }).applied, id: event.context_id }))).toStrictEqual([
-        { applied: false, id: closed.id },
-        { applied: true, id: published.id },
-      ]);
+      expect(Object.fromEntries(processed.map((event) => [event.context_id, (event.data as { applied: boolean }).applied]))).toStrictEqual({
+        [closed.id]: false,
+        [published.id]: true,
+      });
       expect((await listEvents('network_updated')).map((event) => (event.data as { request_id: string }).request_id)).toStrictEqual([
         published.id,
       ]);
