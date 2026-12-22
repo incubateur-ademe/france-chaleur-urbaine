@@ -40,6 +40,7 @@ pnpm start:clock                                         # Job processor (crons 
 pnpm cli openapi:generate                                    # Regenerate public/openapi-schema.yaml from zod (partner-api). Run after editing the contract.
 pnpm cli data arrete-dpe:html-to-csv <page.html> <out.csv>   # Extract the arrêté DPE annex (saved Légifrance page) to a CSV to version in src/data/arrete-dpe/
 pnpm cli data import arrete-dpe --file <csv> [--dry-run]     # Apply regulatory values (CO2, EnR&R, reference year) to networks, then regenerate tiles. Runbook: docs/import_arrete_dpe.md
+pnpm cli data import ecoreseau [--dry-run]                  # Replace all Écoréseau labels from the two versioned 2026 CSVs (SNCU match), remove former laureates and regenerate heat-network tiles; dry-run reports matches, removals and missing SNCUs without writing
 pnpm cli import:epci                                          # Reload the full EPCI list (decoupage-administratif); required for the EPCI autocomplete of permissions / custom territories
 pnpm cli data import arrondissements-municipaux [--dry-run]    # Reload the 45 municipal arrondissements of Paris, Lyon and Marseille (IGN ADMIN EXPRESS, fetched from the Géoplateforme WFS) and realign `arrondissement_code` on every demand; run once after the migration is deployed, then with every IGN communes update
 pnpm cli reseaux:reassign-orphan-demands [--dry-run]          # Reassign the demands pointing to a network that no longer exists (deletion made outside the admin, older orphans); the data diagnostic reports them

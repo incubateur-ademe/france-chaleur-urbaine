@@ -3,9 +3,15 @@ import Image from 'next/image';
 import Link from '@/components/ui/Link';
 import type { EcoreseauLabel } from '@/modules/reseaux/types';
 
-export const isEcoreseauPlus = (ecoreseau: EcoreseauLabel) => ecoreseau === 'ecoreseau + 2025';
-export const getEcoreseauImageSrc = (ecoreseau: EcoreseauLabel) =>
-  isEcoreseauPlus(ecoreseau) ? '/img/ecoreseauplus2025.png' : '/img/ecoreseau2025.png';
+export const isEcoreseauPlus = (ecoreseau: EcoreseauLabel) => ecoreseau.includes('+');
+const ecoreseauImageSources = {
+  'ecoreseau + 2025': '/img/ecoreseauplus2025.png',
+  'ecoreseau + 2026': '/img/ecoreseauplus2026.png',
+  'ecoreseau 2025': '/img/ecoreseau2025.png',
+  'ecoreseau 2026': '/img/ecoreseau2026.png',
+} satisfies Record<EcoreseauLabel, string>;
+
+export const getEcoreseauImageSrc = (ecoreseau: EcoreseauLabel) => ecoreseauImageSources[ecoreseau];
 
 export const ECORESEAU_LINK = 'https://amorce.asso.fr/boite-a-outils-energie-label-ecoreseau-de-chaleur';
 

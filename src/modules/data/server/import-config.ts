@@ -8,6 +8,7 @@ import { importArrondissementsMunicipaux } from './imports/arrondissements-munic
 import { importConsommationsGaz } from './imports/consommations-gaz';
 import { importDonneesReseauxBibliothequeFedene } from './imports/donnees-reseaux-bibliotheque-fedene';
 import { importDonneesReseauxSdes } from './imports/donnees-reseaux-sdes';
+import { importEcoreseau } from './imports/ecoreseau';
 import { importEtudesEnCours } from './imports/etudes-en-cours';
 import { importQuartiersPrioritairesPolitiqueVille } from './imports/quartiers-prioritaires-politique-ville';
 import { importZonesOpportuniteFortFroid } from './imports/zones-opportunite-fort-froid';
@@ -22,6 +23,7 @@ export const dataImportConfigs = {
   'consommations-gaz': importConsommationsGaz,
   'donnees-reseaux-bibliotheque-fedene': importDonneesReseauxBibliothequeFedene,
   'donnees-reseaux-sdes': importDonneesReseauxSdes,
+  ecoreseau: importEcoreseau,
   'etudes-en-cours': importEtudesEnCours,
   'quartiers-prioritaires-politique-ville': importQuartiersPrioritairesPolitiqueVille,
   'zones-opportunite-fort-froid': importZonesOpportuniteFortFroid,

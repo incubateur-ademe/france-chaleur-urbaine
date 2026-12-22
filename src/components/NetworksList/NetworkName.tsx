@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 
+import { isEcoreseauPlus } from '@/components/Network/EcoreseauLabel';
 import Box from '@/components/ui/Box';
 import Link from '@/components/ui/Link';
 import Text from '@/components/ui/Text';
@@ -40,7 +41,7 @@ const NetworkName = ({
       )}
       {ecoreseau && (
         <div className="mt-1 w-fit rounded bg-green-100 p-1 text-xs font-bold text-green-800">
-          {ecoreseau === 'ecoreseau + 2025' ? 'LABEL ÉCORÉSEAU +' : 'LABEL ÉCORÉSEAU'}
+          {isEcoreseauPlus(ecoreseau) ? 'LABEL ÉCORÉSEAU +' : 'LABEL ÉCORÉSEAU'}
         </div>
       )}
       <Name>

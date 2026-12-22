@@ -2,6 +2,10 @@
 
 Module de gestion des données d'extraction et de résumé pour les outils d'analyse géographique.
 
+## Écoréseau import
+
+`pnpm cli data import ecoreseau [--dry-run]` runs `server/imports/ecoreseau.ts` through the shared import registry. It reads both versioned 2026 laureate CSVs together (no `--file` argument), validates them before writing, replaces both label categories in one transaction, then regenerates heat-network tiles. Dry-run only reports matched and missing SNCUs and removed labels.
+
 ## Structure
 
 ```
