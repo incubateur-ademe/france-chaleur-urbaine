@@ -1,21 +1,18 @@
-import { createCommand } from '@commander-js/extra-typings';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runTilesGeneration } from '@/modules/tiles/server/generation-run';
 import { kdb } from '@/server/db/kysely';
+import { parentLogger } from '@/server/helpers/logger';
 import { cleanDatabase, seedReseauDeChaleur } from '@/tests/fixtures';
 
-import { registerEcoreseauCommand } from './ecoreseau';
+import { importEcoreseau } from './ecoreseau';
 
 vi.mock('@/modules/tiles/server/generation-run', () => ({ runTilesGeneration: vi.fn() }));
 
 const readLabels = () => kdb.selectFrom('reseaux_de_chaleur').select(['id_fcu', 'ecoreseau']).orderBy('id_fcu').execute();
 
-const runImport = async (dryRun = false) => {
-  const program = createCommand();
-  registerEcoreseauCommand(program);
-  await program.parseAsync(['import:ecoreseau', ...(dryRun ? ['--dry-run'] : [])], { from: 'user' });
-};
+const logger = parentLogger.child({ name: 'ecoreseau-test' });
+const runImport = (dryRun = false) => importEcoreseau({ logger, options: { dryRun } });
 
 describe('Écoréseau 2026 import', () => {
   beforeEach(async () => {
@@ -52,14 +49,14 @@ describe('Écoréseau 2026 import', () => {
 
   it('reports missing identifiers without changing labels or generating tiles in dry-run mode', async () => {
     const original = await readLabels();
-    const output = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const output = vi.spyOn(logger, 'info').mockImplementation(() => logger);
 
     try {
       await runImport(true);
 
       expect(await readLabels()).toStrictEqual(original);
       expect(runTilesGeneration).not.toHaveBeenCalled();
-      expect(output).toHaveBeenCalledWith({
+      expect(output).toHaveBeenCalledWith('Bilan Écoréseau', {
         dryRun: true,
         ecoreseau: 2,
         ecoreseauPlus: 2,
