@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import type { Context } from '@/modules/config/server/context-builder';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { createUserEvent } from '@/modules/events/server/service';
 import { updateUserPreferences } from '@/modules/users/server/service';
 import { kdb } from '@/server/db/kysely';
@@ -91,8 +92,11 @@ export const sendCcrtEmail = async (ctx: Context, input: z.infer<typeof zCcrtSen
         trace: false, // traced by the `ccrt_demand_email_sent` event, written with the email record
       }
     );
-  } catch {
+  } catch (error) {
     await kdb.updateTable('ccrt_demand_emails').set({ status: 'failed' }).where('id', '=', input.messageId).execute();
+    if (error instanceof EmailExcludedError) {
+      throw error;
+    }
     ctx.logger.error('CCRT email delivery failed', { demandId: demand.id, messageId: input.messageId });
     throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'L’envoi du message a échoué. Vous pouvez réessayer.' });
   }

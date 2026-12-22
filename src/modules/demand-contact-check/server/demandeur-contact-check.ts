@@ -33,13 +33,16 @@ export const sendContactChecks = async () => {
 const oldestCheckedDeposit = sql<Date>`${sql.ref('handled_at')} - ${sql.lit(`${businessRules.contactCheckMaxDemandAgeMonths.value} months`)}::interval`;
 
 /** Sends the contact check of a demand unless another run already did, and frees the reservation when the send fails. */
-const sendContactCheck = async (demand: DemandRef, send: (token: string) => Promise<unknown>) => {
+const sendContactCheck = async (demand: DemandRef, send: (token: string) => Promise<{ messageId: string } | null>) => {
   const claim = await claimOnceOnlyEmail(demand, 'contact_check');
   if (!claim) {
     return;
   }
   try {
-    await send(claim.token);
+    const sent = await send(claim.token);
+    if (!sent) {
+      await releaseOnceOnlyEmail(demand, 'contact_check');
+    }
   } catch (error) {
     await releaseOnceOnlyEmail(demand, 'contact_check');
     throw error;
@@ -78,7 +81,7 @@ const sendHeatNetworkChecks = async (handledBefore: Date) => {
           networkName: networkLabel?.networkName || null,
           token,
         },
-        { demandId: demand.id }
+        { demandId: demand.id, onExcluded: 'skip' }
       )
     );
   });
@@ -153,7 +156,7 @@ const sendRenewableHeatChecks = async (handledBefore: Date) => {
           firstName: demand.first_name,
           token,
         },
-        { ccrtDemandId: demand.id }
+        { ccrtDemandId: demand.id, onExcluded: 'skip' }
       )
     );
   });

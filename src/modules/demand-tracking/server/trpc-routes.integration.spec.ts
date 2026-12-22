@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/modules/email', () => ({
-  sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 
 import { businessRules } from '@/modules/app/business-rules';
@@ -63,6 +63,18 @@ describe('demandTracking.request', () => {
     expect(await listTrackingEvents()).toStrictEqual([
       { author_id: null, context_id: null, context_type: null, data: { demand_types: [], demands_count: 0, outcome: 'no_match' } },
     ]);
+  });
+
+  it('keeps the public response neutral for excluded recipients without counting a sent recap', async () => {
+    await seedRaccordementDemand({
+      address: '1 rue du Test',
+      createdAt: '2026-01-01',
+      status: DEMANDE_STATUS.RECONTACTED,
+      validated: true,
+    });
+    vi.mocked(sendEmailTemplate).mockResolvedValueOnce(null);
+    await expect(createTestCaller(null).demandTracking.request({ email })).resolves.toStrictEqual(undefined);
+    expect(await listTrackingEvents()).toStrictEqual([]);
   });
 
   it('sends one recap with every matching demand, open first then closed, with public wording only', async () => {
@@ -133,7 +145,7 @@ describe('demandTracking.request', () => {
           ],
           firstName: 'Marie',
         },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ],
     ]);
     expect(await listTrackingEvents()).toStrictEqual([

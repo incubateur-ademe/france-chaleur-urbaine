@@ -107,6 +107,20 @@ describe('ccrt-notifications', () => {
       }
     );
 
+    it('does not send or mark a demand as notified when its only eligible CCRT account is excluded', async () => {
+      const demand = await seedDemand();
+      const user = await kdb.selectFrom('users').select('email').where('id', '=', ccrtMatching).executeTakeFirstOrThrow();
+      await kdb
+        .insertInto('email_blocked_contacts')
+        .values({ blocked_at: new Date(), email: user.email.toLowerCase(), reason_code: 'hardBounce' })
+        .execute();
+      runAt(MONDAY_10H);
+      await notifyCcrtOfNewDemands();
+      expect(recipientIds()).toStrictEqual([]);
+      expect(await notifiedAtOf(demand.id)).toStrictEqual(null);
+      expect(await kdb.selectFrom('events').select('id').where('type', '=', 'email_sent').execute()).toStrictEqual([]);
+    });
+
     it('quotidien : un email détaillé par demande aux seuls CCRT actifs avec une permission territoriale matchante', async () => {
       const demand = await seedDemand();
 
@@ -123,7 +137,7 @@ describe('ccrt-notifications', () => {
           pendingDemandCount: 1,
           status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
         },
-        { trace: false },
+        { onExcluded: 'skip', trace: false },
       ]);
     });
 
@@ -229,7 +243,7 @@ describe('ccrt-notifications', () => {
             ]),
             pendingDemandCount: 3,
           },
-          { trace: false },
+          { onExcluded: 'skip', trace: false },
         ],
       ]);
       expect((callsFor(ccrtWeekly)[0][2] as { demands: unknown[] }).demands).toHaveLength(2);
@@ -274,6 +288,7 @@ describe('ccrt-notifications', () => {
           pendingDemandCount: 1,
         },
         {
+          onExcluded: 'skip',
           subject: "[France Chaleur Urbaine] 1 demande(s) d'accompagnement en attente de traitement",
           userId: ccrtMatching,
         },

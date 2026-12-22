@@ -27,6 +27,9 @@ export const remindPeopleInCharge = async (demand: DemandRef) => {
   try {
     await processInParallel(reminder.accounts, businessRules.emailSendConcurrency.value, async (account) => {
       const sent = await reminder.send(account);
+      if (!sent) {
+        return;
+      }
       sentEmails.push({
         emailType: reminder.emailType,
         recipient: { id: account.id, message_id: sent.messageId, type: 'user' },
@@ -80,7 +83,7 @@ const buildHeatNetworkReminder = async (demandId: string) => {
           handledDate: demand.handled_at ? formatEmailDate(demand.handled_at) : null,
           status: demand.legacy_values.Status || DEMANDE_STATUS.TO_PROCESS,
         },
-        { trace: false }
+        { onExcluded: 'skip', trace: false }
       ),
   };
 };
@@ -122,7 +125,7 @@ const buildRenewableHeatReminder = async (demandId: string) => {
           handledDate: formatEmailDate(demand.handled_at ?? new Date()),
           status: demand.status,
         },
-        { trace: false }
+        { onExcluded: 'skip', trace: false }
       ),
   };
 };

@@ -5,7 +5,7 @@ import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from '@/modules/
 import { purgeOldConversionEventIps } from '@/modules/conversion-tracking/server/service';
 import { sendContactChecks } from '@/modules/demand-contact-check/server/demandeur-contact-check';
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from '@/modules/demands/server/manager-notifications';
-import { syncBlockedContacts } from '@/modules/email/server/deliverability-service';
+import { collectEmailDeliveryFailures } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
 import { type CronName, cronDefinitions } from '@/modules/jobs/cron.config';
 import { parentLogger } from '@/server/helpers/logger';
@@ -19,6 +19,7 @@ const logger = parentLogger.child({ module: 'cron' });
 // Handlers bound by name to the definitions in cron.config.ts (kept separate so the metadata stays client-safe).
 const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   aggregateMonthlyStats,
+  collectEmailDeliveryFailures,
   notifyCcrtOfNewDemands,
   notifyCcrtOfUnhandledDemands,
   notifyGestionnairesOfNewDemands,
@@ -26,7 +27,6 @@ const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   purgeOldConversionEventIps: () => purgeOldConversionEventIps(),
   purgeOrphanFiles,
   sendContactChecks,
-  syncEmailBlockedContacts: syncBlockedContacts,
 };
 
 export function registerCrons() {

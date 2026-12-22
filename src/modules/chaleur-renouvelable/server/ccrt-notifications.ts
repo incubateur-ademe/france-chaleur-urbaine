@@ -51,6 +51,13 @@ const baseNotifiableQuery = () =>
       )
     )
     .where('u.active', '=', true)
+    .where((expression) =>
+      expression.not(
+        expression.exists(
+          expression.selectFrom('email_blocked_contacts').select('email').where('email', '=', sql<string>`lower(trim(u.email))`)
+        )
+      )
+    )
     .where('u.role', '=', 'ccrt')
     .where('d.validated', '=', true)
     .where('d.archived_at', 'is', null);
@@ -229,8 +236,11 @@ export const notifyCcrtOfNewDemands = async () => {
           'demands.ccrt.nouvelles-demandes-a-traiter-weekly',
           emailRecipient,
           { demandListUrl: CCRT_DEMANDES_PATH, demands: recipientDemands.map(toDigestItem), pendingDemandCount },
-          { trace: false }
+          { onExcluded: 'skip', trace: false }
         );
+        if (!sent) {
+          return;
+        }
         traceSentEmail('demands.ccrt.nouvelles-demandes-a-traiter-weekly', recipient.id, sent.messageId, recipient.demand_ids);
       } else {
         for (const demand of recipientDemands) {
@@ -243,8 +253,11 @@ export const notifyCcrtOfNewDemands = async () => {
               pendingDemandCount,
               status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
             },
-            { trace: false }
+            { onExcluded: 'skip', trace: false }
           );
+          if (!sent) {
+            return;
+          }
           traceSentEmail('demands.ccrt.nouvelle-demande-chaleur-renouvelable', recipient.id, sent.messageId, [demand.id]);
         }
       }
@@ -307,6 +320,7 @@ export const notifyCcrtOfUnhandledDemands = async () => {
         pendingDemandCount: demands.length,
       },
       {
+        onExcluded: 'skip',
         subject: `[France Chaleur Urbaine] ${demands.length} demande(s) d'accompagnement en attente de traitement`,
         // one event per reminded account: one per pending demand would flood the audit log every week
         userId: id,

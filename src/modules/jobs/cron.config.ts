@@ -18,6 +18,13 @@ export type CronDefinition = {
 export const cronDefinitions = [
   {
     description:
+      'Collecte les rejets définitifs des emails Scaleway TEM et ajoute les adresses concernées à la liste locale d’exclusion permanente, sans rétablir les blocages explicitement levés pour un incident déjà traité.',
+    name: 'collectEmailDeliveryFailures',
+    schedule: '00 07 * * *',
+    scheduleLabel: 'Tous les jours, 7h00',
+  },
+  {
+    description:
       'Prévient les gestionnaires des nouvelles demandes validées affectées à un réseau de leur périmètre, selon leur préférence : chaque jour ouvré (quotidien) ou le lundi seulement, en un récapitulatif de la semaine (hebdomadaire). Marque les demandes comme notifiées seulement si au moins un destinataire existe.',
     name: 'notifyGestionnairesOfNewDemands',
     schedule: '00 10 * * 1-5',
@@ -53,13 +60,6 @@ export const cronDefinitions = [
     name: 'aggregateMonthlyStats',
     schedule: '15 08 1 * *',
     scheduleLabel: 'Le 1er du mois, 8h15',
-  },
-  {
-    description:
-      'Synchronise la liste des contacts bloqués côté Scaleway TEM (boîtes pleines, adresses inexistantes, blocages manuels) dans la base, et trace un événement sur les comptes et demandes concernés à chaque blocage ou déblocage détecté.',
-    name: 'syncEmailBlockedContacts',
-    schedule: '0 7-21 * * *',
-    scheduleLabel: 'Toutes les heures de 7h à 21h',
   },
   {
     description: `Purge les IP et user-agents des événements de conversion et des simulations chaleur renouvelable de plus de ${businessRules.conversionIpRetentionDays.display}, ainsi que l'adresse et l'identifiant de bâtiment de ces simulations (anti-abus et débogage, rétention courte ; le domaine est conservé).`,

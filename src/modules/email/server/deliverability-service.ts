@@ -1,115 +1,60 @@
 import { TRPCError } from '@trpc/server';
+import type { Kysely } from 'kysely';
 
-import { createEvents } from '@/modules/events/server/service';
+import { createEvent } from '@/modules/events/server/service';
 import { serverConfig } from '@/server/config';
-import { kdb, sql } from '@/server/db/kysely';
+import { type DB, kdb, sql } from '@/server/db/kysely';
 import { logger } from '@/server/helpers/logger';
-import { chunk } from '@/utils/array';
 import { pseudonymizeEmail } from '@/utils/email';
 
-import type { EmailUnblockSource } from '../constants';
-import {
-  isScalewayConfigured,
-  listAllBlockedContacts,
-  listEmailEvents,
-  type ScalewayBlockedContact,
-  unblockContact,
-} from './scaleway-client';
-
-const UPSERT_CHUNK_SIZE = 500;
-
-export type BlockedContactInput = {
-  email: string;
-  reason_code: string;
-  blocked_at: Date;
-};
+import { isScalewayConfigured, listEmailEvents, listPermanentEmailFailures, unblockContact } from './scaleway-client';
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-const toBlockedContactInput = (contact: ScalewayBlockedContact): BlockedContactInput => ({
-  blocked_at: new Date(contact.blockedAt),
-  email: normalizeEmail(contact.email),
-  reason_code: contact.reason.code, // keep provider codes for stable labels and historical audit events
-});
-
-/**
- * Pure diff between the mirrored table and the provider list.
- * Duplicated remote emails (pagination drift) are collapsed on the first occurrence.
- */
-export const computeBlockedContactsDiff = (local: { email: string }[], remote: BlockedContactInput[]) => {
-  const remoteByEmail = remote.reduce(
-    (byEmail, contact) => (byEmail.has(contact.email) ? byEmail : byEmail.set(contact.email, contact)),
-    new Map<string, BlockedContactInput>()
-  );
-  const localEmails = new Set(local.map((row) => row.email));
-  const upserts = [...remoteByEmail.values()];
-  return {
-    added: upserts.filter((contact) => !localEmails.has(contact.email)),
-    removed: local.map((row) => row.email).filter((email) => !remoteByEmail.has(email)),
-    upserts,
-  };
-};
-
-/**
- * Mirrors the Scaleway transactional blocklist into `email_blocked_contacts` and traces the transitions as events
- * (blocked events are dated with the Scaleway date, so the first sync rebuilds the full history).
- */
-export async function syncBlockedContacts() {
+/** Add permanent local exclusions from TEM history; never mirror provider removals or expiration. */
+export async function collectEmailDeliveryFailures() {
   if (!isScalewayConfigured()) {
-    logger.info('scaleway sync skipped: SCW_SECRET_KEY / SCW_DEFAULT_PROJECT_ID / SCW_TEM_DOMAIN_ID not configured');
-    return { added: 0, removed: 0, skipped: true, total: 0 };
+    throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'Scaleway TEM n’est pas configuré sur cette instance' });
   }
-  const remote = (await listAllBlockedContacts()).map(toBlockedContactInput);
-  const local = await kdb.selectFrom('email_blocked_contacts').select(['email']).execute();
-  const { added, removed, upserts } = computeBlockedContactsDiff(local, remote);
-  const now = new Date();
-
-  await kdb.transaction().execute(async (trx) => {
-    if (removed.length > 0) {
-      await trx.deleteFrom('email_blocked_contacts').where('email', 'in', removed).execute();
-    }
-    for (const rows of chunk(upserts, UPSERT_CHUNK_SIZE)) {
-      await trx
-        .insertInto('email_blocked_contacts')
-        .values(rows.map((row) => ({ ...row, synced_at: now })))
-        .onConflict((oc) =>
-          oc.column('email').doUpdateSet((eb) => ({
-            blocked_at: eb.ref('excluded.blocked_at'),
-            reason_code: eb.ref('excluded.reason_code'),
-            synced_at: now,
-          }))
-        )
-        .execute();
-    }
+  const failures = await listPermanentEmailFailures();
+  for (const failure of failures) {
+    await blockEmailFromDeliveryEvent(failure);
+  }
+  await createEvent({
+    context_type: 'email_delivery',
+    data: { processed: failures.length },
+    type: 'email_delivery_collected',
   });
-
-  await createBlockedEvents(added);
-  await createUnblockedEvents(removed, { at: now, authorId: null, source: 'external' });
-
-  logger.info('scaleway sync done', { added: added.length, removed: removed.length, total: upserts.length });
-  return { added: added.length, removed: removed.length, skipped: false, total: upserts.length };
+  logger.info('email failure collection completed', { processed: failures.length });
+  return { processed: failures.length };
 }
 
-/** Instance-level settings: lets the UI disable what the server would refuse anyway. */
-export const getDeliverabilitySettings = () => {
-  const configured = isScalewayConfigured();
-  return { configured, writesEnabled: configured && serverConfig.SCW_TEM_ALLOW_WRITES };
-};
+/** Last fully successful collection, including runs with no failures or no new exclusions. */
+export async function getLastSyncAt() {
+  const collection = await kdb
+    .selectFrom('events')
+    .select('created_at')
+    .where('type', '=', 'email_delivery_collected')
+    .orderBy('created_at', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  return collection?.created_at ?? null;
+}
 
-/**
- * Local blocked status of one recipient (mirror table only, no Scaleway call: cheap enough for every dialog open).
- */
+/** Local exclusions always apply, independently of access to the provider API. */
+export const getDeliverabilitySettings = () => ({
+  configured: isScalewayConfigured(),
+  writesEnabled: !isScalewayConfigured() || serverConfig.SCW_TEM_ALLOW_WRITES,
+});
+
+/** Local status, without a provider request. */
 export async function getEmailDeliverability(rawEmail: string) {
-  const email = normalizeEmail(rawEmail);
-  const [blocked, lastSyncAt] = await Promise.all([
-    kdb
-      .selectFrom('email_blocked_contacts')
-      .select(['reason_code', 'blocked_at', 'synced_at'])
-      .where('email', '=', email)
-      .executeTakeFirst(),
-    getLastSyncAt(),
-  ]);
-  return { ...getDeliverabilitySettings(), blocked: blocked ?? null, lastSyncAt };
+  const blocked = await kdb
+    .selectFrom('email_blocked_contacts')
+    .select(['reason_code', 'blocked_at'])
+    .where('email', '=', normalizeEmail(rawEmail))
+    .executeTakeFirst();
+  return { ...getDeliverabilitySettings(), blocked: blocked ?? null };
 }
 
 /**
@@ -140,7 +85,7 @@ export async function listEmailEventsForAdmin(rawEmail: string) {
 }
 
 /**
- * Admin inventory of the mirrored blocklist, with the matching account and the number of demands using the address.
+ * Admin inventory of permanent local exclusions, with the matching account and the number of demands using the address.
  */
 export async function listBlockedContacts() {
   return kdb
@@ -175,116 +120,92 @@ export async function listBlockedContacts() {
     .execute();
 }
 
-const getLastSyncAt = async () => {
-  const row = await kdb
-    .selectFrom('email_blocked_contacts')
-    .select((eb) => eb.fn.max('synced_at').as('last_sync_at'))
-    .executeTakeFirst();
-  return row?.last_sync_at ?? null;
-};
-
-/**
- * Admin action: removes the address from the Scaleway blocklist and from the mirror, tracing who did it.
- * Guarded by SCW_TEM_ALLOW_WRITES because the Scaleway account is shared by every environment.
- */
+/** Explicit admin unblock; provider expiration or delivery never clears a local exclusion. */
 export async function unblockEmail(rawEmail: string, actor: { adminUserId: string }) {
   const email = normalizeEmail(rawEmail);
-  if (!isScalewayConfigured()) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: "Le suivi de délivrabilité Scaleway n'est pas configuré" });
-  }
-  if (!serverConfig.SCW_TEM_ALLOW_WRITES) {
+  if (isScalewayConfigured() && !serverConfig.SCW_TEM_ALLOW_WRITES) {
     throw new TRPCError({ code: 'FORBIDDEN', message: 'Le déblocage des emails est désactivé sur cette instance' });
   }
-  const wasBlockedAtScaleway = await unblockContact(email);
-  const deletedRows = await kdb.deleteFrom('email_blocked_contacts').where('email', '=', email).returning('email').execute();
-  const wasBlocked = wasBlockedAtScaleway || deletedRows.length > 0;
-  if (wasBlocked) {
-    await createUnblockedEvents([email], { at: new Date(), authorId: actor.adminUserId, source: 'admin' });
-  }
-  logger.info('email unblocked', { admin_user_id: actor.adminUserId, email: pseudonymizeEmail(email), wasBlockedAtScaleway });
+  // Clear the provider first: a failed API call must keep the local protection.
+  const wasBlockedAtScaleway = isScalewayConfigured() ? await unblockContact(email) : false;
+  const wasBlocked = await kdb.transaction().execute(async (transaction) => {
+    const removed = await transaction.deleteFrom('email_blocked_contacts').where('email', '=', email).returning('email').executeTakeFirst();
+    if (removed) {
+      const owners = await findEmailOwners(email, transaction);
+      if (owners.length > 0) {
+        await transaction
+          .insertInto('events')
+          .values(
+            owners.map((owner) => ({
+              author_id: actor.adminUserId,
+              context_id: owner.id,
+              context_type: owner.type,
+              data: { email, source: 'admin' },
+              type: owner.type === 'user' ? ('user_email_unblocked' as const) : ('demand_email_unblocked' as const),
+            }))
+          )
+          .execute();
+      }
+    }
+    return !!removed || wasBlockedAtScaleway;
+  });
+  logger.info('email unblocked', { admin_user_id: actor.adminUserId, email: pseudonymizeEmail(email) });
   return { wasBlocked };
 }
 
-const findUsersByEmails = (emails: string[]) =>
-  emails.length === 0
-    ? Promise.resolve([])
-    : kdb
-        .selectFrom('users')
-        .select((eb) => ['id', eb.fn<string>('lower', ['email']).as('email')])
-        .where((eb) => eb(eb.fn<string>('lower', ['email']), 'in', emails))
+/** Persist the receipt and exclusion atomically, including addresses with no account or demand. */
+export async function blockEmailFromDeliveryEvent(event: { id: string; email: string; reason: string; createdAt: Date }) {
+  const email = normalizeEmail(event.email);
+  await kdb.transaction().execute(async (transaction) => {
+    const receipt = await transaction
+      .insertInto('email_delivery_events')
+      .values({ id: event.id })
+      .onConflict((conflict) => conflict.column('id').doNothing())
+      .returning('id')
+      .executeTakeFirst();
+    if (!receipt) {
+      return; // Polling the same failure again must not undo an explicit admin unblock.
+    }
+    const blocked = await transaction
+      .insertInto('email_blocked_contacts')
+      .values({ blocked_at: event.createdAt, email, reason_code: event.reason })
+      .onConflict((conflict) => conflict.column('email').doNothing())
+      .returning('email')
+      .executeTakeFirst();
+    if (!blocked) {
+      return;
+    }
+    const owners = await findEmailOwners(email, transaction);
+    if (owners.length > 0) {
+      await transaction
+        .insertInto('events')
+        .values(
+          owners.map((owner) => ({
+            author_id: null,
+            context_id: owner.id,
+            context_type: owner.type,
+            created_at: event.createdAt,
+            data: { email, reason_code: event.reason },
+            type: owner.type === 'user' ? ('user_email_blocked' as const) : ('demand_email_blocked' as const),
+          }))
+        )
         .execute();
+    }
+  });
+}
 
-const findDemandsByEmails = (emails: string[]) =>
-  emails.length === 0
-    ? Promise.resolve([])
-    : kdb
-        .selectFrom('demands')
-        .select((eb) => ['id', sql<string>`lower(${eb.ref('legacy_values')}->>'Mail')`.as('email')])
-        .where('deleted_at', 'is', null)
-        .where((eb) => eb(sql<string>`lower(${eb.ref('legacy_values')}->>'Mail')`, 'in', emails))
-        .execute();
-
-type EventInput = Parameters<typeof createEvents>[0][number];
-
-/** Accounts and non-deleted demands using the given addresses: one event context each. */
-async function findEmailOwners(emails: string[]) {
-  const [users, demands] = await Promise.all([findUsersByEmails(emails), findDemandsByEmails(emails)]);
+async function findEmailOwners(email: string, database: Kysely<DB>) {
+  const [users, demands] = await Promise.all([
+    database.selectFrom('users').select('id').where(sql<string>`lower(trim(email))`, '=', email).execute(),
+    database
+      .selectFrom('demands')
+      .select('id')
+      .where('deleted_at', 'is', null)
+      .where(sql<string>`lower(trim(legacy_values->>'Mail'))`, '=', email)
+      .execute(),
+  ]);
   return [
-    ...users.map((user) => ({ context_id: user.id, context_type: 'user' as const, email: user.email })),
-    ...demands.map((demand) => ({ context_id: demand.id, context_type: 'demand' as const, email: demand.email })),
+    ...users.map((user) => ({ id: user.id, type: 'user' as const })),
+    ...demands.map((demand) => ({ id: demand.id, type: 'demand' as const })),
   ];
-}
-
-async function createBlockedEvents(contacts: BlockedContactInput[]) {
-  if (contacts.length === 0) {
-    return;
-  }
-  const owners = await findEmailOwners(contacts.map((contact) => contact.email));
-  const candidates = contacts.flatMap((contact) =>
-    owners
-      .filter((owner) => owner.email === contact.email)
-      .map((owner) => ({
-        author_id: null,
-        context_id: owner.context_id,
-        context_type: owner.context_type,
-        created_at: contact.blocked_at,
-        data: { email: contact.email, reason_code: contact.reason_code },
-        type: owner.context_type === 'user' ? ('user_email_blocked' as const) : ('demand_email_blocked' as const),
-      }))
-  );
-  await createEvents(await excludeExistingEvents(candidates));
-}
-
-async function createUnblockedEvents(emails: string[], options: { at: Date; authorId: string | null; source: EmailUnblockSource }) {
-  if (emails.length === 0) {
-    return;
-  }
-  const owners = await findEmailOwners(emails);
-  await createEvents(
-    owners.map((owner) => ({
-      author_id: options.authorId,
-      context_id: owner.context_id,
-      context_type: owner.context_type,
-      created_at: options.at,
-      data: { email: owner.email, source: options.source },
-      type: owner.context_type === 'user' ? ('user_email_unblocked' as const) : ('demand_email_unblocked' as const),
-    }))
-  );
-}
-
-/**
- * Makes the sync replayable: a blocked event already stored for the same context and Scaleway date is not re-created.
- */
-async function excludeExistingEvents(candidates: (EventInput & { context_id: string; created_at: Date })[]) {
-  if (candidates.length === 0) {
-    return candidates;
-  }
-  const existing = await kdb
-    .selectFrom('events')
-    .select(['type', 'context_id', 'created_at'])
-    .where('type', 'in', ['user_email_blocked', 'demand_email_blocked'])
-    .where('context_id', 'in', [...new Set(candidates.map((candidate) => candidate.context_id))])
-    .execute();
-  const existingKeys = new Set(existing.map((event) => `${event.type}:${event.context_id}:${new Date(event.created_at).getTime()}`));
-  return candidates.filter((candidate) => !existingKeys.has(`${candidate.type}:${candidate.context_id}:${candidate.created_at.getTime()}`));
 }

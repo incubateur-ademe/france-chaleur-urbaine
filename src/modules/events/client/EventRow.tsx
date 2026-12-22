@@ -320,6 +320,7 @@ export const eventLabelRenderers: { [T in EventType]: EventRenderer<T> } = {
       <FilterButton onClick={() => updateFilters({ contextId: event.context_id, contextType: 'demand' })}>demande</FilterButton>
     </>
   ),
+  email_delivery_collected: (event) => `La collecte Scaleway TEM est terminée (${event.data.processed} rejet(s) analysé(s))`,
   email_sent: (event, updateFilters) => {
     const accounts = event.data.recipients.filter((recipient) => recipient.type === 'user');
     const contextLabel = getEmailContextLabel(event.context_type);

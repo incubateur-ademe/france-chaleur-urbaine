@@ -1,11 +1,16 @@
 import type { User } from 'next-auth';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { sendEmailTemplate } from '@/modules/email';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedEligibilityTestsData, seedProEligibilityTestsAddress, seedTableUser } from '@/tests/fixtures';
 import { eligibilityFixtures } from '@/tests/fixtures/eligibility';
 import { uuid } from '@/tests/helpers';
 import { createTestCaller, forbiddenError, testUsers } from '@/tests/trpc-helpers';
+
+vi.mock('@/modules/email', () => ({
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
+}));
 
 // Coordonnées du point test "réseau existant très proche" dans les fixtures d'éligibilité
 // lon: 5.385355470995137, lat: 43.320001018219756
@@ -169,6 +174,42 @@ describe('demandsRouter', () => {
         ).rejects.toMatchObject({ code: 'NOT_FOUND' });
       });
 
+      it('keeps failed sends out of the history and lists successful sends', async () => {
+        await seedTableUser([{ ...testUsers.admin }]);
+        const demand = await kdb
+          .insertInto('demands')
+          .values({ legacy_values: JSON.stringify({ Mail: 'demandeur@example.fr' }), validated: true })
+          .returning('id')
+          .executeTakeFirstOrThrow();
+        const input = {
+          demand_id: demand.id,
+          emailContent: {
+            body: 'Message',
+            cc: '',
+            object: 'Subject',
+            replyTo: testUsers.admin.email!,
+            signature: '',
+            to: 'demandeur@example.fr',
+          },
+          key: 'failed-email',
+        };
+        vi.mocked(sendEmailTemplate).mockRejectedValueOnce(new Error('SMTP failure'));
+
+        await expect(createTestCaller(testUsers.admin).demands.gestionnaire.sendEmail(input)).rejects.toThrow('SMTP failure');
+
+        expect(await kdb.selectFrom('demand_emails').select(['email_key', 'sent_at']).execute()).toStrictEqual([
+          { email_key: 'failed-email', sent_at: null },
+        ]);
+        expect(await createTestCaller(testUsers.admin).demands.gestionnaire.listEmails({ demand_id: demand.id })).toStrictEqual([]);
+
+        await createTestCaller(testUsers.admin).demands.gestionnaire.sendEmail({ ...input, key: 'sent-email' });
+
+        const history = await createTestCaller(testUsers.admin).demands.gestionnaire.listEmails({ demand_id: demand.id });
+        expect(history.map((email) => ({ email_key: email.email_key, sent_at: email.sent_at }))).toStrictEqual([
+          { email_key: 'sent-email', sent_at: expect.any(Date) },
+        ]);
+      });
+
       it('ignore les emails supprimés', async () => {
         const [demand] = await kdb
           .insertInto('demands')
@@ -187,6 +228,7 @@ describe('demandsRouter', () => {
               demand_id: demand.id,
               email_key: 'active-email',
               object: 'Objet actif',
+              sent_at: new Date(),
               to: 'demandeur@example.fr',
               user_email: testUsers.admin.email!,
             },
@@ -196,6 +238,7 @@ describe('demandsRouter', () => {
               demand_id: demand.id,
               email_key: 'deleted-email',
               object: 'Objet supprimé',
+              sent_at: new Date(),
               to: 'demandeur@example.fr',
               user_email: testUsers.admin.email!,
             },

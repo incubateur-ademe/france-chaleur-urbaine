@@ -23,7 +23,7 @@ type TrackedDemand = DemandTrackingEmailRow & {
  * Sends the "Où en est votre demande ?" recap to the given address when at least one demand matches it.
  * Silent otherwise, so the caller can show the same message whether or not a demand exists.
  */
-export async function requestDemandTracking(email: string): Promise<void> {
+export const requestDemandTracking = async (email: string): Promise<void> => {
   const demands = await findDemandsByEmail(email);
 
   if (demands.length === 0) {
@@ -33,18 +33,21 @@ export async function requestDemandTracking(email: string): Promise<void> {
   }
 
   const rows = sortDemandsForEmail(demands);
-  await sendEmailTemplate(
+  const sent = await sendEmailTemplate(
     'demands.demandeur.suivi-demande',
     { email },
     {
       demands: rows.map(({ createdAt: _createdAt, firstName: _firstName, ...row }) => row),
       firstName: rows[0].firstName,
     },
-    { trace: false } // counted by the anonymous `demand_tracking_requested` event
+    { onExcluded: 'skip', trace: false } // counted by the anonymous `demand_tracking_requested` event
   );
+  if (!sent) {
+    return;
+  }
   logger.info('demand tracking email sent', { demands_count: demands.length, email_fingerprint: emailFingerprint(email) });
   await recordRequest('sent', demands);
-}
+};
 
 /** Audit event counting every request, so the share of requests ending in an email can be computed. Nothing personal. */
 const recordRequest = (outcome: 'sent' | 'no_match', demands: TrackedDemand[]) =>

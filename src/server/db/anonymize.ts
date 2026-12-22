@@ -33,6 +33,7 @@ export const assertAnonymizableDatabase = (databaseUrl: string) => {
  * tests are kept as they are, like every address.
  */
 type TableWithoutPersonalData =
+  | 'email_delivery_events'
   | `${string}_tiles`
   | 'bdnb_batenr'
   | 'bdnb_batiments'

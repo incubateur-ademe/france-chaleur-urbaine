@@ -1,23 +1,24 @@
 import type { User } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { EventType } from '@/modules/events/constants';
 import { serverConfig } from '@/server/config';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 import { createTestCaller, forbiddenError, type TestCaseBoolean, testUsers } from '@/tests/trpc-helpers';
 
-import type { ScalewayBlockedContact } from './scaleway-client';
+import { blockEmailFromDeliveryEvent, collectEmailDeliveryFailures } from './deliverability-service';
 
 vi.mock('./scaleway-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./scaleway-client')>()),
   isScalewayConfigured: vi.fn(() => true),
-  listAllBlockedContacts: vi.fn().mockResolvedValue([]),
   listEmailEvents: vi.fn().mockResolvedValue([]),
+  listPermanentEmailFailures: vi.fn().mockResolvedValue([]),
   unblockContact: vi.fn().mockResolvedValue(true),
 }));
 
-import { listAllBlockedContacts, unblockContact } from './scaleway-client';
+import { isScalewayConfigured, listPermanentEmailFailures, unblockContact } from './scaleway-client';
 
 const blockedUserId = uuid(300);
 const blockedUserEmail = `blocked-${blockedUserId}@test.local`;
@@ -25,12 +26,9 @@ const blockedUserEmail = `blocked-${blockedUserId}@test.local`;
 const scalewayBlockedAt = '2026-09-01T12:00:00.000Z';
 const blockedAt = new Date(scalewayBlockedAt);
 
-const scalewayContact = (email: string, overrides: Partial<ScalewayBlockedContact> = {}): ScalewayBlockedContact => ({
-  blockedAt: scalewayBlockedAt,
-  email,
-  reason: { code: 'mailbox_not_found' },
-  ...overrides,
-});
+let eventNumber = 900;
+const blockContact = (email: string) =>
+  blockEmailFromDeliveryEvent({ createdAt: blockedAt, email, id: uuid(eventNumber++), reason: 'mailbox_not_found' });
 
 const adminOnly: TestCaseBoolean<Partial<User> | null>[] = [
   { expectedOutput: false, input: null },
@@ -49,7 +47,7 @@ function testPermissions(
   permissions.forEach(({ input: user, expectedOutput: allowed }) => {
     it(`${allowed ? 'autorise' : 'refuse'} ${user?.role ?? 'non authentifié'}`, async () => {
       if (allowed) {
-        await expect(callRoute(user)()).resolves.toBeDefined();
+        await callRoute(user)();
       } else {
         await expect(callRoute(user)).rejects.toMatchObject(forbiddenError);
       }
@@ -57,11 +55,11 @@ function testPermissions(
   });
 }
 
-const listEvents = (type: string) =>
+const listEvents = (type: EventType) =>
   kdb
     .selectFrom('events')
     .select(['type', 'context_type', 'context_id', 'author_id', 'data', 'created_at'])
-    .where('type', '=', type as any)
+    .where('type', '=', type)
     .execute();
 
 describe('email.deliverability', () => {
@@ -69,7 +67,8 @@ describe('email.deliverability', () => {
     await cleanDatabase();
     // The admin must exist: unblock events reference their author (FK on events.author_id).
     await seedTableUser([{ email: blockedUserEmail, id: blockedUserId }, { ...testUsers.admin }]);
-    vi.mocked(listAllBlockedContacts).mockResolvedValue([]);
+    serverConfig.SCW_DEFAULT_PROJECT_ID = uuid(1);
+    serverConfig.SCW_TEM_DOMAIN_ID = uuid(2);
     serverConfig.SCW_TEM_ALLOW_WRITES = false;
   });
 
@@ -77,11 +76,14 @@ describe('email.deliverability', () => {
     describe('getSettings', () => {
       testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.getSettings());
     });
+    describe('getLastSyncAt', () => {
+      testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.getLastSyncAt());
+    });
+    describe('sync', () => {
+      testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.sync());
+    });
     describe('listBlockedContacts', () => {
       testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.listBlockedContacts());
-    });
-    describe('syncBlockedContacts', () => {
-      testPermissions(adminOnly, (user) => () => createTestCaller(user).email.deliverability.syncBlockedContacts());
     });
     describe('getEmailDeliverability', () => {
       testPermissions(
@@ -152,15 +154,16 @@ describe('email.deliverability', () => {
     });
   });
 
-  describe('syncBlockedContacts', () => {
-    it('mirrors the Scaleway blocklist and traces a blocked event dated with the Scaleway date on the matching account', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
-
-      const result = await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
-
-      expect(result).toStrictEqual({ added: 1, removed: 0, skipped: false, total: 1 });
-      const rows = await kdb.selectFrom('email_blocked_contacts').select(['email', 'reason_code', 'blocked_at']).execute();
-      expect(rows).toStrictEqual([{ blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'mailbox_not_found' }]);
+  describe('delivery event exclusions', () => {
+    it('blocks immediately and permanently and traces the account and demand', async () => {
+      await kdb
+        .insertInto('demands')
+        .values({ id: uuid(61), legacy_values: JSON.stringify({ Mail: blockedUserEmail.toUpperCase() }) })
+        .execute();
+      await blockContact(blockedUserEmail.toUpperCase());
+      expect(await kdb.selectFrom('email_blocked_contacts').select(['email', 'reason_code', 'blocked_at']).execute()).toStrictEqual([
+        { blocked_at: blockedAt, email: blockedUserEmail, reason_code: 'mailbox_not_found' },
+      ]);
       expect(await listEvents('user_email_blocked')).toStrictEqual([
         {
           author_id: null,
@@ -171,39 +174,111 @@ describe('email.deliverability', () => {
           type: 'user_email_blocked',
         },
       ]);
+      expect(await listEvents('demand_email_blocked')).toHaveLength(1);
     });
 
-    it('is replayable: a second sync with the same list creates no duplicate event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
-      const caller = createTestCaller(testUsers.admin);
+    it('deduplicates concurrent deliveries and does not restore an admin-unblocked address on retry', async () => {
+      const event = { createdAt: blockedAt, email: blockedUserEmail, id: uuid(9000), reason: 'hardBounce' };
+      await Promise.all([blockEmailFromDeliveryEvent(event), blockEmailFromDeliveryEvent(event)]);
+      expect(await listEvents('user_email_blocked')).toHaveLength(1);
+      serverConfig.SCW_TEM_ALLOW_WRITES = true;
+      await createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail });
+      await blockEmailFromDeliveryEvent(event);
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([]);
+    });
 
-      await caller.email.deliverability.syncBlockedContacts();
-      const result = await caller.email.deliverability.syncBlockedContacts();
+    it('persists exclusions and failure receipts for recipients without an account', async () => {
+      await blockContact('nobody@test.local');
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([{ email: 'nobody@test.local' }]);
+      expect(await kdb.selectFrom('email_delivery_events').select('id').execute()).toHaveLength(1);
+    });
 
-      expect(result).toStrictEqual({ added: 0, removed: 0, skipped: false, total: 1 });
+    it('does not duplicate audit events or replace the first reason for an already excluded address', async () => {
+      await blockContact(blockedUserEmail);
+      await blockEmailFromDeliveryEvent({ createdAt: new Date(), email: blockedUserEmail, id: uuid(9001), reason: 'hardBounce' });
+      expect(await listEvents('user_email_blocked')).toHaveLength(1);
+      expect(await kdb.selectFrom('email_blocked_contacts').select('reason_code').execute()).toStrictEqual([
+        { reason_code: 'mailbox_not_found' },
+      ]);
+    });
+  });
+
+  describe('collectEmailDeliveryFailures', () => {
+    it('records a successful empty collection for both manual and cron runs', async () => {
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toBeNull();
+      expect(await createTestCaller(testUsers.admin).email.deliverability.sync()).toStrictEqual({ processed: 0 });
+      const manualSyncAt = await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt();
+      expect(manualSyncAt).toBeInstanceOf(Date);
+      await collectEmailDeliveryFailures();
+      const collections = await kdb
+        .selectFrom('events')
+        .select(['created_at', 'data'])
+        .where('type', '=', 'email_delivery_collected')
+        .orderBy('created_at', 'desc')
+        .execute();
+      expect(collections).toHaveLength(2);
+      expect(collections.map((collection) => collection.data)).toStrictEqual([{ processed: 0 }, { processed: 0 }]);
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toStrictEqual(collections[0].created_at);
+    });
+
+    it('preserves the last success when the API fails or configuration is missing', async () => {
+      await createTestCaller(testUsers.admin).email.deliverability.sync();
+      const lastSyncAt = await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt();
+      vi.mocked(listPermanentEmailFailures).mockRejectedValueOnce(new Error('API unavailable'));
+      await expect(createTestCaller(testUsers.admin).email.deliverability.sync()).rejects.toThrow('API unavailable');
+      vi.mocked(isScalewayConfigured).mockReturnValueOnce(false);
+      await expect(createTestCaller(testUsers.admin).email.deliverability.sync()).rejects.toThrow('Scaleway TEM n’est pas configuré');
+      expect(await createTestCaller(testUsers.admin).email.deliverability.getLastSyncAt()).toStrictEqual(lastSyncAt);
+      expect(await listEvents('email_delivery_collected')).toHaveLength(1);
+    });
+
+    it('permanently excludes a detected failure and preserves it when it disappears from the provider history', async () => {
+      vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([
+        { createdAt: blockedAt, email: blockedUserEmail, id: uuid(9100), reason: 'hardBounce' },
+      ]);
+      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 1 });
+      vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([]);
+      expect(await collectEmailDeliveryFailures()).toStrictEqual({ processed: 0 });
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([{ email: blockedUserEmail }]);
       expect(await listEvents('user_email_blocked')).toHaveLength(1);
     });
 
-    it('removes contacts unblocked outside FCU and traces an external unblock event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
-      const caller = createTestCaller(testUsers.admin);
-      await caller.email.deliverability.syncBlockedContacts();
-
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([]);
-      const result = await caller.email.deliverability.syncBlockedContacts();
-
-      expect(result).toStrictEqual({ added: 0, removed: 1, skipped: false, total: 0 });
+    it('does not re-exclude an explicitly unblocked address on the next poll', async () => {
+      const failure = { createdAt: blockedAt, email: blockedUserEmail, id: uuid(9101), reason: 'hardBounce' };
+      vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([failure]);
+      await collectEmailDeliveryFailures();
+      serverConfig.SCW_TEM_ALLOW_WRITES = true;
+      await createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail });
+      vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([failure]);
+      await collectEmailDeliveryFailures();
       expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([]);
-      expect(await listEvents('user_email_unblocked')).toMatchObject([
-        { author_id: null, context_id: blockedUserId, context_type: 'user', data: { email: blockedUserEmail, source: 'external' } },
+    });
+
+    it('keeps existing exclusions when the API fails and retries on a later run', async () => {
+      await blockContact(blockedUserEmail);
+      vi.mocked(listPermanentEmailFailures).mockRejectedValueOnce(new Error('API unavailable'));
+      await expect(collectEmailDeliveryFailures()).rejects.toThrow('API unavailable');
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([{ email: blockedUserEmail }]);
+      vi.mocked(listPermanentEmailFailures).mockResolvedValueOnce([
+        { createdAt: blockedAt, email: 'another@test.local', id: uuid(9102), reason: 'spam' },
       ]);
+      await collectEmailDeliveryFailures();
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').orderBy('email').execute()).toStrictEqual([
+        { email: 'another@test.local' },
+        { email: blockedUserEmail },
+      ]);
+    });
+
+    it('rejects collection without the TEM API configuration', async () => {
+      vi.mocked(isScalewayConfigured).mockReturnValueOnce(false);
+      await expect(collectEmailDeliveryFailures()).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+      expect(listPermanentEmailFailures).not.toHaveBeenCalled();
     });
   });
 
   describe('getEmailDeliverability', () => {
     it('returns the blocked status of an address (case-insensitive match)', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
-      await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
+      await blockContact(blockedUserEmail);
 
       const result = await createTestCaller(testUsers.admin).email.deliverability.getEmailDeliverability({
         email: blockedUserEmail.toUpperCase(),
@@ -225,9 +300,29 @@ describe('email.deliverability', () => {
       expect(unblockContact).not.toHaveBeenCalled();
     });
 
-    it('unblocks at Scaleway, removes the mirror row and traces an admin unblock event', async () => {
-      vi.mocked(listAllBlockedContacts).mockResolvedValue([scalewayContact(blockedUserEmail)]);
-      await createTestCaller(testUsers.admin).email.deliverability.syncBlockedContacts();
+    it('keeps the local exclusion when provider unblocking fails', async () => {
+      await blockContact(blockedUserEmail);
+      serverConfig.SCW_TEM_ALLOW_WRITES = true;
+      vi.mocked(unblockContact).mockRejectedValueOnce(new Error('Provider unavailable'));
+      await expect(createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail })).rejects.toThrow(
+        'Provider unavailable'
+      );
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([{ email: blockedUserEmail }]);
+      expect(await listEvents('user_email_unblocked')).toStrictEqual([]);
+    });
+
+    it('allows local-only unblocking when the provider API is not configured', async () => {
+      await blockContact(blockedUserEmail);
+      vi.mocked(isScalewayConfigured).mockReturnValueOnce(false).mockReturnValueOnce(false);
+      expect(await createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail })).toStrictEqual({
+        wasBlocked: true,
+      });
+      expect(unblockContact).not.toHaveBeenCalled();
+      expect(await kdb.selectFrom('email_blocked_contacts').select('email').execute()).toStrictEqual([]);
+    });
+
+    it('unblocks at Scaleway, removes the local exclusion and traces an admin unblock event', async () => {
+      await blockContact(blockedUserEmail);
       serverConfig.SCW_TEM_ALLOW_WRITES = true;
 
       const result = await createTestCaller(testUsers.admin).email.deliverability.unblockContact({ email: blockedUserEmail });

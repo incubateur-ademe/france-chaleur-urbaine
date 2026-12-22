@@ -39,6 +39,13 @@ const baseNotifiableQuery = () =>
         )
     )
     .where('u.active', '=', true)
+    .where((expression) =>
+      expression.not(
+        expression.exists(
+          expression.selectFrom('email_blocked_contacts').select('email').where('email', '=', sql<string>`lower(trim(u.email))`)
+        )
+      )
+    )
     .where('d.validated', '=', true)
     .where('d.deleted_at', 'is', null)
     .where('d.network_id', 'is not', null)
@@ -76,7 +83,7 @@ export const notifyGestionnairesOfUnhandledDemands = async () => {
 
   await processInParallel(recipients, businessRules.emailSendConcurrency.value, async ({ id, email }) => {
     // one event per reminded account: one per pending demand would flood the audit log every week
-    await sendEmailTemplate('demands.gestionnaire.rappel-demandes-en-attente', { email, id }, {}, { userId: id });
+    await sendEmailTemplate('demands.gestionnaire.rappel-demandes-en-attente', { email, id }, {}, { onExcluded: 'skip', userId: id });
   });
 
   console.info(`${recipients.length} email(s) envoyé(s) pour les vieilles demandes.`);
@@ -147,8 +154,11 @@ export const notifyGestionnairesOfNewDemands = async () => {
         emailType,
         { email, id },
         { frequency: frequency === 'weekly' ? 'weekly' : 'daily', nbDemands: demand_ids.length },
-        { trace: false }
+        { onExcluded: 'skip', trace: false }
       );
+      if (!sent) {
+        return;
+      }
       sentEmails.push(
         ...demand_ids.map(
           (demandId): SentEmail => ({

@@ -206,7 +206,15 @@ export const requestPassword = async (email: string) => {
 
   const token = jwt.sign(payload, process.env.NEXTAUTH_SECRET as string);
   await kdb.updateTable('users').set({ reset_token: resetToken }).where('id', '=', user.id).execute();
-  await sendEmailTemplate('auth.utilisateur.reinitialisation-mot-de-passe', user, { token }, { userId: user.id });
+  const sent = await sendEmailTemplate(
+    'auth.utilisateur.reinitialisation-mot-de-passe',
+    user,
+    { token },
+    { onExcluded: 'skip', userId: user.id }
+  );
+  if (!sent) {
+    return;
+  }
 
   await createUserEvent({
     author_id: user.id,

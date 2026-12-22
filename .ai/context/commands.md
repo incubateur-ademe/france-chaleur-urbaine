@@ -16,6 +16,8 @@ pnpm test    # All tests (pnpm test <file>, pnpm test:watch, pnpm test:coverage)
 ```
 Unit tests (`.spec.ts`) run in parallel; integration tests (`.integration.spec.ts`) run in parallel, one cloned database per worker (see `testing.md`).
 
+On memory-constrained workstations, do not automatically run or retry `pnpm ts`: its clean step discards incremental state and a full check can exhaust RAM. Run expensive checks sequentially, limit Vitest workers and Node heap usage, and explicitly report a deferred full typecheck instead of repeatedly restarting it. Use `RAYON_NUM_THREADS=2` to limit Biome concurrency.
+
 ## Database
 ```bash
 pnpm db:migrate          # Apply pending Kysely migrations (add `--ignore-missing` to skip migrations applied in DB but absent from the code, e.g. branch behind a shared DB)
