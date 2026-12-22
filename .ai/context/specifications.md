@@ -9,8 +9,9 @@ A ticket says what must change and the decisions a developer cannot guess. It is
 1. Check the clone: on `dev`, up to date with `origin/dev`. If not, say so and update it with the person's agreement.
 2. Read the `/admin/doc` pages of the area, then the code involved.
 3. Understand the notions the request touches and name them as the product does. When the request uses a name that fits badly, propose a better one.
-4. Look for what already exists: the same result reached another way (another screen, a cron, the API), the other roles concerned, the demands and accounts already there, the emails, exports and API that expose it.
-5. Verify before you state. Everything you say about the product comes from the request, the person's answers, the doc or the code. Mention what you could not verify only when a decision depends on it.
+4. Look for what already exists: the same result reached another way (another screen, a cron, the API), the other roles concerned, the emails, exports and API that expose it.
+5. Ask what the change does to the data already there: the demands, accounts and history created before it.
+6. Verify before you state. Everything you say about the product comes from the request, the person's answers, the doc or the code. Mention what you could not verify only when a decision depends on it.
 
 Numbers (PostHog, an export) tell whether the ticket is worth writing. Give them to the person when they help a choice; they never enter the ticket.
 
