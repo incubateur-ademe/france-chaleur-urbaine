@@ -14,7 +14,8 @@ main() {
   flock --nonblock 9 || die 'Another cleanup is already running'
 
   local pg
-  pg="${PG_CONTAINER:-$(docker ps --quiet --filter label=com.docker.compose.service=postgres --filter ancestor=postgis/postgis:18-3.7)}"
+  # Image tags can move after a pull while the running container keeps the previous image.
+  pg="${PG_CONTAINER:-$(docker ps --quiet --filter label=com.docker.compose.service=postgres)}"
   [[ -n "$pg" && "$pg" != *$'\n'* ]] || die 'PostgreSQL container missing or ambiguous; set PG_CONTAINER'
 
   local repository=incubateur-ademe/france-chaleur-urbaine

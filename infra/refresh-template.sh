@@ -34,7 +34,8 @@ main() {
   flock --nonblock 9 || die "un rafraîchissement est déjà en cours"
 
   # pg, work_dir and swapped are global: the exit trap runs once the function has returned
-  pg="${PG_CONTAINER:-$(docker ps --quiet --filter label=com.docker.compose.service=postgres --filter ancestor=postgis/postgis:18-3.7)}"
+  # Image tags can move after a pull while the running container keeps the previous image.
+  pg="${PG_CONTAINER:-$(docker ps --quiet --filter label=com.docker.compose.service=postgres)}"
   [[ -n "$pg" && "$pg" != *$'\n'* ]] || die "conteneur PostgreSQL introuvable ou ambigu, à préciser par PG_CONTAINER"
 
   # The anonymization is run from the image of production, the one of the last commit of main: its code matches the
