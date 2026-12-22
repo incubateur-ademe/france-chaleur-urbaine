@@ -404,6 +404,7 @@ export interface DemandEmails {
 
 export interface Demands {
   acquisition: JSONColumnType<Acquisition> | null;
+  arrondissement_code: string | null;
   comment_fcu: string | null;
   comment_gestionnaire: string | null;
   comment_user: string | null;
@@ -584,6 +585,13 @@ export interface Files {
   scanned_at: Timestamp | null;
   sha256: string;
   size: number;
+}
+
+export interface IgnArrondissementsMunicipaux {
+  geom: string;
+  insee_arm: string;
+  insee_com: string;
+  nom: string;
 }
 
 export interface IgnCommunes {
@@ -1287,6 +1295,7 @@ export interface DB {
   etudes_en_cours_tiles: EtudesEnCoursTiles;
   events: Events;
   files: Files;
+  ign_arrondissements_municipaux: IgnArrondissementsMunicipaux;
   ign_communes: IgnCommunes;
   ign_departements: IgnDepartements;
   ign_regions: IgnRegions;

@@ -159,10 +159,10 @@ export const resolveCustomTerritoryIds = async (communeCode: string | null): Pro
 };
 
 /** Stores on one demand the ids of the custom territories containing its `commune_code` (after the commune is set). */
-export const syncDemandCustomTerritoryIds = async (table: DemandTable, demandId: string): Promise<void> => {
-  await kdb
+export const syncDemandCustomTerritoryIds = async (table: DemandTable, demandId: string, db: Kysely<DB> = kdb): Promise<void> => {
+  await db
     .updateTable(table)
-    .set((eb) => ({ custom_territory_ids: customTerritoryIdsForCommune(kdb, eb.ref('commune_code')) }))
+    .set((eb) => ({ custom_territory_ids: customTerritoryIdsForCommune(db, eb.ref('commune_code')) }))
     .where('id', '=', demandId)
     .execute();
 };

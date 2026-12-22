@@ -13,6 +13,8 @@ const territoryPermissionSet = new Set<string>(territoryPermissionResourceTypes)
 
 type PermissionAutocompleteProps = {
   availableTypes: readonly PermissionType[];
+  /** Also proposes the municipal arrondissements (Paris, Lyon, Marseille), as communes: to pick the territories of a network permission. */
+  includeArrondissements?: boolean;
   onAdd: (permission: Permission) => void;
 };
 
@@ -20,7 +22,7 @@ type PermissionAutocompleteProps = {
  * Unified autocomplete for searching networks, territories or organizations.
  * Searches by name/id and displays results with type badges.
  */
-const PermissionAutocomplete = ({ availableTypes, onAdd }: PermissionAutocompleteProps) => {
+const PermissionAutocomplete = ({ availableTypes, includeArrondissements, onAdd }: PermissionAutocompleteProps) => {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -49,7 +51,7 @@ const PermissionAutocomplete = ({ availableTypes, onAdd }: PermissionAutocomplet
   );
 
   const territoryResults = trpc.permissions.searchTerritories.useQuery(
-    { query: debouncedQuery, types: availableTypes.filter((t) => territoryPermissionSet.has(t)) },
+    { includeArrondissements, query: debouncedQuery, types: availableTypes.filter((t) => territoryPermissionSet.has(t)) },
     { enabled: isTerritoryMode && debouncedQuery.length >= 2 }
   );
 
@@ -92,7 +94,7 @@ const PermissionAutocomplete = ({ availableTypes, onAdd }: PermissionAutocomplet
       results.push({
         label: t.label,
         permission: { resource_id: t.code, type: t.type } as Permission,
-        sublabel: `${permissionTypeLabels[t.type]} · ${t.code}`,
+        sublabel: `${t.isArrondissement ? 'Arrondissement' : permissionTypeLabels[t.type]} · ${t.code}`,
       });
     }
   }

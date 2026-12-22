@@ -1,4 +1,4 @@
-import type { PermissionType } from './types';
+import type { PermissionType, PermissionWithLabel } from './types';
 
 export const permissionTypeLabels: Record<PermissionType, string> = {
   commune: 'Commune',
@@ -23,3 +23,7 @@ export const permissionTypeBadgeColors: Record<PermissionType, string> = {
   reseau_de_chaleur: 'bg-[#48A21A] text-white',
   reseau_en_construction: 'bg-[#DA5DD5] text-white',
 };
+
+/** Names of the territories a network permission is restricted to (their codes while the names are not resolved), null when it covers the whole network. */
+export const getTerritoryRestrictionLabels = (permission: Pick<PermissionWithLabel, 'territory_codes' | 'territory_labels'>) =>
+  permission.territory_codes ? (permission.territory_labels ?? permission.territory_codes) : null;

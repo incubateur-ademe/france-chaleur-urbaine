@@ -10,7 +10,6 @@ import { getPermissionsMapData } from './map-data';
 import {
   findReseauxDeChaleurBySncuIds,
   getUserPermissionsWithLabels,
-  resolvePermissionLabels,
   resolvePermissionsWithLabels,
   searchCustomTerritories,
   searchOrganizations,
@@ -57,7 +56,7 @@ export const permissionsRouter = router({
 
   myMapData: permissionAccessRoute.query(async ({ ctx }) => getPermissionsMapData(await ctx.getPermissions())),
 
-  resolveLabels: permissionAccessRoute.input(zPermissionInput).query(({ input }) => resolvePermissionLabels(input)),
+  resolveLabels: permissionAccessRoute.input(zPermissionInput).query(({ input }) => resolvePermissionsWithLabels(input)),
 
   searchCustomTerritories: adminRoute
     .input(z.object({ search: z.string().min(2).max(100) }))
@@ -74,9 +73,10 @@ export const permissionsRouter = router({
   searchTerritories: adminRoute
     .input(
       z.object({
+        includeArrondissements: z.boolean().optional(),
         query: z.string().min(2).max(100),
         types: z.array(z.string()).optional(),
       })
     )
-    .query(({ input }) => searchTerritories(input.query, input.types)),
+    .query(({ input }) => searchTerritories(input.query, input.types, { includeArrondissements: input.includeArrondissements })),
 });

@@ -18,7 +18,7 @@ type PermissionsMapData = RouterOutput['permissions']['myMapData'];
 
 /** Builds the highlight overlays (layers on base sources + a `user-territories` GeoJSON source). */
 function buildOverlays(mapData: PermissionsMapData): { sources: MapDynamicSource[]; layers: MapDynamicLayer[] } {
-  const { highlightReseauxExistants, highlightReseauxEnConstruction, highlightPdpIdsFcu, territories } = mapData;
+  const { highlightReseauxExistants, highlightReseauxEnConstruction, highlightPdpIdsFcu, sectorNetworks, sectors, territories } = mapData;
   const sources: MapDynamicSource[] = [];
   const layers: MapDynamicLayer[] = [];
 
@@ -74,6 +74,46 @@ function buildOverlays(mapData: PermissionsMapData): { sources: MapDynamicSource
         id: 'user-territories-outline',
         paint: { 'line-color': highlightColor, 'line-opacity': 0.8, 'line-width': 2 },
         source: 'user-territories',
+        type: 'line',
+      }
+    );
+  }
+
+  // The sector a network permission is restricted to: a dashed perimeter, to tell it from a territory permission.
+  if (sectors.features.length > 0) {
+    sources.push({ data: sectors, id: 'user-sectors' });
+    layers.push(
+      {
+        id: 'user-sectors-fill',
+        paint: { 'fill-color': highlightColor, 'fill-opacity': 0.1 },
+        source: 'user-sectors',
+        type: 'fill',
+      },
+      {
+        id: 'user-sectors-outline',
+        paint: { 'line-color': highlightColor, 'line-dasharray': [3, 2], 'line-width': 3 },
+        source: 'user-sectors',
+        type: 'line',
+      }
+    );
+  }
+
+  // A network restricted to a sector is highlighted inside it only: the rest keeps the colour of any other network.
+  if (sectorNetworks.features.length > 0) {
+    sources.push({ data: sectorNetworks, id: 'user-sector-networks' });
+    layers.push(
+      {
+        filter: ['==', '$type', 'Polygon'],
+        id: 'user-sector-networks-zones',
+        paint: { 'fill-color': highlightColor, 'fill-opacity': 0.2 },
+        source: 'user-sector-networks',
+        type: 'fill',
+      },
+      {
+        filter: ['==', '$type', 'LineString'],
+        id: 'user-sector-networks-lines',
+        paint: { 'line-color': highlightColor, 'line-opacity': 0.9, 'line-width': 4 },
+        source: 'user-sector-networks',
         type: 'line',
       }
     );

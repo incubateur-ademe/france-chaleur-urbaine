@@ -28,6 +28,7 @@ export type DemandForAccess = Pick<
   | 'network_id'
   | 'network_type'
   | 'validated'
+  | 'arrondissement_code'
   | 'commune_code'
   | 'epci_code'
   | 'ept_code'
@@ -55,6 +56,19 @@ export const customTerritoryIdsContain = (idsColumn: Expression<string[]>, custo
  */
 export const permissionMatchesCustomTerritoryIds = (resourceIdColumn: Expression<string | null>, idsColumn: Expression<string[]>) =>
   sql<SqlBool>`${resourceIdColumn} = ANY(${idsColumn}::text[])`;
+
+// ─── Territory restriction of a network permission ──────────────────────────
+
+/**
+ * `user_permissions.territory_codes` for joins on `user_permissions`: true when the network permission is not
+ * restricted, or when the demand lies in one of its territories (commune or municipal arrondissement). A residual
+ * condition next to the network equality, so the join stays hashable.
+ */
+export const networkPermissionCoversTerritory = (
+  territoryCodes: Expression<string[] | null | undefined>,
+  communeCode: Expression<string | null>,
+  arrondissementCode: Expression<string | null>
+) => sql<SqlBool>`(${territoryCodes} is null or ${arrondissementCode} = any(${territoryCodes}) or ${communeCode} = any(${territoryCodes}))`;
 
 // ─── Access filters (Kysely query builders) ──────────────────────────────────
 
@@ -96,7 +110,16 @@ export const buildDemandAccessFilter = (
       const conditions: Expression<SqlBool>[] = [];
 
       for (const p of networkPerms) {
-        conditions.push(eb.and([eb('demands.network_id', '=', Number(p.resource_id)), eb('demands.network_type', '=', p.type)]));
+        const onNetwork = eb.and([eb('demands.network_id', '=', Number(p.resource_id)), eb('demands.network_type', '=', p.type)]);
+        // an unrestricted permission keeps the exact filter it always had
+        conditions.push(
+          p.territory_codes
+            ? eb.and([
+                onNetwork,
+                eb.or([eb('demands.arrondissement_code', 'in', p.territory_codes), eb('demands.commune_code', 'in', p.territory_codes)]),
+              ])
+            : onNetwork
+        );
       }
 
       // Org scope : la demande est affectée à un réseau (chaleur ou en construction) rattaché à l'organisation.
@@ -144,11 +167,23 @@ export const buildDemandAccessFilter = (
 
 const isAffectedToNetwork = (demand: DemandForAccess): boolean => demand.network_id !== null && demand.network_type !== null;
 
-/** Une perm réseau matche ssi elle cible le réseau exact auquel la demande est affectée. */
+/** Une perm réseau limitée à des territoires ne couvre que les demandes situées dans l'un d'eux (commune ou arrondissement municipal). */
+const isInPermissionTerritory = (demand: DemandForAccess, p: Permission): boolean => {
+  const territoryCodes = p.territory_codes;
+  if (!territoryCodes) {
+    return true;
+  }
+  return [demand.commune_code, demand.arrondissement_code].some((code) => code !== null && territoryCodes.includes(code));
+};
+
+/** Une perm réseau matche ssi elle cible le réseau exact auquel la demande est affectée, et son éventuelle limite territoriale. */
 const matchesNetworkAffectation =
   (demand: DemandForAccess) =>
   (p: Permission): boolean =>
-    isNetworkPermissionType(p.type) && p.type === demand.network_type && Number(p.resource_id) === demand.network_id;
+    isNetworkPermissionType(p.type) &&
+    p.type === demand.network_type &&
+    Number(p.resource_id) === demand.network_id &&
+    isInPermissionTerritory(demand, p);
 
 /** Une perm territoire personnalisé matche ssi la commune de la demande appartient au territoire (ids dénormalisés). */
 const matchesCustomTerritory =
@@ -225,7 +260,13 @@ export const getUsersWithAccessToDemand = async (demand: DemandForAccess, demand
       const conditions: Expression<SqlBool>[] = [];
 
       if (demand.network_id && demand.network_type) {
-        conditions.push(eb.and([eb('up.type', '=', demand.network_type), eb('up.resource_id', '=', String(demand.network_id))]));
+        conditions.push(
+          eb.and([
+            eb('up.type', '=', demand.network_type),
+            eb('up.resource_id', '=', String(demand.network_id)),
+            networkPermissionCoversTerritory(eb.ref('up.territory_codes'), eb.val(demand.commune_code), eb.val(demand.arrondissement_code)),
+          ])
+        );
       }
 
       if (demand.network_organization_id) {
@@ -274,6 +315,9 @@ export const buildDemandPermissionHoldersQuery = () => {
           .on('up.type', '=', networkType)
           .on('d.network_type', '=', networkType)
           .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('d.network_id')}::text`))
+          .on((eb) =>
+            networkPermissionCoversTerritory(eb.ref('up.territory_codes'), eb.ref('d.commune_code'), eb.ref('d.arrondissement_code'))
+          )
       )
       .select(['d.id as demand_id', 'up.user_id'])
   );
@@ -343,6 +387,7 @@ export const buildDemandForAccessQuery = (demandId: string) =>
       'demands.network_id',
       'demands.network_type',
       'demands.validated',
+      'demands.arrondissement_code',
       'demands.commune_code',
       'demands.epci_code',
       'demands.ept_code',

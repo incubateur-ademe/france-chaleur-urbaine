@@ -100,5 +100,33 @@ describe('proEligibilityTestsRouter', () => {
         Ville: 'Marseille',
       });
     });
+
+    it('rattache la demande liée au territoire de la nouvelle adresse', async () => {
+      const [demand] = await kdb
+        .insertInto('demands')
+        .values({
+          commune_code: '75056',
+          departement_code: '75',
+          ept_code: 'T1',
+          legacy_values: JSON.stringify({ Adresse: 'ancienne adresse', Latitude: 48.8, Longitude: 2.3 }),
+          region_code: '11',
+        })
+        .returningAll()
+        .execute();
+      const address = await seedProEligibilityTestsAddress({ demand_id: demand.id, source_address: 'ancienne adresse' });
+
+      await createTestCaller(testUsers.admin).proEligibilityTests.updateEligibilityTestAddress({
+        address: '1 Place de la République 13001 Marseille',
+        addressId: address.id,
+      });
+
+      expect(
+        await kdb
+          .selectFrom('demands')
+          .select(['commune_code', 'departement_code', 'ept_code', 'region_code'])
+          .where('id', '=', demand.id)
+          .executeTakeFirstOrThrow()
+      ).toStrictEqual({ commune_code: '13055', departement_code: '13', ept_code: null, region_code: '93' });
+    });
   });
 });

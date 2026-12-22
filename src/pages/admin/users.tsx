@@ -25,6 +25,7 @@ import { buildNetworkTrackingUrl } from '@/modules/demands/client/network-tracki
 import EmailBlockedBadge from '@/modules/email/client/EmailBlockedBadge';
 import EmailDeliverabilityPanel from '@/modules/email/client/EmailDeliverabilityPanel';
 import { notify, toastErrors } from '@/modules/notification';
+import { getTerritoryRestrictionLabels } from '@/modules/permissions/constants';
 import type { Permission, PermissionType, PermissionWithLabel } from '@/modules/permissions/types';
 import trpc from '@/modules/trpc/client';
 import BulkTagDialog from '@/modules/users/client/admin/BulkTagDialog';
@@ -122,6 +123,7 @@ function PermissionTooltipContent({ permissions }: { permissions: PermissionWith
                 ) : (
                   p.label
                 )}
+                {p.territory_codes && ` – limité à ${getTerritoryRestrictionLabels(p)?.join(', ')}`}
               </li>
             ))}
           </ul>
@@ -132,7 +134,9 @@ function PermissionTooltipContent({ permissions }: { permissions: PermissionWith
 }
 
 const startImpersonation = toastErrors(
-  async (impersonateConfig: { role: UserRole; permissions?: Pick<Permission, 'type' | 'resource_id'>[] } | { userId: string }) => {
+  async (
+    impersonateConfig: { role: UserRole; permissions?: Pick<Permission, 'type' | 'resource_id' | 'territory_codes'>[] } | { userId: string }
+  ) => {
     await postFetchJSON(
       '/api/admin/impersonate',
       'userId' in impersonateConfig
@@ -391,7 +395,11 @@ export default function ManageUsers() {
               label: 'Adopter le profil',
               onClick: () =>
                 startImpersonation({
-                  permissions: row.original.permissions?.map(({ resource_id, type }) => ({ resource_id, type })),
+                  permissions: row.original.permissions?.map(({ resource_id, territory_codes, type }) => ({
+                    resource_id,
+                    territory_codes,
+                    type,
+                  })),
                   role: row.original.role,
                 }),
             },

@@ -2,7 +2,7 @@ import { businessRules } from '@/modules/app/business-rules';
 import { getCcrtDemandesUrl } from '@/modules/chaleur-renouvelable/server/ccrt-notifications';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
-import { getUsersWithAccessToDemand } from '@/modules/permissions/server/demand-access';
+import { getUsersWithAccessToDemand, networkPermissionCoversTerritory } from '@/modules/permissions/server/demand-access';
 import { kdb } from '@/server/db/kysely';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { processInParallel } from '@/utils/async';
@@ -38,11 +38,14 @@ export const remindPeopleInCharge = async (demand: DemandRef) => {
   }
 };
 
-/** Managers of a connection demand: the active accounts holding a permission on its network, whatever their notification preferences. */
+/**
+ * Managers of a connection demand: the active accounts holding a permission on its network that covers the territory of
+ * the demand, whatever their notification preferences.
+ */
 const buildHeatNetworkReminder = async (demandId: string) => {
   const demand = await kdb
     .selectFrom('demands')
-    .select(['legacy_values', 'handled_at', 'network_id', 'network_type'])
+    .select(['legacy_values', 'handled_at', 'network_id', 'network_type', 'commune_code', 'arrondissement_code'])
     .where('id', '=', demandId)
     .executeTakeFirstOrThrow();
   const accounts: Account[] =
@@ -55,6 +58,13 @@ const buildHeatNetworkReminder = async (demandId: string) => {
           .where('users.active', '=', true)
           .where('user_permissions.type', '=', demand.network_type)
           .where('user_permissions.resource_id', '=', String(demand.network_id))
+          .where((eb) =>
+            networkPermissionCoversTerritory(
+              eb.ref('user_permissions.territory_codes'),
+              eb.val(demand.commune_code),
+              eb.val(demand.arrondissement_code)
+            )
+          )
           .execute()
       : [];
   const emailType = 'demands.gestionnaire.demandeur-non-contacte' as const;
@@ -94,7 +104,7 @@ const buildRenewableHeatReminder = async (demandId: string) => {
     .where('id', '=', demandId)
     .executeTakeFirstOrThrow();
   const accounts: Account[] = await getUsersWithAccessToDemand(
-    { ...demand, network_id: null, network_organization_id: null, network_type: null },
+    { ...demand, arrondissement_code: null, network_id: null, network_organization_id: null, network_type: null },
     'renewableHeat'
   );
   const emailType = 'demands.ccrt.demandeur-non-contacte' as const;

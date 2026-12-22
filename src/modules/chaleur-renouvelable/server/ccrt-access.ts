@@ -95,6 +95,7 @@ export const getCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typ
   const users = await getUsersWithAccessToDemand(
     {
       ...territory,
+      arrondissement_code: null,
       network_id: null,
       network_organization_id: null,
       network_type: null,
@@ -118,5 +119,8 @@ export const hasCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typ
 
 export const listCcrtUsersWithAccess = async (demand: Awaited<ReturnType<typeof ensureCcrtDemandAccess>>) =>
   demand.validated
-    ? getUsersWithAccessToDemand({ ...demand, network_id: null, network_organization_id: null, network_type: null }, 'renewableHeat')
+    ? getUsersWithAccessToDemand(
+        { ...demand, arrondissement_code: null, network_id: null, network_organization_id: null, network_type: null },
+        'renewableHeat'
+      )
     : [];

@@ -1,7 +1,6 @@
 import { TRPCError } from '@trpc/server';
 
 import { businessRules } from '@/modules/app/business-rules';
-import { syncDemandCustomTerritoryIds } from '@/modules/custom-territories/server/service';
 import { createEvent } from '@/modules/events/server/service';
 import { getAddressEligibilityHistoryEntry, updateEligibilityTestAddress } from '@/modules/pro-eligibility-tests/server/service';
 import type { ProEligibilityTestHistoryEntry } from '@/modules/pro-eligibility-tests/types';
@@ -12,34 +11,6 @@ import { processInParallel } from '@/utils/async';
 
 import { getNearestNetwork } from '../constants';
 import { mergeLegacyValues } from './legacy-values';
-
-/**
- * Fills territory columns on a demand from its coordinates using PostGIS.
- */
-export const fillDemandTerritoryFromCoords = async (demandId: string, lon: number, lat: number) => {
-  // Commune, département, région, EPCI in one query via ign_communes
-  await sql`
-    UPDATE demands d SET
-      commune_code = c.insee_com,
-      departement_code = c.insee_dep,
-      region_code = c.insee_reg,
-      epci_code = c.siren_epci
-    FROM ign_communes c
-    WHERE d.id = ${demandId}
-      AND ST_Contains(c.geom, ST_Transform(ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326), 2154))
-  `.execute(kdb);
-
-  // EPT via membres JSONB (Île-de-France only)
-  await sql`
-    UPDATE demands d SET ept_code = e.code
-    FROM ept e
-    WHERE d.id = ${demandId}
-      AND d.commune_code IS NOT NULL
-      AND EXISTS (SELECT 1 FROM jsonb_array_elements(e.membres) m WHERE m->>'code' = d.commune_code)
-  `.execute(kdb);
-
-  await syncDemandCustomTerritoryIds('demands', demandId);
-};
 
 const getNetworkTypeFromEligibilityType = (type: EligibilityType): NetworkType | null => {
   switch (type) {

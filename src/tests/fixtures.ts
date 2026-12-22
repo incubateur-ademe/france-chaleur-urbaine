@@ -273,6 +273,10 @@ export async function seedCommune(data: InsertObject<DB, 'ign_communes'>) {
   return await kdb.insertInto('ign_communes').values(data).returningAll().executeTakeFirstOrThrow();
 }
 
+export async function seedArrondissementMunicipal(data: InsertObject<DB, 'ign_arrondissements_municipaux'>) {
+  return await kdb.insertInto('ign_arrondissements_municipaux').values(data).returningAll().executeTakeFirstOrThrow();
+}
+
 export async function seedDepartement(data: InsertObject<DB, 'ign_departements'>) {
   return await kdb.insertInto('ign_departements').values(data).returningAll().executeTakeFirstOrThrow();
 }
