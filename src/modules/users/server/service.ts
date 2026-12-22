@@ -115,10 +115,10 @@ export const create = async (data: CreateUserInput, context: Context): Promise<D
   const createdUserId = (record as unknown as Selectable<DB['users']>).id;
   const recipient = { email: data.email, id: createdUserId };
   if (data.active && data.role === 'gestionnaire') {
-    await sendEmailTemplate('auth.gestionnaire.ouverture-espace', recipient, {}, { userId: createdUserId });
+    await sendEmailTemplate('auth.gestionnaire.ouverture-espace', recipient, {}, { onExcluded: 'skip', userId: createdUserId });
   }
   if (data.active && data.role === 'ccrt') {
-    await sendEmailTemplate('auth.ccrt.ouverture-espace', recipient, {}, { userId: createdUserId });
+    await sendEmailTemplate('auth.ccrt.ouverture-espace', recipient, {}, { onExcluded: 'skip', userId: createdUserId });
   }
 
   // Hors contexte utilisateur (ex. sync API), le caller émet son propre événement.

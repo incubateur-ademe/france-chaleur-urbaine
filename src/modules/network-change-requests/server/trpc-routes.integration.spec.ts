@@ -2,10 +2,11 @@ import type { User } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/modules/email', () => ({
-  sendEmailTemplate: vi.fn().mockResolvedValue(undefined),
+  sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { documentChangeKey, documentRemovalChangeKey } from '@/modules/network-change-requests/document-change-keys';
 import { sharedStore } from '@/modules/security/server/rate-limit';
 import { kdb } from '@/server/db/kysely';
@@ -261,6 +262,25 @@ describe('networkChangeRequests', () => {
   });
 
   describe('admin.accept', () => {
+    it('keeps publication successful without marking an excluded recipient as notified', async () => {
+      const { id } = await createTestCaller(null).networkChangeRequests.create(ficheInput);
+      vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+        if (options.onExcluded !== 'skip') {
+          throw new EmailExcludedError();
+        }
+        return null;
+      });
+
+      await expect(createTestCaller(testUsers.admin).networkChangeRequests.admin.accept({ id })).resolves.toStrictEqual(undefined);
+
+      expect(
+        await kdb.selectFrom('network_change_requests').select(['status', 'notified']).where('id', '=', id).executeTakeFirstOrThrow()
+      ).toStrictEqual({ notified: false, status: 'processed' });
+      expect(
+        await kdb.selectFrom('reseaux_de_chaleur').select('informationsComplementaires').where('id_fcu', '=', 1).executeTakeFirstOrThrow()
+      ).toStrictEqual({ informationsComplementaires: 'Extension prévue en 2027' });
+    });
+
     it('applies a fiche request to the network, publishes its documents, traces the events and emails the publication', async () => {
       const { id } = await createTestCaller(null).networkChangeRequests.create({
         ...ficheInput,
@@ -296,7 +316,7 @@ describe('networkChangeRequests', () => {
           'reseaux.demandeur.demande-acceptee',
           { email: 'marie@ville.fr' },
           { kind: 'fiche', networkPageUrl: '/reseaux/7501C' },
-          { networkChangeRequestId: id },
+          { networkChangeRequestId: id, onExcluded: 'skip' },
         ],
       ]);
       expect((await caller.networkChangeRequests.admin.list())[0].notified).toStrictEqual(true);
@@ -316,7 +336,7 @@ describe('networkChangeRequests', () => {
           'reseaux.demandeur.demande-acceptee',
           { email: 'marie@ville.fr' },
           { kind: 'fiche', networkPageUrl: '/reseaux/7501C' },
-          { networkChangeRequestId: published.id },
+          { networkChangeRequestId: published.id, onExcluded: 'skip' },
         ],
       ]);
       const requests = await caller.networkChangeRequests.admin.list();

@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildRubriques } from '@/modules/ademe-connect/constants';
 import { createContact } from '@/modules/ademe-connect/server/client';
+import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
+import { createUserEvent } from '@/modules/events/server/service';
 import { uuid } from '@/tests/helpers';
 import type { TestCase } from '@/tests/trpc-helpers';
 
@@ -85,5 +88,26 @@ describe('register: newsletter subscription sent to ADEME Connect', () => {
         },
       ],
     ]);
+  });
+
+  it('completes registration and its side effects when the confirmation recipient is excluded', async () => {
+    vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+      if (options.onExcluded !== 'skip') {
+        throw new EmailExcludedError();
+      }
+      return null;
+    });
+
+    await expect(
+      register({ email, first_name: 'Jean', last_name: 'Dupont', password: 'a-long-enough-password', role: 'professionnel' })
+    ).resolves.toStrictEqual(uuid(1));
+
+    expect(createUserEvent).toHaveBeenCalledWith({
+      author_id: uuid(1),
+      context_id: uuid(1),
+      context_type: 'user',
+      type: 'user_registered',
+    });
+    expect(createContact).toHaveBeenCalledOnce();
   });
 });

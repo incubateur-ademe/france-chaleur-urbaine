@@ -142,7 +142,7 @@ export const createDemand = async (
           'Type de chauffage': legacyValues['Type de chauffage'],
         },
       },
-      { demandId: createdDemand.id }
+      { demandId: createdDemand.id, onExcluded: 'skip' }
     ),
   ]);
 

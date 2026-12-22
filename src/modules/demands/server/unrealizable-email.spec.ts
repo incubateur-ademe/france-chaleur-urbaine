@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fcrLegacyValueKeys } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { uuid } from '@/tests/helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
@@ -43,7 +44,7 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
         'demands.demandeur.raccordement-non-realisable',
         { email: 'demandeur@example.fr' },
         { address: '10 Rue de Rivoli 75001 Paris', originDemandId: demandId },
-        { demandId },
+        { demandId, onExcluded: 'skip' },
       ],
     ]);
   });
@@ -73,7 +74,7 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
           originDemandId: demandId,
           simulationUrl: '/chaleur-renouvelable/resultat?adresse=10+Rue+de+Rivoli+75001+Paris',
         },
-        { demandId },
+        { demandId, onExcluded: 'skip' },
       ],
     ]);
   });
@@ -85,6 +86,22 @@ describe('sendUnrealizableDemandEmailIfNeeded', () => {
     });
 
     expect(sentEmail.mock.calls).toStrictEqual([]);
+  });
+
+  it('does not fail the status update when the requester is excluded from emails', async () => {
+    sentEmail.mockImplementationOnce(async (_type, _recipient, _props, options) => {
+      if (options.onExcluded !== 'skip') {
+        throw new EmailExcludedError();
+      }
+      return null;
+    });
+
+    await expect(
+      sendUnrealizableDemandEmailIfNeeded({
+        currentDemand: createDemand(DEMANDE_STATUS.TO_PROCESS),
+        nextStatus: DEMANDE_STATUS.UNREALISABLE,
+      })
+    ).resolves.toStrictEqual(undefined);
   });
 
   it('n’envoie rien si la demande était déjà Non réalisable', async () => {

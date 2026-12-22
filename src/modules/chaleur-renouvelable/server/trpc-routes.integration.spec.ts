@@ -11,6 +11,7 @@ import {
 import { getBatEnrBatimentsSelectionContextByBanId } from '@/modules/chaleur-renouvelable/server/service';
 import { fcrLegacyValueKeys } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import type { Permission } from '@/modules/permissions/types';
 import { kdb, sql } from '@/server/db/kysely';
 import type { DB } from '@/server/db/kysely/database';
@@ -438,6 +439,26 @@ describe('batEnrRouter', () => {
   });
 
   describe('batEnr.createDemandeChaleurRenouvelable', () => {
+    it('returns the saved accompaniment demand when its confirmation recipient is excluded', async () => {
+      await seedTableUser([testUsers.ccrt]);
+      await seedDepartmentPermission(testUsers.ccrt.id!, '13');
+      await seedRnicLookupBuilding();
+      vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+        if (options.onExcluded !== 'skip') {
+          throw new EmailExcludedError();
+        }
+        return null;
+      });
+
+      const result = await createTestCaller(null).batEnr.createDemandeChaleurRenouvelable(
+        buildCcrtExperimentationDemandInput({ heatNetworkEligibility: { distance: 450, inPDP: false, isEligible: false } })
+      );
+
+      expect(await kdb.selectFrom('demands_chaleur_renouvelable').select('id').where('id', '=', result.id!).execute()).toStrictEqual([
+        { id: result.id },
+      ]);
+    });
+
     it('persists campaign attribution on a CCRT demand for admins only', async () => {
       await seedTableUser([testUsers.admin, testUsers.ccrt]);
       await seedDepartmentPermission(testUsers.ccrt.id!, '13');
@@ -780,7 +801,7 @@ describe('batEnrRouter', () => {
         'demands.demandeur.confirmation-demande-chaleur-renouvelable',
         { email: 'contact@example.com' },
         { demand: input },
-        { ccrtDemandId: result.id }
+        { ccrtDemandId: result.id, onExcluded: 'skip' }
       );
     });
 
@@ -841,7 +862,7 @@ describe('batEnrRouter', () => {
         'demands.demandeur.confirmation-demande-chaleur-renouvelable',
         { email: 'contact@example.com' },
         { demand: expect.objectContaining({ email: 'contact@example.com' }) },
-        { ccrtDemandId: result.id }
+        { ccrtDemandId: result.id, onExcluded: 'skip' }
       );
     });
 

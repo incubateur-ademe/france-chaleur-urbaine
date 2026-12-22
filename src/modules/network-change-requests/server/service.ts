@@ -715,10 +715,11 @@ export const acceptNetworkChangeRequest = async (
         ]
       : []),
   ]);
-  const notify =
+  const shouldNotify =
     published && request.origin === 'form' && !!request.contact_email && notifiedNetworkChangeRequestKinds.includes(request.kind);
-  if (notify) {
-    await sendEmailTemplate(
+  let notified = false;
+  if (shouldNotify) {
+    const sent = await sendEmailTemplate(
       'reseaux.demandeur.demande-acceptee',
       { email: request.contact_email as string },
       {
@@ -728,11 +729,14 @@ export const acceptNetworkChangeRequest = async (
             ? `/reseaux/${networkLabel.identifiant_reseau}`
             : null,
       },
-      { networkChangeRequestId: request.id }
+      { networkChangeRequestId: request.id, onExcluded: 'skip' }
     );
-    await kdb.updateTable('network_change_requests').set({ notified: true }).where('id', '=', request.id).execute();
+    if (sent) {
+      await kdb.updateTable('network_change_requests').set({ notified: true }).where('id', '=', request.id).execute();
+      notified = true;
+    }
   }
-  context.logger.info('network change request processed', { id: request.id, kind: request.kind, notified: notify, published });
+  context.logger.info('network change request processed', { id: request.id, kind: request.kind, notified, published });
 };
 
 type IsIncluded = (key: string) => boolean;

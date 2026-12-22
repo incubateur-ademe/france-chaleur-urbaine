@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as demandHelpers from '@/modules/demands/server/helpers';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import * as eventsService from '@/modules/events/server/service';
 import { kdb, sql } from '@/server/db/kysely';
 import {
@@ -88,6 +89,28 @@ describe('Admin moderation permissions', () => {
 });
 
 describe('CCRT moderation lifecycle', () => {
+  it('returns the archived demand when its notification recipient is excluded', async () => {
+    const demand = await seedDemandeChaleurRenouvelable();
+    vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+      if (options.onExcluded !== 'skip') {
+        throw new EmailExcludedError();
+      }
+      return null;
+    });
+
+    await expect(
+      createTestCaller(testUsers.admin).batEnr.admin.archiveDemand({ demandId: demand.id, reason: 'individual_house' })
+    ).resolves.toEqual(expect.any(Object));
+
+    expect(
+      await kdb
+        .selectFrom('demands_chaleur_renouvelable')
+        .select(['archived_at', 'validated'])
+        .where('id', '=', demand.id)
+        .executeTakeFirstOrThrow()
+    ).toStrictEqual({ archived_at: expect.any(Date), validated: false });
+  });
+
   it('transfers a reopened demand with an explicit manager message while retaining private admin comments in the original', async () => {
     const demand = await seedDemandeChaleurRenouvelable({ admin_comment: 'Private admin', comments: 'Public comment', validated: true });
     await seedNetwork();
@@ -265,7 +288,7 @@ describe('CCRT moderation lifecycle', () => {
         demand: expect.objectContaining({ address: demand.address }),
         network: { distance: 0, manager: 'Gestionnaire test', name: 'Réseau 500' },
       },
-      { ccrtDemandId: demand.id }
+      { ccrtDemandId: demand.id, onExcluded: 'skip' }
     );
   });
 
@@ -500,7 +523,7 @@ describe('CCRT moderation lifecycle', () => {
       'demands.demandeur.archivage-chaleur-renouvelable',
       { email: demand.email },
       { demand: expect.objectContaining({ address: demand.address }), space },
-      { ccrtDemandId: demand.id }
+      { ccrtDemandId: demand.id, onExcluded: 'skip' }
     );
   });
 
@@ -523,7 +546,7 @@ describe('CCRT moderation lifecycle', () => {
         'demands.demandeur.archivage-chaleur-renouvelable',
         { email: demand.email },
         { demand: expect.objectContaining({ address: demand.address }), space: null },
-        { ccrtDemandId: demand.id }
+        { ccrtDemandId: demand.id, onExcluded: 'skip' }
       );
     }
   );

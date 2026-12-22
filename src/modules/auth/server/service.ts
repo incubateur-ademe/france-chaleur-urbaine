@@ -69,7 +69,12 @@ export const register = async ({
     .executeTakeFirstOrThrow();
 
   logger.info('account register', { role, user_id: insertedUser.id });
-  await sendEmailTemplate('auth.utilisateur.confirmation-inscription', insertedUser, { activationToken }, { userId: insertedUser.id });
+  await sendEmailTemplate(
+    'auth.utilisateur.confirmation-inscription',
+    insertedUser,
+    { activationToken },
+    { onExcluded: 'skip', userId: insertedUser.id }
+  );
 
   await createUserEvent({
     author_id: insertedUser.id,

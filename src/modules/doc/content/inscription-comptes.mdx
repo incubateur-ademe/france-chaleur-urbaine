@@ -72,6 +72,7 @@ Règles à connaître&nbsp;:
 - **Tant que l'email n'est pas confirmé, la connexion est refusée** avec un message explicite.
 - Le lien d'activation n'expire pas, mais il est à usage unique.
 - Une demande de «&nbsp;mot de passe oublié&nbsp;» sur un compte en attente **active aussi le compte** (la preuve de possession de l'email est équivalente).
+- Si l’adresse est [exclue des envois](/admin/doc/relances-notifications#delivrabilite-des-emails-scaleway-tem), l’inscription reste enregistrée et ses événements et la synchronisation ADEME Connect sont conservés, mais aucun email de confirmation n’est envoyé. Le compte reste en attente de confirmation&nbsp;: après déblocage par un admin, le parcours «&nbsp;mot de passe oublié&nbsp;» permet de l’activer.
 - La création du contact dans ADEME Connect (CRM de l'ADEME) est silencieuse&nbsp;: si elle échoue, l'inscription aboutit quand même.
 
 Données modifiées à l'inscription&nbsp;:

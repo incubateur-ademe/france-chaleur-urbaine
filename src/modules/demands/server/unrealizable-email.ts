@@ -36,6 +36,6 @@ export const sendUnrealizableDemandEmailIfNeeded = async ({ currentDemand, nextS
       originDemandId: currentDemand.id,
       ...(simulationUrl && { simulationUrl }),
     },
-    { demandId: currentDemand.id }
+    { demandId: currentDemand.id, onExcluded: 'skip' }
   );
 };

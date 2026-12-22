@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_FCU_RUBRIQUES, buildRubriques } from '@/modules/ademe-connect/constants';
 import { createContact, updateContact } from '@/modules/ademe-connect/server/client';
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import type { Context } from '@/server/api/crud';
 import type { ListConfig } from '@/server/db/kysely/base-model';
 import { uuid } from '@/tests/helpers';
@@ -75,8 +76,21 @@ describe('create user opening email', () => {
     ).resolves.toStrictEqual(record);
 
     expect(vi.mocked(sendEmailTemplate).mock.calls).toStrictEqual(
-      expectedOutput ? [[expectedOutput, { email, id: record.id }, {}, { userId: record.id }]] : []
+      expectedOutput ? [[expectedOutput, { email, id: record.id }, {}, { onExcluded: 'skip', userId: record.id }]] : []
     );
+  });
+
+  it.each(['gestionnaire', 'ccrt'] as const)('returns the created %s account when the opening email is excluded', async (role) => {
+    vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+      if (options.onExcluded !== 'skip') {
+        throw new EmailExcludedError();
+      }
+      return null;
+    });
+
+    await expect(
+      create({ active: true, email, notifications: { new_demands: 'none', pending_demands_reminder: false }, role }, context)
+    ).resolves.toStrictEqual(record);
   });
 
   it('does not send an opening email when the account already exists', async () => {

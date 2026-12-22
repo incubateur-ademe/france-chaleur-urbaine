@@ -709,7 +709,7 @@ const createCcrtDemand = async (input: DemandeChaleurRenouvelable) => {
       'demands.demandeur.confirmation-demande-chaleur-renouvelable',
       { email: input.email },
       { demand: input },
-      { ccrtDemandId: createdCcrtDemand.id }
+      { ccrtDemandId: createdCcrtDemand.id, onExcluded: 'skip' }
     );
   }
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sendEmailTemplate } from '@/modules/email';
+import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { kdb } from '@/server/db/kysely';
 import { buildDemandInput, cleanDatabase, seedProEligibilityTestsAddress, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
@@ -74,6 +75,22 @@ describe('creation-user', () => {
   });
 
   describe('createDemand()', () => {
+    it('returns the created demand and keeps its audit when the confirmation recipient is excluded', async () => {
+      vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+        if (options.onExcluded !== 'skip') {
+          throw new EmailExcludedError();
+        }
+        return null;
+      });
+
+      const result = await createDemand(buildDemandInput());
+
+      expect(await kdb.selectFrom('demands').select('id').where('id', '=', result.id).execute()).toStrictEqual([{ id: result.id }]);
+      expect(
+        await kdb.selectFrom('events').select('type').where('context_id', '=', result.id).where('type', '=', 'demand_created').execute()
+      ).toStrictEqual([{ type: 'demand_created' }]);
+    });
+
     it('stores acquisition in its dedicated column without duplicating it in legacy values', async () => {
       const acquisition = {
         campaign: 'chauffage-automne',

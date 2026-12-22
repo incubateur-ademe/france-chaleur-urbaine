@@ -33,7 +33,7 @@ export const sendCcrtModerationEmail = async (
         'demands.demandeur.transfert-chaleur-renouvelable',
         { email: demand.email },
         { demand: emailDemand, network },
-        { ccrtDemandId: demandId }
+        { ccrtDemandId: demandId, onExcluded: 'skip' }
       );
     } else {
       const space = await findAdviceSpace(demand.commune_code, logger);
@@ -41,7 +41,7 @@ export const sendCcrtModerationEmail = async (
         'demands.demandeur.archivage-chaleur-renouvelable',
         { email: demand.email },
         { demand: emailDemand, space },
-        { ccrtDemandId: demandId }
+        { ccrtDemandId: demandId, onExcluded: 'skip' }
       );
     }
   } catch {
