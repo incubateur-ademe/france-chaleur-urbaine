@@ -1,3 +1,4 @@
+import { useStore } from '@tanstack/react-form';
 import { useRouter } from 'next/router';
 import type { z } from 'zod';
 
@@ -7,6 +8,7 @@ import { AwarenessSurveyFields, awarenessSurveyFields } from '@/modules/demands/
 import {
   COMMENT_USER_MAX_LENGTH,
   type ContactFormInfos,
+  canRequestNonConnectionCertificate,
   fieldLabelInformation,
   zContactFormCreateDemandInput,
 } from '@/modules/demands/constants';
@@ -21,13 +23,14 @@ type ContactFormProps = {
   isLoading?: boolean;
   cardMode?: boolean;
   city?: string;
+  isEligible?: boolean;
 };
 
 /**
  * Demand creation contact form (eligibility funnel): shared contact fields,
  * heating energy and terms of use. Persists the contact info in the user info store.
  */
-export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactFormProps) => {
+export function ContactForm({ onSubmit, isLoading, cardMode, city, isEligible }: ContactFormProps) {
   const router = useRouter();
   const { userInfo, setUserInfo } = useUserInfo();
 
@@ -53,6 +56,7 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
     demandCompanyType: userInfo.demandCompanyType ?? '',
     email: userInfo.email ?? '',
     firstName: userInfo.firstName ?? '',
+    hasNonConnectionCertificateRequest: false,
     heatingEnergy: userInfo.heatingEnergy ?? '',
     lastName: userInfo.lastName ?? '',
     nbLogements: undefined,
@@ -81,9 +85,15 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
           'structure',
         ])
       );
-      onSubmit(contactInfos);
+      onSubmit({
+        ...contactInfos,
+        hasNonConnectionCertificateRequest:
+          canRequestNonConnectionCertificate(contactInfos.structure, isEligible) &&
+          contactInfos.hasNonConnectionCertificateRequest === true,
+      });
     },
   });
+  const structure = useStore(form.store, (state) => state.values.structure);
 
   return (
     <Form form={form} id={AnalyticsFormId.form_contact}>
@@ -112,6 +122,13 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
         )}
       </form.AppField>
       <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
+      {canRequestNonConnectionCertificate(structure, isEligible) && (
+        <form.AppField name="hasNonConnectionCertificateRequest">
+          {(field) => (
+            <field.CheckboxField label="Je souhaiterais obtenir une attestation de l’impossibilité de raccordement de cette adresse au réseau de chaleur. Attention, seul un gestionnaire de réseau est en mesure de délivrer cette attestation." />
+          )}
+        </form.AppField>
+      )}
       <div className="fr-fieldset__element">
         <form.AppField name="termOfUse">
           {(field) => <field.CheckboxField label="J’accepte les conditions générales d’utilisation du service." />}
@@ -120,6 +137,6 @@ export const ContactForm = ({ onSubmit, isLoading, cardMode, city }: ContactForm
       <form.SubmitButton loading={isLoading}>Envoyer</form.SubmitButton>
     </Form>
   );
-};
+}
 
 export default ContactForm;

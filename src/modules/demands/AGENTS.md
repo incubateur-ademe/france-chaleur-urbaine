@@ -7,6 +7,7 @@ Connection requests ("demandes de raccordement") lifecycle: creation, enrichment
 ## Structure
 
 - `constants.ts` — Zod schemas (creation, gestionnaire/admin update values), `demandStatuses` display order, survey `referrers`.
+- Public eligibility forms offer `hasNonConnectionCertificateRequest` only for `Tertiaire` on a non-eligible address. `formatDataToLegacyValues` enforces that condition before storing the boolean in `legacy_values['Attestation de non raccordement']`; the shared network cell shows the badge and both demand exports expose Oui/Non (missing historical values count as Non).
 - `server/creation-user.ts` — single demand creation: enrichments (gas consumption, BDNB, territory), auto-assignment to nearest network (eligible OR < 500 m), initial status, confirmation email, `demand_created` event.
 - `server/creation-transfer.ts` — creates a validated classic demand, its address point and audit inside the CCRT moderation transaction; shares only classic contact/building fields, the user comment and any explicit FCU message to the manager (labelled in the shared comment), sends no public confirmation. Private accompaniment comments remain in the source. Manager notifications follow the existing cron.
 - `server/creation-batch.ts` — batch creation from pro eligibility tests (max 50 addresses, contact from user profile, admin can provide a dedicated contact).

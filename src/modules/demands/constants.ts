@@ -385,6 +385,7 @@ export const zCreateDemandInput = z.object({
   }),
   email: z.string().trim(),
   firstName: z.string(),
+  hasNonConnectionCertificateRequest: z.boolean().optional(),
   heatingEnergy: z.string(),
   heatingType: z.string().optional(),
   lastName: z.string(),
@@ -548,6 +549,7 @@ export const zContactFormCreateDemandInput = z
     ...awarenessSurveyShape,
     // demand-level info (not part of the shared contact shape)
     commentUser: z.string().trim().max(COMMENT_USER_MAX_LENGTH, COMMENT_USER_MAX_LENGTH_ERROR_MESSAGE).optional().default(''),
+    hasNonConnectionCertificateRequest: z.boolean().optional(),
     heatingEnergy: z
       .string()
       .refine(
@@ -565,6 +567,10 @@ export type ContactFormInfos = z.infer<typeof zContactFormCreateDemandInput>;
 export type BatchDemandContactInfo = z.infer<typeof zBatchDemandContactSchema>;
 
 export type CreateDemandInput = z.infer<typeof zCreateDemandInput>;
+
+/** Only professionals testing a non-eligible address can request a certificate from the network operator. */
+export const canRequestNonConnectionCertificate = (structure: string, isEligible: boolean | undefined) =>
+  structure === 'Tertiaire' && isEligible === false;
 
 /**
  * Résultat renvoyé au front après tentative de dépôt d'une demande (affiché par DemandSubmittedPanel).
@@ -787,6 +793,8 @@ export const formatDataToLegacyValues = (values: CreateDemandInput) => {
 
   return {
     Adresse: address,
+    'Attestation de non raccordement':
+      canRequestNonConnectionCertificate(structure, eligibility.isEligible) && values.hasNonConnectionCertificateRequest === true,
     'Code Postal': postcode,
     Departement: department,
     'Distance au réseau': eligibility?.distance,

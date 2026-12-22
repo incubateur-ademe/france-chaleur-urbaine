@@ -91,6 +91,22 @@ describe('creation-user', () => {
       ).toStrictEqual([{ type: 'demand_created' }]);
     });
 
+    it('persists certificate requests and exposes them to admins and managers', async () => {
+      const result = await createDemand(
+        buildDemandInput({
+          eligibility: { distance: 600, inPDP: false, isEligible: false },
+          hasNonConnectionCertificateRequest: true,
+          structure: 'Tertiaire',
+        })
+      );
+      const { testAddress, ...demand } = await getDemandById(result.id);
+      const admin = await listAdmin();
+
+      expect(demand.legacy_values['Attestation de non raccordement']).toStrictEqual(true);
+      expect(enrichDemandForGestionnaire({ demand, testAddress })['Attestation de non raccordement']).toStrictEqual(true);
+      expect(admin.items.find((item) => item.id === result.id)?.['Attestation de non raccordement']).toStrictEqual(true);
+    });
+
     it('stores acquisition in its dedicated column without duplicating it in legacy values', async () => {
       const acquisition = {
         campaign: 'chauffage-automne',

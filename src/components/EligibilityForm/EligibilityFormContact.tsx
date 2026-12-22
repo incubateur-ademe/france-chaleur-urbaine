@@ -151,6 +151,7 @@ const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className }: 
               </>
             )}
             <ContactForm
+              isEligible={addressData.eligibility?.isEligible}
               city={addressData.geoAddress?.properties.city}
               onSubmit={handleSubmitForm}
               isLoading={contactFormState === 'loading'}

@@ -91,6 +91,10 @@ export const demandsExportColumns: ExportColumn<DemandsListItem>[] = [
     name: 'Distance au réseau (m)',
   },
   {
+    accessorFn: (demand) => (demand['Attestation de non raccordement'] ? 'Oui' : 'Non'),
+    name: 'Attestation de non raccordement',
+  },
+  {
     accessorFn: (demand) => demand.testAddress?.eligibility?.id_sncu,
     name: 'ID réseau le plus proche',
   },

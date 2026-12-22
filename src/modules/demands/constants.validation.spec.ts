@@ -4,11 +4,43 @@ import type { TestCase, TestCaseBoolean } from '@/tests/trpc-helpers';
 
 import {
   COMMENT_USER_MAX_LENGTH,
+  formatDataToLegacyValues,
   zBatchDemandAddressSchema,
   zBatchDemandStep1Schema,
   zContactFormCreateDemandInput,
   zCreateBatchDemandInput,
+  zCreateDemandInput,
 } from './constants';
+
+describe('non-connection certificate requests', () => {
+  it.each([
+    ['Tertiaire', false, true, true],
+    ['Tertiaire', false, false, false],
+    ['Tertiaire', false, undefined, false],
+    ['Tertiaire', true, true, false],
+    ['Copropriété', false, true, false],
+    ['Maison individuelle', false, true, false],
+  ])('normalizes structure=%s, eligible=%s, requested=%s to %s', (structure, isEligible, requested, expected) => {
+    const input = zCreateDemandInput.parse({
+      address: '10 Rue de Rivoli 75001 Paris',
+      city: 'Paris',
+      coords: { lat: 48.8566, lon: 2.3522 },
+      department: 'Paris',
+      eligibility: { distance: 600, inPDP: false, isEligible },
+      email: 'test@example.com',
+      firstName: 'Jean',
+      hasNonConnectionCertificateRequest: requested,
+      heatingEnergy: 'gaz',
+      lastName: 'Dupont',
+      postcode: '75001',
+      region: 'Île-de-France',
+      structure,
+      termOfUse: true,
+    });
+
+    expect(formatDataToLegacyValues(input)['Attestation de non raccordement']).toStrictEqual(expected);
+  });
+});
 
 describe('zContactFormCreateDemandInput', () => {
   const validBaseInput = {
