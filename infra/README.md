@@ -161,7 +161,7 @@ systemctl enable --now fcu-cleanup-review-databases.timer
 systemctl list-timers fcu-cleanup-review-databases.timer
 ```
 
-Le timer lance le nettoyage chaque nuit à 03 h 30, heure du serveur. Il ne rattrape pas une exécution manquée lorsque le serveur était arrêté. Activer le timer ne lance pas immédiatement le nettoyage. Les sorties et erreurs sont consultables avec `journalctl -u fcu-cleanup-review-databases.service`. Le conteneur est détecté comme dans `refresh-template.sh`. Les mises à jour du script doivent être recopiées dans `/usr/local/sbin/` ; après une modification des unités, lancer `systemctl daemon-reload` et `systemctl restart fcu-cleanup-review-databases.timer`. Si l'ancien cron a été installé, supprimer `/etc/cron.d/fcu-cleanup-review-databases` avant d'activer le timer pour éviter une double planification.
+Le timer est installé et activé sur la préproduction. Il lance le nettoyage chaque nuit à 03 h 30, heure du serveur (UTC, soit 04 h 30 à Paris en hiver et 05 h 30 en été). Il ne rattrape pas une exécution manquée lorsque le serveur était arrêté. Activer le timer ne lance pas immédiatement le nettoyage. Les sorties et erreurs sont consultables avec `journalctl -u fcu-cleanup-review-databases.service`. Comme dans `refresh-template.sh`, le conteneur est détecté par le label Compose `com.docker.compose.service=postgres`, sans filtre sur l'image : un tag peut changer après un téléchargement alors que le conteneur utilise encore l'ancienne image. Aucun ou plusieurs conteneurs correspondants arrêtent le script ; `PG_CONTAINER` permet une sélection explicite. Les mises à jour du script doivent être recopiées dans `/usr/local/sbin/` ; après une modification des unités, lancer `systemctl daemon-reload` et `systemctl restart fcu-cleanup-review-databases.timer`. Si l'ancien cron a été installé, supprimer `/etc/cron.d/fcu-cleanup-review-databases` avant d'activer le timer pour éviter une double planification.
 
 ### Rafraîchissement de la base modèle
 
@@ -489,8 +489,6 @@ Restent hors de ce périmètre : l'envoi des source maps à Sentry au build, la 
 | Pas de runner GitHub sur le VPS | Dépôt public : une PR externe pourrait exécuter du code sur le serveur |
 
 ## Reste à faire
-
-- Installation et activation du nettoyage nocturne des bases de PR fermées sur le serveur hors production (voir « Nettoyage des bases des review apps »). Le script et le fichier cron sont prêts dans le dépôt.
 
 - Premier rafraîchissement de la base modèle sur le serveur : le premier essai s'est arrêté sur l'extension `postgis_tiger_geocoder`, absente de l'image Postgres, ignorée depuis. La suite n'a tourné qu'en local (Postgres 16 vers Postgres 18, base de développement sans les grosses tables, avec les extensions de la production). À valider : les autres erreurs que `pg_restore` peut rencontrer sur la vraie base, la durée et l'espace consommé à volumétrie réelle.
 - Planification du rafraîchissement (script copié sur le serveur et lancé par cron), et remise à zéro de la preprod à chaque rafraîchissement si on la souhaite.
