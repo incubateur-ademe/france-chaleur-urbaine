@@ -40,7 +40,8 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!**/node_modules",
+      // « !! » et non « ! » : noTailwindConflictingClasses active le scan de projet, qui indexe sinon tout node_modules (5 min de scan dans l'IDE)
+      "!!**/node_modules",
       "!**/.next",
       "!**/dist",
       "!**/build",
