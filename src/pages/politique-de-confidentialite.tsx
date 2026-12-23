@@ -26,7 +26,7 @@ function PolitiqueDeConfidentialitePage() {
       <PrivacyPolicyComponent
         cookieConsentButton={<button>CLICK</button>}
         siteName="France Chaleur Urbaine"
-        date="08/09/2025"
+        date="23/12/2026"
         cookies={[
           {
             category: 'Mesure d’audience anonymisée',
@@ -41,15 +41,15 @@ function PolitiqueDeConfidentialitePage() {
           {
             country: 'France',
             hostingCountry: 'France',
-            name: 'Scalingo',
-            policyUrl: 'https://scalingo.com/fr/informations-legales',
+            name: 'Scaleway',
+            policyUrl: 'https://www.scaleway.com/fr/politique-confidentialite/',
             serviceType: 'Hébergement site',
           },
           {
             country: 'France',
             hostingCountry: 'France',
-            name: 'Scalingo',
-            policyUrl: 'https://scalingo.com/fr/informations-legales',
+            name: 'Scaleway',
+            policyUrl: 'https://www.scaleway.com/fr/politique-confidentialite/',
             serviceType: 'Base de données',
           },
         ]}

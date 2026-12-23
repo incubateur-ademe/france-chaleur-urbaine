@@ -15,12 +15,12 @@ function MentionsLegalesPage() {
         siteName="France Chaleur Urbaine"
         siteUrl={clientConfig.websiteUrl}
         licenceUrl="https://www.etalab.gouv.fr/licence-ouverte-open-licence/"
-        date="08/09/2025"
+        date="23/12/2026"
         siteHost={{
-          address: '13 rue Jacques Peirotes<br/>67000 Strasbourg',
+          address: "8 rue de la Ville l'Évêque<br/>75008 Paris",
           country: 'France',
-          email: 'support@scalingo.com',
-          name: 'Scalingo',
+          email: 'privacy@scaleway.com',
+          name: 'Scaleway',
         }}
         contactEmail={clientConfig.contactEmail}
       />
