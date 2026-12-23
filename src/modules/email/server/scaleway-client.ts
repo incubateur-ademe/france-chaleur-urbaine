@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { serverConfig } from '@/server/config';
+import { logger } from '@/server/helpers/logger';
 import { FetchError, fetchJSON, fetchText } from '@/utils/network';
 
 const SCALEWAY_API_BASE_URL = 'https://api.scaleway.com/transactional-email/v1alpha1/regions/fr-par';
@@ -32,13 +33,14 @@ const zEmailsResponse = z.object({
   total_count: z.number().int().nonnegative(),
 });
 
+const zRecipient = z.email();
 const zPermanentFailuresResponse = z.object({
   emails: z.array(
     z.object({
       created_at: z.iso.datetime({ offset: true }),
       flags: z.array(z.string()),
       id: z.uuid(),
-      mail_rcpt: z.string().trim().toLowerCase().pipe(z.email()),
+      mail_rcpt: z.string().trim().toLowerCase(),
       updated_at: z.iso.datetime({ offset: true }).nullable(),
     })
   ),
@@ -54,6 +56,7 @@ const permanentFailureReasons = [
 /** Scan retained failures on every run: late bounces and downtime must not be skipped by a creation-date cursor. */
 export async function listPermanentEmailFailures() {
   const until = new Date().toISOString();
+  const invalidRecipientIds = new Set<string>();
   const failures = new Map<string, { id: string; email: string; reason: string; createdAt: Date }>();
   for (const filter of permanentFailureReasons) {
     let page = 1;
@@ -75,6 +78,10 @@ export async function listPermanentEmailFailures() {
         })
       );
       response.emails.forEach((email) => {
+        if (!zRecipient.safeParse(email.mail_rcpt).success) {
+          invalidRecipientIds.add(email.id);
+          return;
+        }
         const failure = permanentFailureReasons.find((candidate) => email.flags.includes(candidate.flag));
         if (failure && !failures.has(email.id)) {
           failures.set(email.id, {
@@ -94,6 +101,9 @@ export async function listPermanentEmailFailures() {
       }
       page += 1;
     }
+  }
+  if (invalidRecipientIds.size > 0) {
+    logger.warn('Scaleway TEM failures skipped due to invalid recipients', { count: invalidRecipientIds.size });
   }
   return [...failures.values()];
 }
