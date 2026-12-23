@@ -235,13 +235,14 @@ export const businessRules = {
   },
   loginAttemptsLimit: {
     description:
-      'Nombre maximal de tentatives de connexion (réussies ou non) depuis une même adresse IP sur la fenêtre glissante, au-delà la connexion est bloquée temporairement.',
+      "Nombre maximal de tentatives de connexion (réussies ou non) depuis une même adresse IP sur la fenêtre, au-delà la connexion est bloquée temporairement. Le même plafond s'applique, avec un compteur distinct pour chacun, aux inscriptions, aux demandes de réinitialisation et aux changements de mot de passe.",
     display: '10 tentatives',
     label: 'Tentatives de connexion : maximum',
     value: 10,
   },
   loginAttemptsWindowMinutes: {
-    description: 'Durée de la fenêtre glissante pendant laquelle les tentatives de connexion sont comptées par adresse IP.',
+    description:
+      'Durée de la fenêtre pendant laquelle les tentatives de connexion, les inscriptions et les réinitialisations de mot de passe sont comptées par adresse IP.',
     display: '15 minutes',
     label: 'Tentatives de connexion : fenêtre',
     value: 15,
@@ -297,6 +298,19 @@ export const businessRules = {
     display: '3 heures',
     label: 'Validité du lien de réinitialisation',
     value: 3,
+  },
+  publicFormSubmissionsLimit: {
+    description:
+      "Nombre maximal d'envois d'un même formulaire public (demande de raccordement ou d'accompagnement, modification de réseau, commune sans réseau, réponse à une vérification de contact, dépôt de fichiers) depuis une même adresse IP sur la fenêtre ; au-delà, l'envoi est refusé avec une erreur « Trop de requêtes ».",
+    display: '20 envois',
+    label: 'Formulaires publics : maximum',
+    value: 20,
+  },
+  publicFormSubmissionsWindowMinutes: {
+    description: 'Durée de la fenêtre pendant laquelle les envois de formulaires publics sont comptés par adresse IP.',
+    display: '10 minutes',
+    label: 'Formulaires publics : fenêtre',
+    value: 10,
   },
   retentionAccountsInactiveYears: {
     description:

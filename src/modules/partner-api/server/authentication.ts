@@ -2,16 +2,13 @@ import type { NextApiHandler, NextApiRequest, NextApiResponse } from 'next';
 
 import { findOrganizationByToken, touchCredentialLastUsed } from '@/modules/organizations/server/service';
 import type { Permission } from '@/modules/permissions/types';
-import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit/next-pages';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { handleRouteErrors, invalidRouteError, requiredAuthenticationError } from '@/server/helpers/server';
 
 /** Contexte résolu d'un appel partenaire authentifié (1 token = 1 organisation). */
 export type PartnerAuth = { organizationId: string; organizationName: string; credentialId: string };
 
 export type PartnerApiHandler<TReturn = unknown> = (req: NextApiRequest, res: NextApiResponse, auth: PartnerAuth) => Promise<TReturn>;
-
-// Rate limit par IP avant l'auth (protège le lookup token). Généreux pour du polling : 60 req/min.
-const partnerRateLimiter = createNextApiRateLimiter({ limit: 60, path: 'api/v2/demands', windowMs: 60_000 });
 
 const BEARER_PREFIX = 'Bearer ';
 
@@ -52,16 +49,18 @@ export const buildOrgAccess = (organizationId: string): { user: { id: string; ro
 });
 
 /**
- * Enveloppe une route `/api/v2/demands` : rate-limit → auth Bearer → dispatch par méthode HTTP.
+ * Enveloppe une route `/api/v2/demands` : rate-limit par IP (avant l'auth, protège le lookup du token) → auth Bearer → dispatch par méthode HTTP.
  * Réutilise `handleRouteErrors` (mapping 400/401/404/429/500 + Sentry).
  */
 export const withPartnerApi = (handlers: Partial<Record<'GET' | 'PATCH', PartnerApiHandler>>): NextApiHandler =>
-  handleRouteErrors(async (req, res) => {
-    await partnerRateLimiter(req, res);
-    const auth = await authenticatePartner(req);
-    const handler = handlers[req.method as 'GET' | 'PATCH'];
-    if (!handler) {
-      throw invalidRouteError;
-    }
-    return handler(req, res, auth);
-  });
+  handleRouteErrors(
+    async (req, res) => {
+      const auth = await authenticatePartner(req);
+      const handler = handlers[req.method as 'GET' | 'PATCH'];
+      if (!handler) {
+        throw invalidRouteError;
+      }
+      return handler(req, res, auth);
+    },
+    { rateLimit: rateLimitPolicies.publicApi }
+  );

@@ -1,7 +1,7 @@
 import { initTRPC } from '@trpc/server';
 import z, { ZodError } from 'zod';
 
-import type { RateLimiterOptions } from '@/modules/security/server/rate-limit';
+import type { RateLimitPolicy } from '@/modules/security/server/rate-limit';
 import type { createContext } from '@/modules/trpc/trpc.config';
 
 export type Context = Awaited<ReturnType<typeof createContext>>;
@@ -16,7 +16,7 @@ export type AuthConfig = {
 
 export interface Meta {
   auth?: AuthConfig;
-  rateLimit?: false | (Omit<RateLimiterOptions, 'path'> & { message?: string });
+  rateLimit?: false | RateLimitPolicy;
 }
 // Initialize tRPC with context
 export const t = initTRPC

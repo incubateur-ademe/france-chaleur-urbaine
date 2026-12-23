@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, route, router } from '@/modules/trpc/server';
 
 import {
@@ -65,7 +66,7 @@ export const networkChangeRequestsRouter = router({
   },
   /** Public forms (modification de fiche, contribution de tracé…), rate-limited; the files were uploaded beforehand via /api/files/upload. */
   create: route
-    .meta({ rateLimit: { limit: 10, windowMs: 60 * 60 * 1000 } })
+    .meta({ rateLimit: rateLimitPolicies.publicWrite })
     .input(zCreateNetworkChangeRequestInput)
     .mutation(({ input, ctx }) => createNetworkChangeRequest(input, { logger: ctx.logger, userId: ctx.user?.id ?? null })),
 });

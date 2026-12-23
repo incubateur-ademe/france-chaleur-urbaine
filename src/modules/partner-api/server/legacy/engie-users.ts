@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-import { handleRouteErrors, invalidPermissionsError, requirePutMethod } from '@/server/helpers/server';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
+import { handleRouteErrors, invalidPermissionsError } from '@/server/helpers/server';
 import { withCors } from '@/services/api/cors';
 
 import { authenticatePartner, type PartnerAuth } from '../authentication';
@@ -24,8 +25,7 @@ export const ensureEngieOrganization = (auth: PartnerAuth) => {
  * (`organization_api_credentials`, comme la v2), réservée à l'organisation ENGIE ; le `[key]` de l'URL est ignoré.
  * Délègue à `syncEngieUsers`.
  */
-const handler = handleRouteErrors(async (req: NextApiRequest, res: NextApiResponse) => {
-  requirePutMethod(req);
+const PUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const auth = await authenticatePartner(req);
   ensureEngieOrganization(auth);
 
@@ -34,6 +34,6 @@ const handler = handleRouteErrors(async (req: NextApiRequest, res: NextApiRespon
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
-});
+};
 
-export default withCors(handler);
+export default withCors(handleRouteErrors({ PUT }, { rateLimit: rateLimitPolicies.publicApi }));

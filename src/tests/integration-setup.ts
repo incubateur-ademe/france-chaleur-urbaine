@@ -1,4 +1,4 @@
-import { beforeAll, inject } from 'vitest';
+import { beforeAll, beforeEach, inject } from 'vitest';
 
 import { getWorkerDatabaseUrl } from './integration-global-setup';
 
@@ -10,4 +10,10 @@ process.env.DATABASE_URL = getWorkerDatabaseUrl(inject('templateDatabaseUrl'), p
 beforeAll(async () => {
   const { cleanDatabase } = await import('./fixtures');
   await cleanDatabase();
+});
+
+// Every caller of a test shares the same mock IP: without this, the requests of a test would count against the next one.
+beforeEach(async () => {
+  const { resetRateLimits } = await import('@/modules/security/server/rate-limit');
+  await resetRateLimits();
 });

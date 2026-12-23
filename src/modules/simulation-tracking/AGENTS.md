@@ -29,9 +29,9 @@ First-party tracking of the renewable heating simulations (`chaleur-renouvelable
 
 | Procedure | Type | Auth | Description |
 | --- | --- | --- | --- |
-| `create` | mutation | public (rate-limited 60/min) | Creates a tracked simulation (client uuid, start page, snapshot); replays ignored, crawlers dropped. |
-| `update` | mutation | public (rate-limited 60/min) | Replaces the snapshot and counts a revision, within the update window and revisions cap. |
-| `recordOutcome` | mutation | public (rate-limited 60/min) | Records the first outcome of a simulation; a demand outcome carries the created demand id. |
+| `create` | mutation | public (`tracking` tier) | Creates a tracked simulation (client uuid, start page, snapshot); replays ignored, crawlers dropped. |
+| `update` | mutation | public (`tracking` tier) | Replaces the snapshot and counts a revision, within the update window and revisions cap. |
+| `recordOutcome` | mutation | public (`tracking` tier) | Records the first outcome of a simulation; a demand outcome carries the created demand id. |
 | `getFunnel` | query | admin | Simulations of a period grouped for the flow view; excluded rows ignored. |
 
 ## Owned table

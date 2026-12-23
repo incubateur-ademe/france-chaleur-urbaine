@@ -1,11 +1,12 @@
 import { getTrackingRequestContext } from '@/modules/conversion-tracking/server/request-context';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, route, router } from '@/modules/trpc/server';
 
 import { zCreateSimulation, zGetSimulationFunnel, zRecordSimulationOutcome, zUpdateSimulation } from '../constants';
 import { createSimulation, getSimulationFunnel, recordSimulationOutcome, updateSimulation } from './service';
 
 /** Public tracking beacons: same budget as the conversion events (`conversionTracking.recordEvent`). */
-const trackingRoute = route.meta({ rateLimit: { limit: 60, windowMs: 60 * 1000 } });
+const trackingRoute = route.meta({ rateLimit: rateLimitPolicies.tracking });
 
 /** First-party tracking of the renewable heating simulations (public beacons, admin funnel). Crawlers are dropped silently. */
 export const simulationTrackingRouter = router({

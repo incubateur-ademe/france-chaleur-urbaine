@@ -8,7 +8,6 @@ vi.mock('@/modules/email', () => ({
 import { sendEmailTemplate } from '@/modules/email';
 import { EmailExcludedError } from '@/modules/email/server/exclusions';
 import { documentChangeKey, documentRemovalChangeKey } from '@/modules/network-change-requests/document-change-keys';
-import { sharedStore } from '@/modules/security/server/rate-limit';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedReseauDeChaleur, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
@@ -60,8 +59,6 @@ describe('networkChangeRequests', () => {
   beforeEach(async () => {
     await cleanDatabase();
     vi.mocked(sendEmailTemplate).mockClear();
-    // `create` is rate-limited per IP: every test caller shares the same mock IP
-    sharedStore.resetAll();
     await seedTableUser([{ ...testUsers.admin }, { ...testUsers.gestionnaire }]);
     await seedReseauDeChaleur({ 'Identifiant reseau': '7501C', id_fcu: 1, nom_reseau: 'Réseau de test' } as any);
     await seedFile(uuid(20));

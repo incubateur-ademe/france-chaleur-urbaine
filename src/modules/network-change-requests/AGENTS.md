@@ -20,7 +20,7 @@ Change requests submitted for a network (modification of the public network page
 
 | Procedure | Type | Auth | Description |
 | --- | --- | --- | --- |
-| `networkChangeRequests.create` | mutation | public, rate-limited | Creates a request; files are referenced by the ids returned by `POST /api/files/upload` |
+| `networkChangeRequests.create` | mutation | public (`publicWrite` tier) | Creates a request; files are referenced by the ids returned by `POST /api/files/upload` |
 | `networkChangeRequests.admin.list` | query | admin | All requests, newest first, with the processing admin (`processed_by_email`), `notified` and file metadata |
 | `networkChangeRequests.admin.countPending` | query | admin | Number of `pending` requests |
 | `networkChangeRequests.admin.getReviewContext` | query | admin | Current values + documents of the targeted heat/cold network, `null` otherwise |

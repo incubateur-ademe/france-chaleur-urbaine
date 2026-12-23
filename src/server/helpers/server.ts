@@ -6,7 +6,8 @@ import type { NextApiHandler, NextApiRequest, NextApiResponse } from 'next';
 import type { User } from 'next-auth';
 import { type ZodRawShape, z } from 'zod';
 
-import { rateLimitError } from '@/modules/security/server/rate-limit';
+import { type RateLimitPolicy, rateLimitError, rateLimitPolicies } from '@/modules/security/server/rate-limit';
+import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit/next-pages';
 import { getServerSession } from '@/server/authentication';
 import type { UserRole } from '@/types/enum/UserRole';
 
@@ -32,18 +33,22 @@ export async function validateObjectSchema<Shape extends ZodRawShape>(object: an
 
 type RouteOptions = {
   logRequest?: boolean;
+  /** Per-IP rate limit of the route, `false` to exempt it. */
+  rateLimit?: RateLimitPolicy | false;
   requireAuthentication?: boolean | UserRole[];
 };
 
 const defaultRouteOptions = {
   logRequest: true,
+  rateLimit: rateLimitPolicies.default,
   requireAuthentication: false,
 } satisfies RouteOptions;
 
 type RequestMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' | 'OPTIONS';
 
 /**
- * Encapsule une route API pour logger et gérer automatiquement les erreurs :
+ * Encapsule une route API pour limiter son débit par IP (option `rateLimit`), logger et gérer automatiquement les erreurs :
+ *  - limite de débit atteinte => retourne un statut 429
  *  - authentification requise => retourne un statut 401
  *  - permissions invalides => retourne un statut 403
  *  - validation Zod => retourne un statut 400
@@ -55,6 +60,7 @@ export function handleRouteErrors<HandlersConfig extends Partial<Record<RequestM
   options?: RouteOptions
 ): NextApiHandler {
   const routeOptions: RouteOptions = Object.assign({}, defaultRouteOptions, options);
+  const rateLimiter = routeOptions.rateLimit ? createNextApiRateLimiter(routeOptions.rateLimit) : undefined;
   return async (req: NextApiRequest, res: NextApiResponse) => {
     const startTime = Date.now();
     let logger = parentLogger.child({
@@ -64,6 +70,10 @@ export function handleRouteErrors<HandlersConfig extends Partial<Record<RequestM
       'user-agent': req.headers['user-agent'],
     });
     try {
+      // before the session lookup; CORS preflights are not counted
+      if (req.method !== 'OPTIONS') {
+        await rateLimiter?.(req, res);
+      }
       req.session = await getServerSession({ req, res });
       req.user = req.session?.user;
       logger = logger.child({

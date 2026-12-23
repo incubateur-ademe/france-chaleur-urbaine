@@ -8,53 +8,33 @@ Module centralisé pour toutes les fonctionnalités de sécurité du projet : ra
 security/
 ├── AGENTS.md                      # Documentation
 └── server/
-    └── rate-limit.ts              # Rate limiter pour API Next.js (express-rate-limit)
+    ├── rate-limit.ts              # Tiers (rateLimitPolicies) and per-IP limiter (express-rate-limit)
+    ├── rate-limit/next-pages.ts   # Promise form for Next.js API routes
+    └── pwned-passwords.ts         # Leaked password check
 ```
 
-## Rate Limiting
+## Rate limiting
 
-### Pour API Next.js (`rate-limit.ts`)
+Strategy, tiers and which route takes which tier: `.ai/context/security.md` (*Rate limiting*). This section covers the implementation.
 
-Le module exporte :
+- `server/rate-limit.ts`
+  - `rateLimitPolicies`: the registry of tiers (`{ limit, windowMs }`, optional `message` for the tRPC error). The two tiers shown in the product documentation read their numbers from `businessRules` (`loginAttempts*`, `publicFormSubmissions*`).
+  - `createRateLimiter(policy)`: a per-IP `express-rate-limit` limiter with **its own `MemoryStore`**. Create it once per route, at module level.
+  - `rateLimitError`: the error a refused request is rejected with (429).
+  - `resetRateLimits()`: empties every counter, for tests only (`src/tests/integration-setup.ts` calls it before each integration test, since every test caller has the same mock IP).
+- `server/rate-limit/next-pages.ts`: `createNextApiRateLimiter(policy)`, the promise form used by `handleRouteErrors` and `withLoginRateLimit`.
 
-#### `sharedStore`
-MemoryStore global partagé entre toutes les routes pour optimiser la mémoire et permettre l'isolation par préfixe.
+REST routes never call a limiter themselves: `handleRouteErrors` (`src/server/helpers/server.ts`) creates one per route from its `rateLimit` option (default `rateLimitPolicies.default`, `false` to exempt) and runs it before the session lookup. CORS preflights (`OPTIONS`) are not counted.
 
-#### `rateLimitError`
-Erreur standard utilisée pour signaler un dépassement de limite.
-
-#### `createRateLimiter(options)`
-Fonction de base qui crée un rate limiter `express-rate-limit`. Utilisée en interne par `createNextApiRateLimiter` et par le module tRPC.
-
-**Note**: Utilise `sharedStore` par défaut si aucun store n'est spécifié dans les options.
-
-#### `createNextApiRateLimiter(options)`
-Wrapper adapté pour Next.js API routes.
-
-**Usage** :
-```typescript
-import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit';
-
-const rateLimiter = createNextApiRateLimiter({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 20, // 20 requêtes max
-});
-
-export default handleRouteErrors(async (req, res) => {
-  await rateLimiter(req, res);
-  // ... votre logique
-});
+```ts
+export default handleRouteErrors({ GET }, { rateLimit: rateLimitPolicies.publicApi });
 ```
 
-**Configuration par défaut** :
-- Fenêtre : 15 minutes
-- Maximum : 20 requêtes par IP
-- Headers standard : `RateLimit-*`
-- Identification : IP cliente via `getClientIp` (`@/server/helpers/request-ip`)
+tRPC: see `src/modules/trpc/AGENTS.md` (*Rate limiting*).
 
-### Pour tRPC
+**Never share a store between limiters.** A `MemoryStore` holds a single window: `rateLimit()` writes its `windowMs` into the store it is given, and a counter takes its reset time from the store, not from the limiter. With one shared store, the last limiter created set the window of every route (a 1-minute limit lasting 10 minutes, a 15-minute one lasting 1 minute). `rate-limit.spec.ts` guards this.
 
-Le rate limiting pour tRPC est géré par le module `trpc` lui-même. Voir la [documentation du module tRPC](../trpc/AGENTS.md#rate-limiting) pour les détails d'utilisation.
+The client IP comes from `getClientIp` (`@/server/helpers/request-ip`): `x-real-ip` (set by the ingress router, reliable), then the first `x-forwarded-for` value (client-controlled, fallback), then the socket address.
 
 ## Mots de passe compromis (`pwned-passwords.ts`)
 
@@ -85,53 +65,6 @@ const schema = z.object({
 });
 ```
 
-## Best Practices
-
-### Rate Limiting par Type de Formulaire
-
-- **Contact forms (tRPC)** : 1 requête/minute (voir module tRPC)
-- **API publiques (Next.js)** : 15-20 requêtes/15 minutes (défaut)
-- **Upload endpoints** : 10 uploads/heure
-
-### Identificateurs
-
-Le rate limiting (et l'anti-abus en général) résout l'IP cliente via le helper partagé
-`getClientIp` (`@/server/helpers/request-ip`), par ordre de priorité :
-- `x-real-ip` (posé par le routeur Scalingo — **fiable**, non spoofable)
-- `x-forwarded-for` (première valeur — falsifiable côté client, fallback)
-- `socket.remoteAddress` (dernier recours)
-
-### Messages d'Erreur
-
-- **Vagues pour spam** : Ne pas révéler la logique anti-spam
-- **Clairs pour utilisateurs légitimes** : Indiquer le temps d'attente
-- **Consistants** : Même message sur tous les formulaires publics
-
-## Exemples
-
-### Rate Limit Standard (API Next.js)
-
-```typescript
-const rateLimiter = createNextApiRateLimiter({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 20,
-});
-
-export default handleRouteErrors(async (req, res) => {
-  await rateLimiter(req, res);
-  // ... votre logique
-});
-```
-
-### Rate Limit Personnalisé
-
-```typescript
-const rateLimiter = createNextApiRateLimiter({
-  windowMs: 60 * 60 * 1000, // 1 heure
-  limit: 10,
-});
-```
-
 ## Dépendances
 
 - `express-rate-limit` : Library de rate limiting robuste
@@ -142,17 +75,3 @@ const rateLimiter = createNextApiRateLimiter({
 Le module suit le pattern de séparation server/client du projet :
 - **server/** : Code backend uniquement (rate limiting, validation)
 - Pas de code client dans ce module (sécurité côté serveur uniquement)
-
-### Store Partagé
-
-Un `MemoryStore` global unique (`sharedStore`) est utilisé par défaut pour optimiser la mémoire :
-- **Isolation par préfixe** : Chaque route peut utiliser un `keyGenerator` personnalisé pour créer des clés uniques
-- **Optimisation mémoire** : Un seul store au lieu d'un par route
-- **Module tRPC** : Utilise automatiquement le store partagé avec préfixes basés sur le path
-
-## Notes Importantes
-
-- **Store en mémoire partagé** : Un `sharedStore` global est utilisé pour optimiser la mémoire
-- **Isolation des routes** : Utilisez un `keyGenerator` avec préfixe pour isoler les compteurs par route
-- **Production multi-instance** : Utiliser Redis store si déploiement multi-instances/cluster
-- **Headers HTTP** : Les headers `RateLimit-*` sont exposés automatiquement pour debugging

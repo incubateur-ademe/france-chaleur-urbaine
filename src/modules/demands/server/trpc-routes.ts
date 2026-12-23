@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { networkTypes } from '@/modules/reseaux/constants';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, authRoute, demandAccessRoute, route, router } from '@/modules/trpc/server';
 
 import {
@@ -126,13 +127,16 @@ export const demandsRouter = router({
     }),
   },
   user: {
-    create: route.input(zCreateDemandInput).mutation(async ({ input, ctx }) => {
-      return await createDemand(input, {
-        creationMethod: ctx.user?.role === 'admin' ? 'admin' : undefined,
-        deduplicate: true,
-        userId: ctx.user?.id,
-      });
-    }),
+    create: route
+      .meta({ rateLimit: rateLimitPolicies.publicWrite })
+      .input(zCreateDemandInput)
+      .mutation(async ({ input, ctx }) => {
+        return await createDemand(input, {
+          creationMethod: ctx.user?.role === 'admin' ? 'admin' : undefined,
+          deduplicate: true,
+          userId: ctx.user?.id,
+        });
+      }),
     createBatch: authRoute.input(zCreateBatchDemandInput).mutation(async ({ input, ctx }) => {
       return await createBatchDemands(input, ctx.user);
     }),

@@ -123,86 +123,30 @@ import trpc, { type RouterOutput } from '@/modules/trpc/client';
 const { data: testDetails, isLoading, refetch } = trpc.moduleName.get.useQuery({ id: test.id }, { enabled: viewDetail });
 ```
 
-## Rate Limiting
+## Rate limiting
 
-tRPC routes can be protected with rate limiting via the `security` module. Rate limiting is configured per-route using the `meta` property.
+Every procedure is rate limited per IP by the `rateLimit` middleware (`server/middlewares/rate-limit.ts`). Strategy and tiers: `.ai/context/security.md` (*Rate limiting*).
 
-**See the full [Security Module documentation](../security/AGENTS.md) for details.**
-
-### Quick Example
-
-Add rate limiting to any route using `.meta()`:
+- **No meta**: `rateLimitPolicies.default`. Nothing to declare for an authenticated or read-only procedure.
+- **A tier**: `route.meta({ rateLimit: rateLimitPolicies.publicWrite })`. Mandatory for a public mutation: `server/middlewares/rate-limit.integration.spec.ts` lists the public mutations with their tier and fails on a new one without it.
+- **A heavy public read** (spatial computation over a drawn area, export, full list): `rateLimitPolicies.heavyRead`.
+- **A custom error message**: spread the tier, `{ ...rateLimitPolicies.authentication, message: '…' }`.
+- **`rateLimit: false`** exists in the type but no procedure uses it (same spec).
 
 ```typescript
-export const contactRouter = router({
+export const demandsRouter = router({
   create: route
-    .meta({
-      rateLimit: {
-        windowMs: 60 * 1000, // 1 minute
-        limit: 1,
-        message: "Vous ne pouvez envoyer qu'un message par minute",
-      },
-    })
-    .input(contactFormSchema)
-    .mutation(async ({ input }) => {
-      return await createContact(input);
-    }),
+    .meta({ rateLimit: rateLimitPolicies.publicWrite })
+    .input(zCreateDemandInput)
+    .mutation(({ input }) => createDemand(input)),
 });
 ```
 
-### Rate Limit Configuration
-
-The `rateLimit` meta property accepts:
-
-```typescript
-false | {
-  windowMs?: number;    // Time window in milliseconds (default: 10 minutes)
-  limit?: number;       // Maximum requests per window (default: 100)
-  message?: string;     // Custom error message for TRPCError
-}
-```
-
-**Note**: Le paramètre `path` est automatiquement ajouté par le middleware et ne doit pas être spécifié dans la config.
-
-### Common Patterns
-
-- **Contact forms**: 1 request/minute (strict anti-spam)
-- **Search/List endpoints**: 100 requests/minute
-- **Auth endpoints**: 5 attempts/15 minutes
-- **Upload endpoints**: 10 uploads/hour
-
-**Default behaviour**: every procedure is rate-limited, even without `meta.rateLimit` — the default is **100 requests / 10 minutes, per IP and per procedure path**. Set `rateLimit: false` to disable it explicitly (e.g. a polled, authenticated, cheap read). The 20 req / 15 min defaults of `createRateLimiter` (security module) never apply to tRPC: the middleware always passes explicit values.
+The middleware keeps one limiter per procedure path, created at its first call, each with its own counters. A refused call throws `TOO_MANY_REQUESTS`.
 
 **Batching**: a batched HTTP call (`/api/trpc/a.list,a.get`) runs the middleware once per procedure, so each procedure consumes its own counter.
 
 **Opting out of batching (client)**: queries fired in the same tick share one HTTP request, answered when the slowest procedure is done. A slow query that must not hold back the others (the data diagnostic of the admin dashboard, fired with its counters) passes `trpc: { context: { skipBatch: true } }` in its query options and travels alone (`splitLink` in `client/next.ts`).
-
-### Implementation Details
-
-Rate limiting uses `express-rate-limit` from the security module:
-
-- **Shared Store**: Un `MemoryStore` global partagé entre toutes les routes (en mémoire, par processus — non partagé entre containers, remis à zéro au redéploiement)
-- **Isolation**: Clés préfixées par `path:ip` pour isoler les compteurs par route
-- **IPv6 Support**: Utilise `ipKeyGenerator` pour support IPv6
-- **Automatic**: Le middleware lit automatiquement `meta.rateLimit` et applique les limites
-
-Le middleware tRPC (`src/modules/trpc/server/middlewares/rate-limit.ts`) :
-1. Lit `meta.rateLimit` : `false` → aucun rate limiting ; `undefined` → défaut 100 req / 10 min ; objet → surcharge le défaut
-2. Crée un rate limiter avec `createRateLimiter({ ...config, path })`
-3. Le path tRPC est automatiquement ajouté pour isoler les compteurs
-4. Rejette avec `TRPCError` code `TOO_MANY_REQUESTS` si limite atteinte
-
-### Type Safety
-
-Le type `Meta['rateLimit']` est défini dans `src/modules/trpc/server/context.ts`:
-
-```typescript
-{
-  rateLimit?: false | (Omit<RateLimiterOptions, 'path'> & { message?: string });
-}
-```
-
-Le type exclut automatiquement `path` (géré par le middleware) et ajoute le champ optionnel `message` pour personnaliser l'erreur.
 
 ### Invalidate queries or update cache
 

@@ -11,7 +11,6 @@ import {
 } from '@/modules/chaleur-renouvelable/constants';
 import { DEMAND_NOT_VALIDATED_STATUS_DISPLAY, demandStatusDisplays } from '@/modules/demands/constants';
 import { sendEmailTemplate } from '@/modules/email';
-import { sharedStore } from '@/modules/security/server/rate-limit';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedDemandeChaleurRenouvelable } from '@/tests/fixtures';
 import { createTestCaller, testUsers } from '@/tests/trpc-helpers';
@@ -52,8 +51,6 @@ describe('demandTracking.request', () => {
   beforeEach(async () => {
     await cleanDatabase();
     vi.mocked(sendEmailTemplate).mockClear();
-    // `request` is rate-limited per IP: every test caller shares the same mock IP
-    sharedStore.resetAll();
   });
 
   it('sends nothing and resolves when no demand matches the email, recording the request', async () => {

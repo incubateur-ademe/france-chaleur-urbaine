@@ -1,6 +1,7 @@
 import type { NextApiRequest } from 'next';
 import z from 'zod';
 
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { handleRouteErrors, validateObjectSchema } from '@/server/helpers/server';
 import { getEligilityStatus } from '@/server/services/addresseInformation';
 import { withCors } from '@/services/api/cors';
@@ -26,4 +27,4 @@ const GET = async (req: NextApiRequest) => {
   };
 };
 
-export default withCors(handleRouteErrors({ GET }));
+export default withCors(handleRouteErrors({ GET }, { rateLimit: rateLimitPolicies.publicApi }));

@@ -1,4 +1,5 @@
 import { createUserEvent } from '@/modules/events/server/service';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, route, router } from '@/modules/trpc/server';
 
 import {
@@ -40,7 +41,7 @@ export const conversionTrackingRouter = router({
   },
   /** Enregistre un événement de conversion. Public (appelé depuis les iframes / pages) + rate-limité. */
   recordEvent: route
-    .meta({ rateLimit: { limit: 60, windowMs: 60 * 1000 } })
+    .meta({ rateLimit: rateLimitPolicies.tracking })
     .input(zRecordConversionEventInput)
     .mutation(async ({ input, ctx }) => {
       const requestContext = getTrackingRequestContext(ctx);

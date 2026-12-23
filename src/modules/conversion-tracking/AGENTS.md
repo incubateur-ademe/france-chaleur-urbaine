@@ -85,7 +85,7 @@ conversion-tracking/
 
 | Procédure | Type | Auth | Description |
 |---|---|---|---|
-| `recordEvent` | mutation | public (rate-limité 60/min) | Enregistre un event (`source?`, `route`, `page`, `host?`, `eligible?`). IP/UA ajoutés serveur ; **bots ignorés** (`isbot` sur l'UA, drop silencieux — fiabilise les affichages). |
+| `recordEvent` | mutation | public (palier `tracking`) | Enregistre un event (`source?`, `route`, `page`, `host?`, `eligible?`). IP/UA ajoutés serveur ; **bots ignorés** (`isbot` sur l'UA, drop silencieux — fiabilise les affichages). |
 | `getStats` | query | admin | Funnel niveau 1 (`source ?? route`) × période (+ drills `groupByPage`/`groupByHost`, filtres `source`/`channel`). Lignes à zéro incluses. **Exclut `excluded = true`.** |
 | `getSuspiciousIps` | query | admin | IP suspectes de la période (≥ `minTests` tests + simulations chaleur renouvelable), triées par volume, avec signaux d'abus + règle courante. Filtres `source`/`route`/`host` (`minTests: 0` → toutes les IP du périmètre). |
 | `ipRules.list` | query | admin | Règles IP/CIDR (`exclude`/`keep`) + motif + e-mail de l'admin auteur. |

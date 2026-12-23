@@ -28,7 +28,7 @@ tRPC hooks (`trpc.<router>.<proc>.useQuery/useMutation`). Wrap mutation calls in
 Throw `TRPCError`: `BAD_REQUEST` (400, validation), `UNAUTHORIZED` (401, not logged in), `FORBIDDEN` (403, role/permission), `NOT_FOUND` (404), `INTERNAL_SERVER_ERROR` (500). Never expose stack traces or raw DB errors; log full detail server-side via `ctx.logger`. The client receives a structured error (with Zod details).
 
 ## Rate limiting
-`src/modules/security/` (`express-rate-limit`), applied per-route via tRPC middleware; stricter on auth endpoints.
+Every route is rate limited per IP: a default tier applied automatically (tRPC middleware, `handleRouteErrors`), stricter named tiers for authentication, public writes, heavy public reads and the public API. A public mutation must declare its tier. Strategy and tiers: security.md.
 
 ## Public REST API
 OpenAPI spec `public/openapi-schema.yaml` (registered on data.gouv.fr). Only two endpoints — `GET /api/v1/eligibility` (test an address) and `GET /api/v1/networks` (download geometries). Everything else goes through tRPC.

@@ -10,7 +10,7 @@
   - Client: `const { data: session } = useSession()`.
 - **JWT only contains the user ID (`sub`).** Role, email, etc. are loaded fresh from the DB on every session access via `getUserSession()` (60 s per-process cache).
 - **Deactivated or deleted accounts get no session**: `getServerSession` (`src/server/authentication.ts`) returns `null` unless `session.user.active`. Every server entry point (tRPC context, `handleRouteErrors`, `withAuthentication`) goes through it — never call next-auth's `getServerSession` directly.
-- **Brute-force protection**: credentials sign-in is rate limited per IP by `withLoginRateLimit` (`src/modules/auth/server/login-rate-limit.ts`, limits from `businessRules.loginAttempts*`), registration and password-reset requests have their own limiters. Failed logins are logged at `warn` with a non-reversible `email_fingerprint` (never the email itself).
+- **Brute-force protection**: credentials sign-in is rate limited per IP by `withLoginRateLimit` (`src/modules/auth/server/login-rate-limit.ts`); registration, password-reset requests and password changes take the same `authentication` tier, each with its own counter (see *Rate limiting*). Failed logins are logged at `warn` with a non-reversible `email_fingerprint` (never the email itself).
 - **Password policy**: length only, `zPassword` (`src/utils/validation.ts`) = `businessRules.passwordMinLength` (12) to 100 chars, no composition rule; `passwordHint` is the hint shown on creation forms. Never add per-form password schemas.
 - **Admin second factor (TOTP)**: enabled when `ADMIN_MFA_ENCRYPTION_KEY` is set (`src/modules/auth/server/mfa.ts`); `src/server/config.ts` refuses to start a deployed environment (`APP` set, not a review app) without it. The NextAuth session callback returns `{ expires, mfaPending: true }` (no `user`) for an admin whose JWT `mfaVerifiedAt` is missing or older than `businessRules.adminMfaValidityHours`, so every entry point built on `getServerSession` (and `useSession()` client-side) sees no session until the code is checked. `getPendingMfaUserId()` (`src/server/authentication.ts`) is the only read of that pending state: `withAuthentication` and `/connexion` redirect to `/connexion/verification`, which enrolls (QR code, secret AES-256-GCM encrypted in `users.totp_secret`, pending until the first valid code) then signs in through the `mfa` CredentialsProvider (`signIn('mfa', { code })`), which sets `mfaVerifiedAt` on the JWT. Replay is refused by a conditional update claiming `users.totp_last_used_step` (safe under concurrency); wrong codes are traced (`user_mfa_failed`) and lock the account check for `adminMfaLockMinutes` after `adminMfaFailedAttemptsLimit` consecutive failures (`totp_failed_attempts` / `totp_locked_until`), on top of the per-IP login rate limiter. Enrollment and admin reset notify the account by email (detection only: between the password and the enrollment the account is password-only, so every admin enrolls on rollout day). The encryption at rest covers a leaked dump/backup, not a compromised runtime (the key lives with the other env secrets); losing the key = clear every `totp_*` column and re-enroll. Lost phone → `auth.resetUserMfa` (admin only, event `user_mfa_reset`) from `/admin/users`. Impersonation re-encodes the JWT by spread, so the flag survives it.
 - **Leaked passwords**: `ensurePasswordNotPwned` (`src/modules/security/server/pwned-passwords.ts`) is called by the auth service on registration and password reset (Have I Been Pwned k-anonymity, 5-char SHA-1 prefix only, fails open when the API is down, `PWNED_PASSWORDS_CHECK_ENABLED`).
@@ -133,6 +133,50 @@ Legacy `src/pages/api/` routes not yet migrated: wrap with `handleRouteErrors` f
 - Validate ALL external input with **Zod** (forms, API, URL params) at the entry point (tRPC route input, not deeper).
 - Share Zod schemas between client (form) and server (tRPC input). Client-side validation alone is never enough.
 - Sanitize user-generated content before rendering.
+
+## Rate limiting
+
+Every route is rate limited per client IP. The tiers live in one registry, `rateLimitPolicies` (`src/modules/security/server/rate-limit.ts`): a route picks a tier, it never writes its own numbers.
+
+| Tier | Limit | Routes |
+|------|-------|--------|
+| `authentication` | 10 / 15 min (`businessRules.loginAttempts*`) | Sign-in and admin second factor (one counter for both), `/api/auth/register`, `auth.resetPassword`, `auth.changePassword` |
+| `publicWrite` | 20 / 10 min (`businessRules.publicFormSubmissions*`) | Public routes that create data: demands (connection, renewable heat, commune without network), network change requests, contact-check answers, `/api/files/upload` |
+| `heavyRead` | 100 / 10 min | Public tRPC reads that cost more than the others: map tools over a drawn area (`data.*`), `reseaux.getNetworkGeometry`, `reseaux.listNetworks` |
+| `publicApiHeavy` | 2 / min | `/api/v1/networks` (full export with geometries) |
+| `publicApi` | 60 / min | `/api/v1/eligibility`, partner API (`/api/v2/demands`, legacy `/api/v1/demands` and `/api/v1/users`), `/api/pac/*` simulation routes |
+| `tracking` | 120 / min | Anonymous beacons: `conversionTracking.recordEvent`, `simulationTracking.*`, `/api/pac/events` |
+| `default` | 600 / 10 min | Everything else, without declaring anything |
+
+### Choosing the tier of a new route
+
+Take the first question answered yes. The tier bounds what one IP can cost the server; it is chosen from who can call the route and what one call does, not from how often one screen calls it (the default is already sized for polled screens).
+
+1. **Does it handle a credential** (sign-in, account creation, password or token)? → `authentication`.
+2. **Is it public and does one call leave a trace** (row created, file stored, email sent, third-party API called)? → `publicWrite`. When each call sends an email to an address typed by the caller, set a stricter policy as a business rule, like `demandTracking.request`.
+3. **Is it an anonymous beacon** fired several times per page? → `tracking`.
+4. **Is it a REST route called by scripts** (`/api/v1`, partner API)? → `publicApi`, or `publicApiHeavy` when one call returns a whole dataset.
+5. **Is it a public read whose cost is not small and bounded?** → `heavyRead`. Signs, any one is enough:
+   - the caller sets the amount of work: a drawn geometry, a radius, no `LIMIT` (an autocomplete capped at a few rows is bounded: `default`);
+   - the query scans or joins large tables (buildings, geometries) instead of reading a few rows by key;
+   - the response is a file or a full list, not a page;
+   - measured on production-sized data, it takes several hundred milliseconds: `pnpm bench sql <environment> --filter <text>` (commands.md).
+6. **Otherwise**: `default`, with nothing to declare. This covers every authenticated route, even a heavy one: abusing it takes an account, which can be deactivated.
+
+A rate limit does not make a slow query acceptable. Fix the query first (index, bounded input, pagination), then choose the tier from what one call still costs.
+
+### Rules
+
+- **The default is automatic on both sides**: the tRPC middleware for every procedure, `handleRouteErrors` for every REST route. A REST route that does not go through `handleRouteErrors` is not rate limited. Two handlers stay outside it: NextAuth, wrapped by `withLoginRateLimit` (only its sign-in requests are counted, session and CSRF reads are not), and the tRPC handler, limited per procedure by its middleware.
+- **Declaring a tier**: tRPC `route.meta({ rateLimit: rateLimitPolicies.publicWrite })`, REST `handleRouteErrors(handler, { rateLimit: rateLimitPolicies.publicApi })`.
+- **A public tRPC mutation always declares its tier** (it creates data or sends emails for anyone, the default is too wide): `src/modules/trpc/server/middlewares/rate-limit.integration.spec.ts` lists them and fails on a new one without a tier.
+- **A policy specific to one route** only when it is a documented business rule: `demandTracking.request` (`businessRules.demandTrackingEmailsPerHour`).
+- **Exemptions** (`rateLimit: false`): vector tiles (a map view loads hundreds of them) and `/api/health` (container probe), nothing else. No tRPC procedure is exempt (same spec).
+- **One counter per route and per IP**, not per user: people behind one egress IP share it, and each tRPC procedure has its own, even inside a batch. The default is sized for screens polled every 5 s in several tabs; do not lower it for one screen, do not add a per-route override to raise it.
+- **Limits of the mechanism**: counters are in memory, per process. They restart at each deployment and each web container counts on its own (N containers = N times the limit). The IP comes from `getClientIp` (`X-Real-IP` set by the ingress router).
+- **Observing**: a refused tRPC call is logged `request failed` with `code: TOO_MANY_REQUESTS` and `url: trpc.<procedure>`, a refused REST call `rate limit error`; both reach Sentry. Read them before changing a threshold.
+
+Implementation details: `src/modules/security/AGENTS.md`.
 
 ## Environment variables
 

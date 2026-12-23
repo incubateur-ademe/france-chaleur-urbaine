@@ -1,16 +1,16 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-import { createRateLimiter, rateLimitError } from '../rate-limit';
+import { createRateLimiter, type RateLimitPolicy, rateLimitError } from '../rate-limit';
+
 /**
- * Wrapper pour utiliser le rate limiter dans Next.js API routes
+ * Rate limiter for a Next.js API route: resolves when the request is accepted, rejects with `rateLimitError` (429 in
+ * `handleRouteErrors`) otherwise. Routes get it through the `rateLimit` option of `handleRouteErrors`.
  */
-export function createNextApiRateLimiter(options: Parameters<typeof createRateLimiter>[0]) {
-  const rateLimitMiddleware = createRateLimiter(options);
+export function createNextApiRateLimiter(policy: RateLimitPolicy) {
+  const rateLimiter = createRateLimiter(policy);
 
-  const expressMiddlewareToNext = (middleware: any) => (request: NextApiRequest, response: NextApiResponse) =>
-    new Promise((resolve, reject) => {
-      middleware(request, response, (result?: Error) => (result instanceof Error ? reject(rateLimitError) : resolve(result)));
+  return (request: NextApiRequest, response: NextApiResponse) =>
+    new Promise<void>((resolve, reject) => {
+      void rateLimiter(request as any, response as any, (error?: unknown) => (error ? reject(rateLimitError) : resolve()));
     });
-
-  return expressMiddlewareToNext(rateLimitMiddleware);
 }

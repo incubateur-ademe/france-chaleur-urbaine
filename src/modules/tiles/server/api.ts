@@ -64,5 +64,6 @@ export default handleRouteErrors(
   { GET },
   {
     logRequest: false,
+    rateLimit: false, // a map view loads hundreds of tiles, cached by the browser
   }
 );
