@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
+import { resolveStatusDates } from '@/modules/demand-contact-check/server/demand-state';
 import { mergeLegacyValues } from '@/modules/demands/server/legacy-values';
 import { resolveUnrealizableReasonReset } from '@/modules/demands/server/unrealizable-reason';
 import { createEvent } from '@/modules/events/server/service';
@@ -106,7 +106,7 @@ export const patchDemand: PartnerApiHandler<void> = async (req, res, auth) => {
         ...(input.commentaire !== undefined && { comment_gestionnaire: input.commentaire }),
         ...(input.statut !== undefined && { legacy_values: mergeLegacyValues({ Status: input.statut }) }),
         ...resolveUnrealizableReasonReset(input.statut),
-        ...resolveHandledAt('demand', input.statut),
+        ...resolveStatusDates('demand', input.statut),
         updated_at: new Date(),
       })
       .where('id', '=', id)

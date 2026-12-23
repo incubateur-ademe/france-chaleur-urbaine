@@ -444,7 +444,7 @@ const eventStatus = (data: Expression<unknown>) => sql<string | null>`coalesce($
 const statusesQuery = (network: NetworkRef, now: Date) => {
   const recentStart = getRecentDemandsStart(now);
   const historyStart = dayjs.tz(DEMAND_HISTORY_START, TIMEZONE).toDate();
-  const stuckBefore = dayjs(now).subtract(businessRules.networkTrackingStuckMonths.value, 'month').toDate();
+  const stuckBefore = dayjs(now).subtract(businessRules.stuckDemandMonths.value, 'month').toDate();
   return kdb
     .with('timeline', () => demandTimelineQuery(network))
     .with('status_events', (db) =>

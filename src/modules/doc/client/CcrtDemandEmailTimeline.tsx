@@ -50,6 +50,21 @@ const tracks: TimelineTrack[] = [
           {
             events: [
               {
+                actor: 'automatique',
+                emails: [
+                  {
+                    emailType: 'demands.ccrt.rappel-demandes-sans-evolution',
+                    label: 'Demandes sans évolution',
+                    to: 'ccrt',
+                  },
+                ],
+                label: `Chaque trimestre : demandes en cours au statut inchangé depuis plus de ${businessRules.stuckDemandMonths.display}`,
+              },
+            ],
+          },
+          {
+            events: [
+              {
                 actor: 'ccrt',
                 emails: [{ emailType: 'demands.demandeur.message-gestionnaire', label: 'Message libre', to: 'demandeur' }],
                 label: 'Message au demandeur',

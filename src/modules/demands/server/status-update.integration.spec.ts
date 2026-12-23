@@ -211,6 +211,20 @@ describe('demand status updates', () => {
     }
   );
 
+  it.each(statusUpdaters)('date chaque changement de statut fait par %s, pas la réécriture du statut en place', async (_, update) => {
+    const getStatusChangedAt = async (demandId: string) =>
+      (await kdb.selectFrom('demands').select('status_changed_at').where('id', '=', demandId).executeTakeFirstOrThrow()).status_changed_at;
+    const demand = await seedDemand(DEMANDE_STATUS.RECONTACTED);
+    // statut posé avant le journal d'audit : date inconnue
+    await kdb.updateTable('demands').set({ status_changed_at: null }).where('id', '=', demand.id).execute();
+
+    await update(demand.id, DEMANDE_STATUS.RECONTACTED);
+    expect(await getStatusChangedAt(demand.id)).toStrictEqual(null);
+
+    await update(demand.id, DEMANDE_STATUS.VOTED);
+    expect(await getStatusChangedAt(demand.id)).toStrictEqual(expect.any(Date));
+  });
+
   it('enregistre la réponse du demandeur corrigée par un admin, sans la montrer au gestionnaire', async () => {
     const demand = await seedDemand();
 

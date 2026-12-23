@@ -279,12 +279,6 @@ export const businessRules = {
     label: 'Suivi des réseaux : réseau muet',
     value: 90,
   },
-  networkTrackingStuckMonths: {
-    description: 'Durée passée dans un même statut au-delà de laquelle une demande non close est comptée comme bloquée.',
-    display: '6 mois',
-    label: 'Suivi des réseaux : demande bloquée',
-    value: 6,
-  },
   passwordMinLength: {
     description:
       "Longueur minimale d'un mot de passe à l'inscription et à la réinitialisation. Aucune contrainte de composition : une phrase facile à retenir est conseillée.",
@@ -325,6 +319,19 @@ export const businessRules = {
     display: '3 ans',
     label: 'Conservation des demandes de modification de réseau traitées',
     value: 3,
+  },
+  stuckDemandMonths: {
+    description:
+      'Durée passée dans un même statut au-delà de laquelle une demande en cours est comptée comme bloquée dans le suivi des réseaux, et signalée dans la relance des demandes sans évolution envoyée aux comptes qui en ont la charge.',
+    display: '6 mois',
+    label: 'Demande sans évolution',
+    value: 6,
+  },
+  stuckDemandReminderListedDemands: {
+    description: 'Nombre de demandes sans évolution les plus anciennes détaillées dans la relance ; les autres sont seulement comptées.',
+    display: '10 demandes',
+    label: 'Demandes détaillées dans la relance des demandes sans évolution',
+    value: 10,
   },
   unhandledDemandReminderDays: {
     description: "Ancienneté d'une demande « À traiter » (depuis sa notification) déclenchant le rappel au gestionnaire.",

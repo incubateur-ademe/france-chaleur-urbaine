@@ -2,7 +2,7 @@ import { businessRules } from '@/modules/app/business-rules';
 
 # Relances et notifications
 
-Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccordement et d'accompagnement. Ils partagent un objectif&nbsp;: qu'aucune demande validée ne reste sans suite, et que l'inaction soit visible. Leur état d'exécution est consultable dans [Suivi des tâches](/admin/jobs), leur inventaire complet dans [Références](/admin/doc/references).
+Six automatismes quotidiens, hebdomadaires ou trimestriels entourent les demandes de raccordement et d'accompagnement. Ils partagent un objectif&nbsp;: qu'aucune demande validée ne reste sans suite, et que l'inaction soit visible. Leur état d'exécution est consultable dans [Suivi des tâches](/admin/jobs), leur inventaire complet dans [Références](/admin/doc/references).
 
 <Mermaid
   chart={`flowchart TD
@@ -18,7 +18,9 @@ Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccorde
     verification --> reponse["Le demandeur répond&nbsp;: contacté oui/non + commentaire"]
     reponse --> trace["Réponse enregistrée, visible de l'équipe FCU"]:::evt
     reponse -- "Non" --> relanceResponsable["«&nbsp;Demandeur non contacté&nbsp;» aux gestionnaires du réseau, ou aux CCRT"]:::email
+    enCours["Demande en cours (ni «&nbsp;À traiter&nbsp;», ni close)"]:::db -- "Statut inchangé depuis plus de ${businessRules.stuckDemandMonths.display}" --> sansEvolution["Premier mardi du trimestre&nbsp;: «&nbsp;Demandes sans évolution&nbsp;» aux gestionnaires du réseau, ou aux CCRT"]:::email
     click notif "/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily" "Voir le modèle d'email"
+    click sansEvolution "/admin/emails?type=demands.gestionnaire.rappel-demandes-sans-evolution" "Voir le modèle d'email"
     click rappel "/admin/emails?type=demands.gestionnaire.rappel-demandes-en-attente" "Voir le modèle d'email"
     click ccrtNotif "/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable" "Voir le modèle d'email"
     click ccrtRappel "/admin/emails?type=demands.ccrt.rappel-demandes-en-attente" "Voir le modèle d'email"
@@ -94,12 +96,31 @@ Au démarrage, seules les demandes prises en charge depuis le 1er septembre 2026
 
 **C'est la boucle qui rend l'inaction visible**&nbsp;: si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
 
+## 5. Relance des demandes sans évolution — premier mardi du trimestre
+
+Une fois sortie de «&nbsp;À traiter&nbsp;», une demande n'est plus couverte par le rappel du mardi. Cette relance signale aux comptes qui en ont la charge leurs demandes **en cours dont le statut n'a pas changé depuis plus de <Rule id="stuckDemandMonths" />**&nbsp;: la même définition que les demandes «&nbsp;bloquées&nbsp;» du [suivi des réseaux](/admin/doc/gestion-reseaux).
+
+- **Raccordement** (cron `notifyGestionnairesOfStuckDemands`, 9h45)&nbsp;: email [«&nbsp;Demandes sans évolution (relance trimestrielle)&nbsp;»](/admin/emails?type=demands.gestionnaire.rappel-demandes-sans-evolution) aux comptes actifs ayant une permission sur le réseau de la demande (limitée ou non à un secteur qui la couvre). Statuts concernés&nbsp;: «&nbsp;Recontacté pour étude&nbsp;», «&nbsp;Proposition commerciale envoyée&nbsp;», «&nbsp;Voté en AG&nbsp;» et «&nbsp;Travaux en cours&nbsp;».
+- **Accompagnement** (cron `notifyCcrtOfStuckDemands`, 9h40)&nbsp;: email [«&nbsp;Demandes CCRT sans évolution (relance trimestrielle)&nbsp;»](/admin/emails?type=demands.ccrt.rappel-demandes-sans-evolution) aux comptes CCRT actifs ayant accès à la demande. Statuts concernés&nbsp;: «&nbsp;Recontacté pour premier échange&nbsp;», «&nbsp;Premier conseil téléphonique réalisé&nbsp;», «&nbsp;Etude d’opportunité en cours&nbsp;», «&nbsp;Etude d’opportunité réalisée&nbsp;» et «&nbsp;Étude de faisabilité votée en AG&nbsp;».
+
+Règles communes&nbsp;:
+
+- Envoi le premier mardi de janvier, avril, juillet et octobre. **Un seul email par compte**, tous réseaux ou territoires confondus&nbsp;; aucun email pour un compte sans demande concernée.
+- Demande validée, non supprimée (raccordement) ou non archivée (accompagnement). Une demande de raccordement sans réseau affecté, ou affectée à un réseau sans compte, n'est signalée à personne.
+- **Les préférences de notification ne s'appliquent pas**&nbsp;: un compte qui a désactivé le «&nbsp;Rappel des demandes en attente&nbsp;» reçoit quand même cette relance.
+- L'email donne le nombre de demandes par statut, avec la date du plus ancien changement, puis détaille les <Rule id="stuckDemandReminderListedDemands" /> les plus anciennes (adresse, statut, dernier changement) et compte les autres.
+- **Seul un changement de statut fait sortir une demande de la relance**&nbsp;: enregistrer de nouveau le statut déjà en place (email envoyé au demandeur, synchronisation d'un partenaire), un commentaire ou une note n'y change rien. Une demande dont le statut ne change pas revient chaque trimestre.
+- La date du dernier changement de statut est enregistrée sur la demande à chaque changement, quel que soit son auteur (gestionnaire, CCRT, admin, API partenaire). Pour les demandes de raccordement dont le statut a été posé avant décembre 2025, début de l'historique, elle est inconnue&nbsp;: ces demandes sont relancées et l'email affiche «&nbsp;antérieur à 2026&nbsp;». La fusion des statuts de juin 2026 n'est pas comptée comme un changement.
+- Chaque envoi est tracé sur le compte relancé ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent)), et les liens de l'email portent les paramètres de campagne habituels.
+
+**Mise en place**&nbsp;: un état des lieux, email [«&nbsp;Demandes sans évolution (état des lieux)&nbsp;»](/admin/emails?type=demands.gestionnaire.etat-des-lieux-demandes-sans-evolution), est envoyé une seule fois aux gestionnaires, à la main, par l'équipe technique (commande `pnpm cli demands:send-stuck-demands-overview`, avec `--dry-run` pour compter les comptes et les demandes sans rien envoyer). Il porte sur les mêmes demandes et les mêmes destinataires que la relance trimestrielle, avec un texte qui l'annonce. Aucune demande d'accompagnement n'étant concernée à la mise en place, les CCRT ne reçoivent que la relance trimestrielle.
+
 ## Traçabilité des emails envoyés
 
 Chaque email automatique laisse un événement «&nbsp;Email automatique envoyé&nbsp;» dans l'[Activité du site](/admin/events?types=email_sent), rattaché à ce dont il parle&nbsp;:
 
 - **une demande** (raccordement ou accompagnement) pour les emails qui la concernent&nbsp;: confirmation de dépôt, notification des nouvelles demandes, raccordement non réalisable, vérification du contact et relance des responsables, archivage ou transfert d'une demande d'accompagnement. L'événement liste les destinataires&nbsp;: les comptes prévenus, ou le demandeur.
-- **un compte** pour les emails qui lui sont propres&nbsp;: inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente.
+- **un compte** pour les emails qui lui sont propres&nbsp;: inscription, mot de passe, double authentification, ouverture d'espace, rappel des demandes en attente, relance des demandes sans évolution.
 - **une demande de modification de réseau** pour l'accusé de réception et l'annonce de mise en ligne.
 
 L'adresse des destinataires n'est pas conservée dans l'événement. Deux emails gardent leur propre événement&nbsp;: les messages rédigés par un gestionnaire ou un CCRT pour un demandeur et l'email «&nbsp;Suivre ma demande&nbsp;».

@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
 
 import { classifyDemandOrigin, getDemandAcquisition } from '@/modules/analytics/demand-origin';
 import { getIntegrationLabels } from '@/modules/analytics/server/demand-origin';
-import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
+import { resolveStatusDates } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateAdminDemandInput } from '@/modules/demands/constants';
 import { createEvent, createUserEvent } from '@/modules/events/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
@@ -285,7 +285,7 @@ export const updateDemandByAdmin = async (demandId: string, values: UpdateAdminD
     .set({
       ...(comment_fcu && { comment_fcu }),
       ...unrealizableReasonColumns,
-      ...resolveHandledAt('demand', values.Status),
+      ...resolveStatusDates('demand', values.Status),
       ...(requester_contacted !== undefined && { requester_contacted }),
       legacy_values: mergeLegacyValues(legacyUpdates),
       updated_at: new Date(),

@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 
 import type { Context } from '@/modules/config/server/context-builder';
-import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
+import { resolveStatusDates } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateGestionnaireDemandInput } from '@/modules/demands/constants';
 import { createUserEvent } from '@/modules/events/server/service';
 import { buildDemandAccessFilter, isUserResponsibleForDemand } from '@/modules/permissions/server/service';
@@ -88,7 +88,7 @@ export const updateDemandByGestionnaire = async (ctx: Context, demandId: string,
       .set({
         ...(comment_gestionnaire && { comment_gestionnaire }),
         ...unrealizableReasonColumns,
-        ...resolveHandledAt('demand', values.Status),
+        ...resolveStatusDates('demand', values.Status),
         legacy_values: mergeLegacyValues(legacyUpdates),
         updated_at: new Date(),
       })

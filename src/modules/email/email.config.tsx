@@ -19,6 +19,9 @@ import DoubleAuthentificationReinitialisee, {
 import ReinitialisationMotDePasse, {
   scenarios as reinitialisationMotDePasseScenarios,
 } from './templates/auth/utilisateur/reinitialisation-mot-de-passe';
+import DemandesSansEvolutionCcrt, {
+  scenarios as demandesSansEvolutionCcrtScenarios,
+} from './templates/demands/ccrt/demandes-sans-evolution';
 import DemandeurNonContacteCcrt, { scenarios as demandeurNonContacteCcrtScenarios } from './templates/demands/ccrt/demandeur-non-contacte';
 import NouvelleDemandeChaleurRenouvelable, {
   scenarios as nouvelleDemandeChaleurRenouvelableScenarios,
@@ -48,6 +51,10 @@ import VerificationContact, { scenarios as verificationContactScenarios } from '
 import VerificationContactChaleurRenouvelable, {
   scenarios as verificationContactChaleurRenouvelableScenarios,
 } from './templates/demands/demandeur/verification-contact-chaleur-renouvelable';
+import DemandesSansEvolution, {
+  overviewScenarios as demandesSansEvolutionOverviewScenarios,
+  reminderScenarios as demandesSansEvolutionReminderScenarios,
+} from './templates/demands/gestionnaire/demandes-sans-evolution';
 import DemandeurNonContacte, { scenarios as demandeurNonContacteScenarios } from './templates/demands/gestionnaire/demandeur-non-contacte';
 import NouvellesDemandesATraiter, {
   dailyScenarios as nouvellesDemandesATraiterDailyScenarios,
@@ -235,6 +242,18 @@ export const emails = defineEmails({
       type: 'cron',
     },
   },
+  'demands.ccrt.rappel-demandes-sans-evolution': {
+    Component: DemandesSansEvolutionCcrt,
+    description: `Relance trimestrielle envoyée aux CCRT ayant au moins une demande d'accompagnement en cours dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display} : nombre de demandes par statut, puis détail des plus anciennes.`,
+    label: 'Demandes CCRT sans évolution (relance trimestrielle)',
+    preview: "Des demandes d'accompagnement n'ont pas changé de statut depuis plusieurs mois",
+    scenarios: demandesSansEvolutionCcrtScenarios,
+    subject: `[France Chaleur Urbaine] {{n}} demande(s) d'accompagnement sans évolution depuis plus de ${businessRules.stuckDemandMonths.display}`,
+    trigger: {
+      description: `Cron du premier mardi de janvier, avril, juillet et octobre, 9h40 — demandes d'accompagnement validées, non archivées, en cours (ni « À traiter », ni closes), dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display}. Destinataires : tous les comptes CCRT actifs ayant accès à la demande, quelles que soient leurs préférences de notification.`,
+      type: 'cron',
+    },
+  },
   'demands.demandeur.archivage-chaleur-renouvelable': {
     Component: ArchivageChaleurRenouvelable,
     description: 'Oriente le demandeur vers France Rénov’ après un archivage par l’équipe FCU.',
@@ -361,6 +380,19 @@ export const emails = defineEmails({
       type: 'action',
     },
   },
+  'demands.gestionnaire.etat-des-lieux-demandes-sans-evolution': {
+    Component: DemandesSansEvolution,
+    description: `État des lieux envoyé une seule fois aux gestionnaires, à la mise en place de la relance des demandes sans évolution : toutes leurs demandes de raccordement en cours dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display}, par statut, puis détail des plus anciennes.`,
+    label: 'Demandes sans évolution (état des lieux)',
+    preview: "État des lieux des demandes dont le statut n'a pas changé depuis plusieurs mois",
+    scenarios: demandesSansEvolutionOverviewScenarios,
+    subject: `[France Chaleur Urbaine] {{n}} demande(s) sans évolution depuis plus de ${businessRules.stuckDemandMonths.display}`,
+    trigger: {
+      description:
+        "Lancement manuel par l'équipe technique, une seule fois (commande `pnpm cli demands:send-stuck-demands-overview`). Mêmes demandes et mêmes destinataires que la relance trimestrielle.",
+      type: 'action',
+    },
+  },
   'demands.gestionnaire.nouvelles-demandes-a-traiter-daily': {
     Component: NouvellesDemandesATraiter,
     description:
@@ -398,6 +430,18 @@ export const emails = defineEmails({
     subject: '[France Chaleur Urbaine] Vous avez des demandes en attente de prise en charge',
     trigger: {
       description: `Cron du mardi 9h55 — demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
+      type: 'cron',
+    },
+  },
+  'demands.gestionnaire.rappel-demandes-sans-evolution': {
+    Component: DemandesSansEvolution,
+    description: `Relance trimestrielle envoyée aux gestionnaires ayant au moins une demande de raccordement en cours dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display} : nombre de demandes par statut, puis détail des plus anciennes.`,
+    label: 'Demandes sans évolution (relance trimestrielle)',
+    preview: "Des demandes n'ont pas changé de statut depuis plusieurs mois",
+    scenarios: demandesSansEvolutionReminderScenarios,
+    subject: `[France Chaleur Urbaine] {{n}} demande(s) sans évolution depuis plus de ${businessRules.stuckDemandMonths.display}`,
+    trigger: {
+      description: `Cron du premier mardi de janvier, avril, juillet et octobre, 9h45 — demandes validées, affectées à un réseau, en cours (ni « À traiter », ni closes), dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display} ou dont la date est inconnue (antérieure à décembre 2025). Destinataires : tous les comptes actifs ayant une permission sur le réseau de la demande, quelles que soient leurs préférences de notification.`,
       type: 'cron',
     },
   },
