@@ -31,7 +31,7 @@ Migration workflow: add `src/server/db/migrations/YYYYMMDDHHMMSS_description.ts`
 
 ## Backup
 ```bash
-pnpm backup:prod                 # Encrypted (age) off-Scalingo copy of production (DB backup, env vars, Grist, git bundle) — see scripts/backup/README.md
+pnpm backup:prod                 # Encrypted (age) off-host copy of production (logical backup of the Scaleway managed DB, env vars, Grist, git bundle) — see scripts/backup/README.md
 pnpm backup:decrypt <src> <dest> # Verify checksums and decrypt a backup folder (secret key prompted)
 ```
 

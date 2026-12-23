@@ -1,15 +1,25 @@
-# Sauvegarde hors Scalingo de la production
+# Sauvegarde hors hébergeur de la production
 
 Copie manuelle et chiffrée de la production sur un stockage personnel (règle 3-2-1), en complément des sauvegardes
-automatiques Scalingo. Lancée de temps en temps, sans rétention automatique.
+automatiques de Scaleway, qui sont des instantanés du volume gardés 7 jours dans la même région et ne sortent pas de
+Scaleway. Lancée de temps en temps, sans rétention automatique.
+
+La base vient d'une sauvegarde logique que le script crée sur l'instance managée (`fcu_prod` sur `fcu-pg-prod`), puis
+exporte et télécharge. La base reste en service pendant sa création. Scaleway garde cette sauvegarde 7 jours : un run
+relancé dans les 24 heures la reprend au lieu d'en créer une autre.
 
 ## Prérequis
 
-- CLI `scalingo`, [`age`](https://age-encryption.org) (`mise use -g age` ou `apt install age`), `curl`, `jq`, `git`
-- Un jeton d'API Scalingo (dashboard, Profile, API tokens), mis dans `scripts/backup/.env` : la CLI s'en sert pour les
-  métadonnées (pas de `scalingo login` nécessaire), et l'API pour lister les sauvegardes en JSON et télécharger la dernière
+- CLI [`scw`](https://www.scaleway.com/en/cli/) configurée sur le poste (`scw init`), avec une clé d'API autorisée sur
+  les bases managées du projet : lecture, création et export de sauvegardes. Aucun secret Scaleway n'est écrit dans
+  `scripts/backup/.env` ; `FCU_BACKUP_SCW_PROFILE` choisit un autre profil que celui par défaut
+- [`age`](https://age-encryption.org) (`mise use -g age` ou `apt install age`), `curl`, `jq`, `git`
 - Une paire de clés age (voir ci-dessous)
-- `scripts/backup/.env` créé depuis `.env.example` (chemin cible, clé publique, jeton Scalingo, clé API Grist)
+- `scripts/backup/.env` créé depuis `.env.example` (chemin cible, clé publique, clé API Grist, accès à Coolify)
+- Pour les variables d'environnement de la production : un jeton d'API Coolify avec la permission `read:sensitive`,
+  créé par un administrateur de l'équipe Coolify, et les identifiants des applications `web` et `clock` (ceux des
+  variables `COOLIFY_PROD_WEB_UUID` et `COOLIFY_PROD_CLOCK_UUID` du dépôt GitHub). Sans eux, le script le signale et
+  continue : ces variables ne sont alors sauvegardées nulle part ailleurs que dans Coolify
 
 ## Générer la clé de chiffrement (une seule fois)
 
@@ -46,14 +56,14 @@ Aucun secret n'est demandé : le chiffrement n'utilise que la clé publique. Un 
 
 | Fichier | Contenu |
 |---------|---------|
-| `db-<id>.tar.gz.age` | Dernière sauvegarde Scalingo de la base (archive Scalingo, dump `pg_dump` au format custom), chiffrée en flux : aucun clair sur disque |
-| `scalingo-meta.tar.age` | Variables d'environnement, déploiements (hash git déployé), formation, domaines, add-ons, liste des sauvegardes (JSON) |
+| `db-<id>.dump.age` | Sauvegarde logique de la base exportée par Scaleway (à restaurer avec `pg_restore`), chiffrée en flux : aucun clair sur disque |
+| `hebergement-meta.tar.age` | Description de l'instance managée et ses réglages, liste des sauvegardes et des instantanés, hash git déployé, variables d'environnement des applications Coolify (JSON) |
 | `grist-<workspace>-<doc>-<id>.grist.age` | Fichier `.grist` complet (SQLite) de chaque doc des workspaces de l'organisation Grist, réimportable dans Grist |
 | `repo.bundle.age` | `git bundle` du dépôt, toutes branches et tags (`git clone repo.bundle`) |
 | `*.sha256` | Empreinte de chaque fichier chiffré, pour vérifier l'intégrité sans déchiffrer |
-| `manifest.json` | En clair : date, id et date de la sauvegarde Scalingo, hash déployé, docs Grist, empreintes |
+| `manifest.json` | En clair : date, id et date de la sauvegarde Scaleway, hash déployé, docs Grist, empreintes |
 
-Run interrompu : `pnpm backup:prod <dossier-du-run>` reprend dans ce dossier et ne refait pas les fichiers déjà complets
+Run interrompu : `pnpm backup:prod <dossier-du-run>`, dans les 24 heures, reprend dans ce dossier et ne refait pas les fichiers déjà complets
 (un fichier n'est renommé sans `.part` qu'à la fin de son écriture). Ne pas modifier le script pendant qu'un run tourne.
 
 ## Déchiffrer
