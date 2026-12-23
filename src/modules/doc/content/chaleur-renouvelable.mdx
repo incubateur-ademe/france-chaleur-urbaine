@@ -215,3 +215,20 @@ Dans les résultats du simulateur, «&nbsp;En savoir plus&nbsp;» ouvre la fiche
 ### Mesure d’usage de l’espace CCRT
 
 Les changements de statut, créations de notes, corrections du bâtiment et envois de messages sont mesurés dans le navigateur, après confirmation de leur enregistrement par le serveur, sous réserve du consentement PostHog. Le contenu des notes et messages et les valeurs corrigées ne sont pas transmis dans ces événements. Les sauvegardes sans modification et les nouvelles tentatives d’un message déjà envoyé ne sont pas comptées. Cette mesure peut être absente si le navigateur est fermé ou bloque la transmission. Les notifications automatiques de nouvelles demandes ne produisent pas d’événement PostHog&nbsp;; leur historique métier reste conservé en base.
+
+
+## Sauvegarder un résultat et recevoir un rappel
+
+Dans le résultat du test d’adresse réseau de chaleur, le bloc «&nbsp;Sauvegarder ce résultat&nbsp;» permet de recevoir le résultat par email, sans déposer de demande. Il apparaît avant la carte et reste distinct du formulaire de demande. La fiche de la carte nationale ne change pas. Dans le simulateur multi-ENR, «&nbsp;Partager&nbsp;» propose de copier le lien ou de saisir son email. Les deux formulaires exigent l’acceptation des CGU, avec une case cochée par défaut. La date d’acceptation est conservée.
+
+L’email `resultats.demandeur.envoi-resultat` est envoyé immédiatement. Il contient le résultat réseau (potentiel, réseau, distance, gestionnaire et éventuelle obligation de raccordement) ou les solutions identifiées par le simulateur. Un test effectué sur une commune conserve son résultat à cette échelle, sans inventer de distance à un bâtiment. Son lien permet de retrouver le résultat&nbsp;: le test d’adresse est relancé avec les données du jour, en conservant l’adresse et le type de bâtiment&nbsp;; la simulation retrouve ses paramètres.
+
+Une seule ligne est conservée par email dans PostgreSQL, sans copie vers Grist. Une nouvelle sauvegarde remplace le résultat et reporte un rappel encore en attente à <Rule id="savedResultReminderDays" /> après cette sauvegarde. Elle ne réactive pas un rappel déjà annulé ou réservé. L’envoi immédiat est limité à <Rule id="savedResultEmailsPerHour" /> par IP.
+
+Chaque jour à 10&nbsp;h&nbsp;30, heure de Paris, l’email `resultats.demandeur.rappel-resultat` est envoyé pour les rappels arrivés à échéance, si le résultat immédiat a été envoyé et si aucune demande de raccordement ou d’accompagnement n’existe avec cet email (comparaison sans distinction de casse). Les demandes non validées et archivées comptent aussi. Le rappel réseau utilise la distance du résultat sauvegardé, avec les mêmes seuils que la confirmation de demande, y compris à Paris&nbsp;: proche, intermédiaire ou éloigné. Le rappel multi-ENR vérifie à nouveau la couverture territoriale CCRT au moment de l’envoi&nbsp;: accompagnement CCRT ou orientation France Rénov’.
+
+Chaque email contient «&nbsp;Annuler ce rappel&nbsp;». Le lien annule le rappel en un clic, sans compte, et reste valable après une nouvelle sauvegarde. Une annulation ou sauvegarde concurrente est sérialisée avec l’envoi. Un email déjà remis au serveur SMTP ne peut pas être rappelé. Une demande déposée après la dernière vérification peut encore croiser un rappel en cours d’envoi.
+
+Le rappel est réservé avant l’envoi, pour empêcher deux processus ou un redémarrage de l’envoyer deux fois. Une erreur SMTP ou un arrêt après réservation n’entraîne pas de nouvelle tentative automatique&nbsp;: l’erreur est journalisée et doit être examinée avant toute reprise manuelle. Les destinataires exclus ne reçoivent aucun email. Les envois sont tracés dans l’historique des événements, sans adresse email dans leur contenu.
+
+Le suivi PostHog, soumis au consentement existant, mesure l’ouverture du partage et les partages réussis par parcours et méthode (copie ou email), sans adresse ni email. Les boutons des emails portent une campagne et un identifiant de bouton UTM pour mesurer les retours et la conversion.

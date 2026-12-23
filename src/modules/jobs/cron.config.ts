@@ -17,6 +17,12 @@ export type CronDefinition = {
 
 export const cronDefinitions = [
   {
+    description: `Envoie un rappel unique par email ${businessRules.savedResultReminderDays.display} après la dernière sauvegarde de résultat, sauf annulation ou demande déjà déposée.`,
+    name: 'sendSavedResultReminders',
+    schedule: '30 10 * * *',
+    scheduleLabel: 'Tous les jours, 10h30',
+  },
+  {
     description:
       'Collecte les rejets définitifs des emails Scaleway TEM et ajoute les adresses concernées à la liste locale d’exclusion permanente, sans rétablir les blocages explicitement levés pour un incident déjà traité.',
     name: 'collectEmailDeliveryFailures',

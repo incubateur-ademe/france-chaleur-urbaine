@@ -326,6 +326,18 @@ export const businessRules = {
     label: 'Conservation des demandes de modification de réseau traitées',
     value: 3,
   },
+  savedResultEmailsPerHour: {
+    description: 'Nombre maximal de sauvegardes de résultats par IP et par heure.',
+    display: '5 envois par heure',
+    label: 'Envoi de résultats par email',
+    value: 5,
+  },
+  savedResultReminderDays: {
+    description: 'Délai depuis la dernière sauvegarde avant le rappel unique par email.',
+    display: '90 jours',
+    label: 'Délai du rappel de résultat',
+    value: 90,
+  },
   unhandledDemandReminderDays: {
     description: "Ancienneté d'une demande « À traiter » (depuis sa notification) déclenchant le rappel au gestionnaire.",
     display: '7 jours',

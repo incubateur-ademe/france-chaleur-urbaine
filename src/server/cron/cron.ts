@@ -8,6 +8,7 @@ import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands 
 import { collectEmailDeliveryFailures } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
 import { type CronName, cronDefinitions } from '@/modules/jobs/cron.config';
+import { sendSavedResultReminders } from '@/modules/saved-results/server/result-reminder';
 import { parentLogger } from '@/server/helpers/logger';
 
 import '@root/sentry.server.config';
@@ -27,6 +28,7 @@ const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   purgeOldConversionEventIps: () => purgeOldConversionEventIps(),
   purgeOrphanFiles,
   sendContactChecks,
+  sendSavedResultReminders,
 };
 
 export function registerCrons() {

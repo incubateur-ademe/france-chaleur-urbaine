@@ -62,6 +62,7 @@ import AccuseReceptionModificationReseau, {
 import DemandeModificationReseauAcceptee, {
   scenarios as demandeModificationReseauAccepteeScenarios,
 } from './templates/reseaux/demandeur/demande-acceptee';
+import ResultEmail, { immediateScenarios, reminderScenarios } from './templates/resultats/demandeur/resultat';
 
 /**
  * Définition d'un modèle d'email. Le générique `C` lie le composant React
@@ -426,6 +427,27 @@ export const emails = defineEmails({
       description:
         'Au clic sur le bouton de mise en ligne (« Mettre à jour … et notifier », « Créer … et notifier ») par un admin, dans le détail d’une demande.',
       type: 'action',
+    },
+  },
+  'resultats.demandeur.envoi-resultat': {
+    Component: ResultEmail,
+    description: 'Envoie le résultat après sa sauvegarde par email depuis le test d’adresse ou le simulateur multi-ENR.',
+    label: 'Envoi du résultat sauvegardé',
+    preview: 'Retrouvez votre résultat et les prochaines étapes pour votre bâtiment.',
+    scenarios: immediateScenarios,
+    subject: '[France Chaleur Urbaine] Votre résultat',
+    trigger: { description: 'Un visiteur demande à recevoir son résultat par email et accepte les CGU.', type: 'action' },
+  },
+  'resultats.demandeur.rappel-resultat': {
+    Component: ResultEmail,
+    description: `Rappelle les prochaines étapes ${businessRules.savedResultReminderDays.display} après la dernière sauvegarde, sans demande ni annulation.`,
+    label: 'Rappel unique de résultat sauvegardé',
+    preview: 'Découvrez les prochaines étapes pour votre projet.',
+    scenarios: reminderScenarios,
+    subject: '[France Chaleur Urbaine] Où en est votre projet de chauffage renouvelable ?',
+    trigger: {
+      description: `Chaque jour, résultats sauvegardés depuis ${businessRules.savedResultReminderDays.display} sans rappel déjà réservé, annulation ni demande déposée.`,
+      type: 'cron',
     },
   },
 });

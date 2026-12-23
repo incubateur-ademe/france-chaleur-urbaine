@@ -39,6 +39,15 @@ L’Utilisateur peut demander à être mis en relation avec le gestionnaire du r
 - __*Formulaire de contribution à la cartographie*__
 L’utilisateur peut transmettre des informations et données/tracés à afficher [sur la cartographie](/carte), ou signaler une erreur.
 
+### Recevoir son résultat par email
+
+Depuis la page de résultat du test d'adresse ou du simulateur de chauffage renouvelable, vous pouvez saisir votre adresse email pour recevoir le lien vers votre résultat. En cochant la case prévue à cet effet, vous acceptez que France Chaleur Urbaine utilise cette adresse pour&nbsp;:
+
+- vous envoyer immédiatement votre résultat ou le lien vers votre résultat&nbsp;;
+- vous envoyer un rappel unique environ 3&nbsp;mois plus tard, si aucune demande n'a été déposée avec cette adresse entre-temps. Ce rappel vous présente les prochaines étapes possibles pour votre projet.
+
+Chaque email contient un lien «&nbsp;Annuler ce rappel&nbsp;». Un clic suffit pour qu'aucun rappel ne vous soit envoyé. Votre adresse email ne sert à rien d'autre et n'est transmise à aucun tiers.
+
 ### Responsabilités
 
 - __*France Chaleur Urbaine*__
