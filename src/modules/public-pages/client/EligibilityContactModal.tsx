@@ -1,5 +1,6 @@
 import { EligibilityFormContact } from '@/components/EligibilityForm';
 import Modal, { createModal } from '@/components/ui/Modal';
+import type { TypeLogement } from '@/modules/chaleur-renouvelable/constants';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 
 import type { useEligibilityTest } from './hooks/useEligibilityTest';
@@ -12,7 +13,7 @@ const eligibilityContactModal = createModal({
 type EligibilityContactModalProps = Pick<
   ReturnType<typeof useEligibilityTest>,
   'addressData' | 'contactReady' | 'handleOnSubmitContact' | 'handleResetFormContact' | 'isLoading' | 'messageReceived'
->;
+> & { buildingType?: TypeLogement };
 
 /**
  * Modal opened after an eligibility test: the contact form with the result, then the
@@ -25,12 +26,13 @@ export function EligibilityContactModal({
   handleResetFormContact,
   isLoading,
   messageReceived,
+  buildingType,
 }: EligibilityContactModalProps) {
   return (
     <Modal modal={eligibilityContactModal} title="" open={contactReady} size="custom" onClose={handleResetFormContact} loading={isLoading}>
       <div>
         {contactReady && !messageReceived && (
-          <EligibilityFormContact addressData={addressData} onSubmit={handleOnSubmitContact} className="p-0" />
+          <EligibilityFormContact buildingType={buildingType} addressData={addressData} onSubmit={handleOnSubmitContact} className="p-0" />
         )}
         {messageReceived && addressData.submissionResult && <DemandSubmittedPanel submissionResult={addressData.submissionResult} />}
       </div>

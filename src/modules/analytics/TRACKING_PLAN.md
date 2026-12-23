@@ -400,3 +400,8 @@ Les propriétés potentiellement personnelles comme `address` ou `email` ne doiv
 ### Valeurs de propriétés
 
 - Snake case quand la valeur est une clé technique.
+
+
+### Partage et sauvegarde des résultats
+
+`fcr_results:share_button_clicked` mesure l’ouverture du partage multi-ENR. `result:shared` mesure un partage réussi, avec `result_type` (`heat-network` ou `renewable`) et `method` (`copy` ou `email`), sans adresse, email ni URL de simulation. Le formulaire utilise les événements génériques avec `form_name: sauvegarde_resultat` et le parcours comme `source`. Les emails portent `utm_campaign=resultats.demandeur.envoi-resultat` ou `resultats.demandeur.rappel-resultat` et un `utm_content` par CTA. Le suivi client conserve les règles de consentement existantes.

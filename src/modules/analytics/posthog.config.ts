@@ -334,6 +334,7 @@ export type PostHogEventMap = {
   };
   'fcr_results:methodology_link_clicked': never;
   'fcr_results:share_button_clicked': never;
+  'result:shared': { result_type: 'heat-network' | 'renewable'; method: 'copy' | 'email' };
   'fcr_results:agir_link_clicked': never;
   'fcr_results:france_renov_coordinates_toggled': {
     is_open: boolean;
@@ -489,7 +490,7 @@ type ElementType = {
 };
 
 /** Forms wired to `useFormTracking`: add a name here when wiring a new form. */
-export type FormName = 'suivi_demande';
+export type FormName = 'suivi_demande' | 'sauvegarde_resultat';
 type FormEventProperties = { form_name: FormName; source?: string };
 /** Extra `form:submitted` properties, non-personal only (never a typed value). */
 export type FormSubmittedProperties = Record<string, string | number | boolean | undefined>;

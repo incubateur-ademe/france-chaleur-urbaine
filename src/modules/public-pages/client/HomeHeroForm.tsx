@@ -103,6 +103,7 @@ export function HomeHeroForm() {
   });
 
   const isComparatorIncomplete = useStore(form.store, (state) => !zHomeComparatorForm.safeParse(state.values).success);
+  const buildingType = useStore(form.store, (state) => state.values.typeLogement);
   const geoAddress = useStore(form.store, (state) => state.values.geoAddress);
   // Switching branches must recheck an address that was selected before the switch.
   useEffect(() => {
@@ -246,7 +247,7 @@ export function HomeHeroForm() {
           isComparator ? 'h-0' : 'h-(--comparator-height)'
         )}
       />
-      <EligibilityContactModal {...eligibilityTest} />
+      <EligibilityContactModal {...eligibilityTest} buildingType={buildingType || undefined} />
     </div>
   );
 }
