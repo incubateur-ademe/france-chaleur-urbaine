@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { serverConfig } from '@/server/config';
+import { logger } from '@/server/helpers/logger';
 import { uuid } from '@/tests/helpers';
 import { FetchError, fetchJSON, fetchText } from '@/utils/network';
 
@@ -35,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -120,10 +122,33 @@ describe('listPermanentEmailFailures', () => {
     expect((await listPermanentEmailFailures())[0].createdAt).toStrictEqual(new Date('2026-09-11T12:00:00Z'));
   });
 
-  it('rejects an incomplete page or an invalid recipient', async () => {
+  it('skips malformed recipients across pages and logs each failed message only once', async () => {
+    const warn = vi.spyOn(logger, 'warn');
+    const invalid = failedEmail(1, { mail_rcpt: 'invalid' });
+    vi.mocked(fetchJSON)
+      .mockResolvedValueOnce({ emails: [invalid, failedEmail(2)], total_count: 4 })
+      .mockResolvedValueOnce({ emails: [failedEmail(3, { mail_rcpt: '  ' }), failedEmail(4)], total_count: 4 })
+      .mockResolvedValueOnce({ emails: [invalid], total_count: 1 })
+      .mockResolvedValueOnce({ emails: [], total_count: 0 });
+
+    expect(await listPermanentEmailFailures()).toStrictEqual(
+      [2, 4].map((id) => ({
+        createdAt: new Date('2026-12-09T11:00:00Z'),
+        email: 'recipient@example.fr',
+        id: uuid(id),
+        reason: 'hardBounce',
+      }))
+    );
+    expect(warn.mock.calls).toStrictEqual([['Scaleway TEM failures skipped due to invalid recipients', { count: 2 }]]);
+  });
+
+  it('rejects an incomplete page', async () => {
     vi.mocked(fetchJSON).mockResolvedValueOnce({ emails: [], total_count: 1 });
     await expect(listPermanentEmailFailures()).rejects.toThrow('incomplete failure list');
-    vi.mocked(fetchJSON).mockResolvedValueOnce({ emails: [failedEmail(1, { mail_rcpt: 'invalid' })], total_count: 1 });
+  });
+
+  it('rejects a non-string recipient', async () => {
+    vi.mocked(fetchJSON).mockResolvedValueOnce({ emails: [failedEmail(1, { mail_rcpt: null })], total_count: 1 });
     await expect(listPermanentEmailFailures()).rejects.toThrow();
   });
 
