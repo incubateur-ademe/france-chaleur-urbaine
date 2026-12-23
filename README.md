@@ -34,10 +34,17 @@ docker compose up -d
 scalingo login
 ```
 
+- Déclarer les environnements : copier `scripts/environments.example.json` en `scripts/environments.json` (ignoré par git, lisible par son seul propriétaire) et y renseigner la `databaseUrl` de `prod` : celle de la base de production, avec l'adresse locale du tunnel SSH à la place de l'hôte et du port.
+```sh
+install -m 600 scripts/environments.example.json scripts/environments.json
+```
+
 - Préparer la structure de la BDD
 ```sh
 pnpm db:migrate
 ```
+
+- Ouvrir le tunnel SSH vers la base de production, sur le port indiqué dans la `databaseUrl`, et le laisser ouvert dans un autre terminal.
 
 - Peupler la base de données locale à partir de la base de production, notamment les tables de référence et calculées.
 ```sh

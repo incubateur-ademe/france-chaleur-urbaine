@@ -37,6 +37,8 @@ If your module provides CLI commands:
 - Register commands under a module-specific namespace: `parentProgram.command('<moduleName>')`
 - Import and call the register function in `scripts/cli.ts`
 - If function is too big and needs to be put in a separate file, put it in commands folder
+- `commands.ts` and `commands/` are developer tooling: only `scripts/cli.ts` imports them, never the rest of the module or the application (enforced by the lint rule `noRestrictedImports`). What a command and the application share lives in `server/` or `constants.ts`.
+- A command is refused in a deployed container unless its top-level name is listed in `DEPLOYED_COMMANDS` (`scripts/cli.ts`).
 
 Example:
 

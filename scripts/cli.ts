@@ -10,10 +10,10 @@ import { z } from 'zod';
 
 import { registerAdemeConnectCommands } from '@/modules/ademe-connect/commands';
 import { registerAppCommands } from '@/modules/app/commands';
-import { type BootstrapBundle, bootstrapBundleNames, selectBootstrapTables } from '@/modules/app/commands/db-bootstrap';
 import { registerBdnbCommands } from '@/modules/bdnb/commands';
 import { refreshCustomTerritories } from '@/modules/custom-territories/server/service';
 import { registerDataCommands } from '@/modules/data/commands';
+import { registerDatabaseCommands } from '@/modules/database/commands';
 import { registerJobsCommands } from '@/modules/jobs/commands';
 import { registerOptimizationCommands } from '@/modules/optimization/commands';
 import { renderOpenApiYaml } from '@/modules/partner-api/server/openapi';
@@ -22,7 +22,7 @@ import { registerNetworkCommands } from '@/modules/reseaux/commands';
 import { registerTilesCommands } from '@/modules/tiles/commands';
 import { serverConfig } from '@/server/config';
 import { aggregateMonthlyStats } from '@/server/cron/aggregateMonthlyStats';
-import { anonymizeDatabase, isTemplateStagingDatabase } from '@/server/db/anonymize';
+import { isTemplateStagingDatabase } from '@/server/db/anonymize';
 import { kdb, sql } from '@/server/db/kysely';
 import { logger } from '@/server/helpers/logger';
 import { registerTestCommands } from '@/tests/commands';
@@ -54,9 +54,26 @@ async function warnOnProdDatabase(): Promise<void> {
   await sleep(2000); // Wait 2 seconds in case operator changes his mind
 }
 
+/** The only commands meant to run in a deployed container. The others are developer tools, run from a developer machine. */
+const DEPLOYED_COMMANDS = ['jobs', 'db:anonymize'];
+
+type CommandNode = { name: () => string; parent: CommandNode | null };
+
+const topLevelCommandName = (command: CommandNode): string =>
+  command.parent?.parent ? topLevelCommandName(command.parent) : command.name();
+
 program
   .name('FCU CLI')
   .version('0.1.0')
+  .hook('preAction', (_rootCommand, actionCommand) => {
+    // APP is only defined in a deployed environment (set in Coolify, see infra/README.md)
+    const commandName = topLevelCommandName(actionCommand);
+    if (serverConfig.APP && !DEPLOYED_COMMANDS.includes(commandName)) {
+      throw new Error(
+        `« ${commandName} » est un outil de développement : il ne se lance pas dans un environnement déployé (${serverConfig.APP}). Commandes disponibles ici : ${DEPLOYED_COMMANDS.join(', ')}.`
+      );
+    }
+  })
   .hook('postAction', async () => {
     await kdb.destroy();
   });
@@ -65,6 +82,7 @@ registerAdemeConnectCommands(program);
 registerAppCommands(program);
 registerBdnbCommands(program);
 registerDataCommands(program);
+registerDatabaseCommands(program);
 registerJobsCommands(program);
 registerOptimizationCommands(program);
 registerProEligibilityTestsCommands(program);
@@ -248,75 +266,6 @@ program
       })
       .execute();
     logger.info(`Utilisateur ${email} créé avec succès.`);
-  });
-
-program
-  .command('db:bootstrap')
-  .description('Initialise la base de données avec les tables depuis la production, par bundles ou table par table')
-  .option('--sequential', 'Télécharge les tables une par une', false)
-  .option(
-    '--bundle <bundles...>',
-    `Bundles à télécharger sans prompt (${bootstrapBundleNames.join(', ')})`,
-    (value: string, previous: BootstrapBundle[] = []) => [...previous, z.enum(bootstrapBundleNames).parse(value)]
-  )
-  .action(async ({ sequential, bundle }) => {
-    const selectedTables = await selectBootstrapTables(bundle ?? []);
-
-    if (selectedTables.length === 0) {
-      console.warn('Aucune table sélectionnée. Opération annulée.');
-      return;
-    }
-
-    if (sequential) {
-      for (const table of selectedTables) {
-        await runBash(`pnpm db:pull:prod --data-only "${table}"`);
-      }
-    } else {
-      await runBash(`pnpm db:pull:prod --data-only ${selectedTables.map((t) => `"${t}"`).join(' ')}`);
-    }
-    if (selectedTables.includes('users')) {
-      console.info('Données personnelles importées : lancer `pnpm cli db:anonymize` pour pseudonymiser la base locale.');
-    }
-  });
-
-program
-  .command('db:anonymize')
-  .description(
-    'Pseudonymise les données personnelles de la base (à lancer après db:bootstrap). Refuse toute base déployée : seules une base locale et la base de préparation du modèle (fcu_template_next) sont acceptées.'
-  )
-  .option('--yes', 'Ne demande pas de confirmation', false)
-  .action(async ({ yes }) => {
-    if (!yes) {
-      const { confirmed } = (await prompts({
-        initial: false,
-        message: 'Remplacer les identités, contacts, commentaires, emails, IP et jetons de la base ? (irréversible)',
-        name: 'confirmed',
-        type: 'confirm',
-      })) as { confirmed: boolean };
-      if (!confirmed) {
-        console.warn('Opération annulée.');
-        return;
-      }
-    }
-    const report = await anonymizeDatabase(serverConfig.DATABASE_URL);
-    console.table(report);
-    console.info(
-      'Comptes non admin anonymisés en <role>-<id>@fcu.local, sans mot de passe. Les admins et les comptes @fcu.local sont conservés.'
-    );
-  });
-
-program
-  .command('db:sync')
-  .option('--single <table>', 'Print the table schema to stdout', '')
-  .description('Génère les modèles TypeScript depuis la BDD')
-  .action(async ({ single }) => {
-    const patternOptions = single
-      ? `--print --include-pattern="public.${single}"`
-      : '--out-file ./src/server/db/kysely/database.ts --exclude-pattern="(public.spatial_ref_sys|topology.*|tiger.*|public.geography_columns|public.geometry_columns)"';
-    await runBash(`pnpm kysely-codegen --numeric-parser number --env-file="./.env.local" --log-level=error ${patternOptions}`);
-    if (!single) {
-      await runBash('pnpm lint:fix:file ./src/server/db/kysely/database.ts');
-    }
   });
 
 program

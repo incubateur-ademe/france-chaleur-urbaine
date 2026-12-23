@@ -19,6 +19,9 @@ Async work runs on a PostgreSQL-backed job queue + cron (tile generation, bulk e
 | Services | `src/modules/*/server/*-service.ts` | know about HTTP / tRPC |
 | Kysely | `src/server/db/kysely/` | contain business logic |
 | Migrations | `src/server/db/migrations/` | be edited after application |
+| Developer tooling | `scripts/`, `src/modules/*/commands.ts`, `src/modules/*/commands/` | be imported by application code |
+
+**Application code vs developer tooling**: application code is what a deployed environment runs (the site, the clock, the migrations). Developer tooling is run from a developer machine: `scripts/` and the CLI commands of the modules. The dependency goes one way, tooling → application, enforced by Biome (`noRestrictedImports`). In a deployed container (`APP` defined), `scripts/cli.ts` refuses every command but `DEPLOYED_COMMANDS`.
 
 ## Modules
 Domain code lives in self-contained modules `src/modules/<name>/`:
@@ -31,7 +34,7 @@ Domain code lives in self-contained modules `src/modules/<name>/`:
   client/          # client-only: hooks, components
 ```
 - **Server files of a module with several steps**: no catch-all `service.ts`. One file per step of the flow, named after who it addresses with the domain's French terms (`demandeur-contact-check.ts`, `gestionnaire-and-ccrt-reminder.ts`); helpers of a few lines are grouped in one file (`demand-state.ts`), never one tiny file each. Reference: `demand-contact-check`.
-- **Infrastructure**: trpc, auth, jobs, events, notification, security, config, optimization, app.
+- **Infrastructure**: trpc, auth, jobs, events, notification, security, config, optimization, app, database (developer tooling only: `db:*` commands).
 - **Business**: reseaux, demands, demand-tracking (account-less demand follow-up by email), demand-contact-check (asks the requester whether they were contacted once a demand is taken in charge), pro-eligibility-tests, tiles, map, users, data, email, ban, bdnb, geo, opendata, chaleur-renouvelable, form, analytics, diagnostic, publicodes, communes-sans-reseau, public-pages (home + landing pages, shared editorial sections).
 
 **Import rules**: within a module → relative; between modules → `@/modules/<other>/...`; client code **never** imports from any `server/`; server code **never** imports `@/components` or `@/pages`.

@@ -7,7 +7,7 @@ Pour ce faire, il faut récupérer les tables à jour en local puis lancer un sc
 
 - Récupérer les données à jour des réseaux et demandes. (A noter, que no-contraints évite de récupérer tout ce qui est lié aux demandes, mais pourra provoquer des incohérences dans la BDD future)
 ```sh
-pnpm db:pull:prod --data-only --no-constraints reseaux_de_chaleur reseaux_de_froid zone_de_developpement_prioritaire zones_et_reseaux_en_construction demands
+pnpm cli db:copy prod local --no-constraints reseaux_de_chaleur reseaux_de_froid zone_de_developpement_prioritaire zones_et_reseaux_en_construction demands
 ```
 - Lancer le script pour mettre à jour le fichier `src/data/statistics.ts`.
 ```sh
