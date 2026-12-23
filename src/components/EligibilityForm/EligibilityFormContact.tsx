@@ -4,12 +4,14 @@ import { useCallback, useMemo, useState } from 'react';
 import Box from '@/components/ui/Box';
 import Image from '@/components/ui/Image';
 import Link from '@/components/ui/Link';
+import type { TypeLogement } from '@/modules/chaleur-renouvelable/constants';
 import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
 import type { ContactFormInfos } from '@/modules/demands/constants';
 import { getReadableDistance } from '@/modules/geo/client/helpers';
 import { createMapConfiguration } from '@/modules/map/client/config/map-configuration';
 import { MapMarker } from '@/modules/map/client/interactions/MapMarker';
 import { Map } from '@/modules/map/client/Map';
+import { SaveResultForm } from '@/modules/saved-results/client/SaveResultForm';
 import trpc from '@/modules/trpc/client';
 import type { AddressDataType } from '@/types/AddressData';
 
@@ -19,11 +21,12 @@ import { getEligibilityResult } from './EligibilityResults';
 type EligibilityFormContactType = {
   addressData: AddressDataType;
   cardMode?: boolean;
+  buildingType?: TypeLogement;
   onSubmit?: (...arg: any) => Promise<any>;
   className?: string;
 };
 
-const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className }: EligibilityFormContactType) => {
+const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className, buildingType }: EligibilityFormContactType) => {
   const trpcUtils = trpc.useUtils();
   const [contactFormState, setContactFormState] = useState('');
 
@@ -100,6 +103,26 @@ const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className }: 
     zonesDeDeveloppementPrioritaire: true,
   });
 
+  const saveResultSection = !cardMode && addressData.geoAddress && (
+    <section className="my-5 rounded border border-gray-200 p-4">
+      <h3 className="fr-h6">Sauvegarder ce résultat</h3>
+      <p>Recevez ce résultat par email.</p>
+      <SaveResultForm
+        key={`${addressData.address}-${buildingType ?? addressData.heatingType}`}
+        result={{
+          address: addressData.geoAddress.properties.label,
+          buildingType:
+            buildingType ?? (addressData.heatingType === 'collectif' ? 'immeuble_chauffage_collectif' : 'immeuble_chauffage_individuel'),
+          cityCode: addressData.geoAddress.properties.citycode,
+          isCity: Boolean(addressData.eligibility?.basedOnCity),
+          kind: 'heat-network',
+          latitude: addressData.geoAddress.geometry.coordinates[1],
+          longitude: addressData.geoAddress.geometry.coordinates[0],
+        }}
+      />
+    </section>
+  );
+
   return (
     <ContactFormWrapper cardMode={cardMode} className={className}>
       {addressData.eligibility?.basedOnCity && !cardMode ? (
@@ -111,6 +134,7 @@ const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className }: 
                 ? 'Un réseau de chaleur passera bientôt dans cette ville : renseignez une adresse pour pouvoir être mis en relation avec le gestionnaire du réseau.'
                 : "Il n'y a pour le moment pas de réseau de chaleur dans cette ville"}
           </ContactFormResultMessage>
+          {saveResultSection}
           <ContactMapResult>
             <Map config={mapConfig} initialView={addressCoordinates ? { center: addressCoordinates, zoom: 16 } : undefined}>
               {addressCoordinates && <MapMarker longitude={addressCoordinates[0]} latitude={addressCoordinates[1]} color="#4550e5" />}
@@ -126,6 +150,7 @@ const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className }: 
                   {title && <h2 className="fr-h6">{title}</h2>}
                   {body}
                 </ContactFormResultMessage>
+                {saveResultSection}
                 <ContactMapResult>
                   <Map config={mapConfig} initialView={addressCoordinates ? { center: addressCoordinates, zoom: 16 } : undefined}>
                     {addressCoordinates && <MapMarker longitude={addressCoordinates[0]} latitude={addressCoordinates[1]} color="#4550e5" />}

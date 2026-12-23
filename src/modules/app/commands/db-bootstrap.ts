@@ -48,6 +48,7 @@ type TableInfo = {
 // une table référençant une autre sans ON DELETE CASCADE / SET NULL doit précéder la table référencée.
 // Toute nouvelle table créée par une migration doit être ajoutée ici dans le bon bundle.
 export const allDatabaseTables = [
+  { bundle: 'fcu', description: 'Résultats sauvegardés par email et rappel unique', name: 'saved_results' },
   // --- Données métier FCU ---
   {
     bundle: 'fcu',

@@ -77,6 +77,7 @@ export const emailTraceContexts = {
   ccrtDemandId: 'ccrt_demand',
   demandId: 'demand',
   networkChangeRequestId: 'network_change_request',
+  savedResultId: 'saved_result',
   userId: 'user',
 } as const;
 export type EmailTraceKey = keyof typeof emailTraceContexts;

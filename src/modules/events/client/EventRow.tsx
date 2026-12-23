@@ -26,6 +26,7 @@ const emailContextLabels: Record<Exclude<EmailTraceContextType, 'user'>, string>
   ccrt_demand: "demande d'accompagnement",
   demand: 'demande',
   network_change_request: 'demande de modification de réseau',
+  saved_result: 'sauvegarde de résultat',
 };
 
 const getEmailContextLabel = (contextType: string) =>

@@ -198,6 +198,7 @@ describe('anonymizeDatabase', () => {
       organization_api_credentials: 0,
       pro_comparateur_configurations: 0,
       pro_eligibility_tests: 0,
+      saved_results: 0,
       simulations_chaleur_renouvelable: 1,
       users: 0,
     });
@@ -265,4 +266,27 @@ describe('anonymizeDatabase', () => {
       { data: { name: 'reseaux_de_chaleur' }, id: uuid(9) },
     ]);
   });
+});
+
+it('deletes saved result contacts, snapshots and cancellation tokens from anonymized database copies', async () => {
+  await cleanDatabase();
+  await kdb
+    .insertInto('saved_results')
+    .values({
+      email: 'visitor@example.fr',
+      reminder_due_at: new Date(),
+      result: JSON.stringify({
+        address: '10 rue de Rivoli, 75001 Paris',
+        buildingType: 'immeuble_chauffage_collectif',
+        cityCode: '75101',
+        kind: 'heat-network',
+        latitude: 48.8566,
+        longitude: 2.3522,
+      }),
+      terms_accepted_at: new Date(),
+    })
+    .execute();
+  const report = await anonymizeDatabase(testDatabaseUrl);
+  expect(report.saved_results).toStrictEqual(1);
+  expect(await kdb.selectFrom('saved_results').select(['email', 'result', 'cancellation_token']).execute()).toStrictEqual([]);
 });

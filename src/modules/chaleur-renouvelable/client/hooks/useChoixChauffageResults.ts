@@ -333,6 +333,7 @@ export function useChoixChauffageResults() {
     isEligibilityLoading,
     isHeatNetworkEligible,
     isParamsOpen,
+    isSimulationReady,
     modesEnriched,
     openAccordionId,
     otherModes,

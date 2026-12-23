@@ -285,6 +285,8 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       .set({ token_hash: sql<string>`md5(random()::text)` })
       .executeTakeFirst();
 
+    const savedResults = await trx.deleteFrom('saved_results').executeTakeFirst();
+
     return {
       ccrt_demand_emails: Number(ccrtDemandEmails.numUpdatedRows),
       ccrt_demand_notes: Number(ccrtDemandNotes.numUpdatedRows),
@@ -302,6 +304,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       organization_api_credentials: Number(credentials.numUpdatedRows),
       pro_comparateur_configurations: Number(comparateurConfigurations.numUpdatedRows),
       pro_eligibility_tests: Number(proTests.numUpdatedRows),
+      saved_results: Number(savedResults.numDeletedRows),
       simulations_chaleur_renouvelable: Number(simulations.numUpdatedRows),
       users: Number(users.numUpdatedRows),
     };

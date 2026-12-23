@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { EligibilityFormContact } from '@/components/EligibilityForm';
 import CallOut from '@/components/ui/CallOut';
 import Dialog from '@/components/ui/Dialog';
+import Link from '@/components/ui/Link';
 import useIsMobile from '@/hooks/useIsMobile';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { BatEnrBatimentSelection } from '@/modules/chaleur-renouvelable/client/BatEnrBatimentSelection';
@@ -15,12 +16,16 @@ import { NoResultSection } from '@/modules/chaleur-renouvelable/client/results/u
 import { HeatNetworkRecommendedSolutionCard } from '@/modules/chaleur-renouvelable/client/results/ui/RecommendedSolutionCard';
 import { ResultsSection } from '@/modules/chaleur-renouvelable/client/results/ui/ResultsSection';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
+import { ShareResultButton } from '@/modules/saved-results/client/ShareResultButton';
+import { type SavedResultInput, simulationParameterNames } from '@/modules/saved-results/constants';
+import { useSimulationStartRoute } from '@/modules/simulation-tracking/client/useSimulationTracking';
 
 import { getAlternativeHeatingSolutionLabels } from './heating-modes/selectors';
 import { ParamsForm } from './ParamsForm';
 
 export default function ChoixChauffageResults() {
   const isMobile = useIsMobile();
+  const startRoute = useSimulationStartRoute();
   const [selectedContactRecipientId, setSelectedContactRecipientId] = useState<ContactRecipientId>('network-manager');
   const {
     batEnrBatiments,
@@ -39,6 +44,7 @@ export default function ChoixChauffageResults() {
     isEligibilityLoading,
     isHeatNetworkEligible,
     isParamsOpen,
+    isSimulationReady,
     modesEnriched,
     openAccordionId,
     setGeoAddress,
@@ -50,6 +56,23 @@ export default function ChoixChauffageResults() {
     urlParams,
   } = useChoixChauffageResults();
   const params = urlParams.params;
+  const sharedResult: SavedResultInput | null =
+    geoAddress && params.typeLogement && isSimulationReady
+      ? {
+          address: geoAddress.properties.label,
+          buildingType: params.typeLogement,
+          cityCode: geoAddress.properties.citycode,
+          kind: 'renewable',
+          latitude: geoAddress.geometry.coordinates[1],
+          longitude: geoAddress.geometry.coordinates[0],
+          parameters: Object.fromEntries(
+            [...new URLSearchParams(window.location.search)].filter(([name]) =>
+              simulationParameterNames.some((allowedName) => allowedName === name)
+            )
+          ),
+          solutions: modesEnriched.slice(0, 3).map((mode) => mode.label),
+        }
+      : null;
   const heatNetworkSolution = situation.eligibiliteReseauChaleur
     ? modesEnriched.find((modeDeChauffage) => modeDeChauffage.id === 'collective-heat-network')
     : undefined;
@@ -75,6 +98,13 @@ export default function ChoixChauffageResults() {
 
   return (
     <>
+      <div className="mb-6 flex justify-between">
+        <Link variant="secondary" href={startRoute === '/' ? '/?mode=comparateur' : '/chaleur-renouvelable'}>
+          <span className="fr-icon-arrow-left-line mr-2" aria-hidden /> Retour
+        </Link>
+        <ShareResultButton result={sharedResult} />
+      </div>
+      <h2>Résultats&nbsp;: Vos solutions de chauffage écologique</h2>
       <ParamsForm
         batiments={batEnrBatiments}
         isOpen={isParamsOpen}
