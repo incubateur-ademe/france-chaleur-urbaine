@@ -12,7 +12,7 @@ Pré-requis :
 - Node.js version 20
 - pnpm
 - Docker
-- Posséder un compte Scalingo et avois accès aux applications FCU
+- Avoir un accès SSH aux serveurs `fcu-prod` et `fcu-preprod`, pour ouvrir un tunnel vers leurs bases (voir [`infra/README.md`](infra/README.md), « Connexion SSH »)
 - Récupérer le fichier `.env.local` auprès d'un membre de l'équipe
 
 ### Site local
@@ -29,10 +29,7 @@ pnpm i
 docker compose up -d
 ```
 
-- Installer la [CLI Scalingo](https://doc.scalingo.com/platform/cli/start) puis s'authentifier (servira à voir les logs et créer des tunnels vers les bases de données prod et dev)
-```sh
-scalingo login
-```
+- Déclarer les serveurs `fcu-prod` et `fcu-preprod` dans `~/.ssh/config` (voir [`infra/README.md`](infra/README.md), « Connexion SSH ») : la base de production et celle de la preprod ne se joignent que par un tunnel SSH.
 
 - Déclarer les environnements : copier `scripts/environments.example.json` en `scripts/environments.json` (ignoré par git, lisible par son seul propriétaire) et y renseigner la `databaseUrl` de `prod` : celle de la base de production, avec l'adresse locale du tunnel SSH à la place de l'hôte et du port.
 ```sh
@@ -54,12 +51,6 @@ pnpm db:bootstrap
 - Pseudonymiser aussitôt les données personnelles de la copie locale (identités, contacts, commentaires, emails, IP, jetons). Les comptes non admin deviennent `<role>-<id>@fcu.local` ; les admins, les comptes `@fcu.local` et tous les mots de passe sont conservés (on se connecte localement avec ses identifiants de production). La commande refuse toute base distante.
 ```sh
 pnpm cli db:anonymize
-```
-
-- Si jamais l'étape de bootstrap est trop lente, essayer de récupérer un dump depuis le dashboard Scalingo et l'importer en local (~ 20-30 minutes)
-```sh
-tar -xzvf 20240XXXXXXXXXX_france_chal_3098.tar.gz
-pg_restore --clean --if-exists --no-owner --no-privileges --verbose --no-comments --dbname postgres://postgres:postgres_fcu@localhost:5432/postgres 20240XXXXXXXXXX_france_chal_3098.pgsql
 ```
 
 - Démarrer le serveur web
@@ -154,6 +145,10 @@ Si talisman détecte une erreur au moment d'un commit, 2 options sont possibles 
 - soit corriger l'erreur pour supprimer l'alerte ;
 - soit ajouter une exception via la commande `pnpm talisman:add-exception`.
 
+
+## Hébergement et déploiement
+
+Le site est hébergé chez Scaleway et déployé par Coolify : la production sur https://france-chaleur-urbaine.beta.gouv.fr (branche `main`), la preprod sur https://preprod.fcu.incubateur.ademe.dev (branche `dev`), et une review app par pull request. Tout est décrit dans [`infra/README.md`](infra/README.md).
 
 <!-- Architecture and deployment information lives in .ai/context/ (architecture.md, deployment.md, etc.) -->
 

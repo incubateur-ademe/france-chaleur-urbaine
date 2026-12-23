@@ -4,7 +4,7 @@
 # restored as the role of the target URL, which then owns it.
 # Runs on any machine that reaches both databases and has Docker, nothing else is installed (see infra/README.md):
 #   infra/copy-database.sh [configuration file]
-#   ssh root@<server> 'bash -s' < infra/copy-database.sh
+#   ssh fcu-preprod 'bash -s' < infra/copy-database.sh
 #
 # Configuration: /etc/fcu/copy-database.env by default, readable by its owner only, a shell file setting
 #   SOURCE_DATABASE_URL='postgres://<user>:<password>@<host>:<port>/<database>?sslmode=require'

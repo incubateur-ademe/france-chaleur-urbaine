@@ -27,7 +27,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/home/node/.local/share/pnpm/store,u
 COPY --chown=node:node public ./public
 COPY --chown=node:node --exclude=public . .
 
-# Same steps as the Scalingo build (scalingo-postbuild), minus the migrations which run when the environment starts.
+# The migrations are not part of the build: they run when the environment starts (infra/docker-compose.yml), or as
+# a pre-deployment step for the production (infra/prod/Dockerfile).
 # GIT_BRANCH lets a pull request use the publicodes branch of the same name, when there is one.
 # The install above skipped every lifecycle script, they run here now that the sources are present: `pnpm rebuild` for
 # the build scripts of the allowed dependencies (pnpm-workspace.yaml), then the postinstall of the project, which
