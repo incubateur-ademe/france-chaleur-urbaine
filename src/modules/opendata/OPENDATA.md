@@ -22,7 +22,7 @@ Elle est publiée sur le dataset [Tracés des réseaux de chaleur et de froid](h
 Avant de générer l'archive OpenData, il faut récupérer les dernières données FCU de production.
 
 ```bash
-pnpm db:pull:prod --data-only reseaux_de_chaleur reseaux_de_froid zone_de_developpement_prioritaire zones_et_reseaux_en_construction
+pnpm cli db:copy prod local reseaux_de_chaleur reseaux_de_froid zone_de_developpement_prioritaire zones_et_reseaux_en_construction
 ```
 
 

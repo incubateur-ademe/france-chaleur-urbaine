@@ -2,22 +2,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { type Environment, environmentsFile, readDatabaseEnvironment, readEnvironment } from '@cli/environments';
 import { createCommand } from '@commander-js/extra-typings';
 
 import { type Scenario, scenarios } from './scenarios';
 
-const benchDirectory = path.join('scripts', 'bench');
-const environmentsFile = path.join(benchDirectory, 'environments.json');
-const exampleEnvironmentsFile = path.join(benchDirectory, 'environments.example.json');
-const resultsDirectory = path.join(benchDirectory, 'results');
-
-type Environment = {
-  /** Connection string of the database, for the `sql` command (through a tunnel opened beforehand when it is not reachable) */
-  databaseUrl?: string;
-  /** Value of the session cookie of an admin, copied from the browser (the second factor rules out a scripted login) */
-  sessionToken?: string;
-  url: string;
-};
+const resultsDirectory = path.join('scripts', 'bench', 'results');
 
 type ScenarioResult = {
   bytes: number;
@@ -46,17 +36,6 @@ const printTable = (rows: string[][]) => {
   for (const row of rows) {
     console.info(row.map((cell, column) => (column === 0 ? cell.padEnd(widths[column]) : cell.padStart(widths[column]))).join('  '));
   }
-};
-
-/** Without a local file, the example one is enough for the scenarios that need no session. */
-const readEnvironment = async (name: string): Promise<Environment> => {
-  const environments: Record<string, Environment> = JSON.parse(
-    await readFile(environmentsFile, 'utf8').catch(() => readFile(exampleEnvironmentsFile, 'utf8'))
-  );
-  if (!environments[name]) {
-    throw new Error(`Environnement « ${name} » inconnu, attendu : ${Object.keys(environments).join(', ')}`);
-  }
-  return environments[name];
 };
 
 /** Result files are named after the environment and the time of the run. */
@@ -257,10 +236,7 @@ program
   .option('--filter <text>', 'Only the scenarios whose name contains this text')
   .option('--set <settings...>', 'Session settings to try, such as jit=off or work_mem=64MB')
   .action(async (environmentName, options) => {
-    const { databaseUrl } = await readEnvironment(environmentName);
-    if (!databaseUrl) {
-      throw new Error(`Pas de databaseUrl pour « ${environmentName} » dans ${environmentsFile}`);
-    }
+    const { databaseUrl } = await readDatabaseEnvironment(environmentName);
     // The application services read their database from the environment. Every session is read-only, so that no probe
     // can write to the database it measures, and a runaway query is cut after two minutes.
     process.env.DATABASE_URL = databaseUrl;

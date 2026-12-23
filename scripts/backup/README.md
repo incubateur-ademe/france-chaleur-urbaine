@@ -66,4 +66,4 @@ Vérifie les empreintes puis déchiffre tous les fichiers vers la destination (�
 La clé secrète est demandée au prompt et ne touche jamais le disque ; `FCU_BACKUP_AGE_IDENTITY_FILE=<fichier>` pour la lire depuis un fichier.
 À la main : `age -d -i cle.txt fichier.age > fichier`.
 
-Restauration de la base : extraire l'archive puis `pg_restore` (voir `scripts/db_sync_common.sh` pour l'image Docker PostGIS utilisée dans le projet).
+Restauration de la base : extraire l'archive puis `pg_restore` (voir `docker-compose.yml` pour l'image Docker PostGIS utilisée dans le projet).

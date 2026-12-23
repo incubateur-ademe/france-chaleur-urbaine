@@ -9,12 +9,7 @@
     "sessionToken": "",
     "url": "https://preprod.fcu.incubateur.ademe.dev"
   },
-  "prod-scaleway": {
-    "databaseUrl": "",
-    "sessionToken": "",
-    "url": "https://prod.fcu.incubateur.ademe.dev"
-  },
-  "prod-scalingo": {
+  "prod": {
     "databaseUrl": "",
     "sessionToken": "",
     "url": "https://france-chaleur-urbaine.beta.gouv.fr"

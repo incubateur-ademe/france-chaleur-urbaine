@@ -172,12 +172,20 @@
         "noDescendingSpecificity": "off", // désactivé car trop de cas complexes avec CSS
         "noEnum": "error", // objet `as const` + type dérivé à la place
         "noNonNullAssertion": "off", // désactivé car souvent nécessaire avec TypeScript strict
+        // Un override remplace les options de la règle au lieu de les fusionner : chaque override ci-dessous répète
+        // les restrictions qu'il veut conserver.
         "noRestrictedImports": {
-          "level": "warn", // dépréciation : les usages historiques restent à migrer
+          "level": "error",
           "options": {
             "paths": {
               "next/link": "Utilisez le composant Link du projet (@/components/ui/Link) : DSFR, isExternal, tracking."
-            }
+            },
+            "patterns": [
+              {
+                "group": ["@cli/**", "**/scripts/**", "**/commands", "**/commands/**"],
+                "message": "Le code applicatif (site, clock, migrations) ne doit pas importer l'outillage de développement : scripts/ et les commandes CLI des modules (commands.ts, commands/). La dépendance va de l'outillage vers l'application, jamais l'inverse."
+              }
+            ]
           }
         },
         "noUselessElse": "error", // pas de else après un return / throw : retour anticipé
@@ -258,6 +266,10 @@
                   {
                     "group": ["@/components", "@/components/**", "@/pages", "@/pages/**", "!@/pages/api/**"],
                     "message": "Les fichiers serveur ne doivent pas importer depuis @/components ou @/pages. Ces chemins sont réservés au code client. Utilisez les exports des fichiers constants.ts partagés à la place."
+                  },
+                  {
+                    "group": ["@cli/**", "**/scripts/**", "**/commands", "**/commands/**"],
+                    "message": "Le code applicatif (site, clock, migrations) ne doit pas importer l'outillage de développement : scripts/ et les commandes CLI des modules (commands.ts, commands/). La dépendance va de l'outillage vers l'application, jamais l'inverse."
                   }
                 ]
               }
@@ -265,6 +277,11 @@
           }
         }
       }
+    },
+    {
+      // outillage de développement : libre d'importer scripts/ et les commandes des modules
+      "includes": ["scripts/**", "src/**/commands.ts", "src/**/commands/**"],
+      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
     }
   ],
   "vcs": {

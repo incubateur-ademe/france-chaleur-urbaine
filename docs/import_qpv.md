@@ -24,7 +24,7 @@ cat QP_METROPOLE_LB93_4326_final.geojson | docker run -i --rm --entrypoint /bin/
 
 pnpm cli import-mvt-directory quartiers_prioritaires_politique_ville_2015_anru_tiles quartiers_prioritaires_politique_ville_2015_anru_tiles
 
-./scripts/copyLocalTableToRemote.sh dev quartiers_prioritaires_politique_ville_2015_anru_tiles
+pnpm cli db:copy local <environnement> quartiers_prioritaires_politique_ville_2015_anru_tiles
 ```
 
 ## QPV 2024
@@ -38,5 +38,5 @@ cat qp-2024-epsg2154-20240820_4326.geojson | docker run -i --rm --entrypoint /bi
 
 pnpm cli import-mvt-directory quartiers_prioritaires_politique_ville_2024_tiles quartiers_prioritaires_politique_ville_2024_tiles
 
-./scripts/copyLocalTableToRemote.sh dev quartiers_prioritaires_politique_ville_2024_tiles
+pnpm cli db:copy local <environnement> quartiers_prioritaires_politique_ville_2024_tiles
 ```

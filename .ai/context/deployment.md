@@ -28,6 +28,7 @@ Scalingo spawns a review app per PR. Staging→prod is ideally a fast-forward `d
 
 ## Background processing
 - Job processor: `pnpm start:clock` (or `pnpm cli jobs start`); crons gated by `CLOCK_CRONS_ENABLE=true`.
+- In a deployed container (`APP` defined) the CLI only runs `jobs` and `db:anonymize` (`DEPLOYED_COMMANDS` in `scripts/cli.ts`): every other command is developer tooling, run from a developer machine.
 - Email failure collection runs in the application clock through `collectEmailDeliveryFailures` (daily at 07:00 Europe/Paris, defined in `src/modules/jobs/cron.config.ts`). Configure its TEM credentials. Errors are logged by the cron runner and sent to Sentry. A missed run waits until the next daily scan of retained provider history. See `infra/README.md`.
 - Job types: `build_tiles`, `pro_eligibility_test`, `pro_eligibility_test_notify_changes`, `scan_file` (antivirus, when `FILE_SCANNER=clamav`), `parse_request_geometries` (ogr2ogr conversion of the geo files of a network change request: runs in the clock process, GDAL required there).
 

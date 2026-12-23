@@ -1,7 +1,5 @@
 #!/bin/bash -e
 
-source "$(dirname "$0")/../db_sync_common.sh"
-
 echo "Lancement du script d'import BatEnr (auto data.gouv.fr) - reprise robuste + validation ZIP"
 
 # Connexion Postgres pour ogr2ogr et psql
