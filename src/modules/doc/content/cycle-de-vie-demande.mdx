@@ -60,6 +60,8 @@ Trois canaux créent des demandes&nbsp;:
 
 **Plafond d'envois**&nbsp;: au-delà de <Rule id="publicFormSubmissionsLimit" /> sur <Rule id="publicFormSubmissionsWindowMinutes" /> depuis une même adresse IP, la création est refusée et le formulaire affiche une erreur «&nbsp;Trop de requêtes&nbsp;». Le même plafond s'applique, avec un compteur distinct pour chacun, aux autres formulaires publics&nbsp;: demande d'accompagnement chaleur renouvelable, modification de réseau et contribution de tracé, commune sans réseau, réponse à une vérification de contact, dépôt de fichiers.
 
+**Attestation de non raccordement**&nbsp;: dans les formulaires de test d'éligibilité au réseau de chaleur, y compris sur la carte, une case facultative est proposée en fin de formulaire lorsque l'adresse n'est pas éligible et que l'usager sélectionne «&nbsp;Professionnel&nbsp;». Elle permet de demander une attestation de l'impossibilité de raccordement de l'adresse et rappelle que seul un gestionnaire de réseau peut la délivrer. Le choix est enregistré avec la demande et signalé par le badge «&nbsp;Demande attestation non raccordement&nbsp;» auprès de la distance au réseau, dans les listes admin et gestionnaire. Les exports Excel de ces listes comportent une colonne «&nbsp;Attestation de non raccordement&nbsp;» renseignée par «&nbsp;Oui&nbsp;» ou «&nbsp;Non&nbsp;» (également «&nbsp;Non&nbsp;» pour les demandes antérieures sans ce choix). Le changement de profil vers un particulier ou une adresse éligible empêche l'enregistrement de cette option. Aucune attestation n'est générée automatiquement.
+
 À la création, la demande est **enrichie automatiquement**&nbsp;:
 
 | Donnée | Où | Détail |

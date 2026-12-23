@@ -538,6 +538,14 @@ function DemandesAdmin(): React.ReactElement {
         visible: false,
       },
       {
+        accessorKey: 'Attestation de non raccordement',
+        exportFn: (row) => (row['Attestation de non raccordement'] ? 'Oui' : 'Non'),
+        exportOnly: true,
+        header: 'Attestation de non raccordement',
+        showInSortDialog: false,
+        visible: false,
+      },
+      {
         accessorKey: 'testAddress.eligibility_history',
         align: 'center',
         cell: ({ row }) => {

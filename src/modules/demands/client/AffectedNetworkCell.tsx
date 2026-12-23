@@ -1,3 +1,4 @@
+import { Badge } from '@codegouvfr/react-dsfr/Badge';
 import { useState } from 'react';
 
 import AsyncButton from '@/components/ui/AsyncButton';
@@ -23,6 +24,7 @@ type BaseDemand = {
   network_sncu_id: string | null;
   ville_differente?: boolean;
   'Distance au réseau'?: number | null;
+  'Attestation de non raccordement'?: boolean;
   pending_assignment_change: PendingAssignmentChange | null;
   pending_assignment_name: string | null;
   pending_assignment_sncu_id: string | null;
@@ -148,6 +150,11 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
             distance={demand['Distance au réseau']}
             isExtension={demand.extension_id !== null}
           />
+          {demand['Attestation de non raccordement'] && (
+            <Badge small severity="info" className="mt-1 whitespace-normal">
+              Demande attestation non raccordement
+            </Badge>
+          )}
           {villeDifferente && <FCUBadge type="warning_ville_differente" size="xs" className="mt-1" />}
         </div>
         <Tooltip title={networkChangeTooltipTitle}>
