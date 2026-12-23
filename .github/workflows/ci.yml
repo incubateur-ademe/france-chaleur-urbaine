@@ -34,8 +34,9 @@ jobs:
       deployments: write
     services:
       postgres:
-        # PostgreSQL 16 like production, while the local test database runs PostgreSQL 18 (see infra/README.md)
-        image: postgis/postgis:16-3.5
+        # Same image as the local test database and the preprod. The managed database of the production runs
+        # PostgreSQL 17, the most recent version Scaleway offers (see infra/README.md)
+        image: postgis/postgis:18-3.7
         env:
           POSTGRES_USER: fcu
           POSTGRES_PASSWORD: fcu_pass
