@@ -3,15 +3,14 @@ set -euo pipefail
 
 # Swaps the @incubateur-ademe/france-chaleur-urbaine-publicodes npm dependency for a
 # development branch of the publicodes repository, built from source.
-# Runs at Scalingo build time (scalingo-postbuild) and in GitHub Actions CI,
+# Runs in GitHub Actions CI before the checks, and in the image build (infra/Dockerfile)
 # before `pnpm build`.
 #
 # Branch resolution:
 # 1. PUBLICODES_BRANCH env var if set (the build fails if the branch does not exist)
 # 2. The current fcu branch (GITHUB_HEAD_REF on a pull request or GITHUB_REF_NAME in
-#    GitHub Actions and in the image build, the PR branch resolved from the app name
-#    via the GitHub API on review apps), if a branch
-#    with the same name exists on the publicodes repository (dev/main/tags excluded)
+#    GitHub Actions and in the image build), if a branch with the same name exists on
+#    the publicodes repository (dev/main/tags excluded)
 # Otherwise the script is a no-op and the published npm version is kept.
 
 PUBLICODES_REPO_URL="https://github.com/incubateur-ademe/france-chaleur-urbaine-publicodes.git"
@@ -33,14 +32,6 @@ else
   if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "${GITHUB_REF_TYPE:-}" = "branch" ]; then
     # On a pull_request event GITHUB_REF_NAME is "<number>/merge": the branch name is in GITHUB_HEAD_REF
     candidate="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}"
-  elif [ "${IS_REVIEW_APP:-}" = "true" ] && [[ "${APP:-}" =~ -pr([0-9]+)$ ]]; then
-    pr_number="${BASH_REMATCH[1]}"
-    candidate=$(curl --fail --silent "https://api.github.com/repos/incubateur-ademe/france-chaleur-urbaine/pulls/$pr_number" \
-      | node -pe "JSON.parse(require('fs').readFileSync(0, 'utf8')).head.ref" || true)
-    if [ -z "$candidate" ]; then
-      echo "Could not resolve the PR branch from the GitHub API, keeping the published publicodes version"
-      exit 0
-    fi
   fi
   case "$candidate" in
     "" | dev | main) candidate="" ;;

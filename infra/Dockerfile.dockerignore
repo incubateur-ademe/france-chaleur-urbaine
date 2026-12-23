@@ -1,5 +1,5 @@
 # Build context of infra/Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
-# The tracked .env stays in: Next.js reads its defaults at runtime, as it does on Scalingo.
+# The tracked .env stays in: Next.js reads its defaults at runtime.
 .git
 .github
 node_modules

@@ -24,7 +24,7 @@ export function initMetrics(): void {
 
   metricsRegister.setDefaultLabels({
     app: serverConfig.APP ?? 'local',
-    instance: serverConfig.CONTAINER ?? os.hostname(),
+    instance: os.hostname(),
   });
 
   client.collectDefaultMetrics({ register: metricsRegister });

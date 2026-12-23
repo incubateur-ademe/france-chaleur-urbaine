@@ -56,7 +56,7 @@ Load before working on the related area.
 | [commands.md](.ai/context/commands.md) | Running lint, typecheck, build, tests, DB migrations, CLI |
 | [conventions.md](.ai/context/conventions.md) | Writing or reviewing any code — naming, imports, types, errors, language |
 | [database.md](.ai/context/database.md) | Anything DB: queries, tables, migrations, Kysely, PostGIS |
-| [deployment.md](.ai/context/deployment.md) | Scalingo, CI/CD, environments, env vars, monitoring |
+| [deployment.md](.ai/context/deployment.md) | Hosting (Scaleway, Coolify), servers, CI/CD, environments, env vars, backups, monitoring |
 | [domain.md](.ai/context/domain.md) | Project purpose, business rules, glossary, roles, workflows |
 | [form module](src/modules/form/AGENTS.md) | Building or editing **any form** (fields, validation, submit), wherever it lives — the `useAppForm` layer is mandatory, never hand-roll form state with `useState` |
 | [git-workflow.md](.ai/context/git-workflow.md) | Commits, branches, PRs, protected files |

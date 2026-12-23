@@ -7,7 +7,7 @@ function firstHeaderValue(value: string | string[] | undefined): string | undefi
 }
 
 /**
- * IP cliente d'une requête. Sur Scalingo, `X-Real-IP` est posé par le routeur d'entrée (fiable) ;
+ * IP cliente d'une requête. `X-Real-IP` est posé par le proxy d'entrée, le Traefik de Coolify (fiable) ;
  * `X-Forwarded-For` est falsifiable par le client → pris en second seulement. Fallback sur le socket.
  * Renvoie `undefined` si rien d'exploitable. Validation (`isIP`) à la charge de l'appelant si besoin.
  */

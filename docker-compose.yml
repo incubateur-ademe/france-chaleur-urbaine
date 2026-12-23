@@ -15,7 +15,7 @@ services:
       - db:/var/lib/postgresql/data
 
   db_test:
-    # PostgreSQL 18 ahead of production (16): the tests run on 18 locally and on 16 in CI until production is upgraded.
+    # PostgreSQL 18, as in CI and on the preprod. Production runs 17, the most recent version its managed database offers.
     image: postgis/postgis:18-3.7
     shm_size: 256m
     platform: linux/amd64

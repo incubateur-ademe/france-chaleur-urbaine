@@ -46,7 +46,7 @@ services:
     image: ghcr.io/incubateur-ademe/france-chaleur-urbaine:${SOURCE_COMMIT}-${ENV_NAME}
     command: pnpm start
     environment:
-      # Name of the deployed application, which Scalingo injects on its side: it labels the metrics and tells the
+      # Name of the deployed application (set in Coolify for the production): it labels the metrics and tells the
       # application it is deployed, where the second factor of the administrators is mandatory
       APP: france-chaleur-urbaine-${ENV_NAME}
       ADMIN_MFA_ENCRYPTION_KEY: ${ADMIN_MFA_ENCRYPTION_KEY:?}

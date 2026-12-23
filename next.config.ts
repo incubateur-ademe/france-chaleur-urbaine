@@ -102,7 +102,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     // https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports
-    // disabled because it adds 480 MB to the Scalingo image size by putting lots of .map files in .next ...
+    // disabled because it adds 480 MB to the image size by putting lots of .map files in .next ...
     // optimizePackageImports,
 
     // Default since Next 16.4: shares the Turbopack runtime across routes in a single runtime.js, but it bootstraps the
