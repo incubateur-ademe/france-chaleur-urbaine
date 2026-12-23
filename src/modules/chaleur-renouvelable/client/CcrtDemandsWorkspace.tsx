@@ -5,6 +5,7 @@ import SimplePage from '@/components/shared/page/SimplePage';
 import Accordion from '@/components/ui/Accordion';
 import Button from '@/components/ui/Button';
 import useIsMobile from '@/hooks/useIsMobile';
+import { awarenessSources } from '@/modules/demands/awareness-survey';
 import { toastErrors } from '@/modules/notification';
 import trpc from '@/modules/trpc/client';
 
@@ -22,7 +23,7 @@ import { useCcrtWorkspaceTracking } from './hooks/useCcrtWorkspaceTracking';
 
 const QUERY_PREFIX = 'demandes_chaleur_renouvelable_ccrt';
 const queryParsers = {
-  awareness: parseAsString.withDefault(''),
+  awareness: parseAsStringLiteral([...awarenessSources, 'unanswered', '']).withDefault(''),
   demandId: parseAsString,
   order: parseAsStringLiteral(['asc', 'desc']).withDefault('desc'),
   origin: parseAsString.withDefault(''),
@@ -105,7 +106,7 @@ export function CcrtDemandsWorkspace({ isAdmin = false }: CcrtDemandsWorkspacePr
     <CcrtDemandToolbar
       isAdmin={isAdmin}
       awareness={filters.awareness}
-      onAwarenessChange={(awareness) => void setFilters({ awareness })}
+      onAwarenessChange={(awareness) => void setFilters({ awareness: queryParsers.awareness.parse(awareness) ?? '' })}
       origin={filters.origin}
       onOriginChange={(origin) => void setFilters({ origin })}
       search={filters.search}
