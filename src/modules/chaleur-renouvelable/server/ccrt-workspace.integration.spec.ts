@@ -594,6 +594,27 @@ describe('CCRT email delivery', () => {
     expect(await getHandledAt()).toStrictEqual(handledAt);
   });
 
+  it('dates every status change, which the stuck demands reminder reads', async () => {
+    const demand = await seedWorkspace();
+    const dayBefore = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    await kdb.updateTable('demands_chaleur_renouvelable').set({ status_changed_at: dayBefore }).where('id', '=', demand.id).execute();
+    const getStatusChangedAt = async () =>
+      (
+        await kdb
+          .selectFrom('demands_chaleur_renouvelable')
+          .select('status_changed_at')
+          .where('id', '=', demand.id)
+          .executeTakeFirstOrThrow()
+      ).status_changed_at;
+
+    await createTestCaller(testUsers.ccrt).batEnr.ccrt.updateDemandeChaleurRenouvelable({
+      demandId: demand.id,
+      values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT },
+    });
+
+    expect((await getStatusChangedAt())?.getTime()).toBeGreaterThan(dayBefore.getTime());
+  });
+
   it('does not overwrite a concurrently closed demand when sending', async () => {
     const demand = await seedWorkspace();
     vi.mocked(sendEmailTemplate).mockImplementationOnce(async () => {

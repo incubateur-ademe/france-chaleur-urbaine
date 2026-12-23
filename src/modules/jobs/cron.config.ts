@@ -50,6 +50,20 @@ export const cronDefinitions = [
     scheduleLabel: 'Mardi, 9h50',
   },
   {
+    description: `Relance les gestionnaires sur les demandes de raccordement en cours (ni « À traiter », ni closes) dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display}, quelles que soient leurs préférences de notification : un email par compte, tous réseaux confondus. Une demande y revient chaque trimestre tant que son statut ne change pas.`,
+    name: 'notifyGestionnairesOfStuckDemands',
+    // the cron library ORs the day of month and the day of week: every Tuesday fires, the handler only runs on the first one
+    schedule: '45 9 * 1,4,7,10 2',
+    scheduleLabel: 'Premier mardi de janvier, avril, juillet et octobre, 9h45',
+  },
+  {
+    description: `Relance les CCRT sur les demandes d'accompagnement en cours (ni « À traiter », ni closes) dont le statut n'a pas changé depuis plus de ${businessRules.stuckDemandMonths.display}, quelles que soient leurs préférences de notification : un email par compte, tous territoires confondus. Une demande y revient chaque trimestre tant que son statut ne change pas.`,
+    name: 'notifyCcrtOfStuckDemands',
+    // same schedule trick as `notifyGestionnairesOfStuckDemands`
+    schedule: '40 9 * 1,4,7,10 2',
+    scheduleLabel: 'Premier mardi de janvier, avril, juillet et octobre, 9h40',
+  },
+  {
     description: `Demande aux demandeurs s'ils ont bien été contactés, ${businessRules.contactCheckDelayDays.display} après le premier passage de leur demande au statut « Recontacté pour étude » (raccordement) ou « Recontacté pour premier échange » (accompagnement). Un seul email par demande ; rien n'est envoyé si la demande est revenue à « À traiter », a été refusée, n'a pas de réseau affecté (raccordement), a été déposée plus de ${businessRules.contactCheckMaxDemandAgeMonths.display} avant sa prise en charge, ou si le demandeur a déjà répondu.`,
     name: 'sendContactChecks',
     schedule: '05 10 * * 1-5',

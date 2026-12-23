@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { businessRules } from '@/modules/app/business-rules';
 import { sendEmailTemplate } from '@/modules/email';
 import { emails } from '@/modules/email/email.config';
 import { defaultUserPreferences, type NotificationPreferences } from '@/modules/users/constants';
@@ -7,12 +8,16 @@ import { type Insertable, kdb, type UserPermissions } from '@/server/db/kysely';
 import { cleanDatabase, seedDemandeChaleurRenouvelable, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
 
-import { DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT, DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS } from '../constants';
+import {
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT,
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_IRRELEVANT,
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
+} from '../constants';
 
 vi.mock('@/modules/email', () => ({ sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }) }));
 vi.mock('@/utils/network', () => ({ fetchJSON: vi.fn(), postFetchJSON: vi.fn() }));
 
-import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from './ccrt-notifications';
+import { notifyCcrtOfNewDemands, notifyCcrtOfStuckDemands, notifyCcrtOfUnhandledDemands } from './ccrt-notifications';
 
 const sentMail = vi.mocked(sendEmailTemplate);
 
@@ -338,6 +343,54 @@ describe('ccrt-notifications', () => {
       await notifyCcrtOfUnhandledDemands();
 
       expect(recipientIds()).toStrictEqual([ccrtMatching, ccrtOptedOutNew, ccrtWeekly].sort());
+    });
+  });
+
+  describe('notifyCcrtOfStuckDemands', () => {
+    it('relance les CCRT du territoire sur les demandes en cours dont le statut n’a pas changé depuis plus de 6 mois', async () => {
+      // run on Tuesday 2026-10-20: a status is stuck when it has not changed since 2026-04-20
+      runAt(TUESDAY_9H50);
+      const stuckSince = new Date('2026-03-02T10:00:00.000Z');
+      const stuck = await seedDemand({
+        address: '15 rue Victor Renelle 93240 Stains',
+        status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT,
+        status_changed_at: stuckSince,
+      });
+      await Promise.all([
+        seedDemand({ status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT, status_changed_at: new Date('2026-04-21T10:00:00.000Z') }),
+        seedDemand({ status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS, status_changed_at: stuckSince }),
+        seedDemand({ status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_IRRELEVANT, status_changed_at: stuckSince }),
+        seedDemand({ status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT, status_changed_at: stuckSince, validated: false }),
+      ]);
+
+      await notifyCcrtOfStuckDemands();
+
+      expect(recipientIds()).toStrictEqual([ccrtMatching, ccrtOptedOutNew].sort());
+      expect(callsFor(ccrtMatching)).toStrictEqual([
+        [
+          'demands.ccrt.rappel-demandes-sans-evolution',
+          { email: expect.any(String), id: ccrtMatching },
+          {
+            demandCount: 1,
+            demandListUrl: '/pro/demandes-chaleur-renouvelable',
+            demands: [
+              {
+                address: '15 rue Victor Renelle 93240 Stains',
+                housingType: 'immeuble_chauffage_collectif',
+                id: stuck.id,
+                lastChange: '02/03/2026',
+                status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT,
+              },
+            ],
+            statuses: [{ count: 1, oldestChange: '02/03/2026', status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_FIRST_CONTACT }],
+          },
+          {
+            onExcluded: 'skip',
+            subject: `[France Chaleur Urbaine] 1 demande d'accompagnement sans évolution depuis plus de ${businessRules.stuckDemandMonths.display}`,
+            userId: ccrtMatching,
+          },
+        ],
+      ]);
     });
   });
 });

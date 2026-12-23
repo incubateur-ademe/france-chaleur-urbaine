@@ -8,7 +8,9 @@ import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { processInParallel } from '@/utils/async';
 import { dayjs } from '@/utils/date';
 
+import { type DemandStatus, demandStatusGroups } from '../constants';
 import { mergeLegacyValues } from './legacy-values';
+import { getStuckDemandsLimit, getStuckDemandsSubject, groupStuckDemandsByAccount } from './stuck-demands';
 
 /** Day of the week (0 = Sunday) of the weekly digest, matching the cron (Monday 10h). */
 const WEEKLY_DIGEST_DAY = 1;
@@ -87,6 +89,55 @@ export const notifyGestionnairesOfUnhandledDemands = async () => {
   });
 
   console.info(`${recipients.length} email(s) envoyé(s) pour les vieilles demandes.`);
+};
+
+/**
+ * Relance les gestionnaires sur les demandes en cours dont le statut n'a pas changé depuis plus de `stuckDemandMonths`,
+ * ou dont la date du statut est inconnue (antérieure au journal d'audit) : un email par compte, tous réseaux confondus,
+ * quelles que soient ses préférences de notification. Une demande y revient tant que son statut ne change pas.
+ *
+ * `overview` envoie l'état des lieux, lancé une seule fois à la main à la mise en place de la relance ; sinon c'est la
+ * relance trimestrielle. `dryRun` compte les comptes et les demandes sans rien envoyer.
+ */
+export const notifyGestionnairesOfStuckDemands = async ({ dryRun = false, overview = false } = {}) => {
+  const rows = await baseNotifiableQuery()
+    .select((eb) => [
+      'u.id',
+      'u.email',
+      'd.id as demand_id',
+      'd.status_changed_at',
+      eb.ref('d.legacy_values', '->>').key('Adresse').as('address'),
+      eb.ref('d.legacy_values', '->>').key('Status').$castTo<DemandStatus>().as('status'), // the filter below only keeps in-progress statuses
+      eb.cast<Date>(eb.ref('d.legacy_values', '->>').key('Date de la demande'), 'timestamptz').as('demand_date'),
+    ])
+    .distinct()
+    .where((eb) => eb(eb.ref('d.legacy_values', '->>').key('Status'), 'in', demandStatusGroups.inProgress))
+    .where((eb) => eb.or([eb('d.status_changed_at', 'is', null), eb('d.status_changed_at', '<', getStuckDemandsLimit())]))
+    // oldest status first; the demands with an unknown status date are the oldest ones, by deposit date
+    .orderBy('d.status_changed_at', (ob) => ob.asc().nullsFirst())
+    .orderBy('demand_date')
+    .orderBy('d.id')
+    .execute();
+
+  const accounts = groupStuckDemandsByAccount(rows, demandStatusGroups.inProgress);
+  const emailType = overview
+    ? 'demands.gestionnaire.etat-des-lieux-demandes-sans-evolution'
+    : 'demands.gestionnaire.rappel-demandes-sans-evolution';
+
+  if (!dryRun) {
+    await processInParallel(accounts, businessRules.emailSendConcurrency.value, async (account) => {
+      await sendEmailTemplate(
+        emailType,
+        { email: account.email, id: account.id },
+        { ...account.digest, overview },
+        // one event per reminded account: one per stuck demand would flood the audit log every quarter
+        { onExcluded: 'skip', subject: getStuckDemandsSubject(account.digest.demandCount), userId: account.id }
+      );
+    });
+  }
+
+  const demandCount = new Set(rows.map((row) => row.demand_id)).size;
+  console.info(`${accounts.length} email(s) ${dryRun ? 'à envoyer' : 'envoyé(s)'} pour ${demandCount} demande(s) sans évolution.`);
 };
 
 /**

@@ -463,6 +463,14 @@ export const demandeChaleurRenouvelableStatusDisplays: Record<DemandeChaleurReno
   },
 };
 
+/** Statuses of an accompaniment in progress, in workflow order: neither waiting for the adviser nor closed. */
+export const demandeChaleurRenouvelableInProgressStatuses = demandeChaleurRenouvelableStatuses
+  .map((status) => status.label)
+  .filter(
+    (status) =>
+      status !== DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS && demandeChaleurRenouvelableStatusDisplays[status].phase === 'en_cours'
+  );
+
 export const DEFAULT_SIMULATION_PARAMS = {
   espaceExterieur: 'none',
   habitantsMoyen: 2,

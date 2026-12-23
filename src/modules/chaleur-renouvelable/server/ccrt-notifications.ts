@@ -1,4 +1,5 @@
 import { businessRules } from '@/modules/app/business-rules';
+import { getStuckDemandsLimit, getStuckDemandsSubject, groupStuckDemandsByAccount } from '@/modules/demands/server/stuck-demands';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
 import type { CcrtNewDemandDigestItem } from '@/modules/email/templates/demands/ccrt/nouvelles-demandes-a-traiter-weekly';
@@ -11,7 +12,11 @@ import { processInParallel } from '@/utils/async';
 import { dayjs } from '@/utils/date';
 import { ObjectEntries } from '@/utils/typescript';
 
-import { DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS, type DemandeChaleurRenouvelable } from '../constants';
+import {
+  DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS,
+  type DemandeChaleurRenouvelable,
+  demandeChaleurRenouvelableInProgressStatuses,
+} from '../constants';
 
 /** Day of the week (0 = Sunday) of the weekly digest, matching the cron (Monday). */
 const WEEKLY_DIGEST_DAY = 1;
@@ -329,4 +334,34 @@ export const notifyCcrtOfUnhandledDemands = async () => {
   });
 
   console.info(`${recipients.size} email(s) envoyé(s) aux CCRT pour les demandes en attente.`);
+};
+
+/**
+ * Relance les CCRT sur les demandes d'accompagnement en cours dont le statut n'a pas changé depuis plus de
+ * `stuckDemandMonths` : un email par compte, tous territoires confondus, quelles que soient ses préférences de notification.
+ * Une demande y revient tant que son statut ne change pas.
+ */
+export const notifyCcrtOfStuckDemands = async () => {
+  const rows = await baseNotifiableQuery()
+    .select(['u.id', 'u.email', 'd.id as demand_id', 'd.address', 'd.status', 'd.housing_type', 'd.status_changed_at'])
+    .distinct()
+    .where('d.status', 'in', demandeChaleurRenouvelableInProgressStatuses)
+    .where((eb) => eb.or([eb('d.status_changed_at', 'is', null), eb('d.status_changed_at', '<', getStuckDemandsLimit())]))
+    .orderBy('d.status_changed_at', (ob) => ob.asc().nullsFirst())
+    .orderBy('d.id')
+    .execute();
+
+  const accounts = groupStuckDemandsByAccount(rows, demandeChaleurRenouvelableInProgressStatuses);
+
+  await processInParallel(accounts, businessRules.emailSendConcurrency.value, async (account) => {
+    await sendEmailTemplate(
+      'demands.ccrt.rappel-demandes-sans-evolution',
+      { email: account.email, id: account.id },
+      { ...account.digest, demandListUrl: CCRT_DEMANDES_PATH },
+      // one event per reminded account: one per stuck demand would flood the audit log every quarter
+      { onExcluded: 'skip', subject: getStuckDemandsSubject(account.digest.demandCount, " d'accompagnement"), userId: account.id }
+    );
+  });
+
+  console.info(`${accounts.length} email(s) envoyé(s) aux CCRT pour les demandes sans évolution.`);
 };

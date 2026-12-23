@@ -9,7 +9,7 @@ import cx from '@/utils/cx';
 import { formatDurationDays, historyStartLabel, recentWindowLabel } from './format';
 import type { NetworkTrackingDetail } from './types';
 
-const stuckDelay = businessRules.networkTrackingStuckMonths.display;
+const stuckDelay = businessRules.stuckDemandMonths.display;
 const closedStatuses: readonly DemandStatus[] = demandStatusGroups.closed;
 
 type NetworkStatusesTableProps = {

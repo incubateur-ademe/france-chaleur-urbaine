@@ -14,6 +14,7 @@ import { type BootstrapBundle, bootstrapBundleNames, selectBootstrapTables } fro
 import { registerBdnbCommands } from '@/modules/bdnb/commands';
 import { refreshCustomTerritories } from '@/modules/custom-territories/server/service';
 import { registerDataCommands } from '@/modules/data/commands';
+import { registerDemandsCommands } from '@/modules/demands/commands';
 import { registerJobsCommands } from '@/modules/jobs/commands';
 import { registerOptimizationCommands } from '@/modules/optimization/commands';
 import { renderOpenApiYaml } from '@/modules/partner-api/server/openapi';
@@ -65,6 +66,7 @@ registerAdemeConnectCommands(program);
 registerAppCommands(program);
 registerBdnbCommands(program);
 registerDataCommands(program);
+registerDemandsCommands(program);
 registerJobsCommands(program);
 registerOptimizationCommands(program);
 registerProEligibilityTestsCommands(program);

@@ -69,6 +69,21 @@ const tracks: TimelineTrack[] = [
       {
         events: [
           {
+            actor: 'automatique',
+            emails: [
+              {
+                emailType: 'demands.gestionnaire.rappel-demandes-sans-evolution',
+                label: 'Demandes sans évolution',
+                to: 'gestionnaire',
+              },
+            ],
+            label: `Chaque trimestre : demandes en cours au statut inchangé depuis plus de ${businessRules.stuckDemandMonths.display}`,
+          },
+        ],
+      },
+      {
+        events: [
+          {
             actor: 'gestionnaire',
             emails: [{ emailType: 'demands.demandeur.message-gestionnaire', label: 'Message libre du gestionnaire', to: 'demandeur' }],
             label: 'Message au demandeur',

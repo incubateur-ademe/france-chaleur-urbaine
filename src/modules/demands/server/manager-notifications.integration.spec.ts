@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { businessRules } from '@/modules/app/business-rules';
 import type { LegacyDemandValues } from '@/modules/demands/types';
 import { sendEmailTemplate } from '@/modules/email';
 import { emails } from '@/modules/email/email.config';
@@ -7,13 +8,18 @@ import { defaultUserPreferences, type NotificationPreferences } from '@/modules/
 import { type Demands, type Insertable, kdb, sql, type UserPermissions } from '@/server/db/kysely';
 import { cleanDatabase, seedTableUser } from '@/tests/fixtures';
 import { uuid } from '@/tests/helpers';
+import type { TestCase } from '@/tests/trpc-helpers';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
 vi.mock('@/modules/email', () => ({
   sendEmailTemplate: vi.fn().mockResolvedValue({ messageId: 'test-message-id' }),
 }));
 
-import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from './manager-notifications';
+import {
+  notifyGestionnairesOfNewDemands,
+  notifyGestionnairesOfStuckDemands,
+  notifyGestionnairesOfUnhandledDemands,
+} from './manager-notifications';
 
 const sentMail = vi.mocked(sendEmailTemplate);
 
@@ -304,6 +310,167 @@ describe('manager-notifications', () => {
       await notifyGestionnairesOfUnhandledDemands();
 
       expect(recipientIds()).toStrictEqual([userMatching, userOptedOutNew, userWeekly].sort());
+    });
+  });
+
+  describe('notifyGestionnairesOfStuckDemands', () => {
+    // run on Tuesday 2026-10-20: a status is stuck when it has not changed since 2026-04-20
+    const STUCK_SINCE = new Date('2026-03-02T10:00:00.000Z');
+    const stuckDemandsSubject = (demandLabel: string) =>
+      `[France Chaleur Urbaine] ${demandLabel} sans évolution depuis plus de ${businessRules.stuckDemandMonths.display}`;
+
+    /** A connection demand stuck in « Recontacté pour étude », unless overridden. */
+    const seedStuckDemand = ({ legacy, ...overrides }: SeedDemandInput = {}) =>
+      seedDemand({
+        legacy: {
+          Adresse: '10 Rue de Rivoli 75001 Paris',
+          'Date de la demande': '2025-06-01T10:00:00.000Z',
+          Status: DEMANDE_STATUS.RECONTACTED,
+          ...legacy,
+        },
+        status_changed_at: STUCK_SINCE,
+        ...overrides,
+      });
+
+    beforeEach(() => {
+      runAt(TUESDAY_9H55);
+    });
+
+    const cases: TestCase<SeedDemandInput, boolean>[] = [
+      { expectedOutput: true, input: {}, label: 'relance une demande en cours dont le statut a plus de 6 mois' },
+      {
+        expectedOutput: true,
+        input: { status_changed_at: null },
+        label: 'relance une demande en cours dont la date du statut est inconnue',
+      },
+      { expectedOutput: false, input: { status_changed_at: new Date('2026-04-21T10:00:00.000Z') }, label: 'attend les 6 mois' },
+      {
+        expectedOutput: true,
+        input: { legacy: { Status: DEMANDE_STATUS.COMMERCIAL_PROPOSAL } },
+        label: 'relance « Proposition commerciale envoyée »',
+      },
+      { expectedOutput: true, input: { legacy: { Status: DEMANDE_STATUS.VOTED } }, label: 'relance « Voté en AG »' },
+      { expectedOutput: true, input: { legacy: { Status: DEMANDE_STATUS.WORK_IN_PROGRESS } }, label: 'relance « Travaux en cours »' },
+      {
+        expectedOutput: false,
+        input: { legacy: { Status: DEMANDE_STATUS.TO_PROCESS } },
+        label: 'ignore « À traiter », couvert par le rappel du mardi',
+      },
+      { expectedOutput: false, input: { legacy: { Status: undefined } }, label: 'ignore une demande sans statut' },
+      { expectedOutput: false, input: { legacy: { Status: DEMANDE_STATUS.UNREALISABLE } }, label: 'ignore « Non réalisable »' },
+      { expectedOutput: false, input: { legacy: { Status: DEMANDE_STATUS.DONE } }, label: 'ignore « Réalisé »' },
+      {
+        expectedOutput: false,
+        input: { legacy: { Status: DEMANDE_STATUS.ABANDONNED } },
+        label: 'ignore « Projet abandonné par le prospect »',
+      },
+      { expectedOutput: false, input: { network_id: null, network_type: null }, label: 'ignore une demande sans réseau' },
+      { expectedOutput: false, input: { validated: false }, label: 'ignore une demande non validée' },
+      { expectedOutput: false, input: { deleted_at: new Date() }, label: 'ignore une demande supprimée' },
+    ];
+
+    it.each(cases)('$label', async ({ input, expectedOutput }) => {
+      await seedStuckDemand(input);
+
+      await notifyGestionnairesOfStuckDemands();
+
+      expect(recipientIds()).toStrictEqual(expectedOutput ? [userMatching, userOptedOutNew].sort() : []);
+    });
+
+    it('envoie un email par compte, quelles que soient ses préférences : demandes par statut, puis les plus anciennes d’abord', async () => {
+      await kdb
+        .updateTable('users')
+        .set({ preferences: preferences({ new_demands: 'none', pending_demands_reminder: false }) })
+        .where('id', '=', userMatching)
+        .execute();
+      const recontacted = await seedStuckDemand({ legacy: { Adresse: '8 avenue Jean Jaurès 93240 Stains' } });
+      const voted = await seedStuckDemand({
+        legacy: { Adresse: '3 rue des Lilas 93240 Stains', Status: DEMANDE_STATUS.VOTED },
+        status_changed_at: new Date('2026-01-27T10:00:00.000Z'),
+      });
+      const unknownDate = await seedStuckDemand({ legacy: { Adresse: '15 rue Victor Renelle 93240 Stains' }, status_changed_at: null });
+
+      await notifyGestionnairesOfStuckDemands();
+
+      expect(recipientIds()).toStrictEqual([userMatching, userOptedOutNew].sort());
+      expect(callsFor(userMatching)).toStrictEqual([
+        [
+          'demands.gestionnaire.rappel-demandes-sans-evolution',
+          { email: expect.any(String), id: userMatching },
+          {
+            demandCount: 3,
+            demands: [
+              {
+                address: '15 rue Victor Renelle 93240 Stains',
+                id: unknownDate.id,
+                lastChange: 'antérieur à 2026',
+                status: DEMANDE_STATUS.RECONTACTED,
+              },
+              { address: '3 rue des Lilas 93240 Stains', id: voted.id, lastChange: '27/01/2026', status: DEMANDE_STATUS.VOTED },
+              {
+                address: '8 avenue Jean Jaurès 93240 Stains',
+                id: recontacted.id,
+                lastChange: '02/03/2026',
+                status: DEMANDE_STATUS.RECONTACTED,
+              },
+            ],
+            overview: false,
+            statuses: [
+              { count: 2, oldestChange: 'antérieur à 2026', status: DEMANDE_STATUS.RECONTACTED },
+              { count: 1, oldestChange: '27/01/2026', status: DEMANDE_STATUS.VOTED },
+            ],
+          },
+          { onExcluded: 'skip', subject: stuckDemandsSubject('3 demandes'), userId: userMatching },
+        ],
+      ]);
+    });
+
+    it('détaille les demandes les plus anciennes dans la limite prévue et compte les autres', async () => {
+      const listedCount = businessRules.stuckDemandReminderListedDemands.value;
+      const demands = await Promise.all(
+        Array.from({ length: listedCount + 2 }, (_, index) =>
+          seedStuckDemand({ status_changed_at: new Date(STUCK_SINCE.getTime() - index * 24 * 60 * 60 * 1000) })
+        )
+      );
+
+      await notifyGestionnairesOfStuckDemands();
+
+      const props = callsFor(userMatching)[0][2] as { demandCount: number; demands: { id: string }[] };
+      expect({ demandCount: props.demandCount, demandIds: props.demands.map((demand) => demand.id) }).toStrictEqual({
+        demandCount: listedCount + 2,
+        demandIds: demands
+          .toReversed()
+          .slice(0, listedCount)
+          .map((demand) => demand.id),
+      });
+    });
+
+    it('état des lieux : même contenu, avec le modèle dédié', async () => {
+      await seedStuckDemand();
+
+      await notifyGestionnairesOfStuckDemands({ overview: true });
+
+      expect(
+        sentMail.mock.calls.map((call) => ({
+          overview: (call[2] as { overview: boolean }).overview,
+          subject: call[3].subject,
+          type: call[0],
+        }))
+      ).toStrictEqual(
+        [userMatching, userOptedOutNew].map(() => ({
+          overview: true,
+          subject: stuckDemandsSubject('1 demande'),
+          type: 'demands.gestionnaire.etat-des-lieux-demandes-sans-evolution',
+        }))
+      );
+    });
+
+    it('dryRun : compte sans rien envoyer', async () => {
+      await seedStuckDemand();
+
+      await notifyGestionnairesOfStuckDemands({ dryRun: true, overview: true });
+
+      expect(sentMail).not.toHaveBeenCalled();
     });
   });
 });

@@ -5,8 +5,9 @@ import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import type { OnceOnlyDemandEmail } from '../constants';
 
 /**
- * What the contact check keeps on a demand, on both demand tables: the date it was taken in charge and the once-only emails
- * already sent. Free of any email sending: the code that changes a demand status imports it.
+ * What a status update dates on a demand, and what the contact check keeps on it, on both demand tables: the date of its last
+ * status change, the date it was taken in charge and the once-only emails already sent.
+ * Free of any email sending: the code that changes a demand status imports it.
  */
 
 /** The two kinds of demands the contact check covers, named after their audit event context, with their table. */
@@ -24,19 +25,24 @@ const recontactedStatus = {
 } as const;
 
 /**
- * Column to merge into the update of a demand status, on both demand tables: dates the first time the demand gets its
- * « Recontacté » status, which starts the delay of the contact check. Later passages keep the first date.
- * Only a change of status dates a demand: writing « Recontacté » again on a demand that already holds it (email asking for
- * documents, partner resending its statuses) would bring the demands handled before the feature into the check.
+ * Columns to merge into the update of a demand status, on both demand tables: `status_changed_at` dates every change of
+ * status (read by the stuck demands reminder), `handled_at` the first time the demand gets its « Recontacté » status, which
+ * starts the delay of the contact check. Later passages keep the first date.
+ * Only a change of status dates a demand: writing a status again on a demand that already holds it (email asking for
+ * documents, partner resending its statuses) would hide how long it has been there, and would bring the demands handled
+ * before the contact check into it.
  */
-export const resolveHandledAt = (kind: DemandKind, nextStatus: string | undefined) => {
+export const resolveStatusDates = (kind: DemandKind, nextStatus: string | undefined) => {
   const { current, value } = recontactedStatus[kind];
-  return nextStatus === value
-    ? {
-        // the right-hand side of an update reads the row as it was: `current` is the status being replaced
-        handled_at: sql<Date | null>`case when ${current} is distinct from ${value} then coalesce(${sql.ref('handled_at')}, now()) else ${sql.ref('handled_at')} end`,
-      }
-    : {};
+  // the right-hand side of an update reads the row as it was: `current` is the status being replaced
+  return nextStatus === undefined
+    ? {}
+    : {
+        status_changed_at: sql<Date | null>`case when ${current} is distinct from ${nextStatus} then now() else ${sql.ref('status_changed_at')} end`,
+        ...(nextStatus === value && {
+          handled_at: sql<Date | null>`case when ${current} is distinct from ${value} then coalesce(${sql.ref('handled_at')}, now()) else ${sql.ref('handled_at')} end`,
+        }),
+      };
 };
 
 /** Filter of the demands that did not get a once-only email yet. */

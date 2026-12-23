@@ -354,6 +354,8 @@ export interface DemandsChaleurRenouvelable {
   sent_emails: Generated<JSONColumnType<DemandSentEmails>>;
   simulation_url: string;
   status: Generated<DemandeChaleurRenouvelableStatus>;
+  /** Date of the last status change, the creation for a demand that never changed: what the stuck demands reminder reads. */
+  status_changed_at: Generated<Timestamp | null>;
   surface_area: number | null;
   transferred_demand_id: string | null;
   transferred_network_name: string | null;
@@ -436,6 +438,8 @@ export interface Demands {
   requester_token: string | null;
   /** Once-only emails already sent for the demand: claimed here before the send, see `DemandSentEmails`. */
   sent_emails: Generated<JSONColumnType<DemandSentEmails>>;
+  /** Date of the last status change, null when it predates the audit log (December 2025): what the stuck demands reminder reads. */
+  status_changed_at: Generated<Timestamp | null>;
   /** Free-text precision of `unrealizable_reason`, written and cleared with it. */
   unrealizable_detail: string | null;
   /** Why the demand is « Non réalisable »: set when it enters this status, cleared when it leaves it. */
