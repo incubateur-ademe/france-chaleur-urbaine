@@ -1,10 +1,11 @@
 import formidable from 'formidable';
+import type { NextApiRequest } from 'next';
 
 import { adminOnlyFileTypeGroups, allowedFileTypes, fileUploadLimits, publicFileExtensions } from '@/modules/files/constants';
 import { discardTemporaryFiles, FileValidationError, prepareUploadedFile, storeUploadedFiles } from '@/modules/files/server/service';
-import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit/next-pages';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { logger } from '@/server/helpers/logger';
-import { BadRequestError, handleRouteErrors, requirePostMethod } from '@/server/helpers/server';
+import { BadRequestError, handleRouteErrors } from '@/server/helpers/server';
 
 export const config = {
   api: {
@@ -12,20 +13,12 @@ export const config = {
   },
 };
 
-// Public endpoint (files are uploaded before the form is submitted). A contribution sends up to two requests (trace +
-// perimeter). With the per-request size cap (`fileUploadLimits`), this bounds the bytea volume an IP can store per
-// window; orphan files are purged after `uploadedFileOrphanRetentionHours`.
-const uploadRateLimiter = createNextApiRateLimiter({ limit: 20, path: '/api/files/upload', windowMs: 10 * 60 * 1000 });
-
 /**
  * Stores the files of a public form (field `files`) and returns their ids, to be referenced by the form submission.
  * Files are streamed to disk (sha256 computed on the fly), validated on their first bytes, then stored one at a time.
  * Files never attached to anything are purged by the `purgeOrphanFiles` cron.
  */
-export default handleRouteErrors(async (req, res) => {
-  requirePostMethod(req);
-  await uploadRateLimiter(req, res);
-
+const POST = async (req: NextApiRequest) => {
   // only the `files` field is read: anything else is not even written to disk
   const [, files] = await formidable({ ...fileUploadLimits, filter: ({ name }) => name === 'files', hashAlgorithm: 'sha256' }).parse(req);
   const receivedFiles = files.files ?? [];
@@ -47,4 +40,9 @@ export default handleRouteErrors(async (req, res) => {
     await discardTemporaryFiles(receivedFiles);
     throw error instanceof FileValidationError ? new BadRequestError(error.message) : error;
   }
-});
+};
+
+// Public endpoint (files are uploaded before the form is submitted). A contribution sends up to two requests (trace +
+// perimeter). With the per-request size cap (`fileUploadLimits`), the rate limit bounds the bytea volume an IP can store
+// per window; orphan files are purged after `uploadedFileOrphanRetentionHours`.
+export default handleRouteErrors({ POST }, { rateLimit: rateLimitPolicies.publicWrite });

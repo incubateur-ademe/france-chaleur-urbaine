@@ -52,6 +52,8 @@ Trois canaux créent des demandes&nbsp;:
 
 **Déduplication**&nbsp;: une soumission du formulaire public avec le même email **et** la même adresse qu'une demande non supprimée de moins de <Rule id="demandDedupWindowDays" /> ne crée **rien** — ni demande, ni événement, ni email, ni conversion dans l'entonnoir&nbsp;: le formulaire affiche «&nbsp;Demande déjà enregistrée&nbsp;» avec le récapitulatif (adresse, date, statut) de la demande existante.
 
+**Plafond d'envois**&nbsp;: au-delà de <Rule id="publicFormSubmissionsLimit" /> sur <Rule id="publicFormSubmissionsWindowMinutes" /> depuis une même adresse IP, la création est refusée et le formulaire affiche une erreur «&nbsp;Trop de requêtes&nbsp;». Le même plafond s'applique, avec un compteur distinct pour chacun, aux autres formulaires publics&nbsp;: demande d'accompagnement chaleur renouvelable, modification de réseau et contribution de tracé, commune sans réseau, réponse à une vérification de contact, dépôt de fichiers.
+
 À la création, la demande est **enrichie automatiquement**&nbsp;:
 
 | Donnée | Où | Détail |

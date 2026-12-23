@@ -25,6 +25,7 @@ import {
   zUpdateReseauDeFroidInput,
   zUpdateReseauEnConstructionInput,
 } from '@/modules/reseaux/constants';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, demandAccessRoute, route, router } from '@/modules/trpc/server';
 import { kdb, sql } from '@/server/db/kysely';
 import { getCityEligilityStatus, getEligilityStatus } from '@/server/services/addresseInformation';
@@ -325,9 +326,12 @@ export const reseauxRouter = router({
     const type = networkPermissionType(input.type);
     return type ? await countNetworkDemands(input.id, type) : { assigned: 0, keptOnParent: 0 };
   }),
-  getNetworkGeometry: route.input(zDownloadNetworkGeometryInput).query(async ({ input }) => {
-    return await reseauxService.getNetworkGeometry(input.type, input.id);
-  }),
+  getNetworkGeometry: route
+    .meta({ rateLimit: rateLimitPolicies.heavyRead })
+    .input(zDownloadNetworkGeometryInput)
+    .query(async ({ input }) => {
+      return await reseauxService.getNetworkGeometry(input.type, input.id);
+    }),
   getNetworkLinkedUsers: adminRoute.input(zDeleteNetworkInput).query(async ({ input }) => {
     const type = networkPermissionType(input.type);
     if (!type) {
@@ -341,7 +345,7 @@ export const reseauxRouter = router({
     .input(z.object({ id: z.number().int(), table: z.enum(['reseaux_de_chaleur', 'reseaux_de_froid']) }))
     .query(({ input }) => reseauxService.getNetworkRawData(input.table, input.id)),
   // Route publique pour lister tous les réseaux (utilisé pour la comparaison)
-  listNetworks: route.query(async () => {
+  listNetworks: route.meta({ rateLimit: rateLimitPolicies.heavyRead }).query(async () => {
     return await reseauxService.listNetworks();
   }),
   /** Networks of one table merged into one (values picked by the admin, references repointed, traces united). */
@@ -390,12 +394,9 @@ export const reseauxRouter = router({
   reseauDeChaleur: reseauDeChaleurRouter,
   reseauDeFroid: reseauDeFroidRouter,
   reseauEnConstruction: reseauEnConstructionRouter,
-  searchForContribution: route
-    .meta({ rateLimit: { limit: 100, windowMs: 60 * 1000 } })
-    .input(z.object({ search: z.string().min(2).max(100) }))
-    .query(async ({ input }) => {
-      return await reseauxService.searchHeatNetworksForContribution(input.search);
-    }),
+  searchForContribution: route.input(z.object({ search: z.string().min(2).max(100) })).query(async ({ input }) => {
+    return await reseauxService.searchHeatNetworksForContribution(input.search);
+  }),
   /**
    * Recherche publique de réseaux (de chaleur existants + en construction) par
    * nom, identifiant SNCU ou id_fcu. Renvoie la bbox PostGIS de chaque réseau

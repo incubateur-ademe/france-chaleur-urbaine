@@ -1,6 +1,8 @@
-import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit/next-pages';
+import type { NextApiRequest, NextApiResponse } from 'next';
+
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { kdb, sql } from '@/server/db/kysely';
-import { handleRouteErrors, requireGetMethod, streamJsonArray } from '@/server/helpers/server';
+import { handleRouteErrors, streamJsonArray } from '@/server/helpers/server';
 
 // disable the warning for this route as the result is big > 50MB
 export const config = {
@@ -9,12 +11,7 @@ export const config = {
   },
 };
 
-const rateLimiter = createNextApiRateLimiter({ limit: 2, path: '/api/v1/networks', windowMs: 60 * 1000 });
-
-export default handleRouteErrors(async (req, res) => {
-  requireGetMethod(req);
-  await rateLimiter(req, res);
-
+const GET = async (_req: NextApiRequest, res: NextApiResponse) => {
   await streamJsonArray(
     kdb
       .selectFrom('reseaux_de_chaleur')
@@ -47,4 +44,6 @@ export default handleRouteErrors(async (req, res) => {
       .stream(),
     res
   );
-});
+};
+
+export default handleRouteErrors({ GET }, { rateLimit: rateLimitPolicies.publicApiHeavy });

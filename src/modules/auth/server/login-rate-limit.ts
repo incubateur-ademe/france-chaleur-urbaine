@@ -1,17 +1,13 @@
 import type { NextApiHandler, NextApiRequest } from 'next';
 
-import { businessRules } from '@/modules/app/business-rules';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { createNextApiRateLimiter } from '@/modules/security/server/rate-limit/next-pages';
 import { logger } from '@/server/helpers/logger';
 import { getClientIp } from '@/server/helpers/request-ip';
 
 export const LOGIN_RATE_LIMIT_MESSAGE = 'Trop de tentatives de connexion. Veuillez réessayer dans quelques minutes.';
 
-const loginRateLimiter = createNextApiRateLimiter({
-  limit: businessRules.loginAttemptsLimit.value,
-  path: 'auth-login',
-  windowMs: businessRules.loginAttemptsWindowMinutes.value * 60 * 1000,
-});
+const loginRateLimiter = createNextApiRateLimiter(rateLimitPolicies.authentication);
 
 /** Providers whose sign-in POST (`/api/auth/callback/<provider>`) is rate limited: password, then the admin 6-digit code. */
 const rateLimitedProviders = ['credentials', 'mfa'];

@@ -31,6 +31,7 @@ import {
   updateDemandeChaleurRenouvelableCcrt,
   validateDemandeChaleurRenouvelableAdmin,
 } from '@/modules/chaleur-renouvelable/server/service';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { zGetBdnbConstructionInput } from '@/modules/tiles/constants';
 import { renewableHeatAccessRoute, route, routeRole, router } from '@/modules/trpc/server';
 
@@ -87,6 +88,7 @@ export const batEnrRouter = router({
       .mutation(({ ctx, input }) => updateCcrtIdentification(ctx, input)),
   },
   createDemandeChaleurRenouvelable: route
+    .meta({ rateLimit: rateLimitPolicies.publicWrite })
     .input(zDemandeChaleurRenouvelable)
     .mutation(async ({ input }) => await createDemandeChaleurRenouvelable({ input })),
   getAddressEligibilityContext: route

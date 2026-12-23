@@ -3,11 +3,13 @@ import { z } from 'zod';
 
 import { resetUserMfa } from '@/modules/auth/server/mfa';
 import { changePasswordWithResetToken, requestPassword } from '@/modules/auth/server/service';
+import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, route, router } from '@/modules/trpc/server';
 import { zPassword } from '@/utils/validation';
 
 export const authRouter = router({
   changePassword: route
+    .meta({ rateLimit: rateLimitPolicies.authentication })
     .input(
       z.object({
         password: zPassword,
@@ -37,9 +39,8 @@ export const authRouter = router({
   resetPassword: route
     .meta({
       rateLimit: {
-        limit: 5,
+        ...rateLimitPolicies.authentication,
         message: 'Trop de demandes de réinitialisation. Veuillez réessayer dans quelques minutes.',
-        windowMs: 15 * 60 * 1000,
       },
     })
     .input(z.object({ email: z.email() }))
