@@ -12,6 +12,12 @@ Seules les visites ayant accepté PostHog et reçu une variante reconnue avant t
 
 L’événement `home:experiment_viewed` enregistre la variante effectivement appliquée. Le [tableau de bord dédié](https://eu.posthog.com/project/129045/dashboard/1156846) regroupe le nombre de visiteurs uniques exposés, le taux de lancement de chaque test et les conversions vers les formulaires de contact, par variante. Les parcours partent de l’exposition, avec une fenêtre de conversion alignée sur l’entonnoir de référence&nbsp;; un même visiteur peut utiliser les deux tests. Les résultats portent sur les visiteurs consentants exposés, sans extrapolation à l’ensemble du trafic. L’indicateur [`home-default-mode`](https://eu.posthog.com/project/129045/feature-flags/384183) est créé et reste désactivé jusqu’au déploiement du code et à son activation explicite. Les requêtes du tableau de bord ont été vérifiées, mais les données d’exposition et la répartition observée ne pourront être contrôlées qu’après activation. Tant que l’indicateur est désactivé, la page conserve son comportement réseau par défaut.
 
+## Sondage notoriété
+
+La dernière question avant l’envoi, «&nbsp;Comment avez-vous connu France Chaleur Urbaine&nbsp;?&nbsp;», est facultative. Une demande peut être déposée sans y répondre. Les choix sont&nbsp;: Moteur de recherche, Assistant IA, Services municipaux, Article, Conseiller France Rénov’, Publicité en ligne, Syndic, Newsletter, Bouche à oreille et Autre. Le choix «&nbsp;Autre&nbsp;» affiche un champ libre facultatif.
+
+La réponse apparaît uniquement dans l’espace administrateur, dans la colonne «&nbsp;Sondage notoriété&nbsp;» à côté de l’origine technique. Elle peut être filtrée, y compris pour retrouver les demandes sans réponse, et figure avec la précision éventuelle dans le téléchargement des données. Elle reste indépendante de l’origine technique. Une demande reconnue comme doublon conserve sa réponse initiale. Lorsqu’une demande d’accompagnement est transférée vers un réseau de chaleur, sa réponse est conservée dans la nouvelle demande.
+
 ## Le parcours
 
 <Mermaid

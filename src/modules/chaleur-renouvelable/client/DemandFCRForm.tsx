@@ -26,6 +26,7 @@ import {
   type ProjectStatus,
   zContactFormChaleurRenouvelable,
 } from '@/modules/chaleur-renouvelable/constants';
+import { AwarenessSurveyFields, awarenessSurveyFields } from '@/modules/demands/client/AwarenessSurveyFields';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 import type { DemandSubmissionResult } from '@/modules/demands/constants';
 import { Form } from '@/modules/form/Form';
@@ -75,6 +76,8 @@ type OccupantStatusDetailField = 'demandConcern' | 'housingCount' | 'surfaceArea
 
 const CONTACT_FORM_DEFAULT_VALUES: z.input<typeof zContactFormChaleurRenouvelable> = {
   annualHeatingConsumption: undefined,
+  awarenessDetail: '',
+  awarenessSource: '',
   comments: '',
   demandConcern: '',
   email: '',
@@ -306,6 +309,8 @@ function HeatNetworkDemandForm({
       annualHeatingConsumption: isCcrtDemand ? (value.annualHeatingConsumption ?? null) : null,
       averageArea,
       averageResidents: Number(params.habitantsMoyen || DEFAULT_SIMULATION_PARAMS.habitantsMoyen),
+      awarenessDetail: value.awarenessDetail,
+      awarenessSource: value.awarenessSource,
       batimentConstructionId: params.constructionId,
       comments: value.comments.trim() || null,
       demandConcern,
@@ -452,9 +457,10 @@ function HeatNetworkDemandForm({
           </div>
           <Form
             form={form}
+            className="[&_.fr-input]:bg-white [&_.fr-select]:bg-white"
             errorMessage={() => 'Une erreur est survenue pendant l’envoi de votre demande. Veuillez réessayer dans quelques instants.'}
           >
-            <div className="mb-6 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2 [&_.fr-error-text]:text-error [&_.fr-input]:bg-white [&_.fr-label]:text-(--text-title-grey) [&_.fr-select]:bg-white">
+            <div className="mb-6 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2 [&_.fr-error-text]:text-error [&_.fr-label]:text-(--text-title-grey)">
               <div className={cx(!shouldShowOrganizationName && 'md:col-span-2 mb-5')}>
                 <form.AppField name="occupantStatus">
                   {(field) => (
@@ -572,6 +578,7 @@ function HeatNetworkDemandForm({
                 </>
               )}
             </div>
+            <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
             <form.AppField
               name="termOfUse"
               listeners={{

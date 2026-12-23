@@ -296,6 +296,8 @@ export interface CustomTerritories {
 }
 
 export interface DemandsChaleurRenouvelable {
+  awareness_source: string | null;
+  awareness_detail: string | null;
   acquisition: JSONColumnType<Acquisition> | null;
   address: string;
   admin_comment: Generated<string>;
@@ -403,6 +405,8 @@ export interface DemandEmails {
 }
 
 export interface Demands {
+  awareness_source: string | null;
+  awareness_detail: string | null;
   acquisition: JSONColumnType<Acquisition> | null;
   arrondissement_code: string | null;
   comment_fcu: string | null;

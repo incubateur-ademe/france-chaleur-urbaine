@@ -16,6 +16,8 @@ export const selectCcrtDemandsForAdmin = () =>
     // answer and comment of the requester to the contact check: admin only
     'requester_contacted',
     'requester_contact_comment',
+    'awareness_source',
+    'awareness_detail',
     selectCcrtAccessUsers(expression),
     jsonObjectFrom(
       expression

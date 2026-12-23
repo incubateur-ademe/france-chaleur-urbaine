@@ -9,6 +9,8 @@ import { dayjs } from '@/utils/date';
 import { escapeHtml } from '@/utils/html';
 import { type ExtractKeys, nonEmptyArray } from '@/utils/typescript';
 
+import { awarenessSurveyShape } from './awareness-survey';
+
 export const COMMENT_USER_MAX_LENGTH = 500;
 const COMMENT_USER_MAX_LENGTH_ERROR_MESSAGE = `Votre commentaire ne doit pas dépasser ${COMMENT_USER_MAX_LENGTH} caractères`;
 
@@ -361,6 +363,7 @@ export const zAdminUpdateDemandInput = z.object({
 });
 
 export const zCreateDemandInput = z.object({
+  ...awarenessSurveyShape,
   acquisition: zAcquisition.omit({ creationMethod: true }).nullish(),
   address: z.string().trim(),
   city: z.string(),
@@ -542,6 +545,7 @@ export const zBatchDemandContactSchema = z.object(demandContactShape).superRefin
 export const zContactFormCreateDemandInput = z
   .object({
     ...demandContactShape,
+    ...awarenessSurveyShape,
     // demand-level info (not part of the shared contact shape)
     commentUser: z.string().trim().max(COMMENT_USER_MAX_LENGTH, COMMENT_USER_MAX_LENGTH_ERROR_MESSAGE).optional().default(''),
     heatingEnergy: z

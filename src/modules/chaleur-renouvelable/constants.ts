@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { zAcquisition } from '@/modules/analytics/constants';
 import { businessRules } from '@/modules/app/business-rules';
+import { awarenessSurveyShape } from '@/modules/demands/awareness-survey';
 import { CLOSED_DEMAND_STATUS_DISPLAY, type DemandStatusDisplay } from '@/modules/demands/constants';
 import type { HeatNetwork } from '@/types/HeatNetworksResponse';
 
@@ -478,6 +479,7 @@ export const DEFAULT_SIMULATION_PARAMS = {
 };
 
 export const zContactFormChaleurRenouvelable = z.object({
+  ...awarenessSurveyShape,
   annualHeatingConsumption: z.number().positive('Veuillez renseigner une consommation annuelle supérieure à 0 MWh').optional(),
   comments: z.string().default(''),
   demandConcern: z.enum(DEMAND_CONCERN_VALUES).or(z.literal('')).default(''),
@@ -515,6 +517,7 @@ const zDemandeChaleurRenouvelableHeatNetworkEligibility = z.object({
 });
 
 export const zDemandeChaleurRenouvelable = z.object({
+  ...awarenessSurveyShape,
   acquisition: zAcquisition.omit({ creationMethod: true }).nullish(),
   address: z.string(),
   alternativeHeatingSolutions: z.array(z.string().trim().min(1).max(120)).max(3).optional(),

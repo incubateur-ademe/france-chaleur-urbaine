@@ -27,7 +27,7 @@ export const retentionRuleDefinitions: Record<RetentionRule, RetentionRuleDefini
       { after: 'vide', field: 'Prénom' },
       { after: 'anonymise-<identifiant>@anonymise.invalid', field: 'Mail' },
       { after: 'vide', field: 'Téléphone' },
-      { after: 'vide', field: 'Commentaire du demandeur, du gestionnaire et de FCU' },
+      { after: 'vide', field: 'Commentaire du demandeur, du gestionnaire et de FCU, précision du sondage notoriété' },
       { after: 'conservés', field: 'Adresse, réseau, statut, dates, logements, mode de chauffage, origine' },
     ],
   },

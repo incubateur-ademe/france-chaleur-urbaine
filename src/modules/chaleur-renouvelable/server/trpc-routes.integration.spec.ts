@@ -459,6 +459,31 @@ describe('batEnrRouter', () => {
       ]);
     });
 
+    it.each([
+      { isPublicAdvisorSelected: false, table: 'demands' },
+      { isPublicAdvisorSelected: true, table: 'demands_chaleur_renouvelable' },
+    ] as const)('stores awareness independently of attribution in $table', async ({ isPublicAdvisorSelected, table }) => {
+      await seedTableUser([testUsers.admin, testUsers.ccrt]);
+      await seedDepartmentPermission(testUsers.ccrt.id!, '13');
+      const input = buildCcrtExperimentationDemandInput({
+        awarenessDetail: '  Salon  ',
+        awarenessSource: 'Autre',
+        isPublicAdvisorSelected,
+      });
+      await createTestCaller(null).batEnr.createDemandeChaleurRenouvelable(input);
+      expect(await kdb.selectFrom(table).select(['awareness_source', 'awareness_detail']).execute()).toStrictEqual([
+        { awareness_detail: 'Salon', awareness_source: 'Autre' },
+      ]);
+      if (isPublicAdvisorSelected) {
+        const adminList = await createTestCaller(testUsers.admin).batEnr.admin.listDemandesChaleurRenouvelable();
+        expect(adminList.items[0]).toMatchObject({ awareness_detail: 'Salon', awareness_source: 'Autre' });
+        await createTestCaller(testUsers.admin).batEnr.admin.validateDemandeChaleurRenouvelable({ demandId: adminList.items[0].id });
+        const professionalList = await createTestCaller(testUsers.ccrt).batEnr.ccrt.listDemandesChaleurRenouvelable();
+        expect(professionalList.items[0]).not.toHaveProperty('awareness_source');
+        expect(professionalList.items[0]).not.toHaveProperty('awareness_detail');
+      }
+    });
+
     it('persists campaign attribution on a CCRT demand for admins only', async () => {
       await seedTableUser([testUsers.admin, testUsers.ccrt]);
       await seedDepartmentPermission(testUsers.ccrt.id!, '13');
@@ -1096,6 +1121,8 @@ describe('batEnrRouter', () => {
             archive_reason: null,
             archived_at: null,
             assigned_to: null,
+            awareness_detail: null,
+            awareness_source: null,
             commune_code: null,
             created_at: newerDate.toISOString(),
             custom_territory_ids: [],
@@ -1126,6 +1153,8 @@ describe('batEnrRouter', () => {
             archive_reason: null,
             archived_at: null,
             assigned_to: null,
+            awareness_detail: null,
+            awareness_source: null,
             commune_code: null,
             created_at: olderDate.toISOString(),
             custom_territory_ids: [],

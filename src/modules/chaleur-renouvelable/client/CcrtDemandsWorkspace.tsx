@@ -5,6 +5,7 @@ import SimplePage from '@/components/shared/page/SimplePage';
 import Accordion from '@/components/ui/Accordion';
 import Button from '@/components/ui/Button';
 import useIsMobile from '@/hooks/useIsMobile';
+import { awarenessSources } from '@/modules/demands/awareness-survey';
 import { toastErrors } from '@/modules/notification';
 import trpc from '@/modules/trpc/client';
 
@@ -22,6 +23,7 @@ import { useCcrtWorkspaceTracking } from './hooks/useCcrtWorkspaceTracking';
 
 const QUERY_PREFIX = 'demandes_chaleur_renouvelable_ccrt';
 const queryParsers = {
+  awareness: parseAsStringLiteral([...awarenessSources, 'unanswered', '']).withDefault(''),
   demandId: parseAsString,
   order: parseAsStringLiteral(['asc', 'desc']).withDefault('desc'),
   origin: parseAsString.withDefault(''),
@@ -42,6 +44,7 @@ export function CcrtDemandsWorkspace({ isAdmin = false }: CcrtDemandsWorkspacePr
   const queryPrefix = isAdmin ? 'demandes_chaleur_renouvelable' : QUERY_PREFIX;
   const [filters, setFilters] = useQueryStates(queryParsers, {
     urlKeys: {
+      awareness: `${queryPrefix}_awareness`,
       demandId: `${queryPrefix}_demand`,
       order: `${queryPrefix}_order`,
       origin: `${queryPrefix}_origin`,
@@ -79,6 +82,9 @@ export function CcrtDemandsWorkspace({ isAdmin = false }: CcrtDemandsWorkspacePr
   const visibleDemands = demandsInTab
     .filter(
       (demand) =>
+        (!isAdmin ||
+          !filters.awareness ||
+          (filters.awareness === 'unanswered' ? !demand.awareness_source : demand.awareness_source === filters.awareness)) &&
         (!isAdmin || !filters.origin || demand.origin?.channel === filters.origin) &&
         (!filters.status || demand.status === filters.status) &&
         matchesCcrtDemandSearch(demand, filters.search)
@@ -99,6 +105,8 @@ export function CcrtDemandsWorkspace({ isAdmin = false }: CcrtDemandsWorkspacePr
   const toolbar = (
     <CcrtDemandToolbar
       isAdmin={isAdmin}
+      awareness={filters.awareness}
+      onAwarenessChange={(awareness) => void setFilters({ awareness: queryParsers.awareness.parse(awareness) ?? '' })}
       origin={filters.origin}
       onOriginChange={(origin) => void setFilters({ origin })}
       search={filters.search}

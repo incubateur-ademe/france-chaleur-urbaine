@@ -19,6 +19,7 @@ import type {
   GetLocationInput,
 } from '@/modules/chaleur-renouvelable/constants';
 import type { Context } from '@/modules/config/server/context-builder';
+import { getAwarenessSurveyColumns } from '@/modules/demands/awareness-survey';
 import { type DemandSubmissionResult, fcrLegacyValueKeys } from '@/modules/demands/constants';
 import { createDemand } from '@/modules/demands/server/creation-user';
 import { type LegacyValuesPatch, mergeLegacyValues } from '@/modules/demands/server/legacy-values';
@@ -185,6 +186,8 @@ const createRaccordableDemand = async (input: DemandeChaleurRenouvelable): Promi
     {
       acquisition: input.acquisition,
       address: input.address,
+      awarenessDetail: input.awarenessDetail,
+      awarenessSource: input.awarenessSource,
       city: input.geoAddress.city,
       commentUser: input.comments ?? '',
       company: organizationName,
@@ -664,6 +667,7 @@ const createCcrtDemand = async (input: DemandeChaleurRenouvelable) => {
       .insertInto('demands_chaleur_renouvelable')
       .values({
         ...territory,
+        ...getAwarenessSurveyColumns(input),
         acquisition: input.acquisition ? JSON.stringify(input.acquisition) : null,
         address: input.address,
         alternative_heating_solutions: input.alternativeHeatingSolutions ?? [],

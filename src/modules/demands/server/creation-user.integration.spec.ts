@@ -114,17 +114,23 @@ describe('creation-user', () => {
 
     it('keeps origin details in the admin response and out of the professional response', async () => {
       const acquisition = { campaign: null, formPage: '/carte', landingPage: '/', medium: null, referrer: 'chatgpt.com', source: null };
-      const result = await createDemand(buildDemandInput({ acquisition }));
+      const result = await createDemand(buildDemandInput({ acquisition, awarenessSource: 'Assistant IA' }));
       const admin = await listAdmin();
       expect(admin.items.find((demand) => demand.id === result.id)?.origin).toStrictEqual({
         acquisition,
         channel: 'ai',
         detail: 'chatgpt.com',
       });
+      expect(admin.items.find((demand) => demand.id === result.id)).toMatchObject({
+        awareness_detail: null,
+        awareness_source: 'Assistant IA',
+      });
       const { testAddress, ...demand } = await getDemandById(result.id);
       const professional = enrichDemandForGestionnaire({ demand, testAddress });
       expect('acquisition' in professional).toStrictEqual(false);
       expect('origin' in professional).toStrictEqual(false);
+      expect('awareness_source' in professional).toStrictEqual(false);
+      expect('awareness_detail' in professional).toStrictEqual(false);
     });
 
     it('crée une demande avec adresse de test, eligibility_history et événement', async () => {

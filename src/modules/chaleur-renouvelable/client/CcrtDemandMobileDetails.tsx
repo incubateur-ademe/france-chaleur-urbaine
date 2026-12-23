@@ -3,6 +3,7 @@ import Badge from '@codegouvfr/react-dsfr/Badge';
 import Accordion from '@/components/ui/Accordion';
 import Button from '@/components/ui/Button';
 import { DemandOriginCell } from '@/modules/analytics/client/DemandOriginCell';
+import { formatAwarenessSurvey } from '@/modules/demands/awareness-survey';
 import trpc from '@/modules/trpc/client';
 import { dayjs } from '@/utils/date';
 
@@ -48,6 +49,7 @@ export function CcrtDemandMobileDetails({ demand, actions, onClose, onValidate }
           {demand.occupant_status} · {formatCcrtAddress(demand.address)}
         </p>
         {onValidate && demand.origin && <DemandOriginCell origin={demand.origin} />}
+        {onValidate && <p>Sondage notoriété&nbsp;: {formatAwarenessSurvey(demand) || 'Non renseigné'}</p>}
         {onValidate && demand.validated && !demand.archived_at && <CcrtDemandReopening demand={demand} />}
       </header>
       <div className="space-y-2 border border-(--background-default-grey-active) bg-(--background-default-grey) p-4">

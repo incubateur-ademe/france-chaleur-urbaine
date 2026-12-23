@@ -219,6 +219,7 @@ describe('retention', () => {
   });
 
   it('anonymizes closed demands past the delay and leaves open or recent ones untouched', async () => {
+    await kdb.updateTable('demands').set({ awareness_detail: 'Salon avec Jean Dupont', awareness_source: 'Autre' }).execute();
     const result = await createTestCaller(testUsers.admin).retention.run({ rule: 'closed_demands' });
 
     const rows = await kdb.selectFrom('demands').select(['id', 'legacy_values']).orderBy('id').execute();
@@ -238,6 +239,13 @@ describe('retention', () => {
       { adresse: '5 rue Close puis supprimée', id: uuid(14), mail: `anonymise-${uuid(14)}@anonymise.invalid`, nom: 'Anonymisé' },
     ]);
 
+    expect(await kdb.selectFrom('demands').select(['id', 'awareness_source', 'awareness_detail']).orderBy('id').execute()).toStrictEqual([
+      { awareness_detail: null, awareness_source: 'Autre', id: uuid(10) },
+      { awareness_detail: 'Salon avec Jean Dupont', awareness_source: 'Autre', id: uuid(11) },
+      { awareness_detail: 'Salon avec Jean Dupont', awareness_source: 'Autre', id: uuid(12) },
+      { awareness_detail: null, awareness_source: 'Autre', id: uuid(13) },
+      { awareness_detail: null, awareness_source: 'Autre', id: uuid(14) },
+    ]);
     const previewAfter = await createTestCaller(testUsers.admin).retention.preview();
     expect(previewAfter.find((preview) => preview.rule === 'closed_demands')?.count).toStrictEqual(0);
   });

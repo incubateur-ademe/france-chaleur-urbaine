@@ -1,5 +1,6 @@
 import type { Acquisition } from '@/modules/analytics/constants';
 import { businessRules } from '@/modules/app/business-rules';
+import { getAwarenessSurveyColumns } from '@/modules/demands/awareness-survey';
 import {
   type CreateDemandInput,
   type DemandSubmissionResult,
@@ -73,6 +74,7 @@ export const createDemand = async (
   const [createdDemand] = await kdb
     .insertInto('demands')
     .values({
+      ...getAwarenessSurveyColumns(values),
       acquisition:
         values.acquisition || creationMethod
           ? JSON.stringify({

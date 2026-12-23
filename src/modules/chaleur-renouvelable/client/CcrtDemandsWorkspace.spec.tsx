@@ -7,7 +7,6 @@ import { uuid } from '@/tests/helpers';
 
 import type { CcrtBuildingForm } from './CcrtBuildingForm';
 import { CcrtDemandsWorkspace } from './CcrtDemandsWorkspace';
-import type { CcrtDemandToolbar } from './CcrtDemandToolbar';
 import { makeCcrtDemand } from './ccrt-demand-fixture';
 
 const mocks = vi.hoisted(() => ({
@@ -60,11 +59,6 @@ vi.mock('./hooks/useCcrtDemandActions', () => ({
     trackOpening: mocks.trackOpening,
   }),
 }));
-vi.mock('./CcrtDemandToolbar', () => ({
-  CcrtDemandToolbar: ({ search, onSearchChange }: ComponentProps<typeof CcrtDemandToolbar>) => (
-    <input aria-label="Rechercher" value={search} onChange={(event) => onSearchChange(event.target.value)} />
-  ),
-}));
 vi.mock('./CcrtBuildingForm', () => ({
   CcrtBuildingForm: ({ demand }: ComponentProps<typeof CcrtBuildingForm>) => <p>Fiche bâtiment : {demand.address}</p>,
 }));
@@ -97,6 +91,40 @@ describe('CcrtDemandsWorkspace', () => {
       </NuqsTestingAdapter>
     );
 
+  it('filters awareness answers and unanswered demands for admins only', async () => {
+    mocks.adminQuery.mockReturnValue({
+      data: {
+        items: [
+          { ...demand, awareness_source: 'Assistant IA' },
+          { ...demand, awareness_source: null, first_name: 'Louis', id: uuid(2) },
+        ],
+      },
+      isError: false,
+      isLoading: false,
+    });
+    const admin = renderWorkspace();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sondage notoriété' }), { target: { value: 'Assistant IA' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sondage notoriété' }), { target: { value: 'unanswered' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeInTheDocument();
+    admin.unmount();
+    renderWorkspace(false);
+    expect(screen.queryByRole('combobox', { name: 'Sondage notoriété' })).toBeNull();
+  });
+
+  it('ignores an unknown awareness filter from the URL', () => {
+    render(
+      <NuqsTestingAdapter hasMemory searchParams="?demandes_chaleur_renouvelable_awareness=unknown">
+        <CcrtDemandsWorkspace isAdmin />
+      </NuqsTestingAdapter>
+    );
+
+    expect(screen.getByRole('combobox', { name: 'Sondage notoriété' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeInTheDocument();
+  });
+
   it('filters admin demands by origin without showing the filter to professionals', async () => {
     mocks.adminQuery.mockReturnValue({
       data: {
@@ -116,11 +144,11 @@ describe('CcrtDemandsWorkspace', () => {
     const admin = renderWorkspace();
     expect(screen.getByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Origine' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Filtrer par origine' }));
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: 'Filtrer par origine' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Assistant IA' }));
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeNull());
     expect(screen.getByRole('button', { name: 'Déplier la demande de Joëlle Martini' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Filtrer par origine' }));
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: 'Filtrer par origine' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Toutes les origines' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Déplier la demande de Louis Martini' })).toBeInTheDocument());
     admin.unmount();

@@ -168,6 +168,7 @@ const applyRule = async (rule: RetentionRule): Promise<number> => {
       const updated = await kdb
         .updateTable('demands')
         .set({
+          awareness_detail: null,
           comment_fcu: null,
           comment_gestionnaire: null,
           comment_user: null,
