@@ -123,11 +123,13 @@ export function ContactForm({ onSubmit, isLoading, cardMode, city, isEligible }:
       </form.AppField>
       <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
       {canRequestNonConnectionCertificate(structure, isEligible) && (
-        <form.AppField name="hasNonConnectionCertificateRequest">
-          {(field) => (
-            <field.CheckboxField label="Je souhaiterais obtenir une attestation de l’impossibilité de raccordement de cette adresse au réseau de chaleur. Attention, seul un gestionnaire de réseau est en mesure de délivrer cette attestation." />
-          )}
-        </form.AppField>
+        <div className="fr-fieldset__element mb-4">
+          <form.AppField name="hasNonConnectionCertificateRequest">
+            {(field) => (
+              <field.CheckboxField label="Je souhaiterais obtenir une attestation de l’impossibilité de raccordement de cette adresse au réseau de chaleur. Attention, seul un gestionnaire de réseau est en mesure de délivrer cette attestation." />
+            )}
+          </form.AppField>
+        </div>
       )}
       <div className="fr-fieldset__element">
         <form.AppField name="termOfUse">
