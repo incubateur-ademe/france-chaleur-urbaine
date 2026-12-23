@@ -577,6 +577,7 @@ function HeatNetworkDemandForm({
                 </>
               )}
             </div>
+            <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
             <form.AppField
               name="termOfUse"
               listeners={{
@@ -599,7 +600,6 @@ function HeatNetworkDemandForm({
                 />
               )}
             </form.AppField>
-            <AwarenessSurveyFields form={form} fields={awarenessSurveyFields} />
             <form.SubmitButton
               disabled={submissionResult !== null || existingCcrtDemand !== null}
               iconId="fr-icon-arrow-right-line"

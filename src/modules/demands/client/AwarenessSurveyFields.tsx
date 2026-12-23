@@ -20,10 +20,11 @@ export const AwarenessSurveyFields = withFieldGroup<AwarenessSurveyValues, unkno
   render: function AwarenessSurveyFieldsRender({ group }) {
     const source = useStore(group.store, (state) => state.values.awarenessSource);
     return (
-      <div>
+      <div className="mb-6 flex flex-col gap-6">
         <group.AppField name="awarenessSource">
           {(field) => (
             <field.SelectField
+              className="mb-0"
               label="Comment avez-vous connu France Chaleur Urbaine&nbsp;?"
               options={[
                 { label: 'Je préfère ne pas répondre', value: '' },
@@ -34,7 +35,7 @@ export const AwarenessSurveyFields = withFieldGroup<AwarenessSurveyValues, unkno
         </group.AppField>
         {source === 'Autre' && (
           <group.AppField name="awarenessDetail">
-            {(field) => <field.TextField label="Précisez" nativeInputProps={{ maxLength: 500 }} />}
+            {(field) => <field.TextField className="mb-0" label="Précisez" nativeInputProps={{ maxLength: 500 }} />}
           </group.AppField>
         )}
       </div>
