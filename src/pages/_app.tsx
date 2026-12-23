@@ -12,7 +12,6 @@ import { useState } from 'react';
 
 import SEO from '@/components/SEO';
 import ThemeProvider, { dsfrDocumentApi } from '@/components/Theme/ThemeProvider';
-import Notice from '@/components/ui/Notice';
 import useHtmlAttributes from '@/hooks/useHtmlAttributes';
 import { usePreserveScroll } from '@/hooks/usePreserveScroll';
 import { useAnalytics } from '@/modules/analytics/client';
@@ -43,9 +42,6 @@ const AppInner = ({ Component, pageProps }: AppProps<AuthSSRPageProps>) => {
       <SEO />
       <ConsentBanner />
       <NotifierContainer />
-      <Notice id="maintenance-notice" variant="warning">
-        En raison d'une opération de maintenance technique, le site sera momentanément inaccessible le 23 décembre de 10&nbsp;h à 12&nbsp;h.
-      </Notice>
       <Component {...pageProps} />
     </ThemeProvider>
   );
