@@ -17,7 +17,7 @@ describe('assertAnonymizableDatabase', () => {
       input: 'postgres://postgres@postgres-abc123:5432/fcu_template_next',
       label: 'staging database of the template on a server → accepted',
     },
-    { expectedOutput: false, input: 'postgres://user:pass@db.osc-fr1.scalingo-dbs.com:33001/prod', label: 'production → refused' },
+    { expectedOutput: false, input: 'postgres://fcu_prod:pass@fcu-pg-prod.example:5432/fcu_prod', label: 'production → refused' },
     {
       expectedOutput: false,
       input: 'postgres://fcu:pass@postgres-abc123:5432/fcu_preprod',

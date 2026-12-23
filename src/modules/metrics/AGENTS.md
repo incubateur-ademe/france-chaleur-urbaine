@@ -41,8 +41,8 @@ Set on every emitted sample via `metricsRegister.setDefaultLabels`:
 
 | Label | Value | Purpose |
 |-------|-------|---------|
-| `instance` | `serverConfig.CONTAINER` (Scalingo `web-1`, `web-2`...) or `os.hostname()` fallback | Distinguishes dynos when running multiple instances |
-| `app` | `serverConfig.APP` (app name: injected by Scalingo, e.g. `france-chaleur-urbaine` or `france-chaleur-urbaine-pr-123`, set by `infra/docker-compose.yml` on Coolify, e.g. `france-chaleur-urbaine-preprod`) or `'local'` fallback | Separates prod from review apps when both push to the same Grafana |
+| `instance` | `os.hostname()`: the hostname of the container | Distinguishes containers when running multiple instances |
+| `app` | `serverConfig.APP` (app name: `france-chaleur-urbaine` set in Coolify for production, `france-chaleur-urbaine-<ENV_NAME>` set by `infra/docker-compose.yml` for the preprod and review apps, e.g. `france-chaleur-urbaine-preprod`) or `'local'` fallback | Separates prod from review apps when both push to the same Grafana |
 
 ## Endpoint
 
@@ -80,10 +80,10 @@ export const tilesGenerated = new client.Counter({
 
 Metrics auto-register on the default registry, so `/api/metrics` will expose them. Watch label cardinality: avoid unbounded values (`userId`, `demandId`).
 
-## Configuration (Scalingo)
+## Configuration
 
 1. Generate a token: `openssl rand -hex 32`.
-2. Set `METRICS_AUTH_TOKEN=<token>` in Scalingo env.
+2. Set `METRICS_AUTH_TOKEN=<token>` in the Coolify variables of the environment (see `infra/README.md`).
 3. Configure scraper (Grafana Cloud / Prometheus):
 
 ```yaml
@@ -99,19 +99,21 @@ Metrics auto-register on the default registry, so `/api/metrics` will expose the
     - targets: ['france-chaleur-urbaine.beta.gouv.fr']
 ```
 
-`honor_labels: true` is required: without it, Prometheus overrides the `instance` label we set with the scrape target hostname, collapsing all dynos into a single time series.
+`honor_labels: true` is required: without it, Prometheus overrides the `instance` label we set with the scrape target hostname, collapsing all instances into a single time series.
 
-## Multi-instance behavior on Scalingo
+## Multi-instance behavior
 
-Scalingo's HTTP router round-robins between dynos. With N instances and a single public scrape URL:
+Production runs a single `web` container (see `infra/README.md`): every scrape hits it, and two containers only coexist for the few seconds of a rolling update. The clock exposes no HTTP endpoint and is not scraped.
 
-- Each scrape hits a different dyno (per-dyno effective interval ≈ N × `scrape_interval`).
+If a second permanent `web` instance is added, the proxy (Traefik) balances requests between the containers. With N instances and a single public scrape URL:
+
+- Each scrape hits one of them (per-instance effective interval ≈ N × `scrape_interval`).
 - The `instance` default label distinguishes them in Grafana.
 - Verify with `count by (instance) (nodejs_heap_size_used_bytes{job="fcu"})` — should equal N within ~2 minutes.
 
-If you only see one `instance` after several minutes, the scraper is reusing a keep-alive connection pinned to one dyno. Either disable connection reuse on the scraper or switch to a push model (each dyno pushes via remote-write or OTLP).
+If you only see one `instance` after several minutes, the scraper is reusing a keep-alive connection pinned to one container. Either disable connection reuse on the scraper or switch to a push model (each instance pushes via remote-write or OTLP).
 
-**Counter resets**: dyno respawns (OOM kill, deploy, scale) reset all counters. Use PromQL `rate()` (handles resets natively); avoid raw counter sums over long windows.
+**Counter resets**: a container restart (OOM kill, deploy) resets all counters. Use PromQL `rate()` (handles resets natively); avoid raw counter sums over long windows.
 
 ## Dependencies
 

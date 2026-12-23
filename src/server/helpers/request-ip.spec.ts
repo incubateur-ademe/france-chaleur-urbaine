@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getClientIp } from './request-ip';
 
 describe('getClientIp', () => {
-  it('priorise X-Real-IP (posé par le routeur Scalingo, non spoofable)', () => {
+  it('priorise X-Real-IP (posé par le proxy en amont, non spoofable)', () => {
     expect(getClientIp({ headers: { 'x-forwarded-for': '9.9.9.9', 'x-real-ip': '1.2.3.4' }, socket: { remoteAddress: '127.0.0.1' } })).toBe(
       '1.2.3.4'
     );
