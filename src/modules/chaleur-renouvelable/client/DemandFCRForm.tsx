@@ -457,9 +457,10 @@ function HeatNetworkDemandForm({
           </div>
           <Form
             form={form}
+            className="[&_.fr-input]:bg-white [&_.fr-select]:bg-white"
             errorMessage={() => 'Une erreur est survenue pendant l’envoi de votre demande. Veuillez réessayer dans quelques instants.'}
           >
-            <div className="mb-6 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2 [&_.fr-error-text]:text-error [&_.fr-input]:bg-white [&_.fr-label]:text-(--text-title-grey) [&_.fr-select]:bg-white">
+            <div className="mb-6 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2 [&_.fr-error-text]:text-error [&_.fr-label]:text-(--text-title-grey)">
               <div className={cx(!shouldShowOrganizationName && 'md:col-span-2 mb-5')}>
                 <form.AppField name="occupantStatus">
                   {(field) => (
