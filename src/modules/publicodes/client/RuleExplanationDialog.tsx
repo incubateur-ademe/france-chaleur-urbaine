@@ -10,6 +10,7 @@ import { ExplanationNodeView } from './ExplanationNodeView';
 import { ExplanationNavigationContext } from './explanation-navigation';
 import { FlatExplanationView } from './FlatExplanationView';
 import { RuleNote } from './RuleNote';
+import { getRuleHighlightProps, RULE_HIGHLIGHT_CLASSES } from './rule-highlight';
 
 type RuleExplanationDialogProps = {
   engine: FCUEngine;
@@ -25,12 +26,16 @@ type RuleExplanationDialogProps = {
  */
 export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }: RuleExplanationDialogProps) {
   const [history, setHistory] = useState<RuleName[]>([dottedName]);
-  const [view, setView] = useState<'tree' | 'flat'>('tree');
+  const [view, setView] = useState<'tree' | 'flat'>('flat');
+  const [highlightedRule, setHighlightedRule] = useState<RuleName | null>(null);
+  const highlight = { onChange: setHighlightedRule, rule: view === 'flat' ? highlightedRule : null };
   const currentRule = history.at(-1) ?? dottedName;
 
   // Réinitialise la navigation à chaque (ré)ouverture ou changement de règle racine
   useEffect(() => {
     setHistory([dottedName]);
+    setView('flat');
+    setHighlightedRule(null);
   }, [dottedName, open]);
 
   const explanation = useMemo(() => (open ? buildRuleExplanation(engine, currentRule) : null), [engine, currentRule, open]);
@@ -40,11 +45,21 @@ export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }
   const navigateToRule = (rule: RuleName) => {
     if (rule !== currentRule) {
       setHistory([...history, rule]);
+      setHighlightedRule(null);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={currentRule} size="xl">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={
+        <span {...getRuleHighlightProps(highlight, currentRule)} className={RULE_HIGHLIGHT_CLASSES}>
+          {currentRule}
+        </span>
+      }
+      size="xl"
+    >
       {explanation && (
         <ExplanationNavigationContext.Provider value={navigateToRule}>
           <div className="flex flex-col gap-4">
@@ -54,16 +69,21 @@ export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }
                   ruleIndex < history.length - 1 ? (
                     <Fragment key={ruleIndex}>
                       <button
+                        {...getRuleHighlightProps(highlight, rule)}
                         type="button"
                         onClick={() => setHistory(history.slice(0, ruleIndex + 1))}
-                        className="cursor-pointer underline hover:text-blue-600"
+                        className={`cursor-pointer rounded underline hover:text-blue-600 ${RULE_HIGHLIGHT_CLASSES}`}
                       >
                         {rule}
                       </button>
                       <span>›</span>
                     </Fragment>
                   ) : (
-                    <span key={ruleIndex} className="font-medium text-gray-700">
+                    <span
+                      key={ruleIndex}
+                      {...getRuleHighlightProps(highlight, rule)}
+                      className={`font-medium text-gray-700 ${RULE_HIGHLIGHT_CLASSES}`}
+                    >
                       {rule}
                     </span>
                   )
@@ -109,7 +129,7 @@ export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }
                     <ExplanationNodeView node={explanation.formula} engine={engine} />
                   </div>
                 ) : (
-                  <FlatExplanationView engine={engine} dottedName={currentRule} />
+                  <FlatExplanationView key={currentRule} engine={engine} dottedName={currentRule} highlight={highlight} />
                 )}
               </div>
             ) : (
@@ -135,7 +155,9 @@ export function RuleExplanationDialog({ engine, dottedName, open, onOpenChange }
                 <div className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Utilisée par</div>
                 <div className="flex min-w-fit flex-col gap-1">
                   {usages.map((usage) => (
-                    <ExplanationNodeView key={usage} node={buildReferenceNode(engine, usage)} engine={engine} />
+                    <div key={usage} {...getRuleHighlightProps(highlight, usage)} className={`rounded ${RULE_HIGHLIGHT_CLASSES}`}>
+                      <ExplanationNodeView node={buildReferenceNode(engine, usage)} engine={engine} />
+                    </div>
                   ))}
                 </div>
               </div>
