@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { EligibilityFormContact } from '@/components/EligibilityForm';
 import CallOut from '@/components/ui/CallOut';
 import Dialog from '@/components/ui/Dialog';
 import Link from '@/components/ui/Link';
+import useInitialSearchParam from '@/hooks/useInitialSearchParam';
 import useIsMobile from '@/hooks/useIsMobile';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { BatEnrBatimentSelection } from '@/modules/chaleur-renouvelable/client/BatEnrBatimentSelection';
@@ -17,7 +18,7 @@ import { HeatNetworkRecommendedSolutionCard } from '@/modules/chaleur-renouvelab
 import { ResultsSection } from '@/modules/chaleur-renouvelable/client/results/ui/ResultsSection';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 import { ShareResultButton } from '@/modules/saved-results/client/ShareResultButton';
-import { type SavedResultInput, simulationParameterNames } from '@/modules/saved-results/constants';
+import type { SavedResultInput } from '@/modules/saved-results/constants';
 import { useSimulationStartRoute } from '@/modules/simulation-tracking/client/useSimulationTracking';
 
 import { getAlternativeHeatingSolutionLabels } from './heating-modes/selectors';
@@ -26,7 +27,10 @@ import { ParamsForm } from './ParamsForm';
 export default function ChoixChauffageResults() {
   const isMobile = useIsMobile();
   const startRoute = useSimulationStartRoute();
-  const [selectedContactRecipientId, setSelectedContactRecipientId] = useState<ContactRecipientId>('network-manager');
+  const contact = useInitialSearchParam('contact');
+  const [selectedContactRecipientId, setSelectedContactRecipientId] = useState<ContactRecipientId>(
+    contact === 'conseiller' ? 'public-advisor' : 'network-manager'
+  );
   const {
     batEnrBatiments,
     ccrtStructureNames,
@@ -56,6 +60,12 @@ export default function ChoixChauffageResults() {
     urlParams,
   } = useChoixChauffageResults();
   const params = urlParams.params;
+  // The target does not exist until the simulation and its contact section have rendered.
+  useEffect(() => {
+    if (isMobile !== null && isSimulationReady && window.location.hash === '#help-ademe') {
+      document.getElementById('help-ademe')?.scrollIntoView({ block: 'start' });
+    }
+  }, [isMobile, isSimulationReady]);
   const sharedResult: SavedResultInput | null =
     geoAddress && params.typeLogement && isSimulationReady
       ? {
@@ -65,12 +75,8 @@ export default function ChoixChauffageResults() {
           kind: 'renewable',
           latitude: geoAddress.geometry.coordinates[1],
           longitude: geoAddress.geometry.coordinates[0],
-          parameters: Object.fromEntries(
-            [...new URLSearchParams(window.location.search)].filter(([name]) =>
-              simulationParameterNames.some((allowedName) => allowedName === name)
-            )
-          ),
-          solutions: modesEnriched.slice(0, 3).map((mode) => mode.label),
+          parameters: urlParams.shareParameters,
+          solutionIds: modesEnriched.slice(0, 3).map((mode) => mode.id),
         }
       : null;
   const heatNetworkSolution = situation.eligibiliteReseauChaleur

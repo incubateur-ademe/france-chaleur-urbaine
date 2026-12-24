@@ -20,7 +20,7 @@ type EmailParams = Parameters<typeof mailTransport.sendMail>[0];
  * recipients, or an email that already has a dedicated event.
  * `onExcluded: 'skip'` returns null without SMTP or audit; the default rejects excluded recipients.
  */
-type SendEmailOptions = Omit<EmailParams, 'html' | 'text' | 'to'> & { onExcluded?: 'throw' | 'skip' } & (
+type SendEmailOptions = Omit<EmailParams, 'html' | 'text' | 'to'> & { onExcluded?: 'throw' | 'skip'; onSmtpAttempt?: () => void } & (
     | (EmailTrace & { trace?: never })
     | ({ trace: false } & { [Key in EmailTraceKey]?: never })
   );
@@ -78,6 +78,8 @@ export async function sendEmailTemplate<Type extends EmailType>(
   }
   const { subject: defaultSubject, html, text } = await renderEmail(type, templateProps);
 
+  // After this boundary a failure can no longer guarantee that nothing was sent.
+  options.onSmtpAttempt?.();
   const info = await mailTransport.sendMail({
     bcc: options.bcc,
     cc: options.cc,

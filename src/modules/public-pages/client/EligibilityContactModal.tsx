@@ -1,5 +1,6 @@
 import { EligibilityFormContact } from '@/components/EligibilityForm';
 import Modal, { createModal } from '@/components/ui/Modal';
+import { AnalyticsFormId } from '@/modules/analytics/client';
 import type { TypeLogement } from '@/modules/chaleur-renouvelable/constants';
 import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 
@@ -29,7 +30,19 @@ export function EligibilityContactModal({
   buildingType,
 }: EligibilityContactModalProps) {
   return (
-    <Modal modal={eligibilityContactModal} title="" open={contactReady} size="custom" onClose={handleResetFormContact} loading={isLoading}>
+    <Modal
+      modal={eligibilityContactModal}
+      title=""
+      open={contactReady}
+      size="custom"
+      onClose={handleResetFormContact}
+      loading={isLoading}
+      onOpen={() => {
+        if (window.location.hash === '#demande-etude') {
+          document.getElementById(AnalyticsFormId.form_contact)?.scrollIntoView({ block: 'start' });
+        }
+      }}
+    >
       <div>
         {contactReady && !messageReceived && (
           <EligibilityFormContact buildingType={buildingType} addressData={addressData} onSubmit={handleOnSubmitContact} className="p-0" />

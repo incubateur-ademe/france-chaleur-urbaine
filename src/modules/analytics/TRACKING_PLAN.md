@@ -401,7 +401,8 @@ Les propriétés potentiellement personnelles comme `address` ou `email` ne doiv
 
 - Snake case quand la valeur est une clé technique.
 
-
 ### Partage et sauvegarde des résultats
 
-`fcr_results:share_button_clicked` mesure l’ouverture du partage multi-ENR. `result:shared` mesure un partage réussi, avec `result_type` (`heat-network` ou `renewable`) et `method` (`copy` ou `email`), sans adresse, email ni URL de simulation. Le formulaire utilise les événements génériques avec `form_name: sauvegarde_resultat` et le parcours comme `source`. Les emails portent `utm_campaign=resultats.demandeur.envoi-resultat` ou `resultats.demandeur.rappel-resultat` et un `utm_content` par CTA. Le suivi client conserve les règles de consentement existantes.
+`fcr_results:share_button_clicked` mesure l’ouverture du partage multi-ENR. `result:shared` mesure les copies réussies (`method: copy`, `result_type: renewable`). `result:email_requested` mesure les demandes d’envoi acceptées (`result_type: heat-network` ou `renewable`), y compris pour les destinataires exclus. Pour compter les envois acceptés par le serveur SMTP, utiliser les événements `email_sent` du contexte `saved_result`. Aucune adresse, aucun email ni URL de simulation dans les propriétés. Le suivi client conserve les règles de consentement existantes.
+
+Les liens utilisent `utm_content` pour identifier le bouton. La campagne `resultats.demandeur.envoi-resultat.<variante>` ou `resultats.demandeur.rappel-resultat.<variante>` est conservée à la création d’une demande. Les variantes sont `network_close`, `network_intermediate`, `network_far`, `network_city`, `renewable` (envoi initial), `renewable_ccrt` et `renewable_france_renov` (rappels). L’ouverture des coordonnées France Rénov’ est distincte du clic vers le site externe et d’une demande d’accompagnement.

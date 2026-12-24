@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { BANAddressFeature } from '@/modules/ban/types';
 
@@ -42,14 +42,27 @@ vi.mock('./useHomeDefaultMode', () => ({ useHomeDefaultMode: () => ({ defaultMod
 vi.mock('next/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@react-hookz/web', () => ({ useResizeObserver: () => {} }));
 vi.mock('@/modules/app/client/hooks/useUserInfo', () => ({ default: () => ({ setUserInfo: vi.fn(), userInfo: {} }) }));
-vi.mock('./hooks/useEligibilityTest', () => ({ useEligibilityTest: () => ({ isLoading: false, testEligibility: vi.fn() }) }));
-vi.mock('./hooks/useRestoreGeoAddress', () => ({ useRestoreGeoAddress: () => {} }));
-vi.mock('./hooks/useHomeFormInitialValues', () => ({
-  useHomeFormInitialValues: () => ({
-    defaultValues: { espaceExterieur: null, geoAddress: undefined, typeLogement: '', typeRadiateur: '' },
-  }),
+const testEligibility = vi.hoisted(() => vi.fn());
+vi.mock('./hooks/useEligibilityTest', async () => {
+  const { useState } = await import('react');
+  return {
+    useEligibilityTest: () => {
+      const [contactReady, setContactReady] = useState(false);
+      return {
+        contactReady,
+        isLoading: false,
+        testEligibility: (feature: BANAddressFeature, heating: string) => {
+          testEligibility(feature, heating);
+          setContactReady(true);
+        },
+      };
+    },
+  };
+});
+vi.mock('./EligibilityContactModal', () => ({
+  EligibilityContactModal: ({ contactReady, buildingType }: { contactReady: boolean; buildingType: string }) =>
+    contactReady ? <div role="dialog">{buildingType}</div> : null,
 }));
-vi.mock('./EligibilityContactModal', () => ({ EligibilityContactModal: () => null }));
 vi.mock('@/modules/analytics/client', () => ({ AnalyticsFormId: { form_test_adresse: 'test-address' }, trackPostHogEvent: vi.fn() }));
 vi.mock('@/modules/ban/client', () => ({
   BAN_MIN_QUERY_LENGTH: 3,
@@ -63,6 +76,24 @@ const selectAddress = async (label: string) => {
   fireEvent.click(await screen.findByRole('option', { name: label }));
   return input;
 };
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  testEligibility.mockClear();
+});
+
+it('restores a saved house, reruns the network test and opens the result in comparator variant B', async () => {
+  experiment.defaultMode = 'comparateur';
+  const query = new URLSearchParams({ address: address.properties.label, mode: 'raccordement', typeLogement: 'maison_individuelle' });
+  window.history.replaceState(null, '', `/?${query}`);
+  render(
+    <NuqsTestingAdapter hasMemory searchParams={query}>
+      <HomeHeroForm />
+    </NuqsTestingAdapter>
+  );
+  expect(await screen.findByRole('dialog')).toHaveTextContent('maison_individuelle');
+  expect(testEligibility.mock.calls).toStrictEqual([[address, 'individuel']]);
+});
 
 describe('home comparator address validation', () => {
   it('requires an explicit outdoor-space answer before starting a comparison', async () => {

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { businessRules } from '@/modules/app/business-rules';
+import { classifyConnectionDistance } from '@/services/eligibility';
 
 import type { SavedResultInput } from './constants';
-import { getResultDistance, getSavedResultPath } from './links';
+import { getSavedResultPath } from './links';
 
 const result: SavedResultInput = {
   address: '10 rue de Rivoli, 75001 Paris',
@@ -28,7 +29,7 @@ describe('saved result replay', () => {
         ...result,
         kind: 'renewable',
         parameters: { adresse: 'Other address', construction_id: 'building', typeLogement: 'other', typeRadiateur: 'radiateur-eau' },
-        solutions: [],
+        solutionIds: [],
       }),
       'https://example.fr'
     );
@@ -56,6 +57,6 @@ describe.each([
     { distance: intermediate - 1, expected: 'intermediate' },
     { distance: intermediate, expected: 'far' },
   ])('$distance -> $expected', ({ distance, expected }) => {
-    expect(getResultDistance(distance, cityCode)).toStrictEqual(expected);
+    expect(classifyConnectionDistance(distance, cityCode.startsWith('75')).distanceCategory).toStrictEqual(expected);
   });
 });

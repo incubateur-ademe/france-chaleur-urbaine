@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import Button from '@/components/ui/Button';
 import Link from '@/components/ui/Link';
+import useInitialSearchParam from '@/hooks/useInitialSearchParam';
 import { useChoixChauffageQueryParams } from '@/modules/chaleur-renouvelable/client/hooks/useChoixChauffageQueryParams';
 import type { FranceRenovSpace } from '@/modules/chaleur-renouvelable/constants';
 import { useRecordSimulationOutcome } from '@/modules/simulation-tracking/client/useSimulationTracking';
@@ -17,7 +18,8 @@ type FranceRenovAdvisorCalloutProps = {
  * Renders the France Rénov' advisor callout for non heat-network recommendations.
  */
 export function FranceRenovAdvisorCallout({ simulationId, variant = 'callout' }: FranceRenovAdvisorCalloutProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const contact = useInitialSearchParam('contact');
+  const [isOpen, setIsOpen] = useState(contact === 'conseiller');
   const recordSimulationOutcome = useRecordSimulationOutcome();
   const chauffageQuery = useChoixChauffageQueryParams();
   const params = chauffageQuery.params;

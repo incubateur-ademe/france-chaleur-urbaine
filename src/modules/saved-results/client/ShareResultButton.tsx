@@ -9,7 +9,7 @@ import type { SavedResultInput } from '../constants';
 import { getSavedResultPath } from '../links';
 import { SaveResultForm } from './SaveResultForm';
 
-type ShareResultButtonProps = { result: SavedResultInput | null };
+type ShareResultButtonProps = { result: Extract<SavedResultInput, { kind: 'renewable' }> | null };
 
 /** Sharing offers a copyable public simulation link and a separate email form. */
 export function ShareResultButton({ result }: ShareResultButtonProps) {

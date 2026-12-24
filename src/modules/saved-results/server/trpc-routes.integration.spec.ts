@@ -26,7 +26,7 @@ import { createTestCaller, testUsers } from '@/tests/trpc-helpers';
 import type { SaveResultInput } from '../constants';
 import { sendSavedResultReminders } from './result-reminder';
 
-const input: SaveResultInput = {
+const input = {
   acceptedTerms: true,
   email: 'visitor@example.fr',
   result: {
@@ -37,7 +37,7 @@ const input: SaveResultInput = {
     latitude: 48.8566,
     longitude: 2.3522,
   },
-};
+} satisfies SaveResultInput;
 const readSaved = () =>
   kdb
     .selectFrom('saved_results')
@@ -92,7 +92,7 @@ describe('savedResults public routes', () => {
     await createTestCaller(null).savedResults.save({ ...input, result: { ...input.result, address: 'Paris', isCity: true } });
     const saved = await readSaved();
     expect(saved.result).toMatchObject({ cityNetwork: { basedOnCity: true, cityHasNetwork: true }, distanceCategory: 'far', isCity: true });
-    expect(saved.result.network).toBeUndefined();
+    expect(saved.result).not.toHaveProperty('network');
   });
 
   it('replaces the latest result and postpones the only pending reminder, preserving the cancellation token', async () => {
@@ -101,7 +101,13 @@ describe('savedResults public routes', () => {
     await makeDue();
     await createTestCaller(null).savedResults.save({
       ...input,
-      result: { ...input.result, address: '20 rue de Rivoli, 75001 Paris', kind: 'renewable', parameters: {}, solutions: ['Géothermie'] },
+      result: {
+        ...input.result,
+        address: '20 rue de Rivoli, 75001 Paris',
+        kind: 'renewable',
+        parameters: {},
+        solutionIds: ['collective-geothermal-heat-pump'],
+      },
     });
     const updated = await readSaved();
     expect(await kdb.selectFrom('saved_results').select('id').execute()).toStrictEqual([{ id: original.id }]);
@@ -133,6 +139,22 @@ describe('savedResults public routes', () => {
   ])('rejects invalid email or unchecked terms: %j', async (contact) => {
     await expect(createTestCaller(null).savedResults.save({ ...input, ...contact })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     expect(sendEmailTemplate).not.toHaveBeenCalled();
+  });
+
+  it('only accepts up to three known solutions and stores their catalog labels', async () => {
+    const caller = createTestCaller(null);
+    const result = {
+      ...input.result,
+      kind: 'renewable',
+      parameters: {},
+      solutionIds: ['collective-geothermal-heat-pump'],
+    } satisfies SaveResultInput['result'];
+    await caller.savedResults.save({ ...input, result });
+    expect((await readSaved()).result).toMatchObject({ solutions: ['PAC géothermique'] });
+    await expect(
+      caller.savedResults.save({ ...input, result: { ...result, solutionIds: Array.from({ length: 4 }, () => result.solutionIds[0]) } })
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(sendEmailTemplate).toHaveBeenCalledTimes(1);
   });
 
   it('limits public sends per IP', async () => {
@@ -180,7 +202,12 @@ describe('unique saved result reminders', () => {
   it.each([true, false])('rechecks current CCRT coverage when sending: %s', async (covered) => {
     await createTestCaller(null).savedResults.save({
       ...input,
-      result: { ...input.result, kind: 'renewable', parameters: { construction_id: 'building' }, solutions: ['Géothermie'] },
+      result: {
+        ...input.result,
+        kind: 'renewable',
+        parameters: { construction_id: 'building' },
+        solutionIds: ['collective-geothermal-heat-pump'],
+      },
     });
     await makeDue();
     vi.mocked(hasCcrtTerritoryCoverage).mockResolvedValue(covered);
@@ -190,9 +217,62 @@ describe('unique saved result reminders', () => {
     expect(sendEmailTemplate).toHaveBeenCalledWith(
       'resultats.demandeur.rappel-resultat',
       { email: input.email },
-      expect.objectContaining({ isCcrtCovered: covered, reminder: true }),
+      expect.objectContaining({ isCcrtDemandEligible: covered, reminder: true }),
       expect.objectContaining({ savedResultId: expect.any(String) })
     );
+  });
+
+  it('ignores requests submitted before the latest save in both journeys', async () => {
+    await kdb
+      .insertInto('demands')
+      .values({ created_at: new Date('2020-01-01'), legacy_values: JSON.stringify({ Mail: input.email }), validated: false })
+      .execute();
+    await seedDemandeChaleurRenouvelable({ email: input.email });
+    await kdb
+      .updateTable('demands_chaleur_renouvelable')
+      .set({ created_at: new Date('2020-01-01') })
+      .execute();
+    await createTestCaller(null).savedResults.save(input);
+    await makeDue();
+    vi.mocked(sendEmailTemplate).mockClear();
+    await sendSavedResultReminders();
+    expect(sendEmailTemplate).toHaveBeenCalledTimes(1);
+  });
+
+  it('orients a house to France Rénov even in a covered territory', async () => {
+    await createTestCaller(null).savedResults.save({
+      ...input,
+      result: {
+        ...input.result,
+        buildingType: 'maison_individuelle',
+        kind: 'renewable',
+        parameters: {},
+        solutionIds: ['house-air-water-heat-pump'],
+      },
+    });
+    await makeDue();
+    await sendSavedResultReminders();
+    expect(hasCcrtTerritoryCoverage).not.toHaveBeenCalled();
+    expect(sendEmailTemplate).toHaveBeenLastCalledWith(
+      'resultats.demandeur.rappel-resultat',
+      { email: input.email },
+      expect.objectContaining({ isCcrtDemandEligible: false }),
+      expect.anything()
+    );
+  });
+
+  it('continues the batch and retries only a failure before SMTP', async () => {
+    const caller = createTestCaller(null);
+    await caller.savedResults.save(input);
+    await caller.savedResults.save({ ...input, email: 'second@example.fr' });
+    await makeDue();
+    vi.mocked(sendEmailTemplate).mockClear().mockRejectedValueOnce(new Error('render failed'));
+    await expect(sendSavedResultReminders()).rejects.toThrow(AggregateError);
+    expect(sendEmailTemplate).toHaveBeenCalledTimes(2);
+    const failedRecipient = vi.mocked(sendEmailTemplate).mock.calls[0][1];
+    await sendSavedResultReminders();
+    expect(sendEmailTemplate).toHaveBeenCalledTimes(3);
+    expect(vi.mocked(sendEmailTemplate).mock.calls[2][1]).toStrictEqual(failedRecipient);
   });
 
   it('does not schedule a reminder when the immediate send is excluded', async () => {
@@ -207,8 +287,13 @@ describe('unique saved result reminders', () => {
   it('keeps the reminder claimed after SMTP failure, preventing retries with uncertain delivery', async () => {
     await createTestCaller(null).savedResults.save(input);
     await makeDue();
-    vi.mocked(sendEmailTemplate).mockClear().mockRejectedValueOnce(new Error('SMTP disconnected'));
-    await expect(sendSavedResultReminders()).rejects.toThrow('SMTP disconnected');
+    vi.mocked(sendEmailTemplate)
+      .mockClear()
+      .mockImplementationOnce(async (_type, _recipient, _props, options) => {
+        options.onSmtpAttempt?.();
+        throw new Error('SMTP disconnected');
+      });
+    await expect(sendSavedResultReminders()).rejects.toThrow(AggregateError);
     await sendSavedResultReminders();
     expect(sendEmailTemplate).toHaveBeenCalledTimes(1);
     expect(await readSaved()).toMatchObject({ reminder_claimed_at: expect.any(Date), reminder_sent_at: null });

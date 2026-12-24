@@ -16,3 +16,33 @@ describe.each([
     expect(email.html).not.toContain('undefined');
   });
 });
+
+it.each([
+  ['proche', 'network_close', 'demander-etude', '/', '#demande-etude', 'à proximité d’un réseau'],
+  ['intermediaire', 'network_intermediate', 'demander-etude', '/', '#demande-etude', 'Seul le gestionnaire'],
+  ['eloigne', 'network_far', 'decouvrir-solutions', '/chaleur-renouvelable', '', 'Il existe d’autres solutions'],
+  ['ccrt', 'renewable_ccrt', 'demander-accompagnement', '/chaleur-renouvelable/resultat', '#help-ademe', 'Demander un accompagnement'],
+  ['franceRenov', 'renewable_france_renov', 'france-renov', '/chaleur-renouvelable/resultat', '#help-ademe', 'Trouver mon conseiller'],
+])('routes the %s reminder to the right action', async (scenario, variant, action, pathname, hash, copy) => {
+  const email = await renderEmailScenario('resultats.demandeur.rappel-resultat', scenario);
+  const document = new DOMParser().parseFromString(email.html, 'text/html');
+  const link = Array.from(document.links).find((link) => link.href.includes(`utm_content=${action}`));
+  expect(document.body.textContent).toContain(copy);
+  const url = new URL(link?.href ?? '');
+  expect(url.searchParams.get('utm_campaign')).toStrictEqual(`resultats.demandeur.rappel-resultat.${variant}`);
+  expect([url.pathname, url.hash]).toStrictEqual([pathname, hash]);
+  expect(url.searchParams.get(pathname === '/' ? 'address' : 'adresse')).toContain('Rivoli');
+  if (hash === '#help-ademe') {
+    expect(url.searchParams.get('contact')).toStrictEqual('conseiller');
+  }
+});
+
+it.each([
+  ['projet', 'Réseau en projet à proximité'],
+  ['sansTrace', 'distance à confirmer'],
+])('never infers an absent network from an unknown distance (%s)', async (scenario, copy) => {
+  const email = await renderEmailScenario('resultats.demandeur.envoi-resultat', scenario);
+  expect(email.html).toContain(copy);
+  expect(email.html).toContain('#demande-etude');
+  expect(email.html).not.toContain('decouvrir-solutions');
+});

@@ -1,25 +1,25 @@
 import { businessRules } from '@/modules/app/business-rules';
+import { heatingModeLabels } from '@/modules/chaleur-renouvelable/constants';
 import { sendEmailTemplate } from '@/modules/email';
 import { kdb } from '@/server/db/kysely';
 import { getCityEligilityStatus, getEligilityStatus } from '@/server/services/addresseInformation';
+import { classifyConnectionDistance } from '@/services/eligibility';
 
 import type { SavedResultInput, SavedResultSnapshot, SaveResultInput } from '../constants';
-import { getResultDistance } from '../links';
 
 const resolveResult = async (result: SavedResultInput): Promise<SavedResultSnapshot> => {
   if (result.kind === 'renewable') {
-    return result;
+    const { solutionIds, ...simulation } = result;
+    return { ...simulation, solutions: [...new Set(solutionIds.map((id) => heatingModeLabels[id]))] };
   }
   if (result.isCity) {
-    return { ...result, cityNetwork: await getCityEligilityStatus(result.address), distanceCategory: 'far' };
+    return { ...result, cityNetwork: await getCityEligilityStatus(result.address), distanceCategory: 'far', isCity: true };
   }
   const network = await getEligilityStatus(result.latitude, result.longitude);
   return {
     ...result,
-    closeDistance: result.cityCode.startsWith('75')
-      ? businessRules.veryEligibleDistanceParis.value
-      : businessRules.veryEligibleDistanceDefault.value,
-    distanceCategory: getResultDistance(network.distance, result.cityCode),
+    isCity: false,
+    ...classifyConnectionDistance(network.distance, result.cityCode.startsWith('75')),
     network,
   };
 };

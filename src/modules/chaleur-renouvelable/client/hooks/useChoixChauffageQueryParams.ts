@@ -1,5 +1,13 @@
 import { useSearchParams } from 'next/navigation';
-import { createParser, type inferParserType, parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import {
+  createParser,
+  createSerializer,
+  type inferParserType,
+  parseAsInteger,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
 import { useCallback, useMemo } from 'react';
 
 import {
@@ -7,6 +15,7 @@ import {
   ESPACE_EXTERIEUR_VALUES,
   MODE_EAU_CHAUDE_SANITAIRE_QUERY_VALUES,
   normalizeModeEauChaudeSanitaireForTypeLogement,
+  type simulationParameterNames,
   TYPE_LOGEMENT_VALUES,
   TYPE_RADIATEUR_VALUES,
   zAverageHousingArea,
@@ -41,7 +50,9 @@ export const choixChauffageQueryParsers = {
   ...simulationQueryParsers,
   construction_id: parseAsString.withOptions(queryOptions),
   originDemandId: parseAsString.withOptions(queryOptions),
-};
+} satisfies Record<(typeof simulationParameterNames)[number], unknown>;
+
+const serializeSimulation = createSerializer(choixChauffageQueryParsers);
 
 type ChoixChauffageSimulationParams = inferParserType<typeof simulationQueryParsers>;
 export type ChoixChauffageParams = ChoixChauffageSimulationParams & {
@@ -141,8 +152,12 @@ export function useChoixChauffageQueryParams() {
       paramSources,
       params,
       setParams,
+      // Serialize the parsed state, including edits that nuqs has not flushed to the URL yet.
+      shareParameters: Object.fromEntries(
+        new URLSearchParams(serializeSimulation({ ...queryParams, dpe: isDpeExplicit ? queryParams.dpe : null }))
+      ),
       simulationParams,
     }),
-    [paramSources, params, setParams, simulationParams]
+    [paramSources, params, setParams, simulationParams, queryParams, isDpeExplicit]
   );
 }

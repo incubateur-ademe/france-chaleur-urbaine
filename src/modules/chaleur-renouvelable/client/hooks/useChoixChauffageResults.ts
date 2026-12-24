@@ -13,7 +13,7 @@ import { useRemoveHashOnScroll } from '@/modules/chaleur-renouvelable/client/hoo
 import { getIncompatibleSolutionRows, getModesDeChauffage } from '@/modules/chaleur-renouvelable/client/modesChauffageData';
 import { HOT_WATER_PARAMS_SECTION_ID } from '@/modules/chaleur-renouvelable/client/ParamsForm';
 import { buildSimulationSituation } from '@/modules/chaleur-renouvelable/client/simulation-situation';
-import { DEFAULT_SIMULATION_PARAMS } from '@/modules/chaleur-renouvelable/constants';
+import { DEFAULT_SIMULATION_PARAMS, isCcrtHousingEligible } from '@/modules/chaleur-renouvelable/constants';
 import { canProposeHeatNetwork } from '@/modules/chaleur-renouvelable/heat-network-eligibility';
 import { getSimulationPrefillFromBatEnrBatiment } from '@/modules/chaleur-renouvelable/simulation-prefill';
 import { toastErrors } from '@/modules/notification';
@@ -153,7 +153,7 @@ export function useChoixChauffageResults() {
     prefill.isLoading ||
     (params.nbLogements === null && prefill.data?.nbLogements !== undefined) ||
     (params.surfaceMoyenne === null && prefill.data?.surfaceMoyenne !== undefined);
-  const isCcrtDemandEligible = isCcrtCovered && effectiveTypeLogement === 'immeuble_chauffage_collectif';
+  const isCcrtDemandEligible = isCcrtHousingEligible(effectiveTypeLogement) && isCcrtCovered;
   const isHeatNetworkEligible = canProposeHeatNetwork({
     hasAlreadyReceivedHeatNetworkRefusal: situation.hasAlreadyReceivedHeatNetworkRefusal,
     heatNetworkEligibility: situation.eligibiliteReseauChaleur,

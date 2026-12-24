@@ -11,30 +11,49 @@ export const MINIMUM_AVERAGE_HOUSING_AREA_MESSAGE = `La surface doit être d’a
 export const zAverageHousingArea = z.number().min(businessRules.fcrMinimumAverageHousingArea.value, MINIMUM_AVERAGE_HOUSING_AREA_MESSAGE);
 
 export type ModeDeChauffageUsage = 'heatingAndHotWater' | 'hotWaterOnly';
-export type ModeDeChauffageId =
-  | 'collective-heat-network'
-  | 'collective-geothermal-heat-pump'
-  | 'collective-biomass-boiler'
-  | 'collective-air-water-heat-pump'
-  | 'collective-hybrid-air-water-heat-pump-gas'
-  | 'collective-solar-thermal-hot-water'
-  | 'collective-solar-atmospheric-heat-pump-hot-water'
-  | 'collective-air-water-heat-pump-hot-water'
-  | 'collective-thermodynamic-water-heater'
-  | 'individual-apartment-air-water-heat-pump'
-  | 'individual-apartment-air-air-heat-pump'
-  | 'individual-apartment-solar-thermal-hot-water'
-  | 'individual-apartment-solar-atmospheric-heat-pump-hot-water'
-  | 'individual-apartment-thermodynamic-water-heater'
-  | 'individual-apartment-collective-air-water-heat-pump-hot-water'
-  | 'house-geothermal-heat-pump'
-  | 'house-biomass-boiler'
-  | 'house-air-water-heat-pump'
-  | 'house-wood-stove'
-  | 'house-air-air-heat-pump'
-  | 'house-combined-solar-system'
-  | 'house-solar-thermal-hot-water'
-  | 'house-thermodynamic-water-heater';
+export const simulationParameterNames = [
+  'adresse',
+  'dpe',
+  'espaceExterieur',
+  'habitantsMoyen',
+  'modeEauChaudeSanitaire',
+  'nbLogements',
+  'surfaceMoyenne',
+  'typeLogement',
+  'typeRadiateur',
+  'construction_id',
+  'originDemandId',
+] as const;
+
+export const heatingModeLabels = {
+  'collective-air-water-heat-pump': 'PAC air-eau collective',
+  'collective-air-water-heat-pump-hot-water': 'PAC air-eau collective',
+  'collective-biomass-boiler': 'Chaudière à bois',
+  'collective-geothermal-heat-pump': 'PAC géothermique',
+  'collective-heat-network': 'Réseau de chaleur',
+  'collective-hybrid-air-water-heat-pump-gas': 'Hybride : PAC air/eau collective et chaudière gaz',
+  'collective-solar-atmospheric-heat-pump-hot-water': 'PAC sur capteurs solaires atmosphériques',
+  'collective-solar-thermal-hot-water': 'Solaire thermique',
+  'collective-thermodynamic-water-heater': 'Chauffe-eau thermodynamique',
+  'house-air-air-heat-pump': 'PAC air-air individuelle',
+  'house-air-water-heat-pump': 'PAC air-eau individuelle',
+  'house-biomass-boiler': 'Chaudière à bois',
+  'house-combined-solar-system': 'Système solaire combiné',
+  'house-geothermal-heat-pump': 'PAC géothermique',
+  'house-solar-thermal-hot-water': 'Solaire thermique',
+  'house-thermodynamic-water-heater': 'Chauffe-eau thermodynamique',
+  'house-wood-stove': 'Poêle ou insert à bois - chauffage seul',
+  'individual-apartment-air-air-heat-pump': 'PAC air-air individuelle',
+  'individual-apartment-air-water-heat-pump': 'PAC air-eau individuelle',
+  'individual-apartment-collective-air-water-heat-pump-hot-water': 'PAC air-eau collective',
+  'individual-apartment-solar-atmospheric-heat-pump-hot-water': 'PAC sur capteurs solaires atmosphériques',
+  'individual-apartment-solar-thermal-hot-water': 'Solaire thermique',
+  'individual-apartment-thermodynamic-water-heater': 'Chauffe-eau thermodynamique',
+} as const;
+export type ModeDeChauffageId = keyof typeof heatingModeLabels;
+
+export const isCcrtHousingEligible = (housingType: TypeLogement) => housingType === 'immeuble_chauffage_collectif';
+
 export type BatEnrBatiment = {
   ac1: boolean | null;
   ac2: boolean | null;

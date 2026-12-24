@@ -334,7 +334,8 @@ export type PostHogEventMap = {
   };
   'fcr_results:methodology_link_clicked': never;
   'fcr_results:share_button_clicked': never;
-  'result:shared': { result_type: 'heat-network' | 'renewable'; method: 'copy' | 'email' };
+  'result:shared': { result_type: 'renewable'; method: 'copy' };
+  'result:email_requested': { result_type: 'heat-network' | 'renewable' };
   'fcr_results:agir_link_clicked': never;
   'fcr_results:france_renov_coordinates_toggled': {
     is_open: boolean;

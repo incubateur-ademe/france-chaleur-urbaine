@@ -22,7 +22,7 @@ import {
   outdoorSinglePacPrerequisites,
   roofSolarCollectorsPrerequisite,
 } from '@/modules/chaleur-renouvelable/client/heating-mode-rules';
-import type { ModeDeChauffage, Situation, TypeLogement } from '@/modules/chaleur-renouvelable/constants';
+import { heatingModeLabels, type ModeDeChauffage, type Situation, type TypeLogement } from '@/modules/chaleur-renouvelable/constants';
 import { canProposeHeatNetwork } from '@/modules/chaleur-renouvelable/heat-network-eligibility';
 
 export type {
@@ -73,7 +73,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Long contrat (15-20 ans)'],
-      label: 'Réseau de chaleur',
+      label: heatingModeLabels['collective-heat-network'],
       pertinence: 4,
       prerequis: (situation) => [
         {
@@ -122,7 +122,7 @@ export const modesDeChauffage = {
         ...geothermalZoningIncompatibilities,
       ],
       inconvenients: ['Investissement initial important', "Travaux d'installation conséquents"],
-      label: 'PAC géothermique',
+      label: heatingModeLabels['collective-geothermal-heat-pump'],
       pertinence: 3,
       prerequis: (situation) => [
         {
@@ -181,7 +181,7 @@ export const modesDeChauffage = {
         'Approvisionnement à prévoir (contrat de 3 ans minimum recommandé)',
         'Nuisance sonore modérée en fonctionnement',
       ],
-      label: 'Chaudière à bois',
+      label: heatingModeLabels['collective-biomass-boiler'],
       pertinence: 3,
       prerequis: (situation) => [
         ...getPdpPrerequisite(situation),
@@ -231,7 +231,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Étude acoustique nécessaire', 'Impact esthétique des modules extérieurs'],
-      label: 'PAC air-eau collective',
+      label: heatingModeLabels['collective-air-water-heat-pump'],
       pertinence: 2,
       prerequis: (situation) => [
         {
@@ -281,7 +281,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Double abonnement et double maintenance', 'Nuisances sonores', 'Impact esthétique des modules extérieurs'],
-      label: 'Hybride : PAC air/eau collective et chaudière gaz',
+      label: heatingModeLabels['collective-hybrid-air-water-heat-pump-gas'],
       pertinence: 1,
       prerequis: (situation) => [
         {
@@ -331,7 +331,7 @@ export const modesDeChauffage = {
         "Ne couvre que l'eau chaude sanitaire",
         'Travaux modérés mais potentiellement complexes',
       ],
-      label: 'Solaire thermique',
+      label: heatingModeLabels['collective-solar-thermal-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         { label: 'Système eau chaude sanitaire collectif', source: 'Formulaire', status: 'favorable' },
@@ -356,7 +356,7 @@ export const modesDeChauffage = {
       icone: 'img/heating-solutions/solar-atmospheric-heat-pump.svg',
       id: 'collective-solar-atmospheric-heat-pump-hot-water',
       inconvenients: ['Travaux modérés mais complexes selon structure du bâtiment'],
-      label: 'PAC sur capteurs solaires atmosphériques',
+      label: heatingModeLabels['collective-solar-atmospheric-heat-pump-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         { label: 'Système eau chaude sanitaire collectif', source: 'Formulaire', status: 'favorable' },
@@ -389,7 +389,7 @@ export const modesDeChauffage = {
         "Impact esthétique de l'unité extérieure",
         "Travaux de changement de système dans l'appartement",
       ],
-      label: 'Chauffe-eau thermodynamique',
+      label: heatingModeLabels['collective-thermodynamic-water-heater'],
       pertinence: 2,
       prerequis: (situation) => [...getArchitecturalProtectionPrerequisites(situation), ...outdoorSinglePacPrerequisites],
       publicodeKey: 'chauffe-eau thermodynamique',
@@ -409,7 +409,7 @@ export const modesDeChauffage = {
       icone: 'img/heating-solutions/air-water.svg',
       id: 'collective-air-water-heat-pump-hot-water',
       inconvenients: ['Nuisances sonores', 'Étude acoustique nécessaire', "Impact esthétique de l'unité extérieure"],
-      label: 'PAC air-eau collective',
+      label: heatingModeLabels['collective-air-water-heat-pump-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         collectiveHotWaterPrerequisite,
@@ -455,7 +455,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Nuisance sonore', 'Impact esthétique des modules extérieurs', "Travaux de changement de système dans l'appartement"],
-      label: 'PAC air-eau individuelle',
+      label: heatingModeLabels['individual-apartment-air-water-heat-pump'],
       pertinence: 3,
       prerequis: (situation) => [
         {
@@ -508,7 +508,7 @@ export const modesDeChauffage = {
         'Impact esthétique des modules extérieurs',
         "N'assure pas la production d'eau chaude sanitaire",
       ],
-      label: 'PAC air-air individuelle',
+      label: heatingModeLabels['individual-apartment-air-air-heat-pump'],
       pertinence: 1,
       prerequis: (situation) => [
         {
@@ -557,7 +557,7 @@ export const modesDeChauffage = {
         "Ne couvre que l'eau chaude sanitaire",
         'Travaux modérés mais potentiellement complexes',
       ],
-      label: 'Solaire thermique',
+      label: heatingModeLabels['individual-apartment-solar-thermal-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         { label: 'Système eau chaude sanitaire collectif', source: 'Formulaire', status: 'favorable' },
@@ -582,7 +582,7 @@ export const modesDeChauffage = {
       icone: 'img/heating-solutions/solar-atmospheric-heat-pump.svg',
       id: 'individual-apartment-solar-atmospheric-heat-pump-hot-water',
       inconvenients: ['Travaux modérés mais complexes selon structure du bâtiment'],
-      label: 'PAC sur capteurs solaires atmosphériques',
+      label: heatingModeLabels['individual-apartment-solar-atmospheric-heat-pump-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         { label: 'Système eau chaude sanitaire collectif', source: 'Formulaire', status: 'favorable' },
@@ -615,7 +615,7 @@ export const modesDeChauffage = {
         "Impact esthétique de l'unité extérieure",
         "Travaux de changement de système dans l'appartement",
       ],
-      label: 'Chauffe-eau thermodynamique',
+      label: heatingModeLabels['individual-apartment-thermodynamic-water-heater'],
       pertinence: 2,
       prerequis: (situation) => [...getArchitecturalProtectionPrerequisites(situation), ...outdoorSinglePacPrerequisites],
       publicodeKey: 'chauffe-eau thermodynamique',
@@ -635,7 +635,7 @@ export const modesDeChauffage = {
       icone: 'img/heating-solutions/air-water.svg',
       id: 'individual-apartment-collective-air-water-heat-pump-hot-water',
       inconvenients: ['Nuisances sonores', 'Étude acoustique nécessaire', "Impact esthétique de l'unité extérieure"],
-      label: 'PAC air-eau collective',
+      label: heatingModeLabels['individual-apartment-collective-air-water-heat-pump-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         collectiveHotWaterPrerequisite,
@@ -686,7 +686,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Investissement initial important', 'Travaux d’installation conséquents'],
-      label: 'PAC géothermique',
+      label: heatingModeLabels['house-geothermal-heat-pump'],
       pertinence: 3,
       prerequis: (situation) => [
         {
@@ -735,7 +735,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Investissement initial important', 'Approvisionnement à prévoir'],
-      label: 'Chaudière à bois',
+      label: heatingModeLabels['house-biomass-boiler'],
       pertinence: 2,
       prerequis: (situation) => [
         {
@@ -784,7 +784,7 @@ export const modesDeChauffage = {
         },
       ],
       inconvenients: ['Nuisances sonores (unité extérieure)', 'Impact esthétique des modules extérieurs'],
-      label: 'PAC air-eau individuelle',
+      label: heatingModeLabels['house-air-water-heat-pump'],
       pertinence: 2,
       prerequis: (situation) => [
         {
@@ -835,7 +835,7 @@ export const modesDeChauffage = {
         'Approvisionnement à prévoir',
         "N'assure pas la production d'eau chaude sanitaire",
       ],
-      label: 'Poêle ou insert à bois - chauffage seul',
+      label: heatingModeLabels['house-wood-stove'],
       pertinence: 3,
       prerequis: (situation) => [
         {
@@ -877,7 +877,7 @@ export const modesDeChauffage = {
         'Impact esthétique des modules extérieurs',
         "N'assure pas la production d'eau chaude sanitaire",
       ],
-      label: 'PAC air-air individuelle',
+      label: heatingModeLabels['house-air-air-heat-pump'],
       pertinence: 1,
       prerequis: (situation) => [
         {
@@ -929,7 +929,7 @@ export const modesDeChauffage = {
         "Ne couvre que l'eau chaude sanitaire",
         'Travaux modérés mais potentiellement complexes',
       ],
-      label: 'Solaire thermique',
+      label: heatingModeLabels['house-solar-thermal-hot-water'],
       pertinence: 2,
       prerequis: (situation) => [
         ...getArchitecturalProtectionPrerequisites(situation),
@@ -964,7 +964,7 @@ export const modesDeChauffage = {
       icone: 'img/heating-solutions/solar-thermal.svg',
       id: 'house-combined-solar-system',
       inconvenients: ['Investissement initial important', "Nécessite un système d'appoint (gaz, bois ou électricité)"],
-      label: 'Système solaire combiné',
+      label: heatingModeLabels['house-combined-solar-system'],
       pertinence: 3,
       prerequis: (situation) => [
         {
@@ -1002,7 +1002,7 @@ export const modesDeChauffage = {
         "Impact esthétique de l'unité extérieure",
         "Travaux de changement de système dans l'appartement",
       ],
-      label: 'Chauffe-eau thermodynamique',
+      label: heatingModeLabels['house-thermodynamic-water-heater'],
       pertinence: 2,
       prerequis: (situation) => [...getArchitecturalProtectionPrerequisites(situation), ...outdoorSinglePacPrerequisites],
       publicodeKey: 'chauffe-eau thermodynamique',

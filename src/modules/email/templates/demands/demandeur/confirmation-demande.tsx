@@ -1,8 +1,8 @@
-import { businessRules } from '@/modules/app/business-rules';
 import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
 import type { formatHeatingTypeToLegacy } from '@/modules/demands/constants';
 import { Layout, Link, Section, Table, TableColumn, TableRow, Text, Title } from '@/modules/email/react-email/components';
 import { defineEmailScenarios } from '@/modules/email/scenarios';
+import { classifyConnectionDistance } from '@/services/eligibility';
 import type { AvailableStructure } from '@/types/AddressData';
 import type { Demand } from '@/types/Summary/Demand';
 import { isDefined } from '@/utils/core';
@@ -15,10 +15,10 @@ type ConfirmationDemandeProps = {
 };
 
 const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
-  const distanceThreshold =
-    demand.Departement === 'Paris' ? businessRules.veryEligibleDistanceParis.value : businessRules.veryEligibleDistanceDefault.value;
-  const intermediateDistanceThreshold =
-    demand.Departement === 'Paris' ? businessRules.eligibleDistanceParis.value : businessRules.eligibleDistanceDefault.value;
+  const { closeDistance: distanceThreshold, distanceCategory } = classifyConnectionDistance(
+    demand['Distance au réseau'],
+    demand.Departement === 'Paris'
+  );
   return (
     <Layout>
       <Text>Bonjour,</Text>
@@ -57,7 +57,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
       {demand.Structure === 'Copropriété' && (
         <>
           {demand['Type de chauffage'] === 'Collectif' &&
-            (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < distanceThreshold ? (
+            (distanceCategory === 'close' ? (
               <>
                 <Text>
                   Votre copropriété est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
@@ -82,7 +82,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
                   disponibles.
                 </Text>
               </>
-            ) : isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < intermediateDistanceThreshold ? (
+            ) : distanceCategory !== 'far' ? (
               <>
                 <Text>
                   Votre copropriété <strong>n'est pas à proximité immédiate d'un réseau de chaleur</strong>. Cependant, elle reste
@@ -114,7 +114,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             ))}
 
           {demand['Type de chauffage'] === 'Individuel' &&
-            (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < intermediateDistanceThreshold ? (
+            (distanceCategory !== 'far' ? (
               <>
                 <Text>
                   Votre copropriété se situe <strong>à proximité d'un réseau de chaleur</strong>. Cependant, au vu de votre mode de
@@ -151,7 +151,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
       {(demand.Structure === 'Tertiaire' || demand.Structure === 'Bailleur social' || demand.Structure === 'Autre') && (
         <>
           {demand['Type de chauffage'] === 'Collectif' &&
-            (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < distanceThreshold ? (
+            (distanceCategory === 'close' ? (
               <>
                 <Text>
                   Votre adresse est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
@@ -164,7 +164,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
                   recontacter.
                 </Text>
               </>
-            ) : isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < intermediateDistanceThreshold ? (
+            ) : distanceCategory !== 'far' ? (
               <>
                 <Text>
                   Votre bâtiment <strong>n'est pas à proximité immédiate d'un réseau de chaleur</strong>. Cependant, il reste suffisamment
@@ -194,7 +194,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             ))}
 
           {demand['Type de chauffage'] === 'Individuel' &&
-            (isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < intermediateDistanceThreshold ? (
+            (distanceCategory !== 'far' ? (
               <>
                 <Text>
                   Votre bâtiment se situe <strong>à proximité d'un réseau de chaleur</strong>. Cependant, au vu de votre mode de chauffage
@@ -233,7 +233,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
 
       {demand.Structure === 'Maison individuelle' && (
         <>
-          {isDefined(demand['Distance au réseau']) && demand['Distance au réseau'] < intermediateDistanceThreshold ? (
+          {distanceCategory !== 'far' ? (
             <Text>
               Votre adresse se situe <strong>à proximité d'un réseau de chaleur</strong>. Cependant, le raccordement des maisons
               individuelles aux réseaux de chaleur reste rare à ce jour, pour des raisons techniques et économiques. Nous transmettons tout

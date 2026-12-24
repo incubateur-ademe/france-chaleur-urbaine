@@ -39,7 +39,8 @@ describe('saving a result without submitting a demand', () => {
     fireEvent.click(submit);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('C’est envoyé'));
     expect(mutation.mutateAsync).toHaveBeenCalledWith({ acceptedTerms: true, email: 'visitor@example.fr', result });
-    expect(trackPostHogEvent).toHaveBeenCalledWith('result:shared', { method: 'email', result_type: 'heat-network' });
+    expect(trackPostHogEvent).not.toHaveBeenCalledWith('result:shared', expect.anything());
+    expect(trackPostHogEvent).toHaveBeenCalledWith('result:email_requested', { result_type: 'heat-network' });
   });
 
   it('keeps the form after an SMTP failure and does not track a successful share', async () => {

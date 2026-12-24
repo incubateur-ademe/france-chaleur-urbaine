@@ -15,6 +15,20 @@ import { type ChoixChauffageParams, choixChauffageQueryParsers, useChoixChauffag
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 
 describe('useChoixChauffageQueryParams', () => {
+  it('shares updated simulation inputs without attribution, personal details or advisor selection', async () => {
+    const { result } = renderHook(() => useChoixChauffageQueryParams(), {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(NuqsTestingAdapter, {
+          children,
+          hasMemory: true,
+          searchParams: '?adresse=Paris&contact=conseiller&email=test@example.fr&utm_campaign=private&nbLogements=4',
+        }),
+    });
+    await act(async () => {
+      await result.current.setParams({ constructionId: 'building', nbLogements: 16 });
+    });
+    expect(result.current.shareParameters).toStrictEqual({ adresse: 'Paris', construction_id: 'building', nbLogements: '16' });
+  });
   it.each([
     {
       label: 'housing type',

@@ -75,7 +75,7 @@ Permissions are managed in `user_permissions` table (not string tags). See `secu
 5. Citizen can submit a connection demand (form → `demands` table).
 
 **Save a result by email:**
-The `saved-results` module stores one latest result and CGU acceptance per normalized email in PostgreSQL (no Grist export). Heat-network results replay the home test with address and exact building type; multi-ENR results retain simulation parameters. Immediate email plus one reminder 90 days after the latest save, cancelled by a stable one-click token or suppressed when either kind of demand exists for the email. A cancelled or claimed reminder never rearms. The daily cron checks current CCRT coverage; durable claims prevent automatic retries after uncertain SMTP outcomes. See `/admin/doc/chaleur-renouvelable`.
+The `saved-results` module stores one latest result and CGU acceptance per normalized email in PostgreSQL (no Grist export). Heat-network results replay the home test with address and exact building type; multi-ENR results retain simulation parameters. Immediate email plus one reminder 90 days after the latest save, cancelled by a stable one-click token or suppressed when either kind of demand was submitted for the email since the latest save. A cancelled or attempted reminder never rearms. The daily cron checks collective heating, available solutions and current CCRT coverage; durable claims prevent automatic retries after uncertain SMTP outcomes. See `/admin/doc/chaleur-renouvelable`.
 
 **Demand lifecycle:**
 1. Citizen submits demand (status: pending).

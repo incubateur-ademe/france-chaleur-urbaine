@@ -21,7 +21,7 @@ export function SaveResultForm({ result }: SaveResultFormProps) {
     defaultValues: { acceptedTerms: true, email: '' },
     onSubmit: async ({ value }) => {
       await save.mutateAsync({ ...value, result });
-      trackPostHogEvent('result:shared', { method: 'email', result_type: result.kind });
+      trackPostHogEvent('result:email_requested', { result_type: result.kind });
       setSent(true);
     },
   });
