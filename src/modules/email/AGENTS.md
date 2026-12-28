@@ -164,7 +164,7 @@ Le typing garantit que `templateProps` correspond aux props du composant cible.
 
 ### Traçabilité (obligatoire)
 
-L’option `onSmtpAttempt` signale le passage à l’envoi SMTP après les contrôles d’exclusion et le rendu. Le cron des résultats sauvegardés s’en sert pour distinguer une erreur de préparation d’une tentative dont la livraison est incertaine.
+L’option asynchrone `beforeSmtp` permet un dernier contrôle après les exclusions et le rendu avec `onExcluded: skip`. Si elle renvoie `false`, aucun email ni événement d’envoi n’est produit. Le cron des résultats sauvegardés s’en sert pour distinguer une erreur de préparation d’une tentative dont la livraison est incertaine.
 
 Chaque envoi laisse un événement d'audit `email_sent`, pour qu'un admin retrouve les emails liés à une demande ou reçus par un compte. Le dernier argument désigne ce dont parle l'email par un identifiant, un seul : `{ demandId }`, `{ ccrtDemandId }`, `{ userId }`, `{ networkChangeRequestId }` ou `{ savedResultId }` (table `emailTraceContexts` dans `constants.ts` : un nouveau type d'objet tracé = une ligne). L'événement porte le type de modèle, son libellé au moment de l'envoi (le modèle peut disparaître ensuite) et les destinataires, jamais d'adresse ni de props du modèle (jetons d'activation, données personnelles).
 

@@ -60,7 +60,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             (distanceCategory === 'close' ? (
               <>
                 <Text>
-                  Votre copropriété est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
+                  Votre copropriété est située <strong>à proximité d’un réseau de chaleur ({distanceThreshold}&nbsp;m ou moins)</strong>. De
                   plus, au vu de votre mode de chauffage actuel, votre immeuble dispose déjà d’un réseau de distribution interne et
                   d’équipements adaptés au sein des logements&nbsp;: il s’agit du cas le plus favorable pour un raccordement.
                 </Text>
@@ -154,7 +154,7 @@ const ConfirmationDemande = ({ demand }: ConfirmationDemandeProps) => {
             (distanceCategory === 'close' ? (
               <>
                 <Text>
-                  Votre adresse est située <strong>à proximité d’un réseau de chaleur (moins de {distanceThreshold}&nbsp;m)</strong>. De
+                  Votre adresse est située <strong>à proximité d’un réseau de chaleur ({distanceThreshold}&nbsp;m ou moins)</strong>. De
                   plus, au vu de votre mode de chauffage actuel, votre immeuble dispose déjà d’équipements adaptés, notamment d’un réseau de
                   distribution interne&nbsp;: il s’agit du cas le plus favorable pour un raccordement.
                 </Text>

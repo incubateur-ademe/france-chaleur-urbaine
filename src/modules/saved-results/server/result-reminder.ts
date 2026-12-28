@@ -1,10 +1,10 @@
-import type { Transaction } from 'kysely';
-
 import { isCcrtHousingEligible } from '@/modules/chaleur-renouvelable/constants';
 import { getCcrtTerritory, hasCcrtTerritoryCoverage } from '@/modules/chaleur-renouvelable/server/ccrt-access';
 import { sendEmailTemplate } from '@/modules/email';
-import { type DB, kdb, sql } from '@/server/db/kysely';
+import { kdb, sql } from '@/server/db/kysely';
 import { createLogger } from '@/server/helpers/logger';
+
+import { getResultEmailDetails } from '../email-details';
 
 const logger = createLogger('saved-results');
 
@@ -18,16 +18,16 @@ export const cancelResultReminder = async (token: string): Promise<void> => {
     .execute();
 };
 
-const hasSubmittedDemand = async (transaction: Transaction<DB>, email: string, since: Date) => {
+const hasSubmittedDemand = async (email: string, since: Date) => {
   const [classic, renewable] = await Promise.all([
-    transaction
+    kdb
       .selectFrom('demands')
       .select('id')
       .where((expression) => expression(sql`lower(trim(${expression.ref('legacy_values')}->>'Mail'))`, '=', email))
       .where('created_at', '>=', since)
       .limit(1)
       .executeTakeFirst(),
-    transaction
+    kdb
       .selectFrom('demands_chaleur_renouvelable')
       .select('id')
       .where((expression) => expression(expression.fn('lower', [expression.fn('trim', ['email'])]), '=', email))
@@ -65,7 +65,7 @@ export const sendSavedResultReminders = async (): Promise<void> => {
 };
 
 async function sendReminder(id: string) {
-  const claimed = await kdb
+  const saved = await kdb
     .updateTable('saved_results')
     .set({ reminder_claimed_at: new Date() })
     .where('id', '=', id)
@@ -73,65 +73,58 @@ async function sendReminder(id: string) {
     .where('reminder_due_at', '<=', new Date())
     .where('reminder_claimed_at', 'is', null)
     .where('reminder_cancelled_at', 'is', null)
-    .returning('id')
+    .returning(['id', 'email', 'result', 'terms_accepted_at', 'cancellation_token'])
     .executeTakeFirst();
-  if (!claimed) {
+  if (!saved) {
     return;
   }
   let smtpAttempted = false;
   try {
-    await kdb.transaction().execute(async (transaction) => {
-      const saved = await transaction
-        .selectFrom('saved_results')
-        .select(['id', 'email', 'result', 'terms_accepted_at', 'cancellation_token', 'reminder_cancelled_at', 'reminder_due_at'])
-        .where('id', '=', claimed.id)
-        .forUpdate()
-        .executeTakeFirstOrThrow();
-      if (saved.reminder_cancelled_at) {
-        return;
-      }
-      // A save between the inventory and the lock postpones the still-pending reminder.
-      if (saved.reminder_due_at > new Date()) {
-        await transaction.updateTable('saved_results').set({ reminder_claimed_at: null }).where('id', '=', saved.id).execute();
-        return;
-      }
-      const result = saved.result;
-      const isCcrtDemandEligible =
-        result.kind === 'renewable' &&
-        result.solutions.length > 0 &&
-        isCcrtHousingEligible(result.buildingType) &&
-        (await hasCcrtTerritoryCoverage(await getCcrtTerritory(result.cityCode, null, { lat: result.latitude, lon: result.longitude })));
-      if (await hasSubmittedDemand(transaction, saved.email, saved.terms_accepted_at)) {
-        return;
-      }
-      const sent = await sendEmailTemplate(
-        'resultats.demandeur.rappel-resultat',
-        { email: saved.email },
-        {
-          cancellationToken: saved.cancellation_token,
-          isCcrtDemandEligible,
-          reminder: true,
-          result,
-          savedAt: saved.terms_accepted_at.toISOString(),
+    const result = saved.result;
+    const isCcrtDemandEligible =
+      result.kind === 'renewable' &&
+      result.solutions.length > 0 &&
+      isCcrtHousingEligible(result.buildingType) &&
+      (await hasCcrtTerritoryCoverage(await getCcrtTerritory(result.cityCode, null, { lat: result.latitude, lon: result.longitude })));
+    if (await hasSubmittedDemand(saved.email, saved.terms_accepted_at)) {
+      return;
+    }
+    const sent = await sendEmailTemplate(
+      'resultats.demandeur.rappel-resultat',
+      { email: saved.email },
+      {
+        cancellationToken: saved.cancellation_token,
+        isCcrtDemandEligible,
+        reminder: true,
+        result,
+        savedAt: saved.terms_accepted_at.toISOString(),
+      },
+      {
+        beforeSmtp: async () => {
+          // A cancellation or a new successful save during rendering takes priority.
+          const current = await kdb
+            .selectFrom('saved_results')
+            .select(['reminder_cancelled_at', 'reminder_due_at'])
+            .where('id', '=', id)
+            .executeTakeFirstOrThrow();
+          if (current.reminder_cancelled_at) {
+            return false;
+          }
+          if (current.reminder_due_at > new Date()) {
+            await kdb.updateTable('saved_results').set({ reminder_claimed_at: null }).where('id', '=', id).execute();
+            return false;
+          }
+          smtpAttempted = true;
+          return true;
         },
-        {
-          onExcluded: 'skip',
-          onSmtpAttempt: () => {
-            smtpAttempted = true;
-          },
-          savedResultId: saved.id,
-          subject:
-            result.kind === 'heat-network'
-              ? result.distanceCategory === 'far'
-                ? '[France Chaleur Urbaine] D’autres solutions de chauffage renouvelable pour votre immeuble'
-                : '[France Chaleur Urbaine] Où en est votre projet de raccordement ?'
-              : '[France Chaleur Urbaine] Où en est votre projet de chauffage renouvelable ?',
-        }
-      );
-      if (sent) {
-        await transaction.updateTable('saved_results').set({ reminder_sent_at: new Date() }).where('id', '=', saved.id).execute();
+        onExcluded: 'skip',
+        savedResultId: saved.id,
+        subject: getResultEmailDetails(result, true, isCcrtDemandEligible).subject,
       }
-    });
+    );
+    if (sent) {
+      await kdb.updateTable('saved_results').set({ reminder_sent_at: new Date() }).where('id', '=', saved.id).execute();
+    }
   } catch (error) {
     if (!smtpAttempted) {
       await kdb.updateTable('saved_results').set({ reminder_claimed_at: null }).where('id', '=', id).execute();

@@ -94,6 +94,7 @@ describe('creation-user', () => {
     it('stores acquisition in its dedicated column without duplicating it in legacy values', async () => {
       const acquisition = {
         campaign: 'chauffage-automne',
+        content: 'demander-etude',
         formPage: '/carte',
         keyword: 'pompe à chaleur',
         landingPage: '/',

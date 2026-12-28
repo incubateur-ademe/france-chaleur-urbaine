@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { renderEmailScenario } from '@/modules/email/email.config';
 
-import { immediateScenarios, reminderScenarios } from './resultat';
+import { immediateScenarios, reminderScenarios } from './resultat.scenarios';
 
 describe.each([
   { scenarios: immediateScenarios, type: 'resultats.demandeur.envoi-resultat' as const },

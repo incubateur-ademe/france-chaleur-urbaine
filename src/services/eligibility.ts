@@ -10,10 +10,10 @@ const getDistanceThresholds = (isParis: boolean) =>
         veryEligibleDistance: businessRules.veryEligibleDistanceDefault.value,
       };
 
-/** Confirmation and follow-up emails use strict distance thresholds for the building's department. */
+/** Confirmation and follow-up emails use inclusive distance thresholds for the building's department. */
 export const classifyConnectionDistance = (distance: number | null | undefined, isParis: boolean) => {
   const { veryEligibleDistance, eligibleDistance } = getDistanceThresholds(isParis);
   const distanceCategory =
-    distance == null || distance >= eligibleDistance ? 'far' : distance < veryEligibleDistance ? 'close' : 'intermediate';
+    distance == null || distance > eligibleDistance ? 'far' : distance <= veryEligibleDistance ? 'close' : 'intermediate';
   return { closeDistance: veryEligibleDistance, distanceCategory } as const;
 };

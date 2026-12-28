@@ -22,15 +22,18 @@ export function getAcquisition() {
   const source = hasGoogleClick ? 'google' : readParameter('utm_source');
   const medium = hasGoogleClick ? 'cpc' : readParameter('utm_medium');
   const campaign = readParameter('utm_campaign');
+  const content = readParameter('utm_content');
   const keyword = readParameter('utm_term');
   const context = getTrackingContext();
   const integrationId = readParameter('source');
   const page = window.location.pathname.slice(0, 1000);
-  const taggedCampaign = source || medium || campaign || keyword ? JSON.stringify([source, medium, campaign, keyword]) : null;
+  const taggedCampaign =
+    source || medium || campaign || keyword || content ? JSON.stringify([source, medium, campaign, keyword, content]) : null;
   if (!currentAcquisition || (taggedCampaign && taggedCampaign !== lastTaggedCampaign)) {
     lastTaggedCampaign = taggedCampaign;
     currentAcquisition = {
       campaign,
+      ...(content ? { content } : {}),
       ...(keyword ? { keyword } : {}),
       landingPage: page,
       medium,

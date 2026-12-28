@@ -59,6 +59,7 @@ export const demandOriginFields = [
   ['source', 'Source de campagne'],
   ['medium', 'Support de campagne'],
   ['campaign', 'Campagne'],
+  ['content', 'Contenu de campagne'],
   ['keyword', 'Mot-clé'],
   ['creationMethod', 'Mode de création'],
 ] as const satisfies ReadonlyArray<readonly [keyof Acquisition, string]>;
@@ -102,7 +103,7 @@ export const classifyDemandOrigin = (acquisition: Acquisition | null, integratio
   if (sourceChannel) {
     return result(sourceChannel, detail);
   }
-  if (acquisition.source || acquisition.medium || acquisition.campaign || acquisition.keyword) {
+  if (acquisition.source || acquisition.medium || acquisition.campaign || acquisition.keyword || acquisition.content) {
     return result('campaign', detail);
   }
   if (acquisition.referrer) {

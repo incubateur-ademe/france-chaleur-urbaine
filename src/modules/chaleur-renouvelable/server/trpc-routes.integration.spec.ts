@@ -462,7 +462,12 @@ describe('batEnrRouter', () => {
     it('persists campaign attribution on a CCRT demand for admins only', async () => {
       await seedTableUser([testUsers.admin, testUsers.ccrt]);
       await seedDepartmentPermission(testUsers.ccrt.id!, '13');
-      const acquisition = { campaign: 'chauffage-automne', medium: 'cpc', source: 'google' };
+      const acquisition = {
+        campaign: 'resultats.demandeur.rappel-resultat.renewable_ccrt',
+        content: 'demander-accompagnement',
+        medium: 'transactional-email',
+        source: 'fcu',
+      };
       const result = await createTestCaller(null).batEnr.createDemandeChaleurRenouvelable(
         buildCcrtExperimentationDemandInput({ acquisition, isPublicAdvisorSelected: true })
       );

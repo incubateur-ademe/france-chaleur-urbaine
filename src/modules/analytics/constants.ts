@@ -9,6 +9,7 @@ const zAcquisitionPath = z
 
 export const zAcquisition = z.object({
   campaign: z.string().trim().max(200).nullable(),
+  content: z.string().trim().max(200).optional(),
   creationMethod: z.enum(['admin', 'api', 'batch', 'transfer']).optional(),
   fcuEmail: z.boolean().optional(),
   formPage: zAcquisitionPath,

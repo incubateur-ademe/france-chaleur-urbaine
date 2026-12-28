@@ -44,6 +44,19 @@ describe('acquisition attribution', () => {
     expect(getAcquisition()).toStrictEqual({ ...snapshot, formPage: '/contact', keyword: 'bois', medium: 'cpc', source: 'google' });
   });
 
+  it('distinguishes two CTAs in the same campaign and clears content on a new campaign', async () => {
+    const { getAcquisition } = await import('./acquisition');
+    const campaign = 'resultats.demandeur.envoi-resultat.network_close';
+    for (const content of ['revoir-resultat', 'demander-etude']) {
+      window.history.replaceState({}, '', `/?utm_campaign=${campaign}&utm_content=${content}`);
+      getAcquisition();
+      window.history.replaceState({}, '', '/contact');
+      expect(zAcquisition.parse(getAcquisition())).toMatchObject({ campaign, content, formPage: '/contact' });
+    }
+    window.history.replaceState({}, '', '/?utm_campaign=other');
+    expect(getAcquisition()).not.toHaveProperty('content');
+  });
+
   it.each(['gclid', 'gbraid', 'wbraid'])('identifies Google Ads from %s without retaining the click identifier', async (parameter) => {
     const { getAcquisition } = await import('./acquisition');
     window.history.replaceState({}, '', `/?${parameter}=private-click-id&utm_campaign=chauffage`);

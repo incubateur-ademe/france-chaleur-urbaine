@@ -1,7 +1,7 @@
 import { typeLogementOptions } from '@/modules/chaleur-renouvelable/constants';
 import { Button, Layout, Link, Note, SummaryTable, Text } from '@/modules/email/react-email/components';
-import { defineEmailScenarios } from '@/modules/email/scenarios';
 import type { NetworkSnapshot, RenewableSnapshot, SavedResultSnapshot } from '@/modules/saved-results/constants';
+import { getResultEmailDetails } from '@/modules/saved-results/email-details';
 import { getRenewableResultPath, getSavedResultPath } from '@/modules/saved-results/links';
 import type { HeatNetwork } from '@/types/HeatNetworksResponse';
 
@@ -24,17 +24,7 @@ export default function ResultEmail({
   reminder = false,
   isCcrtDemandEligible = false,
 }: ResultEmailProps) {
-  const variant =
-    result.kind === 'heat-network'
-      ? result.isCity
-        ? 'network_city'
-        : `network_${result.distanceCategory}`
-      : !reminder
-        ? 'renewable'
-        : isCcrtDemandEligible
-          ? 'renewable_ccrt'
-          : 'renewable_france_renov';
-  const campaign = `resultats.demandeur.${reminder ? 'rappel' : 'envoi'}-resultat.${variant}`;
+  const { campaign } = getResultEmailDetails(result, reminder, isCcrtDemandEligible);
   return (
     <Layout>
       <Text>Bonjour,</Text>
@@ -107,7 +97,7 @@ function NetworkResult({ result, campaign }: NetworkProps) {
         <>
           <SummaryTable
             rows={[
-              ['Potentiel de raccordement', getNetworkPotential(result.network)],
+              ['Potentiel de raccordement', getNetworkPotential(result.network, result.distanceCategory)],
               ['Réseau le plus proche', result.network.name],
               ['Distance à vol d’oiseau', result.network.distance == null ? null : `${result.network.distance} m`],
               ['Gestionnaire', result.network.gestionnaire],
@@ -147,7 +137,7 @@ function NetworkResult({ result, campaign }: NetworkProps) {
   );
 }
 
-function getNetworkPotential(network: HeatNetwork) {
+function getNetworkPotential(network: HeatNetwork, distanceCategory: NetworkSnapshot['distanceCategory']) {
   if (network.hasNoTraceNetwork) {
     return 'Réseau présent dans la commune, distance à confirmer';
   }
@@ -157,9 +147,7 @@ function getNetworkPotential(network: HeatNetwork) {
   if (network.futurNetwork) {
     return 'Réseau en projet à proximité';
   }
-  return network.distance !== null && network.veryEligibleDistance !== null && network.distance <= network.veryEligibleDistance
-    ? 'Favorable : réseau à proximité immédiate'
-    : 'Envisageable : réseau assez proche';
+  return distanceCategory === 'close' ? 'Favorable : réseau à proximité immédiate' : 'Envisageable : réseau assez proche';
 }
 
 function DiscoverSolutions({ result, campaign }: NetworkProps) {
@@ -200,7 +188,7 @@ function NetworkReminder({ result, campaign }: NetworkProps) {
       {result.distanceCategory === 'close' ? (
         <>
           <Text>
-            {intro} Votre bâtiment est situé <strong>à proximité d’un réseau de chaleur (moins de {result.closeDistance}&nbsp;m)</strong>.
+            {intro} Votre bâtiment est situé <strong>à proximité d’un réseau de chaleur ({result.closeDistance}&nbsp;m ou moins)</strong>.
             Si votre immeuble est chauffé collectivement, il s’agit du cas le plus favorable pour un raccordement.
           </Text>
           <Text>
@@ -290,101 +278,3 @@ function RenewableReminder({ result, campaign, eligible }: RenewableProps & { el
     </>
   );
 }
-const networkResult: SavedResultSnapshot = {
-  address: '10 rue de Rivoli, 75001 Paris',
-  buildingType: 'immeuble_chauffage_collectif',
-  cityCode: '75101',
-  closeDistance: 60,
-  distanceCategory: 'close',
-  kind: 'heat-network',
-  latitude: 48.8566,
-  longitude: 2.3522,
-  network: {
-    co2: null,
-    distance: 25,
-    futurNetwork: false,
-    gestionnaire: 'CPCU',
-    hasNoTraceNetwork: false,
-    hasPDP: true,
-    id: '7501C',
-    inPDP: true,
-    isClasse: true,
-    isEligible: true,
-    name: 'Réseau de Paris',
-    tauxENRR: 50,
-    veryEligibleDistance: 60,
-  },
-};
-const renewableResult: SavedResultSnapshot = {
-  address: networkResult.address,
-  buildingType: networkResult.buildingType,
-  cityCode: networkResult.cityCode,
-  kind: 'renewable',
-  latitude: networkResult.latitude,
-  longitude: networkResult.longitude,
-  parameters: {},
-  solutions: ['Géothermie', 'Solaire thermique'],
-};
-const scenarioProps = { cancellationToken: '00000000-0000-4000-8000-000000000001', savedAt: '2026-12-22T12:00:00Z' };
-export const immediateScenarios = defineEmailScenarios<typeof ResultEmail>({
-  projet: {
-    label: 'Réseau en projet sans distance',
-    props: {
-      ...scenarioProps,
-      result: {
-        ...networkResult,
-        distanceCategory: 'far',
-        network: { ...networkResult.network, distance: null, futurNetwork: true, inPDP: false },
-      },
-    },
-  },
-  renouvelable: { label: 'Résultat multi-ENR', props: { ...scenarioProps, result: renewableResult } },
-  reseau: { label: 'Résultat réseau de chaleur', props: { ...scenarioProps, result: networkResult } },
-  sansTrace: {
-    label: 'Réseau sans tracé',
-    props: {
-      ...scenarioProps,
-      result: {
-        ...networkResult,
-        distanceCategory: 'far',
-        network: { ...networkResult.network, distance: null, hasNoTraceNetwork: true, inPDP: false, isEligible: false },
-      },
-    },
-  },
-  ville: {
-    label: 'Résultat à l’échelle de la commune',
-    props: {
-      ...scenarioProps,
-      result: {
-        ...networkResult,
-        cityNetwork: { basedOnCity: true, cityHasFuturNetwork: false, cityHasNetwork: true },
-        distanceCategory: 'far',
-        isCity: true,
-      },
-    },
-  },
-});
-export const reminderScenarios = defineEmailScenarios<typeof ResultEmail>({
-  ccrt: {
-    label: 'Territoire couvert par un CCRT',
-    props: { ...scenarioProps, isCcrtDemandEligible: true, reminder: true, result: renewableResult },
-  },
-  eloigne: {
-    label: 'Réseau éloigné',
-    props: {
-      ...scenarioProps,
-      reminder: true,
-      result: {
-        ...networkResult,
-        distanceCategory: 'far',
-        network: { ...networkResult.network, distance: 520, inPDP: false, isEligible: false },
-      },
-    },
-  },
-  franceRenov: { label: 'Territoire non couvert', props: { ...scenarioProps, reminder: true, result: renewableResult } },
-  intermediaire: {
-    label: 'Réseau intermédiaire',
-    props: { ...scenarioProps, reminder: true, result: { ...networkResult, distanceCategory: 'intermediate' } },
-  },
-  proche: { label: 'Réseau proche', props: { ...scenarioProps, reminder: true, result: networkResult } },
-});

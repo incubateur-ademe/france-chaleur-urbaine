@@ -62,7 +62,8 @@ import AccuseReceptionModificationReseau, {
 import DemandeModificationReseauAcceptee, {
   scenarios as demandeModificationReseauAccepteeScenarios,
 } from './templates/reseaux/demandeur/demande-acceptee';
-import ResultEmail, { immediateScenarios, reminderScenarios } from './templates/resultats/demandeur/resultat';
+import ResultEmail from './templates/resultats/demandeur/resultat';
+import { immediateScenarios, reminderScenarios } from './templates/resultats/demandeur/resultat.scenarios';
 
 /**
  * Définition d'un modèle d'email. Le générique `C` lie le composant React

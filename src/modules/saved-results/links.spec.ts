@@ -53,9 +53,11 @@ describe.each([
     { distance: null, expected: 'far' },
     { distance: 0, expected: 'close' },
     { distance: close - 1, expected: 'close' },
-    { distance: close, expected: 'intermediate' },
+    { distance: close, expected: 'close' },
+    { distance: close + 1, expected: 'intermediate' },
     { distance: intermediate - 1, expected: 'intermediate' },
-    { distance: intermediate, expected: 'far' },
+    { distance: intermediate, expected: 'intermediate' },
+    { distance: intermediate + 1, expected: 'far' },
   ])('$distance -> $expected', ({ distance, expected }) => {
     expect(classifyConnectionDistance(distance, cityCode.startsWith('75')).distanceCategory).toStrictEqual(expected);
   });

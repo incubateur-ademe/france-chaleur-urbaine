@@ -88,6 +88,32 @@ describe('savedResults public routes', () => {
     }
   );
 
+  it('keeps the most recent successful result when SMTP replies arrive in reverse order', async () => {
+    const caller = createTestCaller(null);
+    const started = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<{ messageId: string }>();
+    vi.mocked(sendEmailTemplate).mockImplementationOnce(async () => {
+      started.resolve();
+      return pending.promise;
+    });
+    const first = caller.savedResults.save(input);
+    await started.promise;
+    const address = '20 rue de Rivoli, 75001 Paris';
+    await caller.savedResults.save({ ...input, result: { ...input.result, address } });
+    pending.resolve({ messageId: 'earlier' });
+    await first;
+    expect((await readSaved()).result.address).toStrictEqual(address);
+  });
+
+  it('keeps the previous successful snapshot when a replacement fails', async () => {
+    const caller = createTestCaller(null);
+    await caller.savedResults.save(input);
+    const original = await readSaved();
+    vi.mocked(sendEmailTemplate).mockRejectedValueOnce(new Error('SMTP unavailable'));
+    await expect(caller.savedResults.save({ ...input, result: { ...input.result, address: 'Paris' } })).rejects.toThrow();
+    expect(await readSaved()).toStrictEqual(original);
+  });
+
   it('keeps city-level results distinct from a point eligibility test', async () => {
     await createTestCaller(null).savedResults.save({ ...input, result: { ...input.result, address: 'Paris', isCity: true } });
     const saved = await readSaved();
@@ -284,13 +310,38 @@ describe('unique saved result reminders', () => {
     expect(sendEmailTemplate).not.toHaveBeenCalled();
   });
 
+  it.each(['cancel', 'save'])('checks for a concurrent %s just before SMTP', async (action) => {
+    const caller = createTestCaller(null);
+    await caller.savedResults.save(input);
+    const original = await readSaved();
+    await makeDue();
+    vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+      if (action === 'cancel') {
+        await caller.savedResults.cancelReminder({ token: original.cancellation_token });
+      } else {
+        await caller.savedResults.save(input);
+      }
+      expect(await options.beforeSmtp?.()).toBe(false);
+      return null;
+    });
+    await sendSavedResultReminders();
+    const saved = await readSaved();
+    expect(saved.reminder_sent_at).toBeNull();
+    if (action === 'save') {
+      expect(saved.reminder_claimed_at).toBeNull();
+      expect(saved.reminder_due_at.getTime()).toBeGreaterThan(Date.now());
+    } else {
+      expect(saved.reminder_cancelled_at).toBeInstanceOf(Date);
+    }
+  });
+
   it('keeps the reminder claimed after SMTP failure, preventing retries with uncertain delivery', async () => {
     await createTestCaller(null).savedResults.save(input);
     await makeDue();
     vi.mocked(sendEmailTemplate)
       .mockClear()
       .mockImplementationOnce(async (_type, _recipient, _props, options) => {
-        options.onSmtpAttempt?.();
+        await options.beforeSmtp?.();
         throw new Error('SMTP disconnected');
       });
     await expect(sendSavedResultReminders()).rejects.toThrow(AggregateError);
