@@ -212,6 +212,7 @@ const accountsJson = (permissionType: NetworkType | 'organization', resourceId: 
             .selectFrom('user_permissions as up')
             .select('up.id')
             .whereRef('up.user_id', '=', 'u.id')
+            .where(sql<boolean>`coalesce(up.rcu_access,'write')='write'`)
             .where('up.type', '=', permissionType)
             .where('up.resource_id', '=', resourceId)
         )

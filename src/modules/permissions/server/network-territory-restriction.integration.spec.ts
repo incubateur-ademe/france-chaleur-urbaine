@@ -51,7 +51,12 @@ const seedNetworkDemand = async (id: string, commune_code: string, arrondissemen
 beforeEach(async () => {
   await cleanDatabase();
   vi.clearAllMocks();
-  await seedTableUser([referent, northSales, southSales, admin]);
+  await seedTableUser(
+    [referent, northSales, southSales, admin].map((user) => ({
+      ...user,
+      preferences: JSON.stringify({ notifications: { new_demands: 'daily', pending_demands_reminder: true } }),
+    }))
+  );
   await Promise.all([
     seedReseauDeChaleur({ id_fcu: NETWORK_ID, ouvert_aux_raccordements: true }),
     seedReseauDeChaleur({ id_fcu: OTHER_NETWORK_ID, ouvert_aux_raccordements: true }),

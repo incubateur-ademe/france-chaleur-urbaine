@@ -1270,6 +1270,34 @@ export interface ZonesEtReseauxEnConstructionTiles {
 }
 
 export interface DB {
+  access_requests: {
+    id: Generated<string>;
+    requester_id: string;
+    kind: 'registration' | 'extension' | 'referral';
+    contact: JSONColumnType<import('@/modules/permissions/access').Referral | null, string | null | undefined>;
+    scopes: JSONColumnType<import('@/modules/permissions/access').ReviewedScope[]>;
+    comment: Generated<string>;
+    created_at: Generated<Timestamp>;
+    completed_at: Timestamp | null;
+    notified_at: Timestamp | null;
+  };
+  demand_notifications: {
+    available_at: Generated<Timestamp>;
+    ccrt_demand_id: string | null;
+    demand_id: string | null;
+    id: Generated<string>;
+    kind: keyof import('@/modules/users/constants').NotificationPreferences;
+    status: string | null;
+    user_id: string;
+  };
+  demand_notes: {
+    id: Generated<string>;
+    author_id: string | null;
+    demand_id: string;
+    body: string;
+    created_at: Generated<Timestamp>;
+    updated_at: Generated<Timestamp>;
+  };
   batiments_raccordes_reseaux_chaleur_froid_tiles: BatimentsRaccordesReseauxChaleurFroidTiles;
   bdnb_batenr: BdnbBatenr;
   bdnb_batiments: BdnbBatiments;
@@ -1317,6 +1345,14 @@ export interface DB {
   network_change_request_files: NetworkChangeRequestFiles;
   network_change_request_geometries: NetworkChangeRequestGeometries;
   network_change_requests: NetworkChangeRequests;
+  network_notes: {
+    author_id: string | null;
+    body: string;
+    created_at: Generated<Timestamp>;
+    id: Generated<string>;
+    network_id: number;
+    network_type: import('@/modules/reseaux/constants').NetworkType;
+  };
   network_files: NetworkFiles;
   network_reminders: NetworkReminders;
   organization_api_credentials: OrganizationApiCredentials;

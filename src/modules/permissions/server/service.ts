@@ -19,11 +19,16 @@ export {
 export const getUserPermissions = async (userId: string): Promise<Permission[]> => {
   const rows = await kdb
     .selectFrom('user_permissions')
-    .select(['type', 'resource_id', 'territory_codes'])
+    .select(['type', 'resource_id', 'territory_codes', 'rcu_access', 'renewable_access'])
     .where('user_id', '=', userId)
     .execute();
   // the restriction is only carried by the permissions that have one, so that the others keep their two-field shape
-  return rows.map(({ territory_codes, ...permission }) => (territory_codes ? { ...permission, territory_codes } : permission));
+  return rows.map(({ territory_codes, rcu_access, renewable_access, ...permission }) => ({
+    ...permission,
+    ...(territory_codes && { territory_codes }),
+    ...(rcu_access && { rcu_access }),
+    ...(renewable_access && { renewable_access }),
+  }));
 };
 
 // ─── Write ───────────────────────────────────────────────────────────────────
@@ -47,6 +52,8 @@ export const setUserPermissions = async (userId: string, permissions: Permission
         .insertInto('user_permissions')
         .values(
           permissions.map((p) => ({
+            rcu_access: p.rcu_access ?? null,
+            renewable_access: p.renewable_access ?? null,
             resource_id: p.resource_id,
             territory_codes: p.territory_codes ?? null,
             type: p.type,
@@ -60,7 +67,11 @@ export const setUserPermissions = async (userId: string, permissions: Permission
   // a changed territory restriction is traced as the permission removed, then added with its new territories
   const territoryKey = (permission: Permission) => [...(permission.territory_codes ?? [])].sort().join(',');
   const sameKey = (a: Permission, b: Permission) =>
-    a.type === b.type && a.resource_id === b.resource_id && territoryKey(a) === territoryKey(b);
+    a.type === b.type &&
+    a.resource_id === b.resource_id &&
+    territoryKey(a) === territoryKey(b) &&
+    a.rcu_access === b.rcu_access &&
+    a.renewable_access === b.renewable_access;
   const added = permissions.filter((p) => !oldPermissions.some((b) => sameKey(b, p)));
   const removed = oldPermissions.filter((b) => !permissions.some((p) => sameKey(p, b)));
 

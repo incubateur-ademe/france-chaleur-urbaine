@@ -205,19 +205,36 @@ describe('isUserResponsibleForDemand', () => {
     // Mix: territory + non-matching network → NOT responsible
     { expectedOutput: false, input: { demand: baseDemand, permissions: [networkWrongId, dept75], user: gestionnaire } },
 
-    // Demand without network → any matching territory permission grants responsibility
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [commune75056], user: collectivite } },
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [dept75], user: collectivite } },
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [region11], user: collectivite } },
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [eptT1], user: collectivite } },
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [epci200054781], user: collectivite } },
+    // A local authority only processes unassigned requests with an explicit territory delegation.
+    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [{ ...dept75, rcu_access: 'write' }], user: collectivite } },
+    {
+      expectedOutput: false,
+      input: { demand: baseDemand, permissions: [{ ...networkExistant, rcu_access: 'read' }, dept75], user: collectivite },
+    },
+    {
+      expectedOutput: true,
+      input: {
+        demand: baseDemand,
+        permissions: [
+          { ...networkExistant, rcu_access: 'write' },
+          { ...dept75, rcu_access: 'read' },
+        ],
+        user: collectivite,
+      },
+    },
+    { expectedOutput: false, input: { demand: baseDemand, permissions: [{ ...networkExistant, rcu_access: 'none' }], user: gestionnaire } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [commune75056], user: collectivite } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [dept75], user: collectivite } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [region11], user: collectivite } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [eptT1], user: collectivite } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [epci200054781], user: collectivite } },
     { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [epciWrong], user: collectivite } },
     { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [dept13], user: collectivite } },
     // Demand without network + only network perm → NOT responsible (case theoretical, perm route wouldn't grant access)
     { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [networkExistant], user: gestionnaire } },
 
     // Custom territory behaves like any territory permission: triage on unaffected demands, read-only otherwise
-    { expectedOutput: true, input: { demand: unaffectedDemand, permissions: [customTerritoryParis], user: collectivite } },
+    { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [customTerritoryParis], user: collectivite } },
     { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [customTerritoryWrong], user: collectivite } },
     { expectedOutput: false, input: { demand: baseDemand, permissions: [customTerritoryParis], user: collectivite } },
     { expectedOutput: false, input: { demand: unaffectedDemand, permissions: [customTerritoryParis], user: ccrt } },

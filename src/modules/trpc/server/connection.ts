@@ -1,9 +1,6 @@
-import {
-  userRoles,
-  userRolesWithPermissions,
-  userRolesWithPermissionsHeatNetwork,
-  userRolesWithPermissionsRenewableHeat,
-} from '@/types/enum/UserRole';
+import { TRPCError } from '@trpc/server';
+
+import { userRoles, userRolesWithPermissions, userRolesWithPermissionsHeatNetwork } from '@/types/enum/UserRole';
 
 import { type AuthConfig, type Context, t } from './context';
 import { createAuthMiddleware } from './middlewares/auth';
@@ -42,12 +39,21 @@ export const routeAuthenticated = route.meta({ auth: { authenticated: true } });
  *
  * - `adminRoute` : admin uniquement.
  * - `demandAccessRoute` : admin + rôles des demandes de raccordement (gestionnaire, collectivite, alec).
- * - `renewableHeatAccessRoute` : admin + CCRT, avec filtrage territorial dans les services.
+ * - `renewableHeatAccessRoute` : admin + CCRT + droits EnR explicites, avec filtrage territorial dans les services.
  * - `permissionAccessRoute` : admin + tous les rôles avec permissions, dont les CCRT.
  * - `authRoute` : tout utilisateur authentifié (tous les rôles).
  */
 export const adminRoute = routeRole(['admin']);
 export const demandAccessRoute = routeRole(['admin', ...userRolesWithPermissionsHeatNetwork]);
-export const renewableHeatAccessRoute = routeRole(['admin', ...userRolesWithPermissionsRenewableHeat]);
+export const renewableHeatAccessRoute = routeRole(['admin', ...userRolesWithPermissions]).use(async ({ ctx, next }) => {
+  if (ctx.user.role === 'admin' || ctx.user.role === 'ccrt') {
+    return next();
+  }
+  const permissions = await ctx.getPermissions();
+  if (!permissions.some((p) => p.renewable_access === 'read' || p.renewable_access === 'write')) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Permissions invalides' });
+  }
+  return next({ ctx: { getPermissions: async () => permissions } });
+});
 export const permissionAccessRoute = routeRole(['admin', ...userRolesWithPermissions]);
 export const authRoute = routeRole([...userRoles]);

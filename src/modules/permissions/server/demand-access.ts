@@ -6,6 +6,7 @@ import { kdb } from '@/server/db/kysely';
 import { type UserRole, userRolesWithPermissionsHeatNetwork, userRolesWithPermissionsRenewableHeat } from '@/types/enum/UserRole';
 import { ObjectEntries } from '@/utils/typescript';
 
+import { getEffectiveRcuAccess } from '../access';
 import {
   customTerritoryPermissionType,
   type NetworkPermission,
@@ -82,6 +83,7 @@ export const buildDemandAccessFilter = (
   user: UserWithRole,
   permissions: Permission[]
 ): (<QB extends SelectQueryBuilder<any, 'demands', any>>(qb: QB) => QB) => {
+  permissions = permissions.filter((p) => p.rcu_access !== 'none');
   const applyFilter = <O>(qb: SelectQueryBuilder<DB, 'demands', O>): SelectQueryBuilder<DB, 'demands', O> => {
     if (user.role === 'admin') {
       return qb;
@@ -209,7 +211,7 @@ const matchesOrganization =
     isOrganizationPermissionType(p.type) && demand.network_organization_id !== null && demand.network_organization_id === p.resource_id;
 
 /**
- * Vrai ssi l'utilisateur peut **consulter** cette demande (tableau, export, historique mail, etc.).
+ * Vrai ssi l'utilisateur peut **consulter** cette demande (tableau, export).
  * - admin : toujours
  * - rôles sans permissions / demande non validée : jamais
  * - sinon : au moins une permission (réseau OU territoire) matche
@@ -222,14 +224,17 @@ export const canUserAccessDemand = (user: UserWithRole, permissions: Permission[
     return false;
   }
 
-  return permissions.some((p) => matchesNetworkAffectation(demand)(p) || matchesOrganization(demand)(p) || matchesTerritory(demand)(p));
+  return permissions.some(
+    (p) =>
+      p.rcu_access !== 'none' && (matchesNetworkAffectation(demand)(p) || matchesOrganization(demand)(p) || matchesTerritory(demand)(p))
+  );
 };
 
 /**
  * Vrai ssi l'utilisateur doit **traiter** cette demande (statut, contact, commentaire, mail).
  * - admin / rôles sans permissions / demande non validée : jamais responsable
  * - demande affectée à un réseau : seule une perm réseau matchante donne la responsabilité
- * - demande sans réseau : toute perm territoire matchante suffit (rôle de triage)
+ * - demande sans réseau : permission de réponse territoriale (rôle de triage)
  */
 export const isUserResponsibleForDemand = (user: UserWithRole, permissions: Permission[], demand: DemandForAccess): boolean => {
   if (user.role === 'admin' || !isHeatNetworkDemandRole(user.role) || !demand.validated) {
@@ -241,7 +246,7 @@ export const isUserResponsibleForDemand = (user: UserWithRole, permissions: Perm
   const matches = isAffectedToNetwork(demand)
     ? (p: Permission) => matchesNetworkAffectation(demand)(p) || matchesOrganization(demand)(p)
     : matchesTerritory(demand);
-  return permissions.some(matches);
+  return permissions.some((p) => matches(p) && getEffectiveRcuAccess(user.role, p) === 'write');
 };
 
 /**
@@ -255,7 +260,17 @@ export const getUsersWithAccessToDemand = async (demand: DemandForAccess, demand
     .innerJoin('user_permissions as up', 'up.user_id', 'u.id')
     .select(['u.id', 'u.email', 'u.role', 'u.first_name', 'u.last_name', 'u.structure_name'])
     .where('u.active', '=', true)
-    .where('u.role', 'in', demandType === 'heatNetwork' ? userRolesWithPermissionsHeatNetwork : userRolesWithPermissionsRenewableHeat)
+    .where((eb) =>
+      demandType === 'heatNetwork'
+        ? eb.and([eb('u.role', 'in', userRolesWithPermissionsHeatNetwork), sql<boolean>`up.rcu_access is distinct from 'none'`])
+        : eb.or([
+            eb.and([eb('u.role', 'in', userRolesWithPermissionsRenewableHeat), eb('up.renewable_access', 'is', null)]),
+            eb.and([
+              eb('u.role', 'in', [...userRolesWithPermissionsHeatNetwork, ...userRolesWithPermissionsRenewableHeat]),
+              eb('up.renewable_access', '=', 'write'),
+            ]),
+          ])
+    )
     .where((eb) => {
       const conditions: Expression<SqlBool>[] = [];
 
@@ -319,6 +334,7 @@ export const buildDemandPermissionHoldersQuery = () => {
             networkPermissionCoversTerritory(eb.ref('up.territory_codes'), eb.ref('d.commune_code'), eb.ref('d.arrondissement_code'))
           )
       )
+      .where(sql<boolean>`up.rcu_access is distinct from 'none'`)
       .select(['d.id as demand_id', 'up.user_id'])
   );
 
@@ -334,6 +350,7 @@ export const buildDemandPermissionHoldersQuery = () => {
           .on('up.type', '=', organizationPermissionType)
           .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('network.organization_id')}::text`))
       )
+      .where(sql<boolean>`up.rcu_access is distinct from 'none'`)
       .select(['d.id as demand_id', 'up.user_id']),
     kdb
       .selectFrom('demands as d')
@@ -345,6 +362,7 @@ export const buildDemandPermissionHoldersQuery = () => {
           .on('up.type', '=', organizationPermissionType)
           .on((eb) => eb('up.resource_id', '=', sql<string>`${eb.ref('network.organization_id')}::text`))
       )
+      .where(sql<boolean>`up.rcu_access is distinct from 'none'`)
       .select(['d.id as demand_id', 'up.user_id']),
   ];
 
@@ -352,6 +370,7 @@ export const buildDemandPermissionHoldersQuery = () => {
     kdb
       .selectFrom('demands as d')
       .innerJoin('user_permissions as up', (join) => join.on('up.type', '=', permissionType).onRef('up.resource_id', '=', `d.${column}`))
+      .where(sql<boolean>`up.rcu_access is distinct from 'none'`)
       .select(['d.id as demand_id', 'up.user_id'])
   );
 
@@ -362,6 +381,7 @@ export const buildDemandPermissionHoldersQuery = () => {
         .on('up.type', '=', customTerritoryPermissionType)
         .on((eb) => permissionMatchesCustomTerritoryIds(eb.ref('up.resource_id'), eb.ref('d.custom_territory_ids')))
     )
+    .where(sql<boolean>`up.rcu_access is distinct from 'none'`)
     .select(['d.id as demand_id', 'up.user_id']);
 
   return [...networkBranches, ...organizationBranches, ...territoryBranches].reduce(

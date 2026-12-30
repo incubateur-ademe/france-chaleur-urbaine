@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 import { businessRules } from '@/modules/app/business-rules';
-import { networkTypes } from '@/modules/reseaux/constants';
+import { type NetworkType, networkTypes } from '@/modules/reseaux/constants';
 
 // Permission resource types — `networkTypes` (depuis reseaux/constants) sert directement de sous-ensemble réseau.
+export const isNetworkPermissionType = (type: string): type is NetworkType => networkTypes.some((network) => network === type);
 export const territoryPermissionResourceTypes = ['commune', 'epci', 'ept', 'departement', 'region'] as const;
 // Scope « organisation » (opérateur national) : 1 permission = toutes les demandes des réseaux de l'org.
 // resource_id = `organizations.id` (uuid). Voir buildDemandAccessFilter (Piste 1, sous-requête).
@@ -50,7 +51,13 @@ export const zTerritoryPermission = z.object({ resource_id: z.string(), type: z.
 
 // A custom territory id is interpolated as `::uuid[]` in SQL filters: reject anything else upfront.
 export const zPermission = z
-  .object({ resource_id: z.string(), territory_codes: zTerritoryCodes, type: z.enum(permissionTypes) })
+  .object({
+    rcu_access: z.enum(['none', 'read', 'write']).nullish(),
+    renewable_access: z.enum(['none', 'read', 'write']).nullish(),
+    resource_id: z.string(),
+    territory_codes: zTerritoryCodes,
+    type: z.enum(permissionTypes),
+  })
   .refine((permission) => permission.type !== customTerritoryPermissionType || z.uuid().safeParse(permission.resource_id).success, {
     message: 'Identifiant de territoire personnalisé invalide',
     path: ['resource_id'],
