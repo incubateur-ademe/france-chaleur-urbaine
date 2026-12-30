@@ -1,200 +1,130 @@
-import { useStore } from '@tanstack/react-form';
+import { Stepper } from '@codegouvfr/react-dsfr/Stepper';
+import { useSetAtom } from 'jotai';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import type { z } from 'zod';
+import { useEffect, useRef, useState } from 'react';
 
-import Button from '@/components/ui/Button';
 import Link from '@/components/ui/Link';
 import { trackPostHogEvent } from '@/modules/analytics/client';
-import { EntrepriseField } from '@/modules/form/EntrepriseField';
-import { Form } from '@/modules/form/Form';
-import { schemaValidation, useAppForm } from '@/modules/form/useAppForm';
-import { toastErrors } from '@/modules/notification';
-import { structureTypesFormLabels, zCredentialsSchema, zIdentitySchema } from '@/modules/users/constants';
+import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
+import { canRequestAccess, zAccessRequest } from '@/modules/permissions/access';
+import AccessSteps, { type AccessDraft } from '@/modules/permissions/client/AccessSteps';
 import { postFetchJSON } from '@/utils/network';
-import { ObjectEntries } from '@/utils/typescript';
-import { passwordHint } from '@/utils/validation';
 
-type CredentialsValues = z.input<typeof zCredentialsSchema>;
-type IdentityValues = z.input<typeof zIdentitySchema>;
+import PersonalStep from './PersonalStep';
+import ReviewStep from './ReviewStep';
+import type { Consent, Identity, Personal, Step } from './registration';
+import { registrationConfirmationAtom } from './registration-confirmation';
+import StructureStep from './StructureStep';
 
-const credentialsDefaultValues: CredentialsValues = {
-  accept_cgu: false,
-  email: '',
-  optin_newsletter: false,
-  password: '',
-};
-
-const identityDefaultValues: Omit<IdentityValues, 'email'> = {
-  entreprise: null,
-  first_name: '',
-  last_name: '',
-  phone: null,
-  role: 'professionnel',
-  structure_name: '',
-  structure_other: '',
-  structure_type: undefined,
-};
-
+const steps = ['Informations personnelles', 'Votre structure', 'Périmètre demandé', 'Permissions demandées', 'Vérification et envoi'];
 /**
- * Two-step registration: credentials (email/password/CGU) then identity/profile.
- * Each step is its own form with its own schema; values are accumulated here.
+ * Keeps all drafts in memory until the user confirms the complete registration.
  */
-function RegisterForm() {
+export default function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [stepIndex, setStepIndex] = useState(0);
-  const [credentials, setCredentials] = useState(credentialsDefaultValues);
-  const [identity, setIdentity] = useState(identityDefaultValues);
-
-  return stepIndex === 0 ? (
-    <CredentialsStep
-      connexionHref={`/connexion?${searchParams?.toString() ?? ''}`}
-      defaultValues={credentials}
-      onSubmit={(values) => {
-        setCredentials(values);
-        setStepIndex(1);
-      }}
-    />
-  ) : (
-    <IdentityStep
-      defaultValues={{ ...identity, email: credentials.email }}
-      onBack={(values) => {
-        setIdentity(values);
-        setStepIndex(0);
-      }}
-      onSubmit={toastErrors(async (values) => {
-        trackPostHogEvent('account:created');
-        await postFetchJSON('/api/auth/register', { ...credentials, ...values });
-        router.push('/inscription/bravo');
-      })}
-    />
-  );
-}
-
-export default RegisterForm;
-
-type CredentialsStepProps = {
-  connexionHref: string;
-  defaultValues: CredentialsValues;
-  onSubmit: (values: CredentialsValues) => void;
-};
-
-/**
- * First registration step: account benefits pitch, email, password, newsletter and CGU.
- */
-function CredentialsStep({ connexionHref, defaultValues, onSubmit }: CredentialsStepProps) {
-  const form = useAppForm({
-    ...schemaValidation(zCredentialsSchema),
-    defaultValues,
-    onSubmit: ({ value }) => onSubmit(value),
+  const setConfirmation = useSetAtom(registrationConfirmationAtom);
+  const [step, setStep] = useState<Step>(1);
+  const [personal, setPersonal] = useState<Personal>({ email: '', first_name: '', last_name: '', password: '', phone: '' });
+  const [structure, setStructure] = useState<Omit<Identity, keyof Personal>>({
+    entreprise: null,
+    role: 'professionnel',
+    structure_name: '',
+    structure_other: '',
   });
+  const [draft, setDraft] = useState<AccessDraft>({ comment: '', scopes: [] });
+  const [consent, setConsent] = useState<Consent>({ accept_cgu: false, optin_newsletter: false });
+  const stepper = useRef<HTMLDivElement>(null);
+  const previousStep = useRef(step);
 
+  // Move keyboard and scroll position back to the heading after a step change.
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      stepper.current?.focus({ preventScroll: true });
+      stepper.current?.scrollIntoView({ block: 'start' });
+      previousStep.current = step;
+    }
+  }, [step]);
+  const personalOnly = !canRequestAccess(structure.structure_type);
+  const identity = {
+    ...structure,
+    email: personal.email,
+    first_name: personal.first_name,
+    last_name: personal.last_name,
+    phone: personal.phone,
+  };
+  const handleAccess = (values: AccessDraft, next: Step) => {
+    setDraft(values);
+    setStep(next);
+  };
   return (
-    <>
-      <span className="block text-sm">Connectez-vous pour bénéficier de fonctionnalités avancées&nbsp;:</span>
-      <ul className="list-disc pl-4 my-5 text-sm">
-        <li>
-          <strong>Comparez</strong> les <strong>coûts et émissions de CO2</strong> des différents systèmes de chauffage et de
-          refroidissement (réseaux de chaleur et de froid, gaz, fioul, biomasse, PAC...) - mode avancé du comparateur
-        </li>
-        <li>
-          Testez instantanément la <strong>proximité à un réseau de chaleur</strong> d'un grand nombre d'adresses
-        </li>
-        {/* <br />- Envoyez des <strong>demandes d'informations groupées</strong> TODO à remettre quand la fonctionnalité sera dispo */}
-      </ul>
-      <Form form={form}>
-        <div className="flex flex-col gap-4">
-          <form.AppField name="email">
-            {(field) => <field.EmailField label="Email" nativeInputProps={{ placeholder: 'Saisir votre email' }} />}
-          </form.AppField>
-          <form.AppField name="password">
-            {(field) => (
-              <field.PasswordField
-                label="Mot de passe"
-                messagesHint={passwordHint}
-                nativeInputProps={{ autoComplete: 'new-password', placeholder: 'Saisir votre mot de passe' }}
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="optin_newsletter">
-            {(field) => <field.CheckboxField label={<>Je souhaite recevoir la newsletter trimestrielle de France Chaleur Urbaine</>} />}
-          </form.AppField>
-          <form.AppField name="accept_cgu">
-            {(field) => (
-              <field.CheckboxField
-                label={
-                  <>
-                    J'atteste avoir lu et accepté les&nbsp;
-                    <Link href="/mentions-legales" isExternal>
-                      conditions générales d'utilisation
-                    </Link>
-                  </>
-                }
-              />
-            )}
-          </form.AppField>
-          <div className="flex justify-between text-sm mb-8 items-center">
-            <Button priority="tertiary" href={connexionHref}>
-              Se connecter
-            </Button>
-            <form.SubmitButton>Valider</form.SubmitButton>
-          </div>
+    <div className="mx-auto max-w-150">
+      <h1 className={step === 1 ? 'text-(--text-title-blue-france) mb-4' : 'sr-only'}>Créer votre compte professionnel</h1>
+      {step === 1 && (
+        <p className="text-lg mb-4">Accédez aux outils avancés de France Chaleur Urbaine et suivez les demandes sur votre périmètre.</p>
+      )}
+      <div className="border border-(--border-default-grey) bg-(--background-default-grey) p-4 sm:p-6">
+        <div ref={stepper} tabIndex={-1} className="scroll-mt-6 outline-none">
+          <Stepper className="mb-4" currentStep={step} stepCount={steps.length} title={steps[step - 1]} nextTitle={steps[step]} />
         </div>
-      </Form>
-    </>
-  );
-}
-
-const structureTypeOptions = ObjectEntries(structureTypesFormLabels).map(([key, label]) => ({ label, value: key }));
-
-type IdentityStepProps = {
-  defaultValues: IdentityValues;
-  onBack: (values: IdentityValues) => void;
-  onSubmit: (values: IdentityValues) => void;
-};
-
-/**
- * Second registration step: identity and structure (the role is always professionnel, set in the default values).
- * `onBack` receives the current values so edits survive a round-trip to step one.
- */
-function IdentityStep({ defaultValues, onBack, onSubmit }: IdentityStepProps) {
-  const form = useAppForm({
-    ...schemaValidation(zIdentitySchema),
-    defaultValues,
-    onSubmit: ({ value }) => onSubmit(value),
-  });
-
-  const structureType = useStore(form.store, (state) => state.values.structure_type);
-
-  return (
-    <Form form={form}>
-      <div className="flex flex-col gap-4">
-        <form.AppField name="first_name">{(field) => <field.TextField label="Prénom" />}</form.AppField>
-        <form.AppField name="last_name">{(field) => <field.TextField label="Nom de famille" />}</form.AppField>
-        <form.AppField name="phone">{(field) => <field.PhoneField label="Téléphone" />}</form.AppField>
-        <form.AppField name="structure_type">
-          {/* required through a schema refine, so the marker is set explicitly */}
-          {(field) => <field.SelectField label="Type de structure" options={structureTypeOptions} nativeSelectProps={{ required: true }} />}
-        </form.AppField>
-        {structureType === 'autre' && (
-          <form.AppField name="structure_other">
-            {/* only rendered when "autre" is selected, where the schema refine makes it required */}
-            {(field) => <field.TextField label="Renseignez le type de structure" nativeInputProps={{ required: true }} />}
-          </form.AppField>
+        {step === 1 && (
+          <PersonalStep
+            defaultValues={personal}
+            onSubmit={(values) => {
+              setPersonal(values);
+              setStep(2);
+            }}
+          />
         )}
-        <form.AppField name="structure_name">
-          {(field) => <field.TextField label="Nom de la structure" hideOptionalLabel nativeInputProps={{ required: true }} />}
-        </form.AppField>
-        <form.AppField name="entreprise">{(field) => <field.CustomField Component={EntrepriseField} label="Entreprise" />}</form.AppField>
-        <div className="flex justify-between text-sm mb-8 items-center">
-          <Button priority="secondary" onClick={() => onBack(form.state.values)}>
-            Précedent
-          </Button>
-          <form.SubmitButton>Valider</form.SubmitButton>
-        </div>
+        {step === 2 && (
+          <StructureStep
+            defaultValues={identity}
+            onChangeStep={(values, back) => {
+              setStructure({
+                entreprise: values.entreprise,
+                role: values.role,
+                structure_name: values.structure_name,
+                structure_other: values.structure_type === 'autre' ? values.structure_other : '',
+                structure_type: values.structure_type,
+              });
+              setStep(back ? 1 : !canRequestAccess(values.structure_type) ? 5 : 3);
+            }}
+          />
+        )}
+        {(step === 3 || step === 4) && (
+          <AccessSteps
+            key={step}
+            step={step}
+            draft={draft}
+            onBack={(values) => handleAccess(values, step === 3 ? 2 : 3)}
+            onContinue={(values) => handleAccess(values, step === 3 && values.scopes.length ? 4 : 5)}
+          />
+        )}
+        {step === 5 && (
+          <ReviewStep
+            identity={identity}
+            draft={personalOnly ? undefined : draft}
+            defaultValues={consent}
+            onEdit={(values, next) => {
+              setConsent(values);
+              setStep(next);
+            }}
+            onSend={async (values) => {
+              const accessRequest = !personalOnly && draft.scopes.length ? zAccessRequest.parse(draft) : undefined;
+              await postFetchJSON('/api/auth/register', { ...identity, ...personal, ...values, accessRequest });
+              setConfirmation({ email: personal.email, hasScope: !!accessRequest });
+              trackPostHogEvent('account:created');
+              router.push('/inscription/bravo');
+            }}
+          />
+        )}
       </div>
-    </Form>
+      {step === 1 && (
+        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
+          <Link href={`/connexion?${searchParams?.toString() ?? ''}`}>Se connecter</Link>
+          <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande sans compte</Link>
+        </div>
+      )}
+    </div>
   );
 }

@@ -2,25 +2,24 @@ import Link from '@/components/ui/Link';
 import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
 
 /**
- * Notice shown above the login and registration forms: what a professional account is for,
- * and a reminder that demands are now tracked by email without an account.
+ * Introduces the professional workspace and keeps public demand tracking accessible.
  */
 export function ProfessionalAccountNotice() {
   return (
-    <div className="my-5 text-sm">
-      <strong>Compte professionnel sur France Chaleur Urbaine</strong>
-      <br />
-      Le compte professionnel permet d'accéder aux outils avancés de France Chaleur Urbaine. Les professionnels habilités peuvent également
-      y traiter les demandes de raccordement au réseau de chaleur ou d'accompagnement multi-ENR&nbsp;:
-      <ul className="list-disc pl-4 my-2">
-        <li>Calculateur du potentiel de raccordement pour des listes d'adresses</li>
-        <li>Comparateur avancé des coûts et émissions de CO2 des différentes solutions de chauffage</li>
-        <li>[Gestionnaires de réseaux] Traitement des demandes de raccordement</li>
-        <li>[Collectivités] Suivi des demandes de raccordement</li>
-        <li>[Conseillers ENR] Traitement des demandes d'accompagnement multi-ENR</li>
+    <aside className="border border-(--border-default-grey) bg-(--background-alt-blue-cumulus) p-4 sm:p-6 text-lg">
+      <h2 className="text-lg mb-2.5">Nouveau sur l’espace professionnel&nbsp;?</h2>
+      <ul className="list-disc pl-7 mb-2.5 [&_li]:pb-0">
+        <li>Gérer les demandes de raccordement aux réseaux de chaleur</li>
+        <li>Gérer les demandes de chaleur renouvelable</li>
+        <li>Mettre à jour les informations de vos réseaux</li>
+        <li>Utiliser les outils professionnels&nbsp;: tests d’adresses en masse, comparateur, simulateur…</li>
       </ul>
-      ⚠️ Vous avez déposé une demande de raccordement ou d'accompagnement&nbsp;? Plus besoin de compte pour la suivre&nbsp;:{' '}
-      <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>.
-    </div>
+      <Link className="text-(--text-action-high-blue-france)" href="/espace-pro">
+        Découvrir l’espace professionnel
+      </Link>
+      <div className="mt-6 text-sm">
+        <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande sans compte</Link>
+      </div>
+    </aside>
   );
 }

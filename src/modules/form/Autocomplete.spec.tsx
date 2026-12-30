@@ -112,6 +112,16 @@ describe('Autocomplete', () => {
     expect((input as HTMLInputElement).value).toBe('Marseille');
   });
 
+  it('invalidates a selected SIRET without clearing the replacement text', async () => {
+    const onSelectionEdit = vi.fn();
+    const { rerender } = render(<Autocomplete {...defaultProps} value="12345678901234" onSelectionEdit={onSelectionEdit} />);
+    const input = screen.getByRole<HTMLInputElement>('combobox');
+    fireEvent.change(input, { target: { value: '1234567890123' } });
+    expect(onSelectionEdit).toHaveBeenCalledOnce();
+    rerender(<Autocomplete {...defaultProps} value="" onSelectionEdit={onSelectionEdit} />);
+    expect(input.value).toBe('1234567890123');
+  });
+
   it('suit la prop value en mode contrôlé', async () => {
     const { rerender } = render(<Autocomplete {...defaultProps} value="Nantes" />);
     const input = screen.getByRole('combobox');
