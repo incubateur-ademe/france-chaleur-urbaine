@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { EligibilityFormContact } from '@/components/EligibilityForm';
 import CallOut from '@/components/ui/CallOut';
 import Dialog from '@/components/ui/Dialog';
 import Link from '@/components/ui/Link';
 import useInitialSearchParam from '@/hooks/useInitialSearchParam';
-import useIsMobile from '@/hooks/useIsMobile';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { BatEnrBatimentSelection } from '@/modules/chaleur-renouvelable/client/BatEnrBatimentSelection';
 import DemandeFCRForm, { type ContactRecipientId } from '@/modules/chaleur-renouvelable/client/DemandFCRForm';
@@ -16,16 +14,14 @@ import { IncompatibleSolutionsSection } from '@/modules/chaleur-renouvelable/cli
 import { NoResultSection } from '@/modules/chaleur-renouvelable/client/results/ui/NoResultSection';
 import { HeatNetworkRecommendedSolutionCard } from '@/modules/chaleur-renouvelable/client/results/ui/RecommendedSolutionCard';
 import { ResultsSection } from '@/modules/chaleur-renouvelable/client/results/ui/ResultsSection';
-import DemandSubmittedPanel from '@/modules/demands/client/public-forms/DemandSubmittedPanel';
 import { ShareResultButton } from '@/modules/saved-results/client/ShareResultButton';
-import type { SavedResultInput } from '@/modules/saved-results/constants';
+import type { ShareableSimulation } from '@/modules/saved-results/links';
 import { useSimulationStartRoute } from '@/modules/simulation-tracking/client/useSimulationTracking';
 
 import { getAlternativeHeatingSolutionLabels } from './heating-modes/selectors';
 import { ParamsForm } from './ParamsForm';
 
 export default function ChoixChauffageResults() {
-  const isMobile = useIsMobile();
   const startRoute = useSimulationStartRoute();
   const contact = useInitialSearchParam('contact');
   const [selectedContactRecipientId, setSelectedContactRecipientId] = useState<ContactRecipientId>(
@@ -34,7 +30,6 @@ export default function ChoixChauffageResults() {
   const {
     batEnrBatiments,
     ccrtStructureNames,
-    contactForm,
     coutParAnGaz,
     coutParAnGazHotWaterOnly,
     effectiveTypeLogement,
@@ -62,12 +57,13 @@ export default function ChoixChauffageResults() {
   const params = urlParams.params;
   // The target does not exist until the simulation and its contact section have rendered.
   useEffect(() => {
-    if (isMobile !== null && isSimulationReady && window.location.hash === '#help-ademe') {
+    if (isSimulationReady && window.location.hash === '#help-ademe') {
       document.getElementById('help-ademe')?.scrollIntoView({ block: 'start' });
     }
-  }, [isMobile, isSimulationReady]);
-  const sharedResult: SavedResultInput | null =
-    geoAddress && params.typeLogement && isSimulationReady
+  }, [isSimulationReady]);
+  const sharedResult: ShareableSimulation | null = !isSimulationReady
+    ? null
+    : geoAddress && params.typeLogement
       ? {
           address: geoAddress.properties.label,
           buildingType: params.typeLogement,
@@ -78,7 +74,7 @@ export default function ChoixChauffageResults() {
           parameters: urlParams.shareParameters,
           solutionIds: modesEnriched.slice(0, 3).map((mode) => mode.id),
         }
-      : null;
+      : { kind: 'copy-only', parameters: urlParams.shareParameters };
   const heatNetworkSolution = situation.eligibiliteReseauChaleur
     ? modesEnriched.find((modeDeChauffage) => modeDeChauffage.id === 'collective-heat-network')
     : undefined;
@@ -98,17 +94,13 @@ export default function ChoixChauffageResults() {
     });
   };
 
-  if (isMobile === null) {
-    return null;
-  }
-
   return (
     <>
       <div className="mb-6 flex justify-between">
         <Link variant="secondary" href={startRoute === '/' ? '/?mode=comparateur' : '/chaleur-renouvelable'}>
           <span className="fr-icon-arrow-left-line mr-2" aria-hidden /> Retour
         </Link>
-        <ShareResultButton result={sharedResult} parameters={isSimulationReady ? urlParams.shareParameters : null} />
+        <ShareResultButton result={sharedResult} />
       </div>
       <h2>Résultats&nbsp;: Vos solutions de chauffage écologique</h2>
       <ParamsForm
@@ -212,29 +204,6 @@ export default function ChoixChauffageResults() {
               </Dialog>
             </div>
           </CallOut>
-          <Dialog
-            title=""
-            open={contactForm.contactReady}
-            size="lg"
-            onOpenChange={(open) => {
-              if (!open) {
-                contactForm.handleResetFormContact();
-              }
-            }}
-          >
-            <div>
-              {contactForm.contactReady && !contactForm.messageReceived && (
-                <EligibilityFormContact
-                  addressData={contactForm.addressData}
-                  className="p-0"
-                  onSubmit={(data) => contactForm.handleOnSubmitContact(data, 'choix-chauffage')}
-                />
-              )}
-              {contactForm.messageReceived && contactForm.addressData.submissionResult && (
-                <DemandSubmittedPanel submissionResult={contactForm.addressData.submissionResult} />
-              )}
-            </div>
-          </Dialog>
         </>
       ) : (
         <NoResultSection

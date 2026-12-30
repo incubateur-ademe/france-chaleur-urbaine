@@ -34,7 +34,6 @@ vi.mock('next/router', () => ({ useRouter: () => ({ isReady: true, pathname: '/c
 vi.mock('@/modules/analytics/client', () => ({ trackPostHogEvent: mocks.track }));
 vi.mock('@/modules/analytics/client/useMultiEnrConversion', () => ({ useMultiEnrConversion: () => mocks.trackConversion }));
 vi.mock('@/components/ComparateurPublicodes/useSimulatorEngine', () => ({ default: () => ({}) }));
-vi.mock('@/hooks/useContactFormFCU', () => ({ default: () => ({}) }));
 vi.mock('./useRemoveHashOnScroll', () => ({ useRemoveHashOnScroll: () => {} }));
 vi.mock('./useChoixChauffageQueryParams', () => ({
   useChoixChauffageQueryParams: () => ({

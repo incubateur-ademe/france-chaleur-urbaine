@@ -8,11 +8,15 @@ import { ShareResultButton } from './ShareResultButton';
 vi.mock('@/modules/analytics/client', () => ({ trackPostHogEvent: vi.fn() }));
 vi.mock('./SaveResultForm', () => ({ SaveResultForm: () => <div>Formulaire email</div> }));
 
+it('disables sharing until the simulation is ready', () => {
+  render(<ShareResultButton result={null} />);
+  expect(screen.getByRole('button', { name: 'Partager' })).toBeDisabled();
+});
+
 it('tracks opening the dialog and copying the simulation link', async () => {
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
   render(
     <ShareResultButton
-      parameters={{ dpe: 'B' }}
       result={{
         address: 'Paris',
         buildingType: 'maison_individuelle',
@@ -39,7 +43,7 @@ it('tracks opening the dialog and copying the simulation link', async () => {
 
 it('keeps copying available without a resolved address and hides the email form', async () => {
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
-  render(<ShareResultButton result={null} parameters={{ adresse: 'Rue inconnue', dpe: 'C' }} />);
+  render(<ShareResultButton result={{ kind: 'copy-only', parameters: { adresse: 'Rue inconnue', dpe: 'C' } }} />);
   fireEvent.click(screen.getByRole('button', { name: 'Partager' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Copier le lien de ma simulation' }));
   expect(copy).toHaveBeenCalledWith(`${window.location.origin}/chaleur-renouvelable/resultat?adresse=Rue+inconnue&dpe=C`);

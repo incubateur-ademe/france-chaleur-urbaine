@@ -13,29 +13,12 @@ const warningMessage = "N'oubliez pas d'indiquer votre type de chauffage.";
 /** Contexte interne d'une surface de test/demande ; `undefined` = page d'accueil et pages génériques. */
 export type ContactFormContext = Exclude<EligibilityContext, 'eligibility' | 'homepage'>;
 
-function getEligibilityMatomoContextPrefix(context?: ContactFormContext) {
+function getMatomoContextPrefix(context?: ContactFormContext) {
   switch (context) {
     case undefined:
       return '';
     case 'carte':
       return ' - Carte';
-    case 'comparateur':
-      return ' - Comparateur';
-    case 'fiche-reseau':
-      return ' - Fiche réseau';
-    default:
-      return null;
-  }
-}
-
-function getContactMatomoContextPrefix(context?: ContactFormContext) {
-  switch (context) {
-    case undefined:
-      return '';
-    case 'carte':
-      return ' - Carte';
-    case 'choix-chauffage':
-      return ' - Choix chauffage';
     case 'comparateur':
       return ' - Comparateur';
     case 'fiche-reseau':
@@ -66,9 +49,7 @@ const useContactFormFCU = () => {
     setLoadingStatus('loading');
     setMessageSent(false);
     setMessageReceived(false);
-    const prefix = getEligibilityMatomoContextPrefix(context);
-    // on ne track pas les événements pour le choix chauffage car ce n'est pas de l'éligibilité
-    // ni Chaleur renouvelable (que l'on gère uniquement via postHog)
+    const prefix = getMatomoContextPrefix(context);
     if (prefix !== null) {
       trackEvent(`Eligibilité|Formulaire de test${prefix} - Envoi`, address);
     }
@@ -78,9 +59,7 @@ const useContactFormFCU = () => {
     (data: AddressDataType, context?: ContactFormContext, options: { doTrackEvent?: boolean } = { doTrackEvent: true }) => {
       const { address, heatingType, eligibility } = data;
       if (options.doTrackEvent) {
-        const prefix = getEligibilityMatomoContextPrefix(context);
-        // on ne track pas les événements pour le choix chauffage car ce n'est pas de l'éligibilité
-        // ni Chaleur renouvelable (que l'on gère uniquement via postHog)
+        const prefix = getMatomoContextPrefix(context);
         if (prefix !== null) {
           trackEvent(
             `Eligibilité|Formulaire de test${prefix} - Adresse ${eligibility?.isEligible ? 'É' : 'Iné'}ligible`,
@@ -180,7 +159,7 @@ const useContactFormFCU = () => {
         // Tracking de conversion : la demande = niveau final du funnel (IP/UA captés par la route).
         recordConversionEvent('demand', { eligible: !!eligibility?.isEligible });
         // On ne track pas Matomo pour chaleur-renouvelable car ce parcours est tracké via PostHog.
-        const prefix = getContactMatomoContextPrefix(context);
+        const prefix = getMatomoContextPrefix(context);
         if (prefix !== null) {
           trackEvent(`Eligibilité|Formulaire de contact ${eligibility?.isEligible ? 'é' : 'iné'}ligible${prefix} - Envoi`, address);
         }

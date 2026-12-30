@@ -2,7 +2,6 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import useSimulatorEngine from '@/components/ComparateurPublicodes/useSimulatorEngine';
-import useContactFormFCU from '@/hooks/useContactFormFCU';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { useMultiEnrConversion } from '@/modules/analytics/client/useMultiEnrConversion';
 import type { BANAddressFeature } from '@/modules/ban/types';
@@ -116,7 +115,6 @@ export function useChoixChauffageResults() {
   const [isParamsOpen, setIsParamsOpen] = useState(false);
   const [shouldScrollToHotWaterParams, setShouldScrollToHotWaterParams] = useState(false);
   const [openAccordionId, setOpenAccordionId] = useState<string | null>();
-  const contactForm = useContactFormFCU();
 
   const situation = useMemo(
     () => buildSimulationSituation({ altitude, batEnr, eligibiliteReseauChaleur, eligibiliteReseauFroid, params }),
@@ -145,7 +143,7 @@ export function useChoixChauffageResults() {
     [engine, modesDeChauffage, situation]
   );
 
-  const [recommended, ...otherModes] = modesEnriched;
+  const recommended = modesEnriched[0];
   const recommendedLabel = recommended?.label;
   const recommendedId = recommended?.id;
   const addressLabel = geoAddress?.properties.label;
@@ -317,8 +315,6 @@ export function useChoixChauffageResults() {
   return {
     batEnrBatiments,
     ccrtStructureNames,
-    codeDepartement,
-    contactForm,
     coutParAnGaz,
     coutParAnGazHotWaterOnly,
     effectiveTypeLogement,
@@ -328,7 +324,6 @@ export function useChoixChauffageResults() {
     handleSelectBatEnrBatiment,
     handleSelectGeoAddress,
     incompatibleSolutionRows,
-    isCcrtCovered,
     isCcrtDemandEligible,
     isEligibilityLoading,
     isHeatNetworkEligible,
@@ -336,8 +331,6 @@ export function useChoixChauffageResults() {
     isSimulationReady,
     modesEnriched,
     openAccordionId,
-    otherModes,
-    recommended,
     selectedBatEnrBatiment,
     setGeoAddress,
     setIsParamsOpen,

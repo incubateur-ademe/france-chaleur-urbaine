@@ -402,9 +402,6 @@ export const trackingEvents = {
   'Eligibilité|Formulaire de contact inéligible - Carte - Envoi': {
     matomo: ['Eligibilité', 'Formulaire de contact inéligible - Carte - Envoi'],
   },
-  'Eligibilité|Formulaire de contact inéligible - Choix chauffage - Envoi': {
-    matomo: ['Eligibilité', 'Formulaire de contact inéligible - Choix chauffage - Envoi'],
-  },
   'Eligibilité|Formulaire de contact inéligible - Comparateur - Envoi': {
     matomo: ['Eligibilité', 'Formulaire de contact inéligible - Comparateur - Envoi'],
   },
@@ -418,9 +415,6 @@ export const trackingEvents = {
   // formulaire d'éligibilité
   'Eligibilité|Formulaire de contact éligible - Carte - Envoi': {
     matomo: ['Eligibilité', 'Formulaire de contact éligible - Carte - Envoi'],
-  },
-  'Eligibilité|Formulaire de contact éligible - Choix chauffage - Envoi': {
-    matomo: ['Eligibilité', 'Formulaire de contact éligible - Choix chauffage - Envoi'],
   },
   'Eligibilité|Formulaire de contact éligible - Comparateur - Envoi': {
     matomo: ['Eligibilité', 'Formulaire de contact éligible - Comparateur - Envoi'],

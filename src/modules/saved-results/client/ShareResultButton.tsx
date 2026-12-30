@@ -5,18 +5,12 @@ import Dialog from '@/components/ui/Dialog';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { notify } from '@/modules/notification';
 
-import type { SavedResultInput } from '../constants';
-import { getSavedResultPath } from '../links';
+import { getSavedResultPath, type ShareableSimulation } from '../links';
 import { SaveResultForm } from './SaveResultForm';
 
-type ShareResultButtonProps = {
-  parameters: Record<string, string> | null;
-  result: Extract<SavedResultInput, { kind: 'renewable' }> | null;
-};
-
 /** Sharing offers a copyable public simulation link and a separate email form. */
-export function ShareResultButton({ result, parameters }: ShareResultButtonProps) {
-  const path = result ? getSavedResultPath(result) : parameters && `/chaleur-renouvelable/resultat?${new URLSearchParams(parameters)}`;
+export function ShareResultButton({ result }: { result: ShareableSimulation | null }) {
+  const path = result && getSavedResultPath(result);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   return (
@@ -53,7 +47,7 @@ export function ShareResultButton({ result, parameters }: ShareResultButtonProps
             >
               {copied ? 'Lien copié' : 'Copier le lien de ma simulation'}
             </Button>
-            {result ? (
+            {result?.kind === 'renewable' ? (
               <>
                 <p className="mb-0">Saisissez votre email pour recevoir le lien de la simulation&nbsp;:</p>
                 <SaveResultForm key={path} result={result} />

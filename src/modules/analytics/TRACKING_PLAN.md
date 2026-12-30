@@ -26,7 +26,7 @@ France Chaleur Urbaine utilise PostHog pour mesurer l'usage produit. Ce document
 | `address_test:discover_more_clicked` | `source?`, `result_type`, `chauffage_type?`, `distance_reseau_m?` | Clic pour en savoir plus depuis un résultat |
 | `address_test:contact_form_submitted` | `address`, `source`, `is_eligible`, `heating_energy`, `heating_type?`, `structure_type`, `company_type?`, `nb_logements?`, `demand_area_m2?`, `has_phone?` | Soumission du formulaire de contact |
 
-**Sources** : `carte`, `comparateur`, `fiche-reseau`, `homepage`, `choix-chauffage`, `chaleur-renouvelable`, `eligibility`, `ville`.
+**Sources** : `carte`, `comparateur`, `fiche-reseau`, `homepage`, `chaleur-renouvelable`, `eligibility`, `ville`.
 
 ### Test d'adresses en masse
 
