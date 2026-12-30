@@ -111,9 +111,9 @@ const EligibilityFormContact = ({ addressData, cardMode, onSubmit, className, bu
         key={`${addressData.address}-${buildingType ?? addressData.heatingType}`}
         result={{
           address: addressData.geoAddress.properties.label,
-          buildingType:
-            buildingType ?? (addressData.heatingType === 'collectif' ? 'immeuble_chauffage_collectif' : 'immeuble_chauffage_individuel'),
+          buildingType,
           cityCode: addressData.geoAddress.properties.citycode,
+          heatingType: buildingType ? undefined : addressData.heatingType,
           isCity: Boolean(addressData.eligibility?.basedOnCity),
           kind: 'heat-network',
           latitude: addressData.geoAddress.geometry.coordinates[1],

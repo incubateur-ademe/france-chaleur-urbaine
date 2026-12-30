@@ -14,12 +14,13 @@ export function useHomeFormInitialValues() {
   const buildingType = TYPE_LOGEMENT_VALUES.find((value) => value === urlBuildingType);
   const urlHeating =
     parseHeatingParam(useInitialSearchParam('heating')) ?? (buildingType ? typeLogementToHeatingType(buildingType) : undefined);
+  const heatingOnlyReplay = urlAddress && !buildingType ? urlHeating : undefined;
   const { userInfo } = useUserInfo();
 
   const defaultValues: HomeFormValues = {
     espaceExterieur: null,
     geoAddress: undefined,
-    typeLogement: buildingType ?? heatingTypeToTypeLogement(urlHeating ?? userInfo.heatingType),
+    typeLogement: heatingOnlyReplay ? '' : (buildingType ?? heatingTypeToTypeLogement(urlHeating ?? userInfo.heatingType)),
     typeRadiateur: '',
   };
 
@@ -27,6 +28,7 @@ export function useHomeFormInitialValues() {
     /** Address only known by its label: prefills the input, the BAN feature is rebuilt separately. */
     addressLabel: urlAddress ?? userInfo.address ?? undefined,
     defaultValues,
+    heatingOnlyReplay,
     /** Both iframe params present: the eligibility test runs as soon as the address feature is rebuilt. */
     shouldAutoSubmit: Boolean(urlAddress && (urlHeating || buildingType)),
     urlHeating,

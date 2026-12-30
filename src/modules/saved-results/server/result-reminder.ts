@@ -38,11 +38,10 @@ const hasSubmittedDemand = async (email: string, since: Date) => {
   return Boolean(classic || renewable);
 };
 
-/** Claims persist before SMTP: a crash or uncertain SMTP outcome must never cause a duplicate reminder. */
-export const sendSavedResultReminders = async (): Promise<void> => {
-  const due = await kdb
+const getDueResults = () =>
+  kdb
     .selectFrom('saved_results')
-    .select('id')
+    .select(['id', 'email', 'result', 'terms_accepted_at', 'cancellation_token'])
     .where('reminder_due_at', '<=', new Date())
     .where('reminder_claimed_at', 'is', null)
     .where('reminder_cancelled_at', 'is', null)
@@ -50,10 +49,12 @@ export const sendSavedResultReminders = async (): Promise<void> => {
     .orderBy('reminder_due_at')
     .execute();
 
+export const sendSavedResultReminders = async (): Promise<void> => {
+  const due = await getDueResults();
   const errors: unknown[] = [];
   for (const candidate of due) {
     try {
-      await sendReminder(candidate.id);
+      await sendReminder(candidate);
     } catch (error) {
       logger.error('Saved result reminder failed', { saved_result_id: candidate.id });
       errors.push(error);
@@ -64,71 +65,46 @@ export const sendSavedResultReminders = async (): Promise<void> => {
   }
 };
 
-async function sendReminder(id: string) {
-  const saved = await kdb
+async function sendReminder(saved: Awaited<ReturnType<typeof getDueResults>>[number]) {
+  const { result } = saved;
+  const isCcrtDemandEligible =
+    result.kind === 'renewable' &&
+    result.solutions.length > 0 &&
+    isCcrtHousingEligible(result.buildingType) &&
+    (await hasCcrtTerritoryCoverage(await getCcrtTerritory(result.cityCode, null, { lat: result.latitude, lon: result.longitude })));
+  const hasDemand = await hasSubmittedDemand(saved.email, saved.terms_accepted_at);
+
+  // Claim only after preparation, so a failed lookup can be retried on the next run.
+  const claimed = await kdb
     .updateTable('saved_results')
     .set({ reminder_claimed_at: new Date() })
-    .where('id', '=', id)
+    .where('id', '=', saved.id)
     .where('result_sent_at', 'is not', null)
     .where('reminder_due_at', '<=', new Date())
     .where('reminder_claimed_at', 'is', null)
     .where('reminder_cancelled_at', 'is', null)
-    .returning(['id', 'email', 'result', 'terms_accepted_at', 'cancellation_token'])
+    .returning('id')
     .executeTakeFirst();
-  if (!saved) {
+  if (!claimed || hasDemand) {
     return;
   }
-  let smtpAttempted = false;
-  try {
-    const result = saved.result;
-    const isCcrtDemandEligible =
-      result.kind === 'renewable' &&
-      result.solutions.length > 0 &&
-      isCcrtHousingEligible(result.buildingType) &&
-      (await hasCcrtTerritoryCoverage(await getCcrtTerritory(result.cityCode, null, { lat: result.latitude, lon: result.longitude })));
-    if (await hasSubmittedDemand(saved.email, saved.terms_accepted_at)) {
-      return;
+  const sent = await sendEmailTemplate(
+    'resultats.demandeur.rappel-resultat',
+    { email: saved.email },
+    {
+      cancellationToken: saved.cancellation_token,
+      isCcrtDemandEligible,
+      reminder: true,
+      result,
+      savedAt: saved.terms_accepted_at.toISOString(),
+    },
+    {
+      onExcluded: 'skip',
+      savedResultId: saved.id,
+      subject: getResultEmailDetails(result, true, isCcrtDemandEligible).subject,
     }
-    const sent = await sendEmailTemplate(
-      'resultats.demandeur.rappel-resultat',
-      { email: saved.email },
-      {
-        cancellationToken: saved.cancellation_token,
-        isCcrtDemandEligible,
-        reminder: true,
-        result,
-        savedAt: saved.terms_accepted_at.toISOString(),
-      },
-      {
-        beforeSmtp: async () => {
-          // A cancellation or a new successful save during rendering takes priority.
-          const current = await kdb
-            .selectFrom('saved_results')
-            .select(['reminder_cancelled_at', 'reminder_due_at'])
-            .where('id', '=', id)
-            .executeTakeFirstOrThrow();
-          if (current.reminder_cancelled_at) {
-            return false;
-          }
-          if (current.reminder_due_at > new Date()) {
-            await kdb.updateTable('saved_results').set({ reminder_claimed_at: null }).where('id', '=', id).execute();
-            return false;
-          }
-          smtpAttempted = true;
-          return true;
-        },
-        onExcluded: 'skip',
-        savedResultId: saved.id,
-        subject: getResultEmailDetails(result, true, isCcrtDemandEligible).subject,
-      }
-    );
-    if (sent) {
-      await kdb.updateTable('saved_results').set({ reminder_sent_at: new Date() }).where('id', '=', saved.id).execute();
-    }
-  } catch (error) {
-    if (!smtpAttempted) {
-      await kdb.updateTable('saved_results').set({ reminder_claimed_at: null }).where('id', '=', id).execute();
-    }
-    throw error;
+  );
+  if (sent) {
+    await kdb.updateTable('saved_results').set({ reminder_sent_at: new Date() }).where('id', '=', saved.id).execute();
   }
 }

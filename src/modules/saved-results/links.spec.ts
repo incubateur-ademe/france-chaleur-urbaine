@@ -6,14 +6,14 @@ import { classifyConnectionDistance } from '@/services/eligibility';
 import type { SavedResultInput } from './constants';
 import { getSavedResultPath } from './links';
 
-const result: SavedResultInput = {
+const result = {
   address: '10 rue de Rivoli, 75001 Paris',
   buildingType: 'maison_individuelle',
   cityCode: '75101',
   kind: 'heat-network',
   latitude: 48.8566,
   longitude: 2.3522,
-};
+} satisfies SavedResultInput;
 
 describe('saved result replay', () => {
   it('preserves the exact building type and address, forcing the network journey', () => {

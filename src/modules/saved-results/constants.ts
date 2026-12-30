@@ -12,15 +12,22 @@ const zResultAddress = z.object({
     .min(1)
     .max(300)
     .refine((address) => !/[\r\n<>@]|https?:\/\/|www\./iu.test(address), 'Adresse invalide.'),
-  buildingType: z.enum(TYPE_LOGEMENT_VALUES),
   cityCode: z.string().regex(/^[0-9A-Z]{5}$/),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
 });
 
 export const zSavedResultInput = z.discriminatedUnion('kind', [
-  zResultAddress.extend({ isCity: z.boolean().optional(), kind: z.literal('heat-network') }),
+  zResultAddress
+    .extend({
+      buildingType: z.enum(TYPE_LOGEMENT_VALUES).optional(),
+      heatingType: z.enum(['collectif', 'individuel']).optional(),
+      isCity: z.boolean().optional(),
+      kind: z.literal('heat-network'),
+    })
+    .refine((result) => result.buildingType || result.heatingType, 'Indiquez le type de bâtiment ou le mode de chauffage.'),
   zResultAddress.extend({
+    buildingType: z.enum(TYPE_LOGEMENT_VALUES),
     kind: z.literal('renewable'),
     parameters: z.partialRecord(z.enum(simulationParameterNames), z.string().max(512)),
     solutionIds: z.array(z.enum(ObjectKeys(heatingModeLabels))).max(3),

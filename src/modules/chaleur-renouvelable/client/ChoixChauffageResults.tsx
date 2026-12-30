@@ -108,7 +108,7 @@ export default function ChoixChauffageResults() {
         <Link variant="secondary" href={startRoute === '/' ? '/?mode=comparateur' : '/chaleur-renouvelable'}>
           <span className="fr-icon-arrow-left-line mr-2" aria-hidden /> Retour
         </Link>
-        <ShareResultButton result={sharedResult} />
+        <ShareResultButton result={sharedResult} parameters={isSimulationReady ? urlParams.shareParameters : null} />
       </div>
       <h2>Résultats&nbsp;: Vos solutions de chauffage écologique</h2>
       <ParamsForm

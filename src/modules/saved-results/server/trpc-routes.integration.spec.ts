@@ -114,6 +114,16 @@ describe('savedResults public routes', () => {
     expect(await readSaved()).toStrictEqual(original);
   });
 
+  it('accepts a heating mode alone and rejects an unspecified network result', async () => {
+    const caller = createTestCaller(null);
+    const result = { ...input.result, buildingType: undefined };
+    await expect(caller.savedResults.save({ ...input, result })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await caller.savedResults.save({ ...input, result: { ...result, heatingType: 'individuel' } });
+    const saved = await readSaved();
+    expect(saved.result).toMatchObject({ heatingType: 'individuel' });
+    expect(saved.result).not.toHaveProperty('buildingType');
+  });
+
   it('keeps city-level results distinct from a point eligibility test', async () => {
     await createTestCaller(null).savedResults.save({ ...input, result: { ...input.result, address: 'Paris', isCity: true } });
     const saved = await readSaved();
@@ -287,18 +297,20 @@ describe('unique saved result reminders', () => {
     );
   });
 
-  it('continues the batch and retries only a failure before SMTP', async () => {
+  it('continues the batch and retries a failed coverage lookup on the next run', async () => {
     const caller = createTestCaller(null);
-    await caller.savedResults.save(input);
+    await caller.savedResults.save({
+      ...input,
+      result: { ...input.result, kind: 'renewable', parameters: {}, solutionIds: ['collective-geothermal-heat-pump'] },
+    });
     await caller.savedResults.save({ ...input, email: 'second@example.fr' });
     await makeDue();
-    vi.mocked(sendEmailTemplate).mockClear().mockRejectedValueOnce(new Error('render failed'));
+    vi.mocked(sendEmailTemplate).mockClear();
+    vi.mocked(hasCcrtTerritoryCoverage).mockRejectedValueOnce(new Error('coverage unavailable'));
     await expect(sendSavedResultReminders()).rejects.toThrow(AggregateError);
-    expect(sendEmailTemplate).toHaveBeenCalledTimes(2);
-    const failedRecipient = vi.mocked(sendEmailTemplate).mock.calls[0][1];
+    expect(sendEmailTemplate).toHaveBeenCalledTimes(1);
     await sendSavedResultReminders();
-    expect(sendEmailTemplate).toHaveBeenCalledTimes(3);
-    expect(vi.mocked(sendEmailTemplate).mock.calls[2][1]).toStrictEqual(failedRecipient);
+    expect(vi.mocked(sendEmailTemplate).mock.calls.map((call) => call[1].email)).toStrictEqual(['second@example.fr', input.email]);
   });
 
   it('does not schedule a reminder when the immediate send is excluded', async () => {
@@ -310,19 +322,21 @@ describe('unique saved result reminders', () => {
     expect(sendEmailTemplate).not.toHaveBeenCalled();
   });
 
-  it.each(['cancel', 'save'])('checks for a concurrent %s just before SMTP', async (action) => {
+  it.each(['cancel', 'save'])('checks for a concurrent %s before claiming the reminder', async (action) => {
     const caller = createTestCaller(null);
-    await caller.savedResults.save(input);
+    await caller.savedResults.save({
+      ...input,
+      result: { ...input.result, kind: 'renewable', parameters: {}, solutionIds: ['collective-geothermal-heat-pump'] },
+    });
     const original = await readSaved();
     await makeDue();
-    vi.mocked(sendEmailTemplate).mockImplementationOnce(async (_type, _recipient, _props, options) => {
+    vi.mocked(hasCcrtTerritoryCoverage).mockImplementationOnce(async () => {
       if (action === 'cancel') {
         await caller.savedResults.cancelReminder({ token: original.cancellation_token });
       } else {
         await caller.savedResults.save(input);
       }
-      expect(await options.beforeSmtp?.()).toBe(false);
-      return null;
+      return true;
     });
     await sendSavedResultReminders();
     const saved = await readSaved();
@@ -338,12 +352,7 @@ describe('unique saved result reminders', () => {
   it('keeps the reminder claimed after SMTP failure, preventing retries with uncertain delivery', async () => {
     await createTestCaller(null).savedResults.save(input);
     await makeDue();
-    vi.mocked(sendEmailTemplate)
-      .mockClear()
-      .mockImplementationOnce(async (_type, _recipient, _props, options) => {
-        await options.beforeSmtp?.();
-        throw new Error('SMTP disconnected');
-      });
+    vi.mocked(sendEmailTemplate).mockClear().mockRejectedValueOnce(new Error('SMTP disconnected'));
     await expect(sendSavedResultReminders()).rejects.toThrow(AggregateError);
     await sendSavedResultReminders();
     expect(sendEmailTemplate).toHaveBeenCalledTimes(1);

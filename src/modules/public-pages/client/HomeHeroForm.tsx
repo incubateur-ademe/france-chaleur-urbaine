@@ -117,7 +117,11 @@ export function HomeHeroForm() {
       form.setFieldValue('geoAddress', restoredGeoAddress, { dontUpdateMeta: true });
       if (initialValues.shouldAutoSubmit) {
         setUserInfo({ address: restoredGeoAddress.properties.label, heatingType: initialValues.urlHeating });
-        void form.handleSubmit();
+        if (initialValues.heatingOnlyReplay) {
+          void eligibilityTest.testEligibility(restoredGeoAddress, initialValues.heatingOnlyReplay);
+        } else {
+          void form.handleSubmit();
+        }
       }
     },
   });

@@ -46,3 +46,10 @@ it.each([
   expect(email.html).toContain('#demande-etude');
   expect(email.html).not.toContain('decouvrir-solutions');
 });
+
+it('only mentions and replays the heating mode when the building type is unknown', async () => {
+  const email = await renderEmailScenario('resultats.demandeur.envoi-resultat', 'chauffageIndividuel');
+  expect(new DOMParser().parseFromString(email.html, 'text/html').body.textContent).toContain('(chauffage individuel)');
+  expect(email.html).toContain('heating=individuel');
+  expect(email.html).not.toContain('typeLogement=');
+});

@@ -34,6 +34,7 @@ if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
     autocapture: consentGiven,
     capture_pageview: consentGiven ? 'history_change' : false,
     cross_subdomain_cookie: false,
+    custom_personal_data_properties: ['token', 'address', 'adresse'],
     defaults: '2026-01-30',
     disable_session_recording: true,
     loaded: (posthog) => {
@@ -41,6 +42,7 @@ if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
         posthog.debug();
       }
     },
+    mask_personal_data_properties: true,
     persistence: consentGiven ? 'localStorage+cookie' : 'memory',
     person_profiles: 'always',
     respect_dnt: true,

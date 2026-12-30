@@ -3,7 +3,7 @@ import type { SavedResultSnapshot } from '@/modules/saved-results/constants';
 
 import type ResultEmail from './resultat';
 
-const networkResult: SavedResultSnapshot = {
+const networkResult = {
   address: '10 rue de Rivoli, 75001 Paris',
   buildingType: 'immeuble_chauffage_collectif',
   cityCode: '75101',
@@ -27,7 +27,7 @@ const networkResult: SavedResultSnapshot = {
     tauxENRR: 50,
     veryEligibleDistance: 60,
   },
-};
+} satisfies SavedResultSnapshot;
 const renewableResult: SavedResultSnapshot = {
   address: networkResult.address,
   buildingType: networkResult.buildingType,
@@ -40,6 +40,10 @@ const renewableResult: SavedResultSnapshot = {
 };
 const scenarioProps = { cancellationToken: '00000000-0000-4000-8000-000000000001', savedAt: '2026-12-22T12:00:00Z' };
 export const immediateScenarios = defineEmailScenarios<typeof ResultEmail>({
+  chauffageIndividuel: {
+    label: 'Chauffage individuel sans type de bâtiment',
+    props: { ...scenarioProps, result: { ...networkResult, buildingType: undefined, heatingType: 'individuel' } },
+  },
   projet: {
     label: 'Réseau en projet sans distance',
     props: {

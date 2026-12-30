@@ -12,6 +12,7 @@ it('tracks opening the dialog and copying the simulation link', async () => {
   const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
   render(
     <ShareResultButton
+      parameters={{ dpe: 'B' }}
       result={{
         address: 'Paris',
         buildingType: 'maison_individuelle',
@@ -33,5 +34,16 @@ it('tracks opening the dialog and copying the simulation link', async () => {
   );
   expect(trackPostHogEvent).toHaveBeenCalledWith('fcr_results:share_button_clicked');
   expect(trackPostHogEvent).toHaveBeenCalledWith('result:shared', { method: 'copy', result_type: 'renewable' });
+  copy.mockRestore();
+});
+
+it('keeps copying available without a resolved address and hides the email form', async () => {
+  const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+  render(<ShareResultButton result={null} parameters={{ adresse: 'Rue inconnue', dpe: 'C' }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Partager' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Copier le lien de ma simulation' }));
+  expect(copy).toHaveBeenCalledWith(`${window.location.origin}/chaleur-renouvelable/resultat?adresse=Rue+inconnue&dpe=C`);
+  expect(screen.queryByText('Formulaire email')).toBeNull();
+  await screen.findByText('Lien copié');
   copy.mockRestore();
 });

@@ -172,3 +172,16 @@ describe('home comparator address validation', () => {
     expect(input).not.toHaveClass('fr-input--error');
   });
 });
+
+it('replays a heating-only test without preselecting a building type', async () => {
+  const query = new URLSearchParams({ address: address.properties.label, heating: 'individuel', mode: 'raccordement' });
+  window.history.replaceState(null, '', `/?${query}`);
+  render(
+    <NuqsTestingAdapter hasMemory searchParams={query}>
+      <HomeHeroForm />
+    </NuqsTestingAdapter>
+  );
+  expect(await screen.findByRole('dialog')).toBeEmptyDOMElement();
+  expect(screen.getByRole('combobox', { name: /C’est un/ })).toHaveValue('');
+  expect(testEligibility.mock.calls).toStrictEqual([[address, 'individuel']]);
+});

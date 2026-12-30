@@ -78,11 +78,13 @@ export default function ResultEmail({
 
 function NetworkResult({ result, campaign }: NetworkProps) {
   const path = getSavedResultPath(result);
+  const label = result.buildingType
+    ? typeLogementOptions.find((option) => option.value === result.buildingType)?.label
+    : `chauffage ${result.heatingType}`;
   return (
     <>
       <Text>
-        Voici le résultat de votre test sur France Chaleur Urbaine pour le <strong>{result.address}</strong> (
-        {typeLogementOptions.find((option) => option.value === result.buildingType)?.label})&nbsp;:
+        Voici le résultat de votre test sur France Chaleur Urbaine pour le <strong>{result.address}</strong> ({label})&nbsp;:
       </Text>
       {result.isCity ? (
         <Text>

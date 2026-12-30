@@ -16,7 +16,7 @@ beforeEach(() => {
 describe('reopening a saved heat-network result', () => {
   it.each([
     { auto: true, query: 'address=Paris&typeLogement=maison_individuelle', type: 'maison_individuelle' },
-    { auto: true, query: 'address=Paris&heating=individuel', type: 'immeuble_chauffage_individuel' },
+    { auto: true, query: 'address=Paris&heating=individuel', type: '' },
     { auto: false, query: 'address=Paris&typeLogement=invalid', type: 'immeuble_chauffage_collectif' },
   ])('restores the building type and automatic test for $query', ({ query, type, auto }) => {
     state.parameters = new URLSearchParams(query);
