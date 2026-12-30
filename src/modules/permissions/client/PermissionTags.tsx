@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Button from '@/components/ui/Button';
 import { networkTypes } from '@/modules/reseaux/constants';
 
+import { accessLabels } from '../access';
 import { getTerritoryRestrictionLabels, permissionTypeLabels } from '../constants';
 import type { Permission, PermissionWithLabel } from '../types';
 import NetworkTerritoryDialog from './NetworkTerritoryDialog';
@@ -42,6 +43,10 @@ function PermissionTags({ permissions, onRemove, onRestrict }: PermissionTagsPro
                 }}
               >
                 {permissionTypeLabels[permission.type]}&nbsp;: {permission.label ?? permission.resource_id}
+                {permission.rcu_access && ` · Raccordement ${accessLabels[permission.rcu_access]}`}
+                {permission.renewable_access &&
+                  permission.renewable_access !== 'none' &&
+                  ` · Chaleur renouvelable ${accessLabels[permission.renewable_access]}`}
                 {territoryLabels && ` – limité à ${territoryLabels.join(', ')}`}
               </Tag>
               {networkTypes.some((networkType) => networkType === permission.type) && (

@@ -250,10 +250,8 @@ const UserForm = ({ user, onSubmit, loading }: UserFormProps) => {
             ))}
 
           <div className="space-y-3">
-            <label className="fr-label">
-              {role === 'ccrt' ? 'Notifications email (si permission territoriale)' : 'Notifications email (si permission réseau)'}
-            </label>
-            <NotificationPreferencesFields form={form} fields="notifications" scope={role === 'ccrt' ? 'ccrt' : 'network'} />
+            <label className="fr-label">Notifications par email (avec droit de réponse)</label>
+            <NotificationPreferencesFields form={form} fields="notifications" scope={role === 'ccrt' ? 'ccrt' : 'both'} compact />
           </div>
         </div>
 

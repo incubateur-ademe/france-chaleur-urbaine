@@ -3,7 +3,6 @@ import { createMapConfiguration } from '@/modules/map/client/config/map-configur
 import { MapFitBounds } from '@/modules/map/client/interactions/MapFitBounds';
 import { type MapDynamicLayer, type MapDynamicSource, MapLayers } from '@/modules/map/client/layers/useMapLayers';
 import { Map } from '@/modules/map/client/Map';
-import type { BBox } from '@/modules/map/shared/types';
 import trpc, { type RouterOutput } from '@/modules/trpc/client';
 
 const highlightColor = '#e11d48';
@@ -122,22 +121,15 @@ function buildOverlays(mapData: PermissionsMapData): { sources: MapDynamicSource
   return { layers, sources };
 }
 
-type PermissionsMapProps = {
-  /** Bounds of the selected permission to frame, or `undefined` to keep the initial view. */
-  focusBounds?: BBox;
-};
-
-/**
- * Displays the user's permissions on an interactive map,
- * highlighting their networks and territories.
- */
-const PermissionsMap = ({ focusBounds }: PermissionsMapProps) => {
-  const { data: mapData, isLoading } = trpc.permissions.myMapData.useQuery(undefined);
-
-  if (isLoading || !mapData) {
+const PermissionsMap = ({ permissionKey }: { permissionKey: string }) => {
+  const { data: mapData, isError } = trpc.permissions.myMapData.useQuery(undefined);
+  if (isError) {
+    return <p role="alert">Carte indisponible.</p>;
+  }
+  if (!mapData) {
     return <Loader />;
   }
-
+  const focusBounds = mapData.perPermissionBounds[permissionKey];
   const { sources, layers } = buildOverlays(mapData);
 
   // Frame the selected permission at mount (instant, no `mapReady` race); fall back to all-data bounds

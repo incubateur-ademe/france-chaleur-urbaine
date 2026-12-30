@@ -2,13 +2,12 @@ import { useStore } from '@tanstack/react-form';
 import type { z } from 'zod';
 
 import Loader from '@/components/ui/Loader';
-import Notice from '@/components/ui/Notice';
 import { EntrepriseField } from '@/modules/form/EntrepriseField';
 import { Form } from '@/modules/form/Form';
 import { schemaValidation, useAppForm } from '@/modules/form/useAppForm';
 import { notify } from '@/modules/notification';
 import trpc from '@/modules/trpc/client';
-import { roles, structureTypesFormLabels, updateProfileDefaultValues, zUpdateProfileSchema } from '@/modules/users/constants';
+import { structureTypesFormLabels, updateProfileDefaultValues, zUpdateProfileSchema } from '@/modules/users/constants';
 import { ObjectEntries } from '@/utils/typescript';
 
 const structureTypeOptions = ObjectEntries(structureTypesFormLabels).map(([key, label]) => ({ label, value: key }));
@@ -55,15 +54,12 @@ function ProfileForm() {
 
   return (
     <Form form={form}>
-      <div className="flex flex-col gap-4">
-        <Notice variant="info" className="mb-4">
-          <strong>Email&nbsp;:</strong> {profile.email}
-          <br />
-          <strong>Rôle&nbsp;:</strong> {roles[profile.role]}
-        </Notice>
-
-        <form.AppField name="first_name">{(field) => <field.TextField label="Prénom" />}</form.AppField>
-        <form.AppField name="last_name">{(field) => <field.TextField label="Nom de famille" />}</form.AppField>
+      <div className="flex flex-col gap-4 [&_.fr-input-group]:mb-0! [&_.fr-select-group]:mb-0!">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {' '}
+          <form.AppField name="first_name">{(field) => <field.TextField label="Prénom" />}</form.AppField>
+          <form.AppField name="last_name">{(field) => <field.TextField label="Nom" />}</form.AppField>
+        </div>
         <form.AppField name="phone">{(field) => <field.PhoneField label="Téléphone" />}</form.AppField>
 
         <form.AppField name="structure_type">
@@ -78,10 +74,15 @@ function ProfileForm() {
         <form.AppField name="structure_name">{(field) => <field.TextField label="Nom de la structure" />}</form.AppField>
 
         {showEntrepriseField && (
-          <form.AppField name="entreprise">{(field) => <field.CustomField Component={EntrepriseField} label="Entreprise" />}</form.AppField>
+          <details open={!!profile.entreprise}>
+            <summary className="cursor-pointer text-sm">Entreprise</summary>
+            <form.AppField name="entreprise">
+              {(field) => <field.CustomField Component={EntrepriseField} label="Entreprise" />}
+            </form.AppField>
+          </details>
         )}
 
-        <div className="flex justify-end mt-4">
+        <div className="flex justify-end">
           <form.SubmitButton>Enregistrer les modifications</form.SubmitButton>
         </div>
       </div>

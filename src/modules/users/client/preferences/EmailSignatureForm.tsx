@@ -43,13 +43,13 @@ function EmailSignatureForm() {
 
   return (
     <Form form={form}>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 [&_.fr-input-group]:mb-0!">
         <form.AppField name="email_signature">
           {(field) => (
             <field.TextareaField
               label="Signature"
               hintText="Pré-remplie dans les emails que vous envoyez aux demandeurs depuis votre espace. Elle est aussi mise à jour à chaque envoi."
-              nativeTextAreaProps={{ rows: 4 }}
+              nativeTextAreaProps={{ rows: 2 }}
             />
           )}
         </form.AppField>

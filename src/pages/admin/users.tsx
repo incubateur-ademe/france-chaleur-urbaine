@@ -25,6 +25,8 @@ import { buildNetworkTrackingUrl } from '@/modules/demands/client/network-tracki
 import EmailBlockedBadge from '@/modules/email/client/EmailBlockedBadge';
 import EmailDeliverabilityPanel from '@/modules/email/client/EmailDeliverabilityPanel';
 import { notify, toastErrors } from '@/modules/notification';
+import { accessLabels } from '@/modules/permissions/access';
+import AccessQueue from '@/modules/permissions/client/AccessQueue';
 import { getTerritoryRestrictionLabels } from '@/modules/permissions/constants';
 import type { Permission, PermissionType, PermissionWithLabel } from '@/modules/permissions/types';
 import trpc from '@/modules/trpc/client';
@@ -32,6 +34,7 @@ import BulkTagDialog from '@/modules/users/client/admin/BulkTagDialog';
 import UserTagBadge from '@/modules/users/client/admin/UserTagBadge';
 import {
   type NewDemandsNotificationFrequency,
+  type NotificationPreferences,
   newDemandsNotificationFrequencyLabels,
   structureTypesLabels,
 } from '@/modules/users/constants';
@@ -44,6 +47,15 @@ import { postFetchJSON } from '@/utils/network';
 import { compareFrenchStrings } from '@/utils/strings';
 
 import type { AdminUsersStats } from '../api/admin/users-stats';
+
+function notificationLabels(n: NotificationPreferences) {
+  const reminder = n.pending_demands_reminder;
+  return [
+    `Nouvelles demandes : ${newDemandsNotificationFrequencyLabels[n.new_demands]}`,
+    `Rappel : ${reminder === true ? 'Le mardi' : newDemandsNotificationFrequencyLabels[reminder || 'none']}`,
+    `Statut : ${newDemandsNotificationFrequencyLabels[n.status_changes ?? 'none']}`,
+  ];
+}
 
 const ButtonExport = dynamic(() => import('@/components/ui/ButtonExport'), { ssr: false });
 
@@ -123,6 +135,8 @@ function PermissionTooltipContent({ permissions }: { permissions: PermissionWith
                 ) : (
                   p.label
                 )}
+                {p.rcu_access && ` · Raccordement ${accessLabels[p.rcu_access]}`}
+                {p.renewable_access && p.renewable_access !== 'none' && ` · Chaleur renouvelable ${accessLabels[p.renewable_access]}`}
                 {p.territory_codes && ` – limité à ${getTerritoryRestrictionLabels(p)?.join(', ')}`}
               </li>
             ))}
@@ -167,6 +181,7 @@ const initialColumnFilters: ColumnFiltersState = [
 
 export default function ManageUsers() {
   const [userId, setUserId] = useQueryState('userId');
+  const [tab, setTab] = useQueryState('onglet', { defaultValue: 'users' });
   const [nbUsersFilter, setNbUsersFilter] = useState<number>(0);
   const bulkTag = useDialogState();
 
@@ -263,38 +278,46 @@ export default function ManageUsers() {
       {
         accessorKey: 'role',
         align: 'center',
-        cell: (info) => {
-          const role = info.getValue<UserRole>();
-          const perms = info.row.original.permissions;
-
-          const content = (
-            <div className="flex flex-col items-center gap-1">
-              <UserRoleBadge role={role} />
-              {perms.length > 0 && <span className="text-xs text-faded">{formatPermissionSummary(perms)}</span>}
-            </div>
-          );
-
-          return perms.length > 0 ? (
-            <Tooltip title={<PermissionTooltipContent permissions={perms} />}>
-              <div className="cursor-help">{content}</div>
-            </Tooltip>
-          ) : (
-            content
-          );
-        },
+        cell: (info) => <UserRoleBadge role={info.row.original.role} />,
         filterType: 'Facets',
         flex: 1.6,
         header: 'Role',
       },
       {
+        accessorFn: (row) => row.permissions.map((p) => p.label).join(', '),
+        cell: ({
+          row: {
+            original: { permissions },
+          },
+        }) =>
+          permissions.length ? (
+            <Tooltip title={<PermissionTooltipContent permissions={permissions} />}>
+              <span>{formatPermissionSummary(permissions)}</span>
+            </Tooltip>
+          ) : (
+            '—'
+          ),
+        header: 'Périmètre',
+        id: 'perimeter',
+      },
+      {
         accessorFn: (row) => row.structure_type || null,
-        cell: (info) => info.getValue() && structureTypesLabels[info.getValue<keyof typeof structureTypesLabels>()],
+        cell: ({ row: { original: u } }) => (
+          <>
+            <strong>{u.structure_name}</strong>
+            <div>
+              {u.structure_type && structureTypesLabels[u.structure_type]} {u.structure_other}
+            </div>
+          </>
+        ),
+        exportFn: (u) =>
+          [u.structure_name, u.structure_type && structureTypesLabels[u.structure_type], u.structure_other].filter(Boolean).join(' · '),
         filterProps: {
           Component: ({ value }) => <>{structureTypesLabels[value as keyof typeof structureTypesLabels] ?? value}</>,
         },
         filterType: 'Facets',
         flex: 1.4,
-        header: 'Type de structure',
+        header: 'Structure',
         id: 'structure_type',
       },
       {
@@ -319,22 +342,19 @@ export default function ManageUsers() {
       {
         accessorFn: (row) => row.preferences.notifications.new_demands,
         align: 'center',
-        cell: (info) => newDemandsNotificationFrequencyLabels[info.getValue<NewDemandsNotificationFrequency>()],
-        exportFn: (row) => newDemandsNotificationFrequencyLabels[row.preferences.notifications.new_demands],
+        cell: ({ row }) =>
+          notificationLabels(row.original.preferences.notifications).map((label) => (
+            <div className="text-sm" key={label}>
+              {label}
+            </div>
+          )),
+        exportFn: (row) => notificationLabels(row.preferences.notifications).join(' · '),
         filterProps: {
           Component: ({ value }) => <>{newDemandsNotificationFrequencyLabels[value as NewDemandsNotificationFrequency] ?? value}</>,
         },
         filterType: 'Facets',
-        header: 'Notif nouvelles demandes',
+        header: 'Notifications',
         id: 'notif_new_demands',
-      },
-      {
-        accessorFn: (row) => row.preferences.notifications.pending_demands_reminder,
-        align: 'center',
-        cellType: 'Boolean',
-        filterType: 'Facets',
-        header: 'Rappel demandes en attente',
-        id: 'notif_pending_demands_reminder',
       },
       {
         accessorKey: 'last_connection',
@@ -395,7 +415,9 @@ export default function ManageUsers() {
               label: 'Adopter le profil',
               onClick: () =>
                 startImpersonation({
-                  permissions: row.original.permissions?.map(({ resource_id, territory_codes, type }) => ({
+                  permissions: row.original.permissions?.map(({ resource_id, territory_codes, type, rcu_access, renewable_access }) => ({
+                    rcu_access,
+                    renewable_access,
                     resource_id,
                     territory_codes,
                     type,
@@ -523,51 +545,71 @@ export default function ManageUsers() {
           Gestion des utilisateurs
         </Heading>
 
-        <Heading as="h2" color="blue-france">
-          Statistiques d'activité
-        </Heading>
-        {usersStats && (
+        <div className="flex flex-wrap gap-2 mb-6 border-b border-gray-200">
+          <Button priority={tab === 'acces' ? 'primary' : 'tertiary'} onClick={() => setTab('acces')}>
+            Demandes d’accès
+          </Button>
+          <Button priority={tab === 'users' ? 'primary' : 'tertiary'} onClick={() => setTab('users')}>
+            Tous les utilisateurs
+          </Button>
+        </div>
+        {tab === 'acces' ? (
+          <AccessQueue refresh={() => void refetchUsers()} />
+        ) : (
           <>
-            <Text>Utilisateurs (excepté administrateurs) actifs au cours&nbsp;:</Text>
-            <Box>- des 3 dernières heures&nbsp;: {usersStats.last3h}</Box>
-            <Box>- des 24 dernières heures&nbsp;: {usersStats.last24h}</Box>
-            <Box>- des 7 derniers jours&nbsp;: {usersStats.last7d}</Box>
+            <Heading as="h2" color="blue-france">
+              Statistiques d'activité
+            </Heading>
+            {usersStats && (
+              <>
+                <Text>Utilisateurs (excepté administrateurs) actifs au cours&nbsp;:</Text>
+                <Box>- des 3 dernières heures&nbsp;: {usersStats.last3h}</Box>
+                <Box>- des 24 dernières heures&nbsp;: {usersStats.last24h}</Box>
+                <Box>- des 7 derniers jours&nbsp;: {usersStats.last7d}</Box>
+              </>
+            )}
+
+            <header className="flex justify-between items-baseline">
+              <Heading as="h2" color="blue-france" mt="4w">
+                Liste des comptes{' '}
+                <small className="text-faded text-base">
+                  {nbUsersFilter} / {users?.length}
+                </small>
+              </Heading>
+              <div className="flex gap-2">
+                <Button size="small" priority="tertiary" iconId="ri-price-tag-3-line" onClick={() => bulkTag.open()}>
+                  <span>Étiqueter en masse</span>
+                </Button>
+                <Button
+                  size="small"
+                  priority="secondary"
+                  iconId="ri-add-line"
+                  title="Ajouter un utilisateur"
+                  onClick={() => setUserId('new')}
+                >
+                  <span>Ajouter un utilisateur</span>
+                </Button>
+              </div>
+            </header>
+            <TableSimple
+              columns={columns}
+              data={users || []}
+              initialSortingState={initialSortingState}
+              columnFilters={initialColumnFilters}
+              onFilterChange={onFilterChange}
+              enableGlobalFilter
+              enableFiltersDialog
+              export={{
+                fileName: 'utilisateurs.xlsx',
+                sheetName: 'utilisateurs',
+              }}
+              controlsLayout="block"
+              padding="sm"
+              loading={isLoading}
+              urlSyncKey="users"
+            />
           </>
         )}
-
-        <header className="flex justify-between items-baseline">
-          <Heading as="h2" color="blue-france" mt="4w">
-            Liste des comptes{' '}
-            <small className="text-faded text-base">
-              {nbUsersFilter} / {users?.length}
-            </small>
-          </Heading>
-          <div className="flex gap-2">
-            <Button size="small" priority="tertiary" iconId="ri-price-tag-3-line" onClick={() => bulkTag.open()}>
-              <span>Étiqueter en masse</span>
-            </Button>
-            <Button size="small" priority="secondary" iconId="ri-add-line" title="Ajouter un utilisateur" onClick={() => setUserId('new')}>
-              <span>Ajouter un utilisateur</span>
-            </Button>
-          </div>
-        </header>
-        <TableSimple
-          columns={columns}
-          data={users || []}
-          initialSortingState={initialSortingState}
-          columnFilters={initialColumnFilters}
-          onFilterChange={onFilterChange}
-          enableGlobalFilter
-          enableFiltersDialog
-          export={{
-            fileName: 'utilisateurs.xlsx',
-            sheetName: 'utilisateurs',
-          }}
-          controlsLayout="block"
-          padding="sm"
-          loading={isLoading}
-          urlSyncKey="users"
-        />
       </Box>
     </SimplePage>
   );
