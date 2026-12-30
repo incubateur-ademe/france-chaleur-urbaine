@@ -11,6 +11,7 @@ import styled, { css } from 'styled-components';
 import AdminPageMenuLabel from '@/components/Admin/AdminPageMenuLabel';
 import { adminPageGroups, adminPages } from '@/components/Admin/adminPages';
 import { FooterConsentManagementItem } from '@/components/ConsentBanner';
+import { tools } from '@/components/dashboard/links';
 import { getNewsletterLinkTitle, NEWSLETTER_SIGNUP_URL } from '@/components/Newsletter/constants';
 import SEO, { type SEOProps } from '@/components/SEO';
 import Box from '@/components/ui/Box';
@@ -21,6 +22,8 @@ import useRouterReady from '@/hooks/useRouterReady';
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { useAuthentication } from '@/modules/auth/client/hooks';
 import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
+import { canViewOwnDemands } from '@/modules/permissions/access';
+import trpc from '@/modules/trpc/client';
 import cx from '@/utils/cx';
 import { popImpostureReturnPath } from '@/utils/imposture';
 import { deleteFetchJSON } from '@/utils/network';
@@ -315,119 +318,23 @@ export const publicNavigationMenu: MainNavigationProps.Item[] = [
   },
 ];
 
-const authenticatedNavigationMenu: MainNavigationProps.Item[] = [
-  {
-    linkProps: {
-      href: '/',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_accueil', menu_level: 1 }),
-    },
-    text: 'Retour au site',
-  },
-];
-
-const professionnelNavigationMenu: MainNavigationProps.Item[] = [
-  {
-    linkProps: {
-      href: '/pro/tableau-de-bord',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_dashboard', menu_level: 1 }),
-    },
-    text: 'Tableau de bord',
-  },
-  {
-    linkProps: {
-      href: '/pro/mes-demandes',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_demandes', menu_level: 1 }),
-    },
-    text: 'Mes demandes',
-  },
-  {
-    linkProps: {
-      href: '/pro/comparateur-couts-performances',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_comparateur', menu_level: 1 }),
-    },
-    text: 'Comparateur de coûts et CO2',
-  },
-  {
-    linkProps: {
-      href: '/pro/tests-adresses',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_test_adresses', menu_level: 1 }),
-    },
-    text: "Test d'adresses",
-  },
-];
-
-const gestionnaireNavigationMenu: MainNavigationProps.Item[] = [
-  {
-    linkProps: {
-      href: '/pro/demandes',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'gestionnaire_demandes', menu_level: 1 }),
-    },
-    text: 'Demandes',
-  },
-  {
-    linkProps: {
-      href: '/pro/comparateur-couts-performances',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'gestionnaire_comparateur', menu_level: 1 }),
-    },
-    text: 'Comparateur de coûts et CO2',
-  },
-  {
-    linkProps: {
-      href: '/pro/tests-adresses',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'gestionnaire_test_adresse', menu_level: 1 }),
-    },
-    text: "Test d'adresses",
-  },
-  {
-    linkProps: {
-      href: '/pro/aide',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'gestionnaire_aide', menu_level: 1 }),
-    },
-    text: 'Aide',
-  },
-];
-
-const ccrtNavigationMenu: MainNavigationProps.Item[] = [
-  {
-    linkProps: {
-      href: '/pro/demandes-chaleur-renouvelable',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'ccrt_demandes_chaleur_renouvelable', menu_level: 1 }),
-    },
-    text: 'Demandes',
-  },
-  {
-    linkProps: {
-      href: '/pro/comparateur-couts-performances',
-      onClick: () => trackPostHogEvent('nav:menu_item_clicked', { item: 'ccrt_comparateur', menu_level: 1 }),
-    },
-    text: 'Comparateur de coûts et CO2',
-  },
-];
+function DemandMenuLabel() {
+  const { hasRole } = useAuthentication();
+  const { data } = trpc.demands.dashboard.useQuery(undefined, { staleTime: 60_000 });
+  const count = hasRole('ccrt') ? data?.renewable : (data?.toValidate ?? data?.own ?? data?.groups?.['a-traiter']);
+  return (
+    <span className="inline-flex items-center gap-2">
+      Gestion des demandes
+      {count !== undefined && (
+        <span className="inline-flex items-center justify-center rounded-full min-w-5 h-5 px-1 text-xs leading-5 text-white bg-(--background-action-high-blue-france) font-bold">
+          {count}
+        </span>
+      )}
+    </span>
+  );
+}
 
 const adminNavigationMenu: MainNavigationProps.Item[] = [
-  {
-    linkProps: {
-      href: '/pro/tableau-de-bord',
-    },
-    text: 'Tableau de bord',
-  },
-  {
-    menuLinks: [
-      {
-        linkProps: {
-          href: '/pro/comparateur-couts-performances',
-        },
-        text: 'Comparateur de coûts et CO2',
-      },
-      {
-        linkProps: {
-          href: '/pro/tests-adresses',
-        },
-        text: "Test d'adresses",
-      },
-    ],
-    text: 'Outils',
-  },
   {
     megaMenu: {
       categories: adminPageGroups.map(({ id, label }) => ({
@@ -458,7 +365,9 @@ function markCurrentPageActive(menuItems: MainNavigationProps.Item[], currentUrl
       }));
       return {
         ...item,
-        isActive: categories.some((category) => category.links.some((link) => link.isActive)),
+        isActive:
+          !menuItems.some((entry) => entry.linkProps?.href === currentUrl) &&
+          categories.some((category) => category.links.some((link) => link.isActive)),
         megaMenu: { ...item.megaMenu, categories },
       };
     }
@@ -507,79 +416,112 @@ const PageHeader = (props: PageHeaderProps) => {
     setIsAuthenticatedClient(isAuthenticated);
   }, [isAuthenticated]);
 
-  const isFullScreenMode = props.mode === 'public-fullscreen' || props.mode === 'authenticated';
+  const isFullScreenMode = props.mode === 'public-fullscreen';
+  const pro = props.mode === 'authenticated';
 
   // Compute navigation menu based on user role (useMemo to avoid infinite loops with hasRole function reference)
   const navigationMenuItems = useMemo<MainNavigationProps.Item[]>(() => {
     if (props.mode === 'authenticated') {
       return [
-        ...authenticatedNavigationMenu,
+        { linkProps: { href: '/pro/tableau-de-bord' }, text: 'Tableau de bord' },
+        ...(session?.user && canViewOwnDemands(session.user)
+          ? [
+              {
+                linkProps: {
+                  href: hasRole('admin')
+                    ? '/admin/demandes'
+                    : hasRole('professionnel')
+                      ? '/pro/mes-demandes'
+                      : hasRole('ccrt')
+                        ? '/pro/demandes-chaleur-renouvelable'
+                        : '/pro/demandes',
+                },
+                text: <DemandMenuLabel />,
+              },
+            ]
+          : []),
+        {
+          menuLinks: [
+            ...tools.map(({ href, label }) => ({ linkProps: { href }, text: label })),
+
+            ...(hasRole('gestionnaire') || hasRole('alec') || hasRole('collectivite')
+              ? [{ linkProps: { href: '/pro/aide' }, text: 'Aide' }]
+              : []),
+          ],
+          text: 'Outils',
+        },
         ...(hasRole('admin') ? adminNavigationMenu : []),
-        ...(hasRole('gestionnaire') || hasRole('collectivite') || hasRole('alec') ? gestionnaireNavigationMenu : []),
-        ...(hasRole('ccrt') ? ccrtNavigationMenu : []),
-        ...(hasRole('professionnel') ? professionnelNavigationMenu : []),
+        { linkProps: { href: '/pro/mon-compte' }, text: 'Mon compte' },
       ];
     }
     return publicNavigationMenu;
-  }, [props.mode, session?.user?.role]);
+  }, [props.mode, session?.user?.role, session?.user?.structure_type]);
 
   // Use useRouterReady hook to ensure stable path during hydration
   // Always use empty string on server to prevent hydration mismatch
   const currentPath = props.currentPage ?? (typeof window !== 'undefined' && isRouterReady ? router.pathname : '');
 
-  const quickAccessItems =
-    props.mode === 'authenticated'
-      ? ([
-          ...(session?.impersonating
-            ? [
-                {
-                  buttonProps: {
-                    onClick: async () => {
-                      await deleteFetchJSON('/api/admin/impersonate');
-                      location.href = popImpostureReturnPath();
-                    },
-                    style: {
-                      backgroundColor: 'var(--background-flat-error)',
-                      borderRadius: '6px',
-                      color: 'white',
-                    },
-                  },
-                  iconId: 'fr-icon-logout-box-r-line',
-                  text: 'Imposture en cours',
-                } satisfies HeaderProps.QuickAccessItem,
-              ]
-            : []),
-          {
-            iconId: 'fr-icon-account-circle-line',
-            linkProps: {
-              href: '/pro/mon-compte',
-            },
-            text: 'Mon compte',
-          },
-          {
-            buttonProps: {
-              onClick: () => signOut({ callbackUrl: '/' }),
-            },
-            iconId: 'fr-icon-logout-box-r-line',
-            text: 'Se déconnecter',
-          },
-        ] satisfies HeaderProps.QuickAccessItem[])
-      : [
-          {
-            iconId: isAuthenticatedClient ? 'fr-icon-account-circle-fill' : 'fr-icon-account-circle-line',
-            linkProps: {
-              href: '/connexion',
-              onClick: () => trackPostHogEvent('global:login_cta_clicked', { is_auth: isAuthenticatedClient }),
-            },
-            text: isAuthenticatedClient ? 'Espace connecté' : 'Connectez-vous',
-          } satisfies HeaderProps.QuickAccessItem,
-        ];
+  const publicQuickAccess: HeaderProps.QuickAccessItem[] = [
+    {
+      iconId: isAuthenticatedClient ? 'fr-icon-account-circle-fill' : 'fr-icon-account-circle-line',
+      linkProps: { href: '/connexion', onClick: () => trackPostHogEvent('global:login_cta_clicked', { is_auth: isAuthenticatedClient }) },
+      text: isAuthenticatedClient ? 'Espace connecté' : 'Connectez-vous',
+    },
+  ];
+  const quickAccessItems: HeaderProps['quickAccessItems'] = pro
+    ? [
+        <Link
+          key="public"
+          href="/"
+          className="fr-btn gap-2"
+          onClick={() => trackPostHogEvent('nav:menu_item_clicked', { item: 'pro_accueil', menu_level: 1 })}
+        >
+          <Image alt="" width={18} height={18} src="/icons/dashboard/back.svg" />
+          Site public
+        </Link>,
+        <Link key="profile" href="/pro/mon-compte" className="fr-btn gap-2">
+          <Image alt="" width={24} height={24} src="/icons/dashboard/account.svg" />
+          Mon compte
+        </Link>,
+        session?.impersonating ? (
+          <button
+            type="button"
+            className="fr-btn bg-(--background-flat-error) text-white"
+            key="impersonation"
+            onClick={async () => {
+              await deleteFetchJSON('/api/admin/impersonate');
+              location.href = popImpostureReturnPath();
+            }}
+          >
+            Imposture en cours
+          </button>
+        ) : null,
+        <button type="button" key="logout" className="fr-btn" onClick={() => signOut({ callbackUrl: '/' })}>
+          Se déconnecter
+        </button>,
+      ]
+    : publicQuickAccess;
 
   return (
     <StyledHeader
       id="main-header"
       disableDisplay
       $isFullScreenMode={isFullScreenMode}
+      classes={
+        pro
+          ? {
+              body: 'bg-(--background-default-grey)!',
+              bodyRow: 'lg:min-h-[122px]',
+              brand: 'bg-(--background-default-grey)!',
+              brandTop: 'shrink-0!',
+              operator: 'shrink-0! [&_img]:w-20!',
+              root: '[&_nav>ul>li]:ml-0!',
+              service: 'xl:flex xl:items-center xl:gap-12',
+              serviceTitle: 'text-[#009081]! text-xl leading-7',
+              toolsLinks: '[&_.fr-btn]:whitespace-nowrap [&_li:empty]:hidden',
+            }
+          : undefined
+      }
       brandTop={
         <>
           République
@@ -593,11 +535,28 @@ const PageHeader = (props: PageHeaderProps) => {
       }}
       operatorLogo={{
         alt: 'Logo France Chaleur Urbaine',
-        imgUrl: '/FCU_logo_Monogramme.svg',
+        imgUrl: pro ? '/icons/dashboard/monogram.svg' : '/FCU_logo_Monogramme.svg',
         orientation: 'horizontal',
       }}
-      serviceTagline="Trouvez votre solution de chauffage écologique"
-      serviceTitle="France Chaleur Urbaine"
+      serviceTagline={
+        pro ? (
+          <span className="fr-badge fr-badge--info fr-badge--no-icon whitespace-nowrap">Espace pro</span>
+        ) : (
+          'Trouvez votre solution de chauffage écologique'
+        )
+      }
+      serviceTitle={
+        pro ? (
+          <>
+            France Chaleur Urbaine
+            <span className="block text-sm leading-6 font-normal text-(--text-default-grey)">
+              Un chauffage écologique pour votre bâtiment
+            </span>
+          </>
+        ) : (
+          'France Chaleur Urbaine'
+        )
+      }
       quickAccessItems={quickAccessItems}
       navigation={
         isFullScreenMode ? (
@@ -615,7 +574,7 @@ const PageHeader = (props: PageHeaderProps) => {
             <MainNavigation items={markCurrentPageActive(navigationMenuItems, currentPath)} className="fr-col" $compact />
             <Box className={fr.cx('fr-header__tools-links')}>
               <ul className={fr.cx('fr-btns-group', 'fr-col--middle')}>
-                {quickAccessItems.map((quickAccessItem, index) => (
+                {publicQuickAccess.map((quickAccessItem, index) => (
                   <li key={index}>
                     <HeaderQuickAccessItem quickAccessItem={quickAccessItem} />
                   </li>
