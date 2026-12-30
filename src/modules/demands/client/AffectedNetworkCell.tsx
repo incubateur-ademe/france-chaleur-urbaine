@@ -16,6 +16,7 @@ import AffectedNetwork from './AffectedNetwork';
 import NetworkSelectorDialog, { type NetworkSelection } from './NetworkSelectorDialog';
 
 type BaseDemand = {
+  Structure?: string | null;
   id: string;
   network_id: number | null;
   network_type: NetworkType | null;
@@ -157,17 +158,19 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
           )}
           {villeDifferente && <FCUBadge type="warning_ville_differente" size="xs" className="mt-1" />}
         </div>
-        <Tooltip title={networkChangeTooltipTitle}>
-          <Button
-            priority="tertiary"
-            size="small"
-            iconId="fr-icon-arrow-left-right-line"
-            title={props.isAdmin ? "Changer l'affectation" : 'Demander une réaffectation'}
-            onClick={() => setSelectorOpen(true)}
-            disabled={isNetworkChangeDisabled}
-            className="shrink-0"
-          />
-        </Tooltip>
+        {(demand.Structure !== 'Maison individuelle' || nearestNetwork) && (
+          <Tooltip title={networkChangeTooltipTitle}>
+            <Button
+              priority="tertiary"
+              size="small"
+              iconId="fr-icon-arrow-left-right-line"
+              title={props.isAdmin ? "Changer l'affectation" : 'Demander une réaffectation'}
+              onClick={() => setSelectorOpen(true)}
+              disabled={isNetworkChangeDisabled}
+              className="shrink-0"
+            />
+          </Tooltip>
+        )}
       </div>
 
       {pending && (
@@ -202,7 +205,7 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
                   priority="primary"
                   className="mt-0"
                   onClick={handleAcceptPending}
-                  disabled={pendingNotFound}
+                  disabled={pendingNotFound || (demand.Structure === 'Maison individuelle' && !pendingIsUnassign)}
                   title={pendingIsUnassign ? 'Appliquer la désaffectation' : 'Appliquer la réaffectation demandée'}
                 >
                   Valider
@@ -224,6 +227,7 @@ export default function AffectedNetworkCell<T extends BaseDemand>(props: Affecte
       )}
 
       <NetworkSelectorDialog
+        unassignOnly={demand.Structure === 'Maison individuelle'}
         open={selectorOpen}
         onOpenChange={setSelectorOpen}
         demandId={demand.id}

@@ -20,6 +20,7 @@ export type NetworkSelection = {
 };
 
 type NetworkSelectorDialogProps = {
+  unassignOnly?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   demandId: string;
@@ -37,6 +38,7 @@ type Mode = 'select' | 'unassign' | null;
  * - non-admin : ajoute un champ commentaire optionnel, `onConfirm` crée une demande de réaffectation
  */
 export default function NetworkSelectorDialog({
+  unassignOnly = false,
   open,
   onOpenChange,
   demandId,
@@ -46,7 +48,8 @@ export default function NetworkSelectorDialog({
   onConfirm,
 }: NetworkSelectorDialogProps) {
   const [selected, setSelected] = useState<NetworkSearchResult | null>(null);
-  const [mode, setMode] = useState<Mode>(null);
+  const [choice, setMode] = useState<Mode>(null);
+  const mode = unassignOnly ? 'unassign' : choice;
   const [comment, setComment] = useState('');
 
   useEffect(() => {
@@ -83,10 +86,12 @@ export default function NetworkSelectorDialog({
     }
   };
 
-  const title = isAdmin ? "Changer l'affectation du réseau" : 'Demander une réaffectation';
-  const description = isAdmin
-    ? 'Cette action remplacera immédiatement le réseau affecté à la demande.'
-    : "Cette demande sera transmise à l'équipe FCU pour validation.";
+  const title = unassignOnly ? 'Désaffecter la demande' : isAdmin ? "Changer l'affectation du réseau" : 'Demander une réaffectation';
+  const description = unassignOnly
+    ? 'Une maison individuelle ne peut pas être affectée à un réseau.'
+    : isAdmin
+      ? 'Cette action remplacera immédiatement le réseau affecté à la demande.'
+      : "Cette demande sera transmise à l'équipe FCU pour validation.";
 
   const isUnassign = mode === 'unassign';
   const hasChoice = (mode === 'select' && selected) || mode === 'unassign';
@@ -170,7 +175,7 @@ export default function NetworkSelectorDialog({
           <Button
             priority="tertiary"
             onClick={() => {
-              if (hasChoice) {
+              if (hasChoice && !unassignOnly) {
                 setSelected(null);
                 setMode(null);
               } else {
@@ -178,7 +183,7 @@ export default function NetworkSelectorDialog({
               }
             }}
           >
-            {hasChoice ? 'Retour' : 'Annuler'}
+            {hasChoice && !unassignOnly ? 'Retour' : 'Annuler'}
           </Button>
           <AsyncButton priority="primary" onClick={handleConfirm} disabled={!hasChoice || (mode === 'select' && isFetchingDistance)}>
             {confirmLabel}

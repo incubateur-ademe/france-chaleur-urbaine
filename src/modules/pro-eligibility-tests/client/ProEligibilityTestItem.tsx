@@ -16,11 +16,13 @@ import TableSimple, { type ColumnDef, type QuickFilterPreset } from '@/component
 import { trackPostHogEvent } from '@/modules/analytics/client';
 import { businessRules } from '@/modules/app/business-rules';
 import { dataSourcesVersions } from '@/modules/app/constants';
+import { useAuthentication } from '@/modules/auth/client/hooks';
 import { createMapConfiguration } from '@/modules/map/client/config/map-configuration';
 import { AdressesEligiblesLayer } from '@/modules/map/client/layers/AdressesEligiblesLayer';
 import type { AdresseEligible } from '@/modules/map/client/layers/specs/adressesEligibles';
 import { Map } from '@/modules/map/client/Map';
 import { toastErrors } from '@/modules/notification';
+import { canViewOwnDemands } from '@/modules/permissions/access';
 import { BatchDemandMultiStepForm } from '@/modules/pro-eligibility-tests/client/BatchDemandMultiStepForm';
 import EligibilityHistoryTooltip from '@/modules/pro-eligibility-tests/client/EligibilityHistoryTooltip';
 import RenameEligibilityTestForm from '@/modules/pro-eligibility-tests/client/RenameEligibilityTestForm';
@@ -34,6 +36,17 @@ import { compareFrenchStrings } from '@/utils/strings';
 
 import { getProEligibilityTestAsXlsx } from '../utils/xlsx';
 import ProcheReseauBadge, { type ProcheReseauBadgeProps } from './ProcheReseauBadge';
+
+function CreatedDemand({ id }: { id: string }) {
+  const { user } = useAuthentication();
+  return user && canViewOwnDemands(user) ? (
+    <Link href={`/pro/mes-demandes?demand_id=${id}`} title="Voir la demande">
+      Demande créée
+    </Link>
+  ) : (
+    <>Demande créée</>
+  );
+}
 
 const columns: ColumnDef<RouterOutput['proEligibilityTests']['get']['addresses'][number]>[] = [
   {
@@ -75,12 +88,7 @@ const columns: ColumnDef<RouterOutput['proEligibilityTests']['get']['addresses']
   {
     accessorKey: 'demand_id',
     align: 'center',
-    cell: (info) =>
-      info.getValue() && (
-        <Link href={`/pro/mes-demandes?demand_id=${info.getValue()}`} title="Voir la demande">
-          Demande créée
-        </Link>
-      ),
+    cell: (info) => info.getValue() && <CreatedDemand id={String(info.getValue())} />,
     enableSorting: false,
     header: () => 'Demande de raccordement',
     width: '130px',

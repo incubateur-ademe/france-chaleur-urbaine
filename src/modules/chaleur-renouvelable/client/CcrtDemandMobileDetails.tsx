@@ -10,6 +10,7 @@ import { dayjs } from '@/utils/date';
 import { DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS } from '../constants';
 import type { CcrtDemand } from '../types';
 import { CcrtBuildingForm } from './CcrtBuildingForm';
+import { ReadOnlyDetails } from './CcrtDemandDetails';
 import { CcrtDemandFollowUp } from './CcrtDemandFollowUp';
 import { CcrtDemandReopening } from './CcrtDemandReopening';
 import { CcrtDemandValidation } from './CcrtDemandValidation';
@@ -31,7 +32,10 @@ type CcrtDemandMobileDetailsProps = {
 export function CcrtDemandMobileDetails({ demand, actions, onClose, onValidate }: CcrtDemandMobileDetailsProps) {
   const isToProcess = demand.status === DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS;
   const isClosed = getCcrtDemandTab(demand) === 'closed';
-  const followUp = trpc.batEnr.ccrt.getFollowUp.useQuery({ demandId: demand.id, offset: 0 });
+  const followUp = trpc.batEnr.ccrt.getFollowUp.useQuery({ demandId: demand.id, offset: 0 }, { enabled: !demand.readOnly });
+  if (demand.readOnly) {
+    return <ReadOnlyDetails demand={demand} close={onClose} />;
+  }
   const onContact = (showHistory = false, emailId?: string) => actions.openEmail(demand, showHistory, 'fiche', emailId);
   return (
     <section className="min-w-0 space-y-4 pb-24" aria-label={`Demande de ${demand.first_name} ${demand.last_name}`}>

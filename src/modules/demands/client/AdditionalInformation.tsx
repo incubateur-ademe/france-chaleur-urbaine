@@ -4,75 +4,51 @@ import Input from '@/components/form/dsfr/Input';
 import type { Demand } from '@/modules/demands/types';
 import debounce from '@/utils/debounce';
 
-const getFieldName = (field: 'Conso' | 'Logement' | 'Surface en m2' | 'Distance au réseau') =>
-  field === 'Surface en m2' ? field : `Gestionnaire ${field}`;
+const managerFields = {
+  Conso: 'Gestionnaire Conso',
+  Logement: 'Gestionnaire Logement',
+  'Surface en m2': 'Surface en m2',
+} as const;
+type Field = keyof typeof managerFields;
+type ManagerField = (typeof managerFields)[Field];
 
-const AdditionalInformation = ({
+export default function AdditionalInformation({
   demand,
   field,
   updateDemand,
-  type,
-  width,
-  simpleField,
   disabled = false,
 }: {
-  demand: Demand;
-  field: 'Conso' | 'Logement' | 'Surface en m2' | 'Distance au réseau';
+  demand: Pick<Demand, 'id' | Field | ManagerField>;
+  field: Field;
   updateDemand: (demandId: string, demand: Partial<Demand>) => void;
-  type: 'number' | 'text';
-  width?: number;
-  /**
-   * Do not use the Gestionnaire prefix for the field name
-   */
-  simpleField?: boolean;
   disabled?: boolean;
-}) => {
-  const [value, setValue] = useState('');
-
-  useEffect(() => {
-    if (demand && value === '') {
-      if (!simpleField && field !== 'Surface en m2' && demand[`Gestionnaire ${field}`] !== undefined) {
-        setValue(demand[`Gestionnaire ${field}`]?.toString() ?? '');
-      } else if (demand[field]) {
-        setValue(demand[field].toString());
-      }
-    }
-  }, [demand, field, value]);
-
-  const onChangeHandler = useMemo(
-    () =>
-      debounce(
-        (e) =>
-          updateDemand(demand.id, {
-            [simpleField ? field : getFieldName(field)]: type === 'number' ? parseFloat(e.target.value) : e.target.value,
-          }),
-        500
-      ),
-    [demand.id, updateDemand, field, type]
+}) {
+  const key = managerFields[field];
+  const saved = demand[key] === undefined ? demand[field] : demand[key];
+  const [value, setValue] = useState(saved?.toString() ?? '');
+  useEffect(() => setValue(saved?.toString() ?? ''), [saved, demand.id]);
+  const save = useMemo(
+    () => debounce((next: string) => updateDemand(demand.id, { [key]: next === '' ? null : Number(next) }), 500),
+    [demand.id, updateDemand, key]
   );
-
-  useEffect(() => () => onChangeHandler.cancel(), [onChangeHandler]);
+  useEffect(() => () => save.cancel(), [save]);
 
   return (
-    <div style={{ width: `${width || 100}px` }}>
+    <div className="w-[100px]">
       <Input
         label=""
         disabled={disabled}
         size="sm"
         nativeInputProps={{
           'aria-label': field,
-          onChange: (e) => {
-            // @ts-expect-error: force type
-            demand[simpleField ? field : getFieldName(field)] = type === 'number' ? parseFloat(e.target.value) : e.target.value;
-            setValue(e.target.value);
-            onChangeHandler(e);
+          onChange: (event) => {
+            setValue(event.target.value);
+            save(event.target.value);
           },
-          type,
+          type: 'number',
           value,
         }}
       />
     </div>
   );
-};
-
-export default AdditionalInformation;
+}

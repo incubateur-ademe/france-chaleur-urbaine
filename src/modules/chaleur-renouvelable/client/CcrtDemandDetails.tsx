@@ -19,6 +19,9 @@ type CcrtDemandDetailsProps = {
  * Building information and CCRT follow-up displayed below the selected demand.
  */
 export function CcrtDemandDetails({ demand, isUpdating, onUpdate, onContact, onSimulation, onCollapse, onMap }: CcrtDemandDetailsProps) {
+  if (demand.readOnly) {
+    return <ReadOnlyDetails demand={demand} close={onCollapse} />;
+  }
   return (
     <div id={`ccrt-demand-${demand.id}`} className="p-5 text-base">
       <CcrtIdentificationForm demand={demand} onMap={onMap} />
@@ -32,5 +35,27 @@ export function CcrtDemandDetails({ demand, isUpdating, onUpdate, onContact, onS
         Replier la demande
       </Button>
     </div>
+  );
+}
+
+export function ReadOnlyDetails({ demand, close }: { demand: CcrtDemand; close: () => void }) {
+  return (
+    <section className="p-5" id={`ccrt-demand-${demand.id}`}>
+      <h2 className="fr-h5">
+        {demand.first_name} {demand.last_name}
+      </h2>
+      <p>
+        {demand.address}
+        <br />
+        {demand.email} · {demand.phone}
+      </p>
+      <p>
+        {demand.housing_type} · {demand.heating_energy} · {demand.status}
+      </p>
+      <p>{demand.comments}</p>
+      <Button priority="secondary" onClick={close}>
+        Retour aux demandes
+      </Button>
+    </section>
   );
 }

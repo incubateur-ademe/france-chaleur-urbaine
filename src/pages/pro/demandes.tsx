@@ -10,6 +10,7 @@ import ModeDeChauffageTag, { getModeDeChauffageDisplay } from '@/components/Mana
 import Tag from '@/components/Manager/Tag';
 import SimplePage from '@/components/shared/page/SimplePage';
 import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
 import Loader from '@/components/ui/Loader';
 import QuickFilterPresets from '@/components/ui/QuickFilterPresets';
 import { ResizablePanel, ResizablePanelGroup, ResizableSeparator } from '@/components/ui/Resizable';
@@ -19,9 +20,12 @@ import AccessCountsCell from '@/modules/demands/client/AccessCountsCell';
 import AdditionalInformation from '@/modules/demands/client/AdditionalInformation';
 import AffectedNetworkCell from '@/modules/demands/client/AffectedNetworkCell';
 import Comment from '@/modules/demands/client/Comment';
+import ConnectionWorkspace from '@/modules/demands/client/ConnectionWorkspace';
 import Contact from '@/modules/demands/client/Contact';
+import DemandListError from '@/modules/demands/client/DemandListError';
 import DemandStatusBadge from '@/modules/demands/client/DemandStatusBadge';
 import Status from '@/modules/demands/client/Status';
+import { useDemandMap } from '@/modules/demands/client/useDemandMap';
 import { demandLockReasons, getUnrealizableReasonLabel } from '@/modules/demands/constants';
 import type { Demand } from '@/modules/demands/types';
 import { createMapConfiguration } from '@/modules/map/client/config/map-configuration';
@@ -33,7 +37,6 @@ import trpc, { type RouterOutput } from '@/modules/trpc/client';
 import { withAuthentication } from '@/server/authentication';
 import { DEMANDE_STATUS, type DemandStatus } from '@/types/enum/DemandSatus';
 import type { UserRole } from '@/types/enum/UserRole';
-import type { Point } from '@/types/Point';
 import { isDefined } from '@/utils/core';
 import cx from '@/utils/cx';
 import type { ExportColumn } from '@/utils/export';
@@ -44,12 +47,6 @@ const ButtonExport = dynamic(() => import('@/components/ui/ButtonExport'), { ssr
 
 type DemandsList = RouterOutput['demands']['gestionnaire']['list'];
 type DemandsListItem = DemandsList[number];
-
-type MapCenterLocation = {
-  center: Point;
-  zoom: number;
-  flyTo?: boolean;
-};
 
 export const demandsExportColumns: ExportColumn<DemandsListItem>[] = [
   {
@@ -233,11 +230,6 @@ const getAvailablePresetKeys = (role: UserRole | undefined, hasPermissionReseau:
 
 const initialSortingState = [{ desc: true, id: 'Date de la demande' }];
 
-/**
- * Permet de savoir quand la table est rafraichie par un changement de valeur et donc de ne pas centrer la carte sur la première demande quand les demandes changent.
- */
-let isUpdatingDemandField = false;
-
 const getDemandModificationState = (demand: Pick<DemandsListItem, 'lock_reason' | 'is_responsible'>) => {
   const lock = demand.lock_reason ? demandLockReasons[demand.lock_reason] : null;
 
@@ -266,16 +258,16 @@ function DemandesNew(): React.ReactElement {
 
   const quickFilterPresets = useMemo(() => pick(allPresetDefinitions, availablePresetKeys), [availablePresetKeys]);
 
-  const [mapCenterLocation, setMapCenterLocation] = useState<MapCenterLocation>();
+  const { mapCenterLocation, setMapCenterLocation, filteredDemands, skipRecenter, onTableFiltersChange } = useDemandMap<DemandsListItem>();
   const [globalFilter, setGlobalFilter] = useState('');
   const [presetKey, setPresetKey] = useQueryState('preset', parseAsStringLiteral(allPresetKeys));
+  const [advanced, setAdvanced] = useState(!!presetKey);
   const activePresetKey = useMemo(
     () =>
       presetKey && availablePresetKeys.includes(presetKey) ? presetKey : availablePresetKeys.includes('aTraiter') ? 'aTraiter' : 'all',
     [presetKey, availablePresetKeys]
   );
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(allPresetDefinitions[activePresetKey].filters);
-  const [filteredDemands, setFilteredDemands] = useState<DemandsListItem[]>([]);
 
   // Sync filters when preset changes from URL (browser back/forward) or when role/permissions resolve.
   useEffect(() => {
@@ -290,7 +282,7 @@ function DemandesNew(): React.ReactElement {
     [setPresetKey]
   );
 
-  const { data: demands = [], isLoading } = trpc.demands.gestionnaire.list.useQuery();
+  const { data: demands = [], isLoading, isError, refetch } = trpc.demands.gestionnaire.list.useQuery();
 
   // Signature des seuls champs utilisés par la carte : évite de reconstruire la FeatureCollection
   // (et donc le setData MapLibre) lors d'une édition de contenu (commentaire, nombres…).
@@ -327,11 +319,9 @@ function DemandesNew(): React.ReactElement {
   const utils = trpc.useUtils();
   const { mutateAsync: updateDemandMutation } = trpc.demands.gestionnaire.update.useMutation();
 
-  const handleEmailClick = useCallback((demand: Demand) => setModalDemand(demand as unknown as DemandsListItem), []);
-
   const updateDemand = useCallback(
     toastErrors(async (demandId: string, demandUpdate: Partial<Demand>) => {
-      isUpdatingDemandField = true; // prevent the map from being centered on the first demand
+      skipRecenter.current = true; // prevent the map from being centered on the first demand
       await updateDemandMutation({ demandId, values: demandUpdate });
 
       utils.demands.gestionnaire.list.setData(undefined, (demands) =>
@@ -359,13 +349,12 @@ function DemandesNew(): React.ReactElement {
       },
       {
         accessorKey: 'Status',
-        cell: ({ row }) => (
-          <Status
-            demand={row.original as unknown as Demand}
-            updateDemand={updateDemand}
-            disabled={!getDemandModificationState(row.original).canModify}
-          />
-        ),
+        cell: ({ row }) =>
+          !row.original.is_responsible ? (
+            <DemandStatusBadge status={row.original.Status || DEMANDE_STATUS.TO_PROCESS} />
+          ) : (
+            <Status demand={row.original} updateDemand={updateDemand} disabled={!getDemandModificationState(row.original).canModify} />
+          ),
         enableGlobalFilter: false,
         filterProps: {
           Component: ({ value }) => <DemandStatusBadge status={value as DemandStatus} />,
@@ -376,14 +365,23 @@ function DemandesNew(): React.ReactElement {
       },
       {
         accessorFn: (row) => `${row.Nom} ${row.Prénom} ${row.Mail}`,
-        cell: ({ row }) => (
-          <Contact
-            demand={row.original as unknown as Demand}
-            onEmailClick={handleEmailClick}
-            disabled={!getDemandModificationState(row.original).canModify}
-            disabledReason={getDemandModificationState(row.original).disabledReason}
-          />
-        ),
+        cell: ({ row }) =>
+          !row.original.is_responsible ? (
+            <div>
+              {row.original.Prénom} {row.original.Nom}
+              <br />
+              {row.original.Mail}
+              <br />
+              {row.original.Téléphone}
+            </div>
+          ) : (
+            <Contact
+              demand={row.original}
+              onEmailClick={setModalDemand}
+              disabled={!getDemandModificationState(row.original).canModify}
+              disabledReason={getDemandModificationState(row.original).disabledReason}
+            />
+          ),
         enableSorting: false,
         header: 'Contact',
         width: '280px',
@@ -467,14 +465,17 @@ function DemandesNew(): React.ReactElement {
       },
       {
         accessorFn: (row) => row.network_name ?? '',
-        cell: ({ row }) => (
-          <AffectedNetworkCell
-            demand={row.original}
-            currentUserId={currentUserId}
-            disabled={!getDemandModificationState(row.original).canModify}
-            disabledReason={getDemandModificationState(row.original).disabledReason}
-          />
-        ),
+        cell: ({ row }) =>
+          !row.original.is_responsible ? (
+            row.original.network_name
+          ) : (
+            <AffectedNetworkCell
+              demand={row.original}
+              currentUserId={currentUserId}
+              disabled={!getDemandModificationState(row.original).canModify}
+              disabledReason={getDemandModificationState(row.original).disabledReason}
+            />
+          ),
         enableSorting: false,
         filterType: 'Facets',
         header: 'Réseau affecté',
@@ -485,10 +486,9 @@ function DemandesNew(): React.ReactElement {
         accessorKey: 'Logement',
         cell: ({ row }) => (
           <AdditionalInformation
-            demand={row.original as unknown as Demand}
+            demand={row.original}
             field="Logement"
             updateDemand={updateDemand}
-            type="number"
             disabled={!getDemandModificationState(row.original).canModify}
           />
         ),
@@ -502,10 +502,9 @@ function DemandesNew(): React.ReactElement {
         accessorKey: 'Surface en m2',
         cell: ({ row }) => (
           <AdditionalInformation
-            demand={row.original as unknown as Demand}
+            demand={row.original}
             field="Surface en m2"
             updateDemand={updateDemand}
-            type="number"
             disabled={!getDemandModificationState(row.original).canModify}
           />
         ),
@@ -521,10 +520,9 @@ function DemandesNew(): React.ReactElement {
         accessorKey: 'Conso',
         cell: ({ row }) => (
           <AdditionalInformation
-            demand={row.original as unknown as Demand}
+            demand={row.original}
             field="Conso"
             updateDemand={updateDemand}
-            type="number"
             disabled={!getDemandModificationState(row.original).canModify}
           />
         ),
@@ -538,21 +536,22 @@ function DemandesNew(): React.ReactElement {
       },
       {
         accessorKey: 'comment_user',
-        cell: ({ row }) => <Comment demand={row.original as unknown as Demand} field="comment_user" disabled />,
+        cell: ({ row }) => <Comment demand={row.original} field="comment_user" disabled />,
         enableSorting: false,
         header: 'Commentaire demandeur',
         width: '280px',
       },
       {
         accessorKey: 'comment_gestionnaire',
-        cell: ({ row }) => (
-          <Comment
-            demand={row.original as unknown as Demand}
-            field="comment_gestionnaire"
-            updateDemand={updateDemand}
-            disabled={!getDemandModificationState(row.original).canModify}
-          />
-        ),
+        cell: ({ row }) =>
+          !row.original.is_responsible ? null : (
+            <Comment
+              demand={row.original}
+              field="comment_gestionnaire"
+              updateDemand={updateDemand}
+              disabled={!getDemandModificationState(row.original).canModify}
+            />
+          ),
         enableSorting: false,
         header: 'Commentaires',
         width: '280px',
@@ -588,7 +587,7 @@ function DemandesNew(): React.ReactElement {
         visible: false,
       },
     ],
-    [updateDemand, currentUserId, handleEmailClick]
+    [updateDemand, currentUserId, setModalDemand]
   );
 
   const scrollToRowRef = useRef<((rowId: string) => void) | null>(null);
@@ -631,103 +630,115 @@ function DemandesNew(): React.ReactElement {
     [demands]
   );
 
-  const onTableFiltersChange = useCallback((filteredDemands: DemandsListItem[]) => {
-    setFilteredDemands(filteredDemands);
-
-    // center on the first demand if any
-    const firstDemand = filteredDemands[0];
-    if (firstDemand && !isUpdatingDemandField) {
-      setMapCenterLocation({
-        center: [firstDemand.Longitude ?? 0, firstDemand.Latitude ?? 0],
-        flyTo: true,
-        zoom: 8,
-      });
-    }
-    isUpdatingDemandField = false;
-  }, []);
-
   return (
     <SimplePage
       title="Suivi des demandes"
       description="Votre tableau de bord pour la gestion des demandes des réseaux de chaleur"
       mode="authenticated"
     >
-      <DemandEmailModal demand={modalDemand as unknown as Demand | null} onClose={() => setModalDemand(null)} updateDemand={updateDemand} />
-      <div className="mb-8">
-        <div className="flex items-center flex-wrap">
-          <Input
-            label=""
-            nativeInputProps={{
-              'aria-label': 'rechercher',
-              onChange: (e) => setGlobalFilter(e.target.value),
-              placeholder: 'Rechercher par nom, email, adresse...',
-              required: true,
-              value: globalFilter,
-            }}
-            className="p-2w mb-0! w-[350px]"
-          />
-          <QuickFilterPresets
-            presets={quickFilterPresets}
-            data={demands}
-            loading={isLoading}
-            columnFilters={columnFilters}
-            onFiltersChange={handlePresetFiltersChange}
-          />
-          <ButtonExport filename="demandes_fcu.xlsx" sheets={buildSheetData} className="ml-auto mr-2w" priority="secondary">
-            Exporter
-          </ButtonExport>
-        </div>
-        <ResizablePanelGroup orientation="horizontal" className="gap-4">
-          <ResizablePanel defaultSize="66%">
-            <TableSimple
-              columns={tableColumns}
-              data={demands}
+      {' '}
+      {isError ? (
+        <DemandListError retry={() => void refetch()} />
+      ) : (
+        <>
+          <DemandEmailModal demand={modalDemand} onClose={() => setModalDemand(null)} updateDemand={updateDemand} />
+          <div className="fr-container flex justify-end pt-3">
+            <Button priority="tertiary" size="small" onClick={() => setAdvanced(!advanced)}>
+              {' '}
+              {advanced ? 'Vue synthétique' : 'Tableau détaillé et carte'}
+            </Button>
+          </div>
+          {!advanced ? (
+            <ConnectionWorkspace
+              demands={demands}
               loading={isLoading}
-              initialSortingState={initialSortingState}
-              globalFilter={globalFilter}
-              columnFilters={columnFilters}
-              onFilterChange={onTableFiltersChange}
-              fluid
-              controlsLayout="block"
-              padding="sm"
-              rowSelection={tableRowSelection}
-              rowClassName={getTableRowClassName}
-              onRowClick={onTableRowClick}
-              loadingEmptyMessage="Vous n'avez pas encore reçu de demandes"
-              height="viewport"
-              scrollToRowRef={scrollToRowRef}
+              contact={setModalDemand}
+              status={(d) => <Status demand={d} updateDemand={updateDemand} />}
+              network={(d) => <AffectedNetworkCell demand={d} currentUserId={currentUserId} />}
             />
-          </ResizablePanel>
-          <ResizableSeparator />
-          <ResizablePanel defaultSize="34%">
-            <div className={cx('max-md:h-[600px] md:h-[calc(100dvh-140px)] bg-[#F8F4F0]')}>
-              {isDefined(mapCenterLocation) ? (
-                <Map
-                  initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
-                  config={createMapConfiguration({
-                    reseauxDeChaleur: {
-                      show: true,
-                    },
-                    reseauxEnConstruction: true,
-                    zonesDeDeveloppementPrioritaire: true,
-                  })}
-                >
-                  <AdressesEligiblesLayer
-                    adresses={demandsMapData}
-                    flyToLocation={mapCenterLocation}
-                    selectedId={selectedDemandId}
-                    onSelect={onMarkerSelect}
+          ) : (
+            <div className="mb-8">
+              <div className="flex items-center flex-wrap">
+                <Input
+                  label=""
+                  nativeInputProps={{
+                    'aria-label': 'rechercher',
+                    onChange: (e) => setGlobalFilter(e.target.value),
+                    placeholder: 'Rechercher par nom, email, adresse...',
+                    required: true,
+                    value: globalFilter,
+                  }}
+                  className="p-2w mb-0! w-[350px]"
+                />
+                <QuickFilterPresets
+                  presets={quickFilterPresets}
+                  data={demands}
+                  loading={isLoading}
+                  columnFilters={columnFilters}
+                  onFiltersChange={handlePresetFiltersChange}
+                />
+                <ButtonExport filename="demandes_fcu.xlsx" sheets={buildSheetData} className="ml-auto mr-2w" priority="secondary">
+                  Exporter
+                </ButtonExport>
+              </div>
+              <ResizablePanelGroup orientation="horizontal" className="gap-4">
+                <ResizablePanel defaultSize="66%">
+                  <TableSimple
+                    columns={
+                      demands.some((d) => d.is_responsible)
+                        ? tableColumns
+                        : tableColumns.filter((c) => c.header !== 'Commentaires' && c.header !== 'Accès')
+                    }
+                    data={demands}
+                    loading={isLoading}
+                    initialSortingState={initialSortingState}
+                    globalFilter={globalFilter}
+                    columnFilters={columnFilters}
+                    onFilterChange={onTableFiltersChange}
+                    fluid
+                    controlsLayout="block"
+                    padding="sm"
+                    rowSelection={tableRowSelection}
+                    rowClassName={getTableRowClassName}
+                    onRowClick={onTableRowClick}
+                    loadingEmptyMessage="Vous n'avez pas encore reçu de demandes"
+                    height="viewport"
+                    scrollToRowRef={scrollToRowRef}
                   />
-                </Map>
-              ) : isLoading ? (
-                <div className="absolute inset-0 flex justify-center items-center animate-pulse">
-                  <Loader size="lg" />
-                </div>
-              ) : null}
+                </ResizablePanel>
+                <ResizableSeparator />
+                <ResizablePanel defaultSize="34%">
+                  <div className={cx('max-md:h-[600px] md:h-[calc(100dvh-140px)] bg-[#F8F4F0]')}>
+                    {isDefined(mapCenterLocation) ? (
+                      <Map
+                        initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
+                        config={createMapConfiguration({
+                          reseauxDeChaleur: {
+                            show: true,
+                          },
+                          reseauxEnConstruction: true,
+                          zonesDeDeveloppementPrioritaire: true,
+                        })}
+                      >
+                        <AdressesEligiblesLayer
+                          adresses={demandsMapData}
+                          flyToLocation={mapCenterLocation}
+                          selectedId={selectedDemandId}
+                          onSelect={onMarkerSelect}
+                        />
+                      </Map>
+                    ) : isLoading ? (
+                      <div className="absolute inset-0 flex justify-center items-center animate-pulse">
+                        <Loader size="lg" />
+                      </div>
+                    ) : null}
+                  </div>
+                </ResizablePanel>
+              </ResizablePanelGroup>
             </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
+          )}
+        </>
+      )}
     </SimplePage>
   );
 }

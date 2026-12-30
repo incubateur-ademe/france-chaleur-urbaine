@@ -5,14 +5,18 @@ import cx from '@/utils/cx';
 
 import type { Demand } from '../types';
 
-const Contact = ({
+type ContactDetails = Pick<
+  Demand,
+  'Prénom' | 'Nom' | 'Mail' | 'Téléphone' | 'Structure' | 'Établissement' | 'Nom de la structure accompagnante' | 'Structure accompagnante'
+>;
+const Contact = <T extends ContactDetails>({
   demand,
   onEmailClick,
   disabled = false,
   disabledReason,
 }: {
-  demand: Demand;
-  onEmailClick: (demand: Demand) => void;
+  demand: T;
+  onEmailClick: (demand: T) => void;
   disabled?: boolean;
   disabledReason?: string;
 }) => {

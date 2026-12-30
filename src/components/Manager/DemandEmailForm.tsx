@@ -14,6 +14,7 @@ import { useAuthentication } from '@/modules/auth/client/hooks';
 import EmailHistory from '@/modules/demands/client/EmailHistory';
 import { UnrealizableReasonDialog } from '@/modules/demands/client/UnrealizableReasonDialog';
 import type { UnrealizableReasonForm } from '@/modules/demands/constants';
+import { refusalEmailTemplateKeys } from '@/modules/demands/constants';
 import type { Demand } from '@/modules/demands/types';
 import { Form } from '@/modules/form/Form';
 import { schemaValidation, useAppForm } from '@/modules/form/useAppForm';
@@ -23,8 +24,9 @@ import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 import { isUUID } from '@/utils/core';
 import { ObjectKeys } from '@/utils/typescript';
 
+export type EmailDemand = Pick<Demand, 'id' | 'Mail' | 'Status' | 'en PDP' | 'network_id' | 'network_type'>;
 type Props = {
-  currentDemand: Demand;
+  currentDemand: EmailDemand;
   updateDemand: (demandId: string, demand: Partial<Demand>) => Promise<void>;
   /** Notifie le parent quand le contenu diffère des valeurs pré-remplies (pour confirmer avant fermeture). */
   onDirtyChange?: (isDirty: boolean) => void;
@@ -45,14 +47,11 @@ const zDemandEmail = z.object({
 
 type EmailContent = z.input<typeof zDemandEmail>;
 
-/** Built-in templates telling the requester the connection is refused: sending one closes the demand as « Non réalisable ». */
-const refusalEmailTemplateKeys = ['koFarFromNetwok', 'koIndividualHeat', 'koOther'];
-
 /**
  * Processes a string value by replacing placeholders with values from the current demand
  * Placeholders are in the format {{key}} where key is a property of the demand object
  */
-function processPlaceholders(value: string, demand: Demand): string {
+function processPlaceholders(value: string, demand: EmailDemand): string {
   let processedValue = value;
 
   Object.entries(demand).forEach(([key, val]) => {
@@ -91,7 +90,6 @@ function DemandEmailForm(props: Props) {
     };
   };
 
-  const [alreadySent, setAlreadySent] = useState<string[]>([]);
   const [emailKey, setEmailKey] = useState('');
   const initialContentRef = useRef(getDefaultEmailContent());
   const [sent, setSent] = useState(false);
@@ -124,19 +122,10 @@ function DemandEmailForm(props: Props) {
 
       void refetch();
 
-      // Record the sent email in the demand's legacy values
-      alreadySent.push(value.object);
-      const updatedFields: any = {
-        'Emails envoyés': alreadySent.join('\n'),
-      };
       if (isRefusalEmail) {
-        updatedFields.Status = DEMANDE_STATUS.UNREALISABLE;
-        Object.assign(updatedFields, unrealizableReason);
-      } else if (emailKey === 'askForPieces') {
-        updatedFields.Status = DEMANDE_STATUS.RECONTACTED;
+        await props.updateDemand(props.currentDemand.id, { Status: DEMANDE_STATUS.UNREALISABLE, ...unrealizableReason });
       }
-      await props.updateDemand(props.currentDemand.id, updatedFields);
-
+      await Promise.all([utils.demands.admin.list.invalidate(), utils.demands.gestionnaire.list.invalidate()]);
       // the server saves the signature along with the email (users.preferences.email_signature)
       void utils.users.getPreferences.invalidate();
 
@@ -180,12 +169,6 @@ function DemandEmailForm(props: Props) {
   const { data: emailTemplatesData } = useFetch<EmailTemplatesResponse['list']>(`/api/user/email-templates`);
 
   const { items: emailTemplates = [] } = emailTemplatesData || { count: 0, items: [] };
-
-  useEffect(() => {
-    if (props.currentDemand['Emails envoyés']) {
-      setAlreadySent(props.currentDemand['Emails envoyés'].split('\n'));
-    }
-  }, [props.currentDemand]);
 
   const onSelectedEmailChanged = (emailKey: string) => {
     const emailTemplate = emailTemplates.find((emailTemplate) => emailTemplate.id === emailKey);

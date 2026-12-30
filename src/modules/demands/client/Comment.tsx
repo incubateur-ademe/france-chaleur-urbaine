@@ -5,15 +5,15 @@ import debounce from '@/utils/debounce';
 
 import type { Demand } from '../types';
 
-const Comment = <T extends Demand>({
+const Comment = ({
   demand,
   field,
   updateDemand,
   disabled = false,
 }: {
-  demand: T;
+  demand: Pick<Demand, 'id' | 'comment_user' | 'comment_gestionnaire' | 'comment_fcu'>;
   field: 'comment_gestionnaire' | 'comment_fcu' | 'comment_user';
-  updateDemand?: (demandId: string, demand: Partial<T>) => Promise<void>;
+  updateDemand?: (demandId: string, demand: Partial<Demand>) => Promise<void>;
   disabled?: boolean;
 }) => {
   const [value, setValue] = useState(demand[field]);
@@ -25,7 +25,7 @@ const Comment = <T extends Demand>({
             (value: string) =>
               updateDemand(demand.id, {
                 [field]: value,
-              } as Partial<T>),
+              }),
             500
           )
         : undefined,

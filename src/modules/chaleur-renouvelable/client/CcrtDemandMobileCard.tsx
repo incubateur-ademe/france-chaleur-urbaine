@@ -48,7 +48,7 @@ export function CcrtDemandMobileCard({ demand, onOpen, onContact, onValidate }: 
       </p>
       {onValidate && demand.access_users && <CcrtDemandAccessColumn demandId={demand.id} users={demand.access_users} />}
       <div className="flex items-stretch gap-2">
-        {onValidate && !demand.validated ? (
+        {demand.readOnly ? null : onValidate && !demand.validated ? (
           <CcrtDemandValidation demand={demand} full onValidate={onValidate} />
         ) : (
           <Button full iconId="fr-icon-mail-line" iconPosition="right" onClick={onContact}>

@@ -16,11 +16,14 @@ import { ResizablePanel, ResizablePanelGroup, ResizableSeparator } from '@/compo
 import Tooltip from '@/components/ui/Tooltip';
 import TableSimple, { type ColumnDef, type QuickFilterPreset } from '@/components/ui/table/TableSimple';
 import AffectedNetwork from '@/modules/demands/client/AffectedNetwork';
+import DemandListError from '@/modules/demands/client/DemandListError';
 import DemandStatusBadge from '@/modules/demands/client/DemandStatusBadge';
+import { demandStatusDefault, getDemandeurStatusLabel } from '@/modules/demands/constants';
 import { createMapConfiguration } from '@/modules/map/client/config/map-configuration';
 import { AdressesEligiblesLayer } from '@/modules/map/client/layers/AdressesEligiblesLayer';
 import type { AdresseEligible } from '@/modules/map/client/layers/specs/adressesEligibles';
 import { Map } from '@/modules/map/client/Map';
+import { canViewOwnDemands } from '@/modules/permissions/access';
 import EligibilityHistoryTooltip from '@/modules/pro-eligibility-tests/client/EligibilityHistoryTooltip';
 import trpc, { type RouterOutput } from '@/modules/trpc/client';
 import { withAuthentication } from '@/server/authentication';
@@ -62,7 +65,7 @@ function MesDemandesPage(): React.ReactElement {
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  const { data: demands = [], isLoading } = trpc.demands.user.list.useQuery();
+  const { data: demands = [], isLoading, isError, refetch } = trpc.demands.user.list.useQuery();
 
   // Sélectionner automatiquement la demande si demand_id est dans l'URL
   useEffect(() => {
@@ -139,6 +142,7 @@ function MesDemandesPage(): React.ReactElement {
           return <DemandStatusBadge status={demand.Status as DemandStatus} validated={demand.validated} audience="demandeur" />;
         },
         enableGlobalFilter: false,
+        exportFn: (d) => getDemandeurStatusLabel(d.Status || demandStatusDefault, d.validated),
         filterProps: {
           Component: ({ value }) => <DemandStatusBadge status={value as DemandStatus} audience="demandeur" />,
         },
@@ -278,82 +282,92 @@ function MesDemandesPage(): React.ReactElement {
       mode="authenticated"
       className="mb-8"
     >
-      <div className="flex items-center flex-wrap">
-        <Input
-          label=""
-          nativeInputProps={{
-            'aria-label': 'rechercher',
-            onChange: (e) => setGlobalFilter(e.target.value),
-            placeholder: 'Rechercher par nom, email, adresse...',
-            required: true,
-            value: globalFilter,
-          }}
-          className="p-2w mb-0! w-[350px]"
-        />
-        <QuickFilterPresets
-          presets={quickFilterPresets}
-          data={demands}
-          loading={isLoading}
-          columnFilters={columnFilters}
-          onFiltersChange={setColumnFilters}
-        />
-        <div className="flex-1 text-right p-4">
-          Vous avez une question ou une réclamation à faire&nbsp;? <Link href="/contact">Contactez-nous&nbsp;!</Link>
-        </div>
-      </div>
-      <ResizablePanelGroup orientation="horizontal" className="gap-4">
-        <ResizablePanel defaultSize="66%">
-          <TableSimple
-            columns={tableColumns}
-            data={demands}
-            loading={isLoading}
-            initialSortingState={initialSortingState}
-            globalFilter={globalFilter}
-            columnFilters={columnFilters}
-            fluid
-            controlsLayout="block"
-            padding="sm"
-            rowSelection={tableRowSelection}
-            onRowClick={onTableRowClick}
-            scrollToRowRef={scrollToRowRef}
-            loadingEmptyMessage="Vous n'avez pas encore de demandes"
-            height="viewport"
-          />
-        </ResizablePanel>
-        <ResizableSeparator />
-        <ResizablePanel defaultSize="34%">
-          <div ref={mapContainerRef} className={cx('max-md:h-[600px] md:h-[calc(100dvh-140px)] bg-[#F8F4F0]')}>
-            {isDefined(mapCenterLocation) ? (
-              <Map
-                minZoom={1}
-                initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
-                config={createMapConfiguration({
-                  reseauxDeChaleur: {
-                    show: true,
-                  },
-                  reseauxEnConstruction: true,
-                  zonesDeDeveloppementPrioritaire: true,
-                })}
-              >
-                <AdressesEligiblesLayer
-                  adresses={demandsMapData}
-                  flyToLocation={mapCenterLocation}
-                  selectedId={selectedDemandId}
-                  onSelect={onMarkerSelect}
-                />
-              </Map>
-            ) : isLoading ? (
-              <div className="absolute inset-0 flex justify-center items-center animate-pulse">
-                <Loader size="lg" />
-              </div>
-            ) : null}
+      {' '}
+      {isError ? (
+        <DemandListError retry={() => void refetch()} />
+      ) : (
+        <>
+          <div className="flex items-center flex-wrap">
+            <Input
+              label=""
+              nativeInputProps={{
+                'aria-label': 'rechercher',
+                onChange: (e) => setGlobalFilter(e.target.value),
+                placeholder: 'Rechercher par nom, email, adresse...',
+                required: true,
+                value: globalFilter,
+              }}
+              className="p-2w mb-0! w-[350px]"
+            />
+            <QuickFilterPresets
+              presets={quickFilterPresets}
+              data={demands}
+              loading={isLoading}
+              columnFilters={columnFilters}
+              onFiltersChange={setColumnFilters}
+            />
+            <div className="flex-1 text-right p-4">
+              Vous avez une question ou une réclamation à faire&nbsp;? <Link href="/contact">Contactez-nous&nbsp;!</Link>
+            </div>
           </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+          <ResizablePanelGroup orientation="horizontal" className="gap-4">
+            <ResizablePanel defaultSize="66%">
+              <TableSimple
+                export={{ fileName: 'mes-demandes.xlsx', sheetName: 'Mes demandes' }}
+                columns={tableColumns}
+                data={demands}
+                loading={isLoading}
+                initialSortingState={initialSortingState}
+                globalFilter={globalFilter}
+                columnFilters={columnFilters}
+                fluid
+                controlsLayout="block"
+                padding="sm"
+                rowSelection={tableRowSelection}
+                onRowClick={onTableRowClick}
+                scrollToRowRef={scrollToRowRef}
+                loadingEmptyMessage="Vous n'avez pas encore de demandes"
+                height="viewport"
+              />
+            </ResizablePanel>
+            <ResizableSeparator />
+            <ResizablePanel defaultSize="34%">
+              <div ref={mapContainerRef} className={cx('max-md:h-[600px] md:h-[calc(100dvh-140px)] bg-[#F8F4F0]')}>
+                {isDefined(mapCenterLocation) ? (
+                  <Map
+                    minZoom={1}
+                    initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
+                    config={createMapConfiguration({
+                      reseauxDeChaleur: {
+                        show: true,
+                      },
+                      reseauxEnConstruction: true,
+                      zonesDeDeveloppementPrioritaire: true,
+                    })}
+                  >
+                    <AdressesEligiblesLayer
+                      adresses={demandsMapData}
+                      flyToLocation={mapCenterLocation}
+                      selectedId={selectedDemandId}
+                      onSelect={onMarkerSelect}
+                    />
+                  </Map>
+                ) : isLoading ? (
+                  <div className="absolute inset-0 flex justify-center items-center animate-pulse">
+                    <Loader size="lg" />
+                  </div>
+                ) : null}
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </>
+      )}
     </SimplePage>
   );
 }
 
 export default MesDemandesPage;
 
-export const getServerSideProps = withAuthentication(['professionnel', 'gestionnaire', 'collectivite', 'alec', 'ccrt', 'admin']);
+export const getServerSideProps = withAuthentication(undefined, ({ session }) =>
+  canViewOwnDemands(session.user) ? { props: {} } : { redirect: { destination: '/pro/tableau-de-bord', permanent: false } }
+);
