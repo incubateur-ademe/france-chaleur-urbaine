@@ -1,71 +1,137 @@
+import { ToggleSwitch } from '@codegouvfr/react-dsfr/ToggleSwitch';
+import { useRef } from 'react';
+
+import { SegmentedButtons } from '@/components/ui/SegmentedButtons';
 import { businessRules } from '@/modules/app/business-rules';
 import { withFieldGroup } from '@/modules/form/useAppForm';
-import { defaultUserPreferences, type NotificationPreferences, type NotificationScope } from '@/modules/users/constants';
+import {
+  type DeliveryFrequency,
+  defaultUserPreferences,
+  deliveryFrequencies,
+  type NotificationPreferences,
+  type NotificationScope,
+  newDemandsNotificationFrequencyLabels,
+} from '@/modules/users/constants';
 
-type NotificationPreferencesFieldsProps = {
-  /** Demands the account is notified about: classic connection demands (network permission) or CCRT renewable heat demands. */
-  scope: NotificationScope;
-  /** Called after a field changes — lets the host form save immediately (no submit button). */
-  onFieldChange?: <Field extends keyof NotificationPreferences>(field: Field, value: NotificationPreferences[Field]) => void;
-};
+type Props = { scope: NotificationScope; compact?: boolean };
+type Choice = NotificationPreferences[keyof NotificationPreferences];
+type Frequency = DeliveryFrequency | 'daily' | 'tuesday' | 'none';
 
-/** Same crons, same preferences: only the wording differs between classic demands and CCRT demands. */
-const wordingByScope: Record<NotificationScope, { newDemandsLabel: string; newDemandsHint: string; reminderHint: string }> = {
-  ccrt: {
-    newDemandsHint:
-      "Email pour chaque nouvelle demande d'accompagnement publiée sur votre territoire, chaque jour ouvré à 10h10, ou récapitulatif de toutes les demandes de la semaine le lundi à 10h10.",
-    newDemandsLabel: "Nouvelles demandes d'accompagnement",
-    reminderHint: `Email le mardi si des demandes d'accompagnement sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
-  },
-  network: {
-    newDemandsHint:
-      'Email récapitulatif des nouvelles demandes affectées à vos réseaux : chaque jour ouvré à 10h, ou toutes les demandes de la semaine le lundi à 10h.',
-    newDemandsLabel: 'Nouvelles demandes de raccordement',
-    reminderHint: `Email le mardi si des demandes sont restées « À traiter » plus de ${businessRules.unhandledDemandReminderDays.display} après leur notification.`,
-  },
-};
-
-/**
- * Demand notification preferences (`users.preferences.notifications`) as a TanStack Form field group,
- * shared by the admin user form and the user's account page: one block per notification type,
- * with its options inline. Mount with `form` + `fields="notifications"`.
- */
-export const NotificationPreferencesFields = withFieldGroup<NotificationPreferences, unknown, NotificationPreferencesFieldsProps>({
-  defaultValues: defaultUserPreferences.notifications,
-  // a named PascalCase function is required for the hooks rules (an inline `render()` method is not seen as a component)
-  render: function NotificationPreferencesFieldsRender({ group, scope, onFieldChange }) {
-    const wording = wordingByScope[scope];
-    return (
-      <div className="flex flex-col gap-6">
-        <group.AppField name="new_demands" listeners={{ onChange: ({ value }) => onFieldChange?.('new_demands', value) }}>
-          {(field) => (
-            <field.RadioField
-              label={wording.newDemandsLabel}
-              hintText={wording.newDemandsHint}
-              orientation="horizontal"
-              options={[
-                { label: 'Quotidien', nativeInputProps: { value: 'daily' } },
-                { label: 'Hebdomadaire', nativeInputProps: { value: 'weekly' } },
-                { label: 'Désactivé', nativeInputProps: { value: 'none' } },
-              ]}
-            />
-          )}
-        </group.AppField>
-        <group.AppField
-          name="pending_demands_reminder"
-          listeners={{ onChange: ({ value }) => onFieldChange?.('pending_demands_reminder', value) }}
-        >
-          {(field) => (
-            <field.BooleanRadioField
-              label="Rappel des demandes en attente"
-              hintText={wording.reminderHint}
-              orientation="horizontal"
-              yesLabel="Activé"
-              noLabel="Désactivé"
-            />
-          )}
-        </group.AppField>
+function NotificationRow({
+  label,
+  hint,
+  value,
+  onChange,
+  initial,
+  compact,
+}: {
+  label: string;
+  hint: string;
+  value: Choice;
+  onChange: (value: DeliveryFrequency | 'none') => void;
+  initial: DeliveryFrequency;
+  compact?: boolean;
+}) {
+  const previous = useRef(initial);
+  const frequency: Frequency = value === true ? 'tuesday' : value || 'none';
+  const active = frequency !== 'none';
+  const legacy = frequency === 'daily' || frequency === 'tuesday';
+  return (
+    <div
+      className={`flex flex-col gap-3 justify-between border-t border-(--border-default-grey) py-4 ${compact ? '' : 'lg:flex-row lg:items-center'}`}
+    >
+      <div>
+        <ToggleSwitch
+          labelPosition="left"
+          className="sm:w-fit! sm:max-w-none!"
+          label={label}
+          checked={active}
+          showCheckedHint={false}
+          onChange={(on) => {
+            if (active && !legacy) {
+              previous.current = frequency;
+            }
+            onChange(on ? previous.current : 'none');
+          }}
+        />
+        <p className="text-xs! text-(--text-mention-grey) mt-2! mb-0!">{hint}</p>
+        {legacy && (
+          <p className="text-sm! mt-1! mb-0!">
+            Fréquence actuelle conservée · {frequency === 'daily' ? 'Chaque jour ouvré' : 'Chaque mardi'}
+          </p>
+        )}
       </div>
+      <div className="flex flex-wrap gap-3 items-center lg:shrink-0">
+        <span>Fréquence d’envoi</span>
+        <SegmentedButtons
+          label={`Fréquence d’envoi · ${label}`}
+          options={deliveryFrequencies}
+          labels={newDemandsNotificationFrequencyLabels}
+          value={frequency}
+          disabled={!active}
+          onChange={onChange}
+        />
+      </div>
+    </div>
+  );
+}
+
+export const NotificationPreferencesFields = withFieldGroup<NotificationPreferences, unknown, Props>({
+  defaultValues: defaultUserPreferences.notifications,
+  render: function NotificationPreferencesFieldsRender({ group, scope, compact }) {
+    const network = scope === 'network';
+    const territory = scope === 'ccrt';
+    return (
+      <>
+        <group.AppField name="new_demands">
+          {(field) => (
+            <NotificationRow
+              compact={compact}
+              initial="immediate"
+              value={field.state.value}
+              onChange={field.handleChange}
+              label={
+                network
+                  ? 'Nouvelle demande de raccordement'
+                  : territory
+                    ? 'Nouvelle demande d’accompagnement'
+                    : 'Nouvelle demande de raccordement ou d’accompagnement'
+              }
+              hint={
+                network
+                  ? 'Dès qu’une demande est affectée à l’un de vos réseaux.'
+                  : territory
+                    ? 'Dès qu’une demande est publiée sur votre territoire.'
+                    : 'Dès qu’une demande est affectée à vos réseaux ou publiée sur vos territoires.'
+              }
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="pending_demands_reminder">
+          {(field) => (
+            <NotificationRow
+              compact={compact}
+              initial="weekly"
+              value={field.state.value}
+              onChange={field.handleChange}
+              label="Demande encore en attente"
+              hint={`Rappel lorsqu’une nouvelle demande n’a pas été traitée après ${businessRules.unhandledDemandReminderDays.display}.`}
+            />
+          )}
+        </group.AppField>
+        <group.AppField name="status_changes">
+          {(field) => (
+            <NotificationRow
+              compact={compact}
+              initial="immediate"
+              value={field.state.value}
+              onChange={field.handleChange}
+              label="Statut des demandes"
+              hint="Lorsqu’une autre personne modifie le statut de l’une de vos demandes."
+            />
+          )}
+        </group.AppField>
+      </>
     );
   },
 });

@@ -1,4 +1,5 @@
 import { businessRules } from '@/modules/app/business-rules';
+import { reminderReceivedDate } from '@/modules/demands/server/legacy-reminder';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
 import type { CcrtNewDemandDigestItem } from '@/modules/email/templates/demands/ccrt/nouvelles-demandes-a-traiter-weekly';
@@ -22,16 +23,15 @@ export const getCcrtDemandesUrl = (demandId?: string) =>
   demandId ? `${CCRT_DEMANDES_PATH}?demandes_chaleur_renouvelable_ccrt_search=${encodeURIComponent(demandId)}` : CCRT_DEMANDES_PATH;
 
 const newDemandsFrequency = sql<NewDemandsNotificationFrequency>`${sql.ref('u.preferences')}->'notifications'->>'new_demands'`;
-const pendingDemandsReminder = sql<boolean>`(${sql.ref('u.preferences')}->'notifications'->>'pending_demands_reminder')::boolean`;
+const pendingDemandsReminder = sql<boolean>`u.preferences->'notifications'->'pending_demands_reminder' = 'true'::jsonb`;
 
 /** Paris calendar day of the first notification, null while not notified. */
 const notifiedDate = sql<Date | null>`(${sql.ref('d.notified_at')} at time zone 'Europe/Paris')::date`;
 const notNotified = sql<boolean>`${sql.ref('d.notified_at')} is null`;
 
 /**
- * Base : jointure (user CCRT actif, permission territoriale, demande d'accompagnement validée).
- * Mêmes mailles que `canUserAccessDemand` pour une demande sans réseau (commune, EPCI, EPT, département, région),
- * mais en SQL. Le rôle est filtré : une collectivité avec une permission territoriale ne reçoit pas ces emails.
+ * Match validated demands with active territorial responders, including legacy CCRT grants.
+ * Read-only accounts never receive follow-up reminders.
  */
 const baseNotifiableQuery = () =>
   kdb
@@ -58,7 +58,12 @@ const baseNotifiableQuery = () =>
         )
       )
     )
-    .where('u.role', '=', 'ccrt')
+    .where((eb) =>
+      eb.or([
+        eb.and([eb('u.role', '=', 'ccrt'), eb('up.renewable_access', 'is', null)]),
+        eb.and([eb('u.role', 'in', ['gestionnaire', 'collectivite', 'alec', 'ccrt']), eb('up.renewable_access', '=', 'write')]),
+      ])
+    )
     .where('d.validated', '=', true)
     .where('d.archived_at', 'is', null);
 
@@ -187,6 +192,7 @@ export const notifyCcrtOfNewDemands = async () => {
           ? [
               eb.and([
                 eb(newDemandsFrequency, '=', 'weekly'),
+                sql<boolean>`not (u.preferences->'notifications' ? 'status_changes')`,
                 eb.or([eb(notNotified, '=', true), eb(notifiedDate, '>', sql<Date>`${previousDigestDate}::date`)]),
               ]),
             ]
@@ -280,15 +286,13 @@ export const notifyCcrtOfNewDemands = async () => {
 export const notifyCcrtOfUnhandledDemands = async () => {
   const now = new Date();
   const today = dayjs(now).tz('Europe/Paris');
-  // first Monday on or after the marking date: + ((8 - dow) % 7) days, dow 0 = Sunday, 1 = Monday
-  const receivedDate = sql<Date>`case when ${newDemandsFrequency} = 'weekly' then ${notifiedDate} + ((8 - extract(dow from ${notifiedDate})::int) % 7) else ${notifiedDate} end`;
+  const receivedDate = reminderReceivedDate('ccrt_demand', notifiedDate);
 
   const rows = await baseNotifiableQuery()
     .select(['u.id', 'u.email', 'd.id as demand_id', 'd.address', 'd.housing_type', 'd.housing_count', 'd.created_at'])
     .distinct()
-    .where(pendingDemandsReminder, '=', true)
+    .where(pendingDemandsReminder)
     .where('d.status', '=', DEMANDE_CHALEUR_RENOUVELABLE_STATUS_TO_PROCESS)
-    .where(notNotified, '=', false)
     .where(
       receivedDate,
       '<',

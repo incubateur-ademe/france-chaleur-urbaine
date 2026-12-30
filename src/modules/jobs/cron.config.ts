@@ -18,6 +18,13 @@ export type CronDefinition = {
 export const cronDefinitions = [
   {
     description:
+      'Envoie les notifications immédiates et les résumés des demandes de raccordement et d’accompagnement. Les résumés sont disponibles le lundi ou le premier du mois à 10 h, heure de Paris.',
+    name: 'deliverDemandNotifications',
+    schedule: '* * * * *',
+    scheduleLabel: 'Chaque minute',
+  },
+  {
+    description:
       'Collecte les rejets définitifs des emails Scaleway TEM et ajoute les adresses concernées à la liste locale d’exclusion permanente, sans rétablir les blocages explicitement levés pour un incident déjà traité.',
     name: 'collectEmailDeliveryFailures',
     schedule: '00 07 * * *',

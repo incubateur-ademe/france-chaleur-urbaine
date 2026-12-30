@@ -39,7 +39,7 @@ const runAt = (date: Date) => {
 };
 
 const preferences = (notifications: Partial<NotificationPreferences>) =>
-  JSON.stringify({ ...defaultUserPreferences, notifications: { ...defaultUserPreferences.notifications, ...notifications } });
+  JSON.stringify({ ...defaultUserPreferences, notifications: { new_demands: 'daily', pending_demands_reminder: true, ...notifications } });
 
 type SeedDemandInput = Partial<Omit<Insertable<Demands>, 'legacy_values'>> & {
   legacy?: Partial<LegacyDemandValues>;

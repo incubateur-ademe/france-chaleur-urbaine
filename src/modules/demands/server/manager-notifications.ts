@@ -1,4 +1,5 @@
 import { businessRules } from '@/modules/app/business-rules';
+import { reminderReceivedDate } from '@/modules/demands/server/legacy-reminder';
 import { sendEmailTemplate } from '@/modules/email';
 import { recordEmailsSent, type SentEmail } from '@/modules/email/server/audit';
 import { networkPermissionCoversTerritory } from '@/modules/permissions/server/demand-access';
@@ -14,7 +15,7 @@ import { mergeLegacyValues } from './legacy-values';
 const WEEKLY_DIGEST_DAY = 1;
 
 const newDemandsFrequency = sql<NewDemandsNotificationFrequency>`u.preferences->'notifications'->>'new_demands'`;
-const pendingDemandsReminder = sql<boolean>`(u.preferences->'notifications'->>'pending_demands_reminder')::boolean`;
+const pendingDemandsReminder = sql<boolean>`u.preferences->'notifications'->'pending_demands_reminder' = 'true'::jsonb`;
 
 /** Date (day precision) at which the demand was marked as notified, null while not notified. */
 const notifiedDate = sql<Date | null>`nullif(d.legacy_values->>'Notification envoyé', '')::date`;
@@ -38,7 +39,9 @@ const baseNotifiableQuery = () =>
           networkPermissionCoversTerritory(eb.ref('up.territory_codes'), eb.ref('d.commune_code'), eb.ref('d.arrondissement_code'))
         )
     )
+    .where(sql<boolean>`coalesce(up.rcu_access,'write')='write'`)
     .where('u.active', '=', true)
+    .where('u.role', 'in', ['gestionnaire', 'collectivite', 'alec'])
     .where((expression) =>
       expression.not(
         expression.exists(
@@ -60,13 +63,12 @@ const baseNotifiableQuery = () =>
  */
 export const notifyGestionnairesOfUnhandledDemands = async () => {
   const now = new Date();
-  // first Monday on or after the marking date: + ((8 - dow) % 7) days, dow 0 = Sunday, 1 = Monday
-  const receivedDate = sql<Date>`case when ${newDemandsFrequency} = 'weekly' then ${notifiedDate} + ((8 - extract(dow from ${notifiedDate})::int) % 7) else ${notifiedDate} end`;
+  const receivedDate = reminderReceivedDate('demand', notifiedDate);
 
   const recipients = await baseNotifiableQuery()
     .select(['u.id', 'u.email'])
     .distinct()
-    .where(pendingDemandsReminder, '=', true)
+    .where(pendingDemandsReminder)
     .where(
       receivedDate,
       '<',
@@ -118,6 +120,7 @@ export const notifyGestionnairesOfNewDemands = async () => {
           ? [
               eb.and([
                 eb(newDemandsFrequency, '=', 'weekly'),
+                sql<boolean>`not (u.preferences->'notifications' ? 'status_changes')`,
                 eb.or([eb(notNotified, '=', true), eb(notifiedDate, '>', sql<Date>`${previousDigestDate}::date`)]),
               ]),
             ]

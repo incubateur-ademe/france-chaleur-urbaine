@@ -118,6 +118,8 @@ describe('account deletion', () => {
   it('classifies every foreign key to users: a new one must be deleted with the account, detached or knowingly kept', async () => {
     // the row of a deleted account stays, so no cascade cleans these tables anymore: `remove` deletes them
     const deletedWithAccount = [
+      'access_requests.requester_id',
+      'demand_notifications.user_id',
       'email_templates.user_id',
       'jobs.user_id',
       'pro_comparateur_configurations.user_id',
@@ -131,10 +133,12 @@ describe('account deletion', () => {
     const kept = [
       'ccrt_demand_emails.author_id',
       'ccrt_demand_notes.author_id',
+      'demand_notes.author_id',
       'conversion_ip_rules.created_by',
       'events.author_id',
       'network_change_requests.processed_by',
       'network_change_requests.user_id',
+      'network_notes.author_id',
       'network_reminders.author_id',
     ];
 

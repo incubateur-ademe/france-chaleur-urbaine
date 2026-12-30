@@ -780,7 +780,13 @@ export const listDemandesChaleurRenouvelableAdmin = async () => {
 export const listDemandesChaleurRenouvelableCcrt = async (ctx: Context) => {
   const permissions = await ctx.getPermissions();
   const user = await kdb.selectFrom('users').select(['structure_name']).where('id', '=', ctx.user.id).executeTakeFirst();
+  const editable = applyCcrtAccessFilter(
+    kdb.selectFrom('demands_chaleur_renouvelable').select('id'),
+    ctx.user,
+    permissions.filter((p) => p.renewable_access !== 'read')
+  );
   const demandes = await selectDemandesChaleurRenouvelableForList()
+    .select((eb) => eb('id', 'not in', editable).as('readOnly'))
     .$call((query) => applyCcrtAccessFilter(query, ctx.user, permissions))
     .where('validated', '=', true)
     .orderBy('created_at', 'desc')
@@ -788,7 +794,7 @@ export const listDemandesChaleurRenouvelableCcrt = async (ctx: Context) => {
 
   return {
     count: demandes.length,
-    items: serializeDemandesChaleurRenouvelable(demandes),
+    items: serializeDemandesChaleurRenouvelable(demandes).map(({ readOnly, ...d }) => ({ ...d, ...(readOnly && { readOnly: true }) })),
     trackingContext: {
       departements: [...new Set(demandes.map((demand) => demand.departement_code).filter((code) => code !== null))],
       structure_ccrt: user?.structure_name ?? null,
