@@ -2,9 +2,9 @@
 
 Cross-cutting admin features that belong to no business module: the themes and the permanent counters of the admin dashboard.
 
-The admin dashboard (`src/components/dashboard/DashboardAdmin.tsx`) is a work queue, not a navigation page (the menu lists the pages). It fits one screen: the permanent counters of this module on one row at the top, then the data anomalies of the `data-diagnostic` module in two columns, « À corriger » (errors) and « À vérifier » (warnings, followed by the on-demand checks). There are no sections by theme on the page — the same few people handle everything: the themes (`demands`, `networks`, `managers`, `accounts`, `technical`) only tag each anomaly line and group the documentation. Only show what an admin can act on.
+The admin dashboard (`src/components/dashboard/DashboardAdmin.tsx`) combines four work queues with links grouped under Gestion, Pilotage, Outils and Système. Only Outils uses leading icons. Management and system links display live counts or status badges. The data diagnostic follows in two columns, « À corriger » and « À vérifier ». Themes tag each anomaly and group the documentation.
 
-**Counter or anomaly?** A counter is a work queue the team empties itself and that goes back to zero once handled: it is always displayed, even at zero. What does not depend on the team (managers not answering their demands: such a counter would stay positive forever) or only matters when it exists (yearly survey discrepancies, a broken link, an inconsistent permission) is an anomaly of the data diagnostic, displayed only when present. The whole list is rendered in the product documentation (`/admin/doc/role-admin`, `DashboardAlertsInventory`), generated from `adminDashboardIndicators` and `diagnosticChecks`.
+**Counter or anomaly?** A counter tracks a work queue the team can clear. Cards stay visible at zero. What does not depend on the team (managers not answering their demands: such a counter would stay positive forever) or only matters when it exists (yearly survey discrepancies, a broken link, an inconsistent permission) is an anomaly of the data diagnostic, displayed only when present. The whole list is rendered in the product documentation (`/admin/doc/role-admin`, `DashboardAlertsInventory`), generated from `adminDashboardIndicators` and `diagnosticChecks`.
 
 ## Structure
 

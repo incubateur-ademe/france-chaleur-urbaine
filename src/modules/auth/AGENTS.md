@@ -157,7 +157,7 @@ providers: [
 
 1. **User fills form** → Zod validation
 2. **`register()`** → Email uniqueness check
-3. **Create user** → Status `pending_email_confirmation`
+3. **Create user** → Status `pending_email_confirmation`. If scopes were requested, insert the pending access request in the same transaction. Activation and admin approval are independent.
 4. **Send email** → `auth.utilisateur.confirmation-inscription` template with token
 5. **Click link** → `/connexion?activationToken=...` (handled in the page's `getServerSideProps`)
 6. **`activateUser()`** → Status → `valid`
@@ -184,7 +184,7 @@ The module handles automatic redirection after login:
 
 Managed by `useRedirectionAfterLogin()` hook.
 
-Without an explicit callback URL, login and impersonation both enter `/pro/tableau-de-bord`. Its server-side handler redirects CCRT sessions to `/pro/demandes-chaleur-renouvelable`, and gestionnaire/collectivité/ALEC sessions to `/pro/demandes`. Admin and professionnel sessions keep the dashboard.
+Without an explicit callback URL, login and impersonation both enter `/pro/tableau-de-bord`. The dashboard adapts to the session role and structure type. Engineering firms have no personal demand list or counter. Use `canViewOwnDemands` for navigation, SSR and tRPC.
 
 ## Email Templates
 
