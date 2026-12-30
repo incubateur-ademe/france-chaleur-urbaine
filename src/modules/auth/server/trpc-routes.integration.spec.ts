@@ -26,6 +26,7 @@ describe('authRouter', () => {
       email: testUsers.ccrt.email,
       id: testUsers.ccrt.id,
       role: 'ccrt',
+      structure_type: null,
     });
   });
 

@@ -124,6 +124,10 @@ describe('anonymizeDatabase', () => {
       .execute();
     await kdb.insertInto('ccrt_demand_notes').values({ body: 'M. Dupont préfère le soir', demand_id: ccrtDemand.id }).execute();
     await kdb
+      .insertInto('network_notes')
+      .values({ author_id: null, body: 'Contacter M. Dupont', network_id: 21, network_type: 'reseau_de_chaleur' })
+      .execute();
+    await kdb
       .insertInto('network_change_requests')
       .values([
         {
@@ -182,11 +186,14 @@ describe('anonymizeDatabase', () => {
     const report = await anonymizeDatabase(testDatabaseUrl);
 
     expect(report).toStrictEqual({
+      access_requests: 0,
       ccrt_demand_emails: 1,
       ccrt_demand_notes: 1,
       conversion_events: 0,
       conversion_ip_rules: 1,
       demand_emails: 0,
+      demand_notes: 0,
+      demand_notifications: 0,
       demands: 0,
       demands_chaleur_renouvelable: 1,
       email_blocked_contacts: 0,
@@ -194,6 +201,7 @@ describe('anonymizeDatabase', () => {
       events: 3,
       jobs: 1,
       network_change_requests: 2,
+      network_notes: 1,
       network_reminders: 0,
       organization_api_credentials: 0,
       pro_comparateur_configurations: 0,
@@ -215,6 +223,7 @@ describe('anonymizeDatabase', () => {
       to: `demande-fcr-${ccrtDemand.id}@fcu.local`,
     });
     expect(await kdb.selectFrom('ccrt_demand_notes').select('body').executeTakeFirstOrThrow()).toStrictEqual({ body: '[note anonymisée]' });
+    expect(await kdb.selectFrom('network_notes').select('body').executeTakeFirstOrThrow()).toStrictEqual({ body: '[note anonymisée]' });
     expect(
       await kdb
         .selectFrom('network_change_requests')

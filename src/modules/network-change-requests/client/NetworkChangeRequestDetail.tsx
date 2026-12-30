@@ -92,7 +92,8 @@ function NetworkChangeRequestDetail({ request }: NetworkChangeRequestDetailProps
   const geometryPending = (role: NetworkChangeRequestGeometryRole) => hasGeoFiles(role) && !geometryReady(role);
   // a construction network or a perimeter drawn by hand: the request is closed without creating nor publishing anything
   const pdfOnly = (request.kind === 'trace_construction' || request.kind === 'pdp') && !hasGeoFiles(geometryRole as 'trace' | 'pdp');
-  const needsDocumentedNetwork = request.kind === 'fiche' || request.kind === 'trace_existant';
+  const needsDocumentedNetwork =
+    (request.kind === 'fiche' && !('ouvertAuxRaccordements' in request.payload)) || request.kind === 'trace_existant';
   const isDocumentedLink = request.network_type === 'reseau_de_chaleur' || request.network_type === 'reseau_de_froid';
   // the trace of an existing network unknown to the base: processing it creates the heat network (a trace file is needed)
   const createsHeatNetwork = request.kind === 'trace_existant' && request.network_type === null;

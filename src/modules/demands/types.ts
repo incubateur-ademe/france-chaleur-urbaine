@@ -21,6 +21,8 @@ export type PendingAssignmentChange = {
 export type LegacyDemandValues = Partial<Omit<LegacyDemand, 'id' | 'Status'>> & {
   'Attestation de non raccordement'?: boolean;
   'ID réseau le plus proche'?: string | null;
+  Syndic?: string;
+  SIRET?: string;
   'ID BNB'?: string;
   'Notification envoyé'?: string;
   /** Obsolete: send dates of the former satisfaction survey, kept as history and no longer read. */

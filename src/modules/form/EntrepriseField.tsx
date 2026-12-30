@@ -50,6 +50,7 @@ type FieldProps = {
 };
 
 type EntrepriseFieldProps = FieldProps & {
+  displaySiret?: boolean;
   /** L'entreprise actuellement sélectionnée. */
   value?: Entreprise | null;
   /** Notifié à la sélection ou à l'effacement. Optionnel pour s'aligner sur `Field.Custom` qui l'injecte au runtime. */
@@ -65,6 +66,7 @@ type EntrepriseFieldProps = FieldProps & {
  * via le SIRET avant stockage (on ne fait pas confiance au frontend).
  */
 export function EntrepriseField({
+  displaySiret = false,
   value,
   onChange,
   fieldId,
@@ -100,7 +102,7 @@ export function EntrepriseField({
       <Autocomplete<Entreprise>
         id={id}
         fetchFn={fetchFn}
-        getOptionValue={formatLabel}
+        getOptionValue={displaySiret ? (option) => option.siret : formatLabel}
         getOptionLabel={(e) => (
           <div>
             <div className="font-bold">{e.nom_complet}</div>
@@ -108,8 +110,9 @@ export function EntrepriseField({
             <div className="text-xs text-gray-500">SIRET&nbsp;: {e.siret}</div>
           </div>
         )}
-        value={value ? formatLabel(value) : ''}
+        value={value ? (displaySiret ? value.siret : formatLabel(value)) : ''}
         onSelect={(e) => onChange?.(e)}
+        onSelectionEdit={() => onChange?.(null)}
         onClear={() => onChange?.(null)}
         minCharThreshold={MIN_QUERY_LENGTH}
         nativeInputProps={{

@@ -118,6 +118,21 @@ beforeEach(async () => {
 });
 
 describe('CCRT workspace access', () => {
+  it('separates reading and answering on an explicitly shared renewable territory', async () => {
+    const demand = await seedWorkspace();
+    const access = createTestCaller(testUsers.alec).batEnr.ccrt;
+    const setAccess = (renewable_access: 'read' | 'write') =>
+      kdb.updateTable('user_permissions').set({ rcu_access: 'none', renewable_access }).where('user_id', '=', testUsers.alec.id).execute();
+    await setAccess('read');
+    expect((await access.listDemandesChaleurRenouvelable()).items).toMatchObject([{ id: demand.id, readOnly: true }]);
+    await expect(access.getFollowUp({ demandId: demand.id })).rejects.toMatchObject(notFound);
+    await expect(
+      access.updateDemandeChaleurRenouvelable({ demandId: demand.id, values: { status: DEMANDE_CHALEUR_RENOUVELABLE_STATUS_COMPLETED } })
+    ).rejects.toMatchObject(notFound);
+    await setAccess('write');
+    await expect(access.getFollowUp({ demandId: demand.id })).resolves.toBeDefined();
+  });
+
   const permissionCases: TestCaseBoolean<(typeof testUsers)[keyof typeof testUsers] | null>[] = [
     { expectedOutput: false, input: null },
     ...Object.values(testUsers).map((user) => ({ expectedOutput: ['admin', 'ccrt'].includes(user.role), input: user })),

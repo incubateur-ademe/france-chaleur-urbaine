@@ -76,15 +76,28 @@ const uploadFiles = async (files: File[] | undefined): Promise<UploadedFile[]> =
  * (network traces, priority perimeters) with file uploads, stored as change requests reviewed by the FCU team.
  * The fields depend on the selected demand type (discriminated union schema).
  */
-function ContributionForm() {
+function ContributionForm({ target }: { target?: { network: ContributionNetworkSearchResult; construction: boolean; open: boolean } }) {
   const [formSuccess, setFormSuccess] = useState(false);
-  const [selectedContributionNetwork, setSelectedContributionNetwork] = useState<ContributionNetworkSearchResult | null>(null);
+  const [selectedContributionNetwork, setSelectedContributionNetwork] = useState<ContributionNetworkSearchResult | null>(
+    target?.network ?? null
+  );
   const [hasNoSncuIdentifier, setHasNoSncuIdentifier] = useState(false);
   const createRequest = trpc.networkChangeRequests.create.useMutation();
 
   const form = useAppForm({
     ...schemaValidation(zContributionForm),
-    defaultValues: contributionDefaultValues,
+    defaultValues: target
+      ? {
+          ...contributionDefaultValues,
+          gestionnaire: target.network.gestionnaire ?? '',
+          identifiantReseau: target.network.identifiant_reseau,
+          localisation: target.network.localisation ?? '',
+          maitreOuvrage: target.network.maitre_ouvrage ?? '',
+          nomReseau: target.network.nom_reseau ?? '',
+          ouvertAuxRaccordements: target.open,
+          typeDemande: target.construction ? ('trace_construction' as const) : ('trace_existant' as const),
+        }
+      : contributionDefaultValues,
     onSubmit: toastErrors(
       async ({ value }) => {
         trackPostHogEvent('map:manager_contact_form_submitted');
@@ -94,7 +107,11 @@ function ContributionForm() {
           uploadFiles('fichiers' in data ? data.fichiers : undefined),
           uploadFiles('fichiersPDP' in data ? data.fichiersPDP : undefined),
         ]);
-        await createRequest.mutateAsync(buildContributionRequest(data, { pdp, trace }, selectedContributionNetwork));
+        const request = buildContributionRequest(data, { pdp, trace }, selectedContributionNetwork);
+        if (target && selectedContributionNetwork === target.network && target.construction && request.kind === 'trace_construction') {
+          request.network = { id: target.network.id_fcu, type: 'reseau_en_construction' };
+        }
+        await createRequest.mutateAsync(request);
         setFormSuccess(true);
       },
       () => (

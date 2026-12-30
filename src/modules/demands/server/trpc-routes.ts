@@ -1,5 +1,7 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 
+import { canViewOwnDemands } from '@/modules/permissions/access';
 import { networkTypes } from '@/modules/reseaux/constants';
 import { rateLimitPolicies } from '@/modules/security/server/rate-limit';
 import { adminRoute, authRoute, demandAccessRoute, route, router } from '@/modules/trpc/server';
@@ -24,6 +26,7 @@ import {
 } from './admin-operations';
 import { createBatchDemands } from './creation-batch';
 import { createDemand } from './creation-user';
+import { getDashboardCounts } from './dashboard';
 import { computeNetworkDistance, recalculateEligibility } from './eligibility';
 import { listDemandEmails, sendDemandEmail } from './email-communication';
 import {
@@ -32,8 +35,9 @@ import {
   requestDemandAssignmentChange,
   updateDemandByGestionnaire,
 } from './gestionnaire-operations';
-import { ensureUserCanAccessDemand } from './helpers';
+import { ensureUserCanAccessDemand, ensureUserCanProcessDemand } from './helpers';
 import { getNetworkTracking, listNetworkTracking } from './network-tracking';
+import { notesRouter } from './notes';
 import { listByUser } from './user-tracking';
 
 const zRequestAssignmentChangeInput = z
@@ -90,8 +94,10 @@ export const demandsRouter = router({
       await validateDemand(input.demandId, ctx.user.id);
     }),
   },
+  dashboard: authRoute.query(({ ctx }) => getDashboardCounts(ctx)),
   gestionnaire: {
     cancelAssignmentChangeRequest: demandAccessRoute.input(z.object({ demandId: z.uuidv4() })).mutation(async ({ input, ctx }) => {
+      await ensureUserCanProcessDemand(ctx, input.demandId);
       await cancelDemandAssignmentChangeRequest(input.demandId, ctx.user.id);
     }),
     computeNetworkDistance: demandAccessRoute
@@ -110,8 +116,9 @@ export const demandsRouter = router({
     listEmails: demandAccessRoute.input(zListEmailsInput).query(async ({ input, ctx }) => {
       return await listDemandEmails(ctx, { demandId: input.demand_id });
     }),
+    notes: notesRouter,
     requestAssignmentChange: demandAccessRoute.input(zRequestAssignmentChangeInput).mutation(async ({ input, ctx }) => {
-      await ensureUserCanAccessDemand(ctx, input.demandId);
+      await ensureUserCanProcessDemand(ctx, input.demandId);
       await requestDemandAssignmentChange(input.demandId, input.networkIdFcu, input.networkType, input.comment, ctx.user.id);
     }),
     sendEmail: demandAccessRoute.input(zSendEmailInput).mutation(async ({ input, ctx }) => {
@@ -141,6 +148,9 @@ export const demandsRouter = router({
       return await createBatchDemands(input, ctx.user);
     }),
     list: authRoute.query(async ({ ctx }) => {
+      if (!canViewOwnDemands(ctx.user)) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
       return await listByUser(ctx.user.id);
     }),
   },

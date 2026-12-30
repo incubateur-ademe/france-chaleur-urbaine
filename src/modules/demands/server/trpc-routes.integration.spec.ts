@@ -197,6 +197,10 @@ describe('demandsRouter', () => {
 
         await expect(createTestCaller(testUsers.admin).demands.gestionnaire.sendEmail(input)).rejects.toThrow('SMTP failure');
 
+        const getStatus = async () =>
+          (await kdb.selectFrom('demands').select('legacy_values').where('id', '=', demand.id).executeTakeFirstOrThrow()).legacy_values
+            .Status;
+        expect(await getStatus()).toBeUndefined();
         expect(await kdb.selectFrom('demand_emails').select(['email_key', 'sent_at']).execute()).toStrictEqual([
           { email_key: 'failed-email', sent_at: null },
         ]);
@@ -204,6 +208,7 @@ describe('demandsRouter', () => {
 
         await createTestCaller(testUsers.admin).demands.gestionnaire.sendEmail({ ...input, key: 'sent-email' });
 
+        expect(await getStatus()).toBe('Recontacté pour étude');
         const history = await createTestCaller(testUsers.admin).demands.gestionnaire.listEmails({ demand_id: demand.id });
         expect(history.map((email) => ({ email_key: email.email_key, sent_at: email.sent_at }))).toStrictEqual([
           { email_key: 'sent-email', sent_at: expect.any(Date) },

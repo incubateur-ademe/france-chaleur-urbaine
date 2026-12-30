@@ -2,7 +2,23 @@ import { businessRules } from '@/modules/app/business-rules';
 
 # Relances et notifications
 
-Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccordement et d'accompagnement. Ils partagent un objectif&nbsp;: qu'aucune demande validée ne reste sans suite, et que l'inaction soit visible. Leur état d'exécution est consultable dans [Suivi des tâches](/admin/jobs), leur inventaire complet dans [Références](/admin/doc/references).
+Les comptes qui peuvent répondre aux demandes de raccordement ou d’accompagnement choisissent leurs envois dans [Mon compte, Notifications](/pro/mon-compte?onglet=notifications). Les administrateurs disposent des mêmes réglages dans [Gestion des utilisateurs](/admin/users). Cliquez sur **Enregistrer les préférences** pour valider les changements.
+
+## Fréquences et destinataires
+
+Chaque ligne peut être désactivée ou réglée sur **Immédiate** (traitement chaque minute), **Résumé hebdomadaire** (lundi à 10&nbsp;h) ou **Résumé mensuel** (premier jour du mois à 10&nbsp;h), heure de Paris. Les choix s’appliquent aux deux activités. Un [résumé](/admin/emails?type=demands.notifications) regroupe les demandes d’un même compte pour une même fréquence.
+
+| Notification | Déclenchement | Nouveau compte |
+|---|---|---|
+| Nouvelle demande | Validation et affectation à un réseau ou publication sur un territoire | Immédiate |
+| Demande encore en attente | Demande toujours à traiter après <Rule id="unhandledDemandReminderDays" />. Le rappel immédiat part une fois. Les résumés rappellent la demande à chaque échéance tant qu’elle reste en attente. | Résumé hebdomadaire |
+| Statut des demandes | Une autre personne change le statut. Dans un résumé, seul le dernier changement concerné est indiqué. | Désactivée |
+
+Les droits de réponse sont contrôlés à la création de la notification et à l’envoi. Une permission de lecture seule ne suffit pas. Les restrictions par secteur s’appliquent. Un même compte ne reçoit pas deux fois une demande couverte par plusieurs permissions. Une demande retirée de la publication ou une adresse exclue des envois ne donne pas lieu à un email.
+
+## Rythmes historiques
+
+Les comptes existants conservent leurs anciens réglages. La fréquence quotidienne et le rappel du mardi restent indiqués dans le formulaire tant qu’ils sont actifs. Après remplacement, ces deux rythmes ne sont plus proposés. Le schéma et les horaires suivants décrivent les anciens envois, ainsi que la vérification du contact qui reste indépendante des préférences.
 
 <Mermaid
   chart={`flowchart TD
@@ -32,16 +48,16 @@ Cinq automatismes quotidiens ou hebdomadaires entourent les demandes de raccorde
 
 ## 1. Notification des nouvelles demandes — lundi à vendredi, 10h
 
-Chaque compte choisit la fréquence dans «&nbsp;Mon compte&nbsp;», section Notifications (réglage «&nbsp;Nouvelles demandes de raccordement&nbsp;», aussi modifiable par un admin dans [Gestion des utilisateurs](/admin/users))&nbsp;:
+Pour les anciens réglages, les horaires sont les suivants.
 
-- **Quotidien** (valeur par défaut)&nbsp;: email [«&nbsp;Nouvelles demandes à traiter&nbsp;»](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily) chaque jour ouvré à 10h, dès qu'une demande pas encore notifiée est affectée à l'un de ses réseaux.
+- **Quotidien** (ancien réglage)&nbsp;: email [«&nbsp;Nouvelles demandes à traiter&nbsp;»](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-daily) chaque jour ouvré à 10h, dès qu'une demande pas encore notifiée est affectée à l'un de ses réseaux.
 - **Hebdomadaire**&nbsp;: un seul email [«&nbsp;Nouvelles demandes à traiter (hebdomadaire)&nbsp;»](/admin/emails?type=demands.gestionnaire.nouvelles-demandes-a-traiter-weekly) le lundi à 10h, tous réseaux confondus, couvrant les demandes pas encore notifiées **et** celles notifiées à un collègue quotidien depuis le lundi précédent. Chaque demande apparaît dans un seul récapitulatif. Aucun email les autres jours.
 - **Aucun email**&nbsp;: le compte n'est pas prévenu. À utiliser en connaissance de cause&nbsp;: si personne n'est abonné sur un réseau, les demandes y restent sans suite tant que le gestionnaire ne consulte pas son espace.
 
 Conditions communes&nbsp;:
 
 - Demande **validée**, non supprimée, **affectée à un réseau**, et dont le statut n'est pas «&nbsp;Non réalisable&nbsp;».
-- Destinataires&nbsp;: tout compte **actif** ayant une **permission sur le réseau** de la demande — et, si cette permission est [limitée à un secteur](/admin/doc/roles-permissions), seulement pour les demandes situées dans ce secteur. Le rôle n'est pas filtré&nbsp;: une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
+- Destinataires&nbsp;: tout compte **actif** ayant une **permission de réponse sur le réseau** de la demande — et, si cette permission est [limitée à un secteur](/admin/doc/roles-permissions), seulement pour les demandes situées dans ce secteur. Le rôle n'est pas filtré&nbsp;: une collectivité avec une permission réseau les recevrait aussi. À l'inverse, **les permissions territoire ou organisation ne déclenchent jamais ces emails**.
 - La demande est marquée comme notifiée à sa première notification, **et seulement si au moins un destinataire existe**&nbsp;: une demande sur un réseau sans gestionnaire sera signalée dès qu'une permission sera ajoutée ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus).
 
 ## 2. Rappel des demandes en attente — mardi, 9h55
@@ -52,12 +68,14 @@ Email [«&nbsp;Rappel demandes en attente&nbsp;»](/admin/emails?type=demands.ge
 
 **Envois actifs**&nbsp;: les notifications de nouvelles demandes et les rappels CCRT suivent les horaires et préférences ci-dessous. Les demandes validées pas encore notifiées, y compris celles validées pendant la suspension, sont prises en compte au prochain passage du cron correspondant (quotidien ou récapitulatif du lundi). Les emails d'ouverture des comptes créés pendant la suspension ne sont pas renvoyés automatiquement.
 
-Les comptes CCRT ont les mêmes réglages que les gestionnaires («&nbsp;Mon compte&nbsp;», section Notifications, ou [Gestion des utilisateurs](/admin/users)), appliqués aux demandes d'accompagnement chaleur renouvelable **validées** sur un territoire couvert par une de leurs permissions territoriales (commune, EPCI, EPT, département, région ou [territoire personnalisé](/admin/doc/roles-permissions)). Seul le rôle CCRT est destinataire&nbsp;: une collectivité avec la même permission territoriale ne reçoit rien.
+Les comptes CCRT ont les mêmes réglages que les gestionnaires («&nbsp;Mon compte&nbsp;», section Notifications, ou [Gestion des utilisateurs](/admin/users)), appliqués aux demandes d'accompagnement chaleur renouvelable **validées** sur un territoire couvert par une de leurs permissions territoriales (commune, EPCI, EPT, département, région ou [territoire personnalisé](/admin/doc/roles-permissions)). Le droit de réponse sur le territoire est nécessaire. Les gestionnaires, les collectivités et les ALEC qui ont reçu explicitement ce droit pour la chaleur renouvelable sont également destinataires.
 
 - **Nouvelles demandes** (cron `notifyCcrtOfNewDemands`, lundi à vendredi 10h10)&nbsp;: en **quotidien**, un email détaillé [«&nbsp;Nouvelle demande d'accompagnement CCRT (quotidien)&nbsp;»](/admin/emails?type=demands.ccrt.nouvelle-demande-chaleur-renouvelable) par demande pas encore notifiée (synthèse, solutions, nombre de demandes «&nbsp;À traiter&nbsp;» du territoire)&nbsp;; en **hebdomadaire**, un seul récapitulatif [«&nbsp;Nouvelles demandes d'accompagnement CCRT (hebdomadaire)&nbsp;»](/admin/emails?type=demands.ccrt.nouvelles-demandes-a-traiter-weekly) le lundi, listant les demandes de la semaine (adresse, type, logements, première solution, date de dépôt). Même règle de marquage que pour les gestionnaires&nbsp;: la demande est marquée notifiée seulement si au moins un CCRT la reçoit ([événement «&nbsp;Email automatique envoyé&nbsp;»](/admin/events?types=email_sent), qui liste les comptes prévenus)&nbsp;; sinon elle sera signalée dès qu'une permission territoriale sera ajoutée. La validation par un admin ne déclenche plus d'email directement.
 Une demande remise à valider par un administrateur est retirée des notifications et rappels pendant son examen. Après revalidation, elle est définitivement exclue des emails de nouvelle demande, quotidiens comme hebdomadaires, même si elle n’avait jamais été notifiée. Sa date de notification initiale est conservée. Les rappels habituels restent possibles pour les demandes déjà notifiées et toujours «&nbsp;À traiter&nbsp;».
 
 - **Rappel des demandes en attente** (cron `notifyCcrtOfUnhandledDemands`, mardi 9h50)&nbsp;: email [«&nbsp;Rappel demandes CCRT en attente&nbsp;»](/admin/emails?type=demands.ccrt.rappel-demandes-en-attente) pour les demandes encore «&nbsp;À traiter&nbsp;» plus de <Rule id="unhandledDemandReminderDays" /> après leur réception (même calcul qu'au §2), si le réglage «&nbsp;Rappel des demandes en attente&nbsp;» est actif. L'email détaille les <Rule id="ccrtReminderListedDemands" /> les plus anciennes et compte les autres.
+
+La consultation seule ne déclenche aucun email de suivi. Un compte qui cumule les deux domaines reçoit les notifications correspondant à ses droits de réponse.
 
 ## 4. Vérification du contact auprès des demandeurs — lundi à vendredi, 10h05
 
@@ -93,6 +111,8 @@ Les préférences de notification ne s'appliquent pas à cette relance. L'équip
 Au démarrage, seules les demandes prises en charge depuis le 1er septembre 2026 sont suivies&nbsp;: les prises en charge plus anciennes ne reçoivent pas l'email, même si leur statut «&nbsp;Recontacté pour étude&nbsp;» est enregistré de nouveau sans avoir changé (email de demande de pièces, synchronisation d'un partenaire)&nbsp;; elles ne sont suivies que si elles quittent ce statut puis y reviennent. Parmi les demandes suivies, celles dont le délai est déjà écoulé à la mise en service le reçoivent dès le premier envoi. Les liens de l'ancienne enquête de satisfaction restent valides.
 
 **C'est la boucle qui rend l'inaction visible**&nbsp;: si un gestionnaire ne traite pas, le demandeur le dit, et l'équipe FCU le voit.
+
+Le rappel après une réponse négative est réservé aux comptes habilités à répondre sur le réseau ou le territoire concerné.
 
 ## Traçabilité des emails envoyés
 

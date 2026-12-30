@@ -33,7 +33,9 @@ Admin can impersonate any role from `/admin/impostures`, optionally anonymizing 
 
 ### Permissions system
 
-`userRolesWithPermissions` is the generic group for permission-bearing accounts, including CCRT (user editing, impersonation and account preferences). Connection-demand checks use `userRolesWithPermissionsHeatNetwork`; renewable-heat checks use `userRolesWithPermissionsRenewableHeat`. Do not use the generic group to authorize either demand workspace.
+Connection demand routes use `userRolesWithPermissionsHeatNetwork`. Renewable heat routes require admin, CCRT or an explicit renewable grant. Always filter each demand by its domain and scope. A read grant never authorizes notes, message history or writes.
+
+`rcu_access` and `renewable_access` are independent (`none`, `read`, `write`). Null denotes a legacy role-based grant. Local authorities default to read on territories. A network write grant covers assigned demands in its sector. A territorial write grant only covers unassigned connection demands. New grants are reviewed in `permissions/server/access-requests.ts` and applied atomically at the last decision.
 
 Stored in the `user_permissions` table (**not** in session/JWT). Each row links a user to a resource. Key module: `src/modules/permissions/` (types, server service, tRPC routes, client editor).
 

@@ -1,9 +1,10 @@
 import type { User } from 'next-auth';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { appRouter } from '@/modules/trpc/trpc.config';
 import { kdb } from '@/server/db/kysely';
 import { cleanDatabase, seedTableUser } from '@/tests/fixtures';
-import { createTestCaller, testUsers, unauthorizedError } from '@/tests/trpc-helpers';
+import { createMockContext, createTestCaller, testUsers, unauthorizedError } from '@/tests/trpc-helpers';
 
 import { defaultUserPreferences } from '../constants';
 import { getUserPreferences, updateUserPreferences } from './service';
@@ -15,7 +16,7 @@ type PermissionTestCase = {
 };
 
 describe('usersRouter', () => {
-  beforeAll(async () => {
+  beforeEach(async () => {
     await cleanDatabase();
   });
 
@@ -37,6 +38,36 @@ describe('usersRouter', () => {
       } else {
         await expect(callRoute).rejects.toMatchObject(unauthorizedError);
       }
+    });
+  });
+
+  describe('notification scope during impersonation', () => {
+    beforeEach(async () => {
+      await seedTableUser([testUsers.admin]);
+      await kdb
+        .insertInto('user_permissions')
+        .values({ resource_id: '42', type: 'reseau_de_chaleur', user_id: testUsers.admin.id })
+        .execute();
+    });
+
+    it('uses the simulated permissions even when the admin has network access', async () => {
+      const ctx = createMockContext({ ...testUsers.admin, role: 'gestionnaire' });
+      const caller = appRouter.createCaller(ctx);
+      const network = { resource_id: '1233', territory_codes: ['74258'], type: 'reseau_de_chaleur' as const };
+      const territory = { renewable_access: 'write', resource_id: '74', type: 'departement' } as const;
+      await expect(caller.users.getProfile()).resolves.toMatchObject({ notification_scope: 'network' });
+      ctx.getPermissions = async () => [];
+      await expect(caller.users.getProfile()).resolves.toMatchObject({ notification_scope: null });
+      ctx.getPermissions = async () => [{ ...network, rcu_access: 'read' }, territory];
+      await expect(caller.users.getProfile()).resolves.toMatchObject({ notification_scope: 'ccrt' });
+      ctx.getPermissions = async () => [{ ...network, rcu_access: 'write' }, territory];
+      await expect(caller.users.getProfile()).resolves.toMatchObject({ notification_scope: 'both' });
+    });
+
+    it('uses the simulated CCRT role for legacy territorial grants', async () => {
+      const ctx = createMockContext({ ...testUsers.admin, role: 'ccrt' });
+      ctx.getPermissions = async () => [{ resource_id: '74', type: 'departement' }];
+      await expect(appRouter.createCaller(ctx).users.getProfile()).resolves.toMatchObject({ notification_scope: 'ccrt' });
     });
   });
 
@@ -70,7 +101,6 @@ describe('usersRouter', () => {
 
   describe('user preferences', () => {
     beforeEach(async () => {
-      await cleanDatabase();
       await seedTableUser([testUsers.ccrt]);
     });
 
@@ -93,7 +123,7 @@ describe('usersRouter', () => {
       ]);
       await expect(getUserPreferences(testUsers.ccrt.id)).resolves.toStrictEqual({
         email_signature: 'Conseiller CCRT',
-        notifications: { new_demands: 'daily', pending_demands_reminder: false },
+        notifications: { ...defaultUserPreferences.notifications, pending_demands_reminder: false },
       });
     });
 

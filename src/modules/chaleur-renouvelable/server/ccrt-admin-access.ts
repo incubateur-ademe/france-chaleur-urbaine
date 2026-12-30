@@ -65,13 +65,16 @@ const selectCcrtAccessUsers = (expression: ExpressionBuilder<DB, 'demands_chaleu
         )
       )
       .where('access_user.active', '=', true)
-      .where('access_user.role', '=', 'ccrt')
+      .where('access_user.role', 'in', ['ccrt', 'gestionnaire', 'alec', 'collectivite'])
       .where((userExpression) =>
         userExpression.exists(
           userExpression
             .selectFrom('user_permissions as access_permission')
             .select('access_permission.id')
             .whereRef('access_permission.user_id', '=', 'access_user.id')
+            .where(
+              sql<boolean>`(access_permission.renewable_access in ('read','write') or (access_user.role='ccrt' and access_permission.renewable_access is null))`
+            )
             .where((permissionExpression) =>
               permissionExpression.or([
                 ...ObjectEntries(territoryPermissionToColumn).map(([type, column]) =>

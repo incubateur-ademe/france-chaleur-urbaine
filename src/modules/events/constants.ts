@@ -217,7 +217,7 @@ export type EmailEventRecipient = (
   | { type: 'requester' }
 ) & { message_id?: string };
 
-/** Payload of the events created when the Brevo sync detects a blocked contact matching a user or a demand. */
+/** Payload of the events created when the sync detects a blocked contact matching a user or a demand. */
 type EmailBlockedEventData = { email: string; reason_code: string };
 /** Payload of the events created when a blocked contact is unblocked (from FCU or detected at sync time). */
 type EmailUnblockedEventData = { email: string; source: EmailUnblockSource };

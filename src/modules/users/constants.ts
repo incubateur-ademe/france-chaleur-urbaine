@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { zAccessRequest } from '@/modules/permissions/access';
 import { type StoredUserRole, type UserRole, userRoles, userRolesInscription } from '@/types/enum/UserRole';
 import { ObjectKeys } from '@/utils/typescript';
 import { zPassword } from '@/utils/validation';
@@ -52,28 +53,33 @@ export const storedRoleLabels: Record<StoredUserRole, string> = { ...roles, part
 
 // ─── User preferences (users.preferences JSONB) ──────────────────────────────
 
-export const newDemandsNotificationFrequencies = ['daily', 'weekly', 'none'] as const;
+export const deliveryFrequencies = ['immediate', 'weekly', 'monthly'] as const;
+export type DeliveryFrequency = (typeof deliveryFrequencies)[number];
+const zDelivery = z.enum([...deliveryFrequencies, 'none']);
+export const newDemandsNotificationFrequencies = ['daily', ...deliveryFrequencies, 'none'] as const;
 export type NewDemandsNotificationFrequency = (typeof newDemandsNotificationFrequencies)[number];
 
 export const newDemandsNotificationFrequencyLabels: Record<NewDemandsNotificationFrequency, string> = {
   daily: 'Quotidien',
+  immediate: 'Immédiate',
+  monthly: 'Résumé mensuel',
   none: 'Aucune',
-  weekly: 'Hebdomadaire',
+  weekly: 'Résumé hebdomadaire',
 };
 
 /**
  * Demandes concernées par les notifications d'un compte : demandes de raccordement (permission réseau)
- * ou demandes d'accompagnement chaleur renouvelable (rôle CCRT avec une permission territoriale). Null : aucun email.
+ * et/ou demandes d'accompagnement chaleur renouvelable (droit de réponse territorial). Null : aucun email.
  */
-export const notificationScopes = ['network', 'ccrt'] as const;
+export const notificationScopes = ['network', 'ccrt', 'both'] as const;
 export type NotificationScope = (typeof notificationScopes)[number];
 
-/** Notifications liées aux demandes (effectives seulement avec une permission réseau, ou territoriale pour un CCRT). */
+/** Notifications liées aux demandes (effectives seulement avec un droit de réponse sur un réseau ou un territoire d’accompagnement). */
 export const zNotificationPreferences = z.object({
-  /** email « Nouvelles demandes à traiter » : chaque jour ouvré, récapitulatif du lundi, ou jamais */
+  // The legacy daily frequency and Tuesday reminder remain valid until edited.
   new_demands: z.enum(newDemandsNotificationFrequencies),
-  /** email « Rappel demandes en attente » du mardi */
-  pending_demands_reminder: z.boolean(),
+  pending_demands_reminder: z.union([z.boolean(), zDelivery]),
+  status_changes: zDelivery.optional(),
 });
 export type NotificationPreferences = z.infer<typeof zNotificationPreferences>;
 
@@ -85,12 +91,13 @@ export const zUserPreferences = z.object({
 });
 export type UserPreferences = z.infer<typeof zUserPreferences>;
 
-/** Must stay in sync with the column default (migration 20261016100000_users_preferences). */
+/** Must stay in sync with the column default (migration 20261230010000_demand_notifications). */
 export const defaultUserPreferences: UserPreferences = {
   email_signature: null,
   notifications: {
-    new_demands: 'daily',
-    pending_demands_reminder: true,
+    new_demands: 'immediate',
+    pending_demands_reminder: 'weekly',
+    status_changes: 'none',
   },
 };
 
@@ -107,7 +114,13 @@ export const parseUserPreferences = (raw: unknown): UserPreferences => {
   return zUserPreferences.parse({
     ...defaultUserPreferences,
     ...stored,
-    notifications: { ...defaultUserPreferences.notifications, ...stored.notifications },
+    notifications: stored.notifications
+      ? {
+          new_demands: stored.notifications.new_demands ?? 'daily',
+          pending_demands_reminder: stored.notifications.pending_demands_reminder ?? true,
+          ...(stored.notifications.status_changes && { status_changes: stored.notifications.status_changes }),
+        }
+      : defaultUserPreferences.notifications,
   });
 };
 
@@ -162,7 +175,10 @@ export const zIdentitySchema = z
 export type IdentitySchema = z.infer<typeof zIdentitySchema>;
 
 // Can't use .merge() because of use of refine
-export const registrationSchema = z.intersection(zCredentialsSchema, zIdentitySchema);
+export const registrationSchema = z.intersection(
+  z.intersection(zCredentialsSchema, zIdentitySchema),
+  z.object({ accessRequest: zAccessRequest.optional() })
+);
 
 export type RegistrationSchema = z.infer<typeof registrationSchema>;
 

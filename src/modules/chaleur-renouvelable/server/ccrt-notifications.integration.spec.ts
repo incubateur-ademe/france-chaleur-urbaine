@@ -40,7 +40,7 @@ const runAt = (date: Date) => {
 };
 
 const preferences = (notifications: Partial<NotificationPreferences>) =>
-  JSON.stringify({ ...defaultUserPreferences, notifications: { ...defaultUserPreferences.notifications, ...notifications } });
+  JSON.stringify({ ...defaultUserPreferences, notifications: { new_demands: 'daily', pending_demands_reminder: true, ...notifications } });
 
 const seedDemand = (overrides: Partial<Insertable<import('@/server/db/kysely').DB['demands_chaleur_renouvelable']>> = {}) =>
   seedDemandeChaleurRenouvelable({ departement_code: DEPARTEMENT, validated: true, ...overrides });

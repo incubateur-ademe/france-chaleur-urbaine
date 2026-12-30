@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 
 import bcrypt, { genSalt, hash } from 'bcryptjs';
 import dayjs from 'dayjs';
-import jwt from 'jsonwebtoken';
 
 import { buildRubriques, isSyncedRole, ROLE_TYPE_ORGANISME } from '@/modules/ademe-connect/constants';
 import { createContact, updateContact } from '@/modules/ademe-connect/server/client';
-import { businessRules } from '@/modules/app/business-rules';
 import { linkDemandsByEmail } from '@/modules/demands/server/account-linking';
 import { sendEmailTemplate } from '@/modules/email';
 import { createUserEvent } from '@/modules/events/server/service';
+import type { AccessRequest } from '@/modules/permissions/access';
+import { submitAccessRequest } from '@/modules/permissions/server/submit';
 import { ensurePasswordNotPwned } from '@/modules/security/server/pwned-passwords';
 import type { Entreprise, StructureType } from '@/modules/users/constants';
 import { findEtablissementBySiret } from '@/modules/users/server/service';
@@ -19,6 +19,8 @@ import { BadRequestError } from '@/server/helpers/server';
 import type { UserRoleInscription } from '@/types/enum/UserRole';
 import { generateRandomToken } from '@/utils/random';
 
+import { signResetToken } from './reset-token';
+
 export const register = async ({
   email,
   password,
@@ -26,8 +28,10 @@ export const register = async ({
   accept_cgu,
   optin_newsletter,
   entreprise,
+  accessRequest,
   ...userData
 }: {
+  accessRequest?: AccessRequest;
   email: string;
   password: string;
   role: UserRoleInscription;
@@ -52,22 +56,31 @@ export const register = async ({
   const verifiedEntreprise = entreprise ? await findEtablissementBySiret(entreprise.siret) : null;
 
   const activationToken = generateRandomToken();
-  const insertedUser = await kdb
-    .insertInto('users')
-    .values({
-      accepted_cgu_at: accept_cgu ? new Date() : null,
-      activation_token: activationToken,
-      email: lowerCaseEmail,
-      entreprise: verifiedEntreprise ? sql<string | null>`${JSON.stringify(verifiedEntreprise)}::jsonb` : null,
-      newsletter_optin_at: optin_newsletter ? new Date() : null,
-      password: await hash(password, await genSalt(10)),
-      role,
-      status: 'pending_email_confirmation',
-      ...userData,
-    })
-    .returning(['id', 'email'])
-    .executeTakeFirstOrThrow();
+  const passwordHash = await hash(password, await genSalt(10));
+  const insert = (db: typeof kdb) =>
+    db
+      .insertInto('users')
+      .values({
+        accepted_cgu_at: accept_cgu ? new Date() : null,
+        activation_token: activationToken,
+        email: lowerCaseEmail,
+        entreprise: verifiedEntreprise ? sql<string | null>`${JSON.stringify(verifiedEntreprise)}::jsonb` : null,
+        newsletter_optin_at: optin_newsletter ? new Date() : null,
+        password: passwordHash,
+        role,
+        status: 'pending_email_confirmation',
+        ...userData,
+      })
+      .returning(['id', 'email'])
+      .executeTakeFirstOrThrow();
 
+  const insertedUser = accessRequest
+    ? await kdb.transaction().execute(async (tx) => {
+        const result = await insert(tx);
+        await submitAccessRequest(tx, result.id, 'registration', accessRequest);
+        return result;
+      })
+    : await insert(kdb);
   logger.info('account register', { role, user_id: insertedUser.id });
   await sendEmailTemplate(
     'auth.utilisateur.confirmation-inscription',
@@ -203,13 +216,7 @@ export const requestPassword = async (email: string) => {
   }
 
   const resetToken = generateRandomToken();
-  const payload = {
-    email: lowerCaseEmail,
-    exp: Math.round(Date.now() / 1000) + 60 * 60 * businessRules.passwordResetTokenValidityHours.value,
-    resetToken,
-  } as const;
-
-  const token = jwt.sign(payload, process.env.NEXTAUTH_SECRET as string);
+  const token = signResetToken(lowerCaseEmail, resetToken);
   await kdb.updateTable('users').set({ reset_token: resetToken }).where('id', '=', user.id).execute();
   const sent = await sendEmailTemplate(
     'auth.utilisateur.reinitialisation-mot-de-passe',

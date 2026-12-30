@@ -77,6 +77,11 @@ export const allDatabaseTables = [
   },
   {
     bundle: 'fcu',
+    description: 'Demandes d’accès aux réseaux et aux territoires',
+    name: 'access_requests',
+  },
+  {
+    bundle: 'fcu',
     description: 'Territoires personnalisés (permissions sur mesure)',
     name: 'custom_territories',
   },
@@ -129,6 +134,21 @@ export const allDatabaseTables = [
     bundle: 'fcu',
     description: 'Emails envoyés pour les demandes',
     name: 'demand_emails',
+  },
+  {
+    bundle: 'fcu',
+    description: 'Notes internes des demandes de raccordement',
+    name: 'demand_notes',
+  },
+  {
+    bundle: 'fcu',
+    description: 'Envois programmés pour les demandes',
+    name: 'demand_notifications',
+  },
+  {
+    bundle: 'fcu',
+    description: 'Notes partagées des réseaux de chaleur',
+    name: 'network_notes',
   },
   {
     bundle: 'fcu',

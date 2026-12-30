@@ -1,13 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 
-import DemandEmailForm from '@/components/Manager/DemandEmailForm';
+import DemandEmailForm, { type EmailDemand } from '@/components/Manager/DemandEmailForm';
 import Button from '@/components/ui/Button';
 import Dialog from '@/components/ui/Dialog';
 import type { Demand } from '@/modules/demands/types';
 import EmailDeliverabilityPanel from '@/modules/email/client/EmailDeliverabilityPanel';
 
 type DemandEmailModalProps = {
-  demand: Demand | null;
+  demand: EmailDemand | null;
   onClose: () => void;
   updateDemand: (demandId: string, demand: Partial<Demand>) => Promise<void>;
   /** Shows the Scaleway TEM deliverability status of the recipient above the form (admin screens only: the query is admin-only). */

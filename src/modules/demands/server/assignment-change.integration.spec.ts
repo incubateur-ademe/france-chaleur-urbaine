@@ -83,6 +83,24 @@ describe('désaffectation / réaffectation flow', () => {
   });
 
   describe('admin: changeDemandAssignment()', () => {
+    it.each([null, 100])('blocks assignment of an individual house from %s but allows removal', async (networkIdFcu) => {
+      await setupNetwork(100);
+      await setupNetwork(101);
+      const demand = await seedAffectedDemand({ networkIdFcu, networkType: networkIdFcu ? 'reseau_de_chaleur' : null });
+      await kdb
+        .updateTable('demands')
+        .set({ legacy_values: JSON.stringify({ Structure: 'Maison individuelle' }) })
+        .where('id', '=', demand.id)
+        .execute();
+      await expect(changeDemandAssignment(demand.id, 101, 'reseau_de_chaleur', adminId)).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+      await expect(requestDemandAssignmentChange(demand.id, 101, 'reseau_de_chaleur', null, gestionnaireId)).rejects.toMatchObject({
+        code: 'BAD_REQUEST',
+      });
+      const read = () => kdb.selectFrom('demands').select('network_id').where('id', '=', demand.id).executeTakeFirstOrThrow();
+      expect(await read()).toStrictEqual({ network_id: networkIdFcu });
+      await changeDemandAssignment(demand.id, null, null, adminId);
+      expect(await read()).toStrictEqual({ network_id: null });
+    });
     it('désaffecte une demande (null, null) et trace un événement avec new.network_id null', async () => {
       await setupNetwork(100);
       const demand = await seedAffectedDemand({ networkIdFcu: 100, networkType: 'reseau_de_chaleur' });
@@ -463,7 +481,10 @@ describe('désaffectation / réaffectation flow', () => {
     ] as const;
 
     it.each(outOfScopeCalls)('%s: refuse une demande hors du périmètre (FORBIDDEN)', async (_route, call) => {
-      await expect(call(testUsers.gestionnaire)).rejects.toMatchObject({ code: 'FORBIDDEN', message: 'Demande hors de votre périmètre' });
+      await expect(call(testUsers.gestionnaire)).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+        message: expect.stringMatching(/^Demande hors de votre périmètre/),
+      });
       expect(await getPending(demandId)).toBeNull();
     });
 

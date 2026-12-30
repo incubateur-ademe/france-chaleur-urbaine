@@ -4,6 +4,7 @@ import { CronJob } from 'cron';
 import { notifyCcrtOfNewDemands, notifyCcrtOfUnhandledDemands } from '@/modules/chaleur-renouvelable/server/ccrt-notifications';
 import { purgeOldConversionEventIps } from '@/modules/conversion-tracking/server/service';
 import { sendContactChecks } from '@/modules/demand-contact-check/server/demandeur-contact-check';
+import { deliverDemandNotifications } from '@/modules/demands/server/demand-notifications';
 import { notifyGestionnairesOfNewDemands, notifyGestionnairesOfUnhandledDemands } from '@/modules/demands/server/manager-notifications';
 import { collectEmailDeliveryFailures } from '@/modules/email/server/deliverability-service';
 import { purgeOrphanFiles } from '@/modules/files/server/service';
@@ -20,6 +21,7 @@ const logger = parentLogger.child({ module: 'cron' });
 const cronHandlers: Record<CronName, () => Promise<unknown>> = {
   aggregateMonthlyStats,
   collectEmailDeliveryFailures,
+  deliverDemandNotifications,
   notifyCcrtOfNewDemands,
   notifyCcrtOfUnhandledDemands,
   notifyGestionnairesOfNewDemands,

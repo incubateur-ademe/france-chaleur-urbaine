@@ -85,7 +85,11 @@ export function buildChangeRows(request: NetworkChangeRequestItem, network: Revi
   };
   switch (request.kind) {
     case 'fiche':
-      return [...fieldRow('informationsComplementaires', network?.informationsComplementaires), ...documentsRow];
+      return [
+        ...fieldRow('ouvertAuxRaccordements', network?.ouvertAuxRaccordements),
+        ...fieldRow('informationsComplementaires', network?.informationsComplementaires),
+        ...documentsRow,
+      ];
     case 'enquete':
       // decided field by field on the « Enquête FEDENE » page, never listed with the submitted requests
       return [];

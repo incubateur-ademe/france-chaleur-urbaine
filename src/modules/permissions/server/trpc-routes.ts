@@ -5,8 +5,10 @@ import { searchNetworks } from '@/modules/reseaux/server/service';
 import { adminRoute, demandAccessRoute, permissionAccessRoute, router } from '@/modules/trpc/server';
 
 import { zPermissionInput } from '../types';
+import { accessRouter } from './access-requests';
 import { getUsersWithAccessToDemand } from './demand-access';
 import { getPermissionsMapData } from './map-data';
+import { listPerimeter } from './perimeter';
 import {
   findReseauxDeChaleurBySncuIds,
   getUserPermissionsWithLabels,
@@ -18,6 +20,7 @@ import {
 import { setUserPermissions } from './service';
 
 export const permissionsRouter = router({
+  access: accessRouter,
   admin: {
     findReseauxDeChaleurBySncuIds: adminRoute
       .input(z.object({ sncuIds: z.array(z.string().min(1).max(5)).min(1).max(500) }))
@@ -55,6 +58,7 @@ export const permissionsRouter = router({
   mineWithLabels: permissionAccessRoute.query(async ({ ctx }) => resolvePermissionsWithLabels(await ctx.getPermissions())),
 
   myMapData: permissionAccessRoute.query(async ({ ctx }) => getPermissionsMapData(await ctx.getPermissions())),
+  perimeter: permissionAccessRoute.query(({ ctx }) => listPerimeter(ctx)),
 
   resolveLabels: permissionAccessRoute.input(zPermissionInput).query(({ input }) => resolvePermissionsWithLabels(input)),
 

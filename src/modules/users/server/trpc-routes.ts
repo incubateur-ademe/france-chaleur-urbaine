@@ -44,7 +44,7 @@ export const usersRouter = router({
 
   getPreferences: routeAuthenticated.query(({ ctx }) => usersService.getUserPreferences(ctx.user.id)),
 
-  getProfile: routeAuthenticated.query(({ ctx }) => usersService.getProfile(ctx.user.id)),
+  getProfile: routeAuthenticated.query(({ ctx }) => usersService.getProfile(ctx)),
 
   /** Mise à jour partielle de `users.preferences` (signature d'email, notifications de demandes). Événement tracé par le service. */
   updatePreferences: routeAuthenticated

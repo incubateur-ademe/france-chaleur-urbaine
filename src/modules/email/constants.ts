@@ -17,9 +17,9 @@ export const emailTriggerTypeBadgeClasses: Record<EmailTriggerType, string> = {
   cron: 'fr-badge--purple-glycine',
 };
 
-/** Scaleway TEM reason codes and historical Brevo codes kept for existing audit events. */
+/** Scaleway TEM reason codes */
 const emailBlockReasonLabels: Record<string, string> = {
-  adminBlocked: 'Bloqué manuellement dans Brevo',
+  adminBlocked: 'Bloqué manuellement dans Scaleway',
   contactFlaggedAsSpam: 'Signalé comme spam par le destinataire',
   hardBounce: 'Rejet définitif par le serveur destinataire (hard bounce)',
   mailbox_full: 'Boîte du destinataire pleine',
@@ -27,7 +27,7 @@ const emailBlockReasonLabels: Record<string, string> = {
   manual: 'Bloqué manuellement dans Scaleway TEM',
   spam: 'Email identifié comme indésirable',
   unknown_type: 'Blocage automatique Scaleway TEM',
-  unsubscribedViaApi: "Désinscription via l'API Brevo",
+  unsubscribedViaApi: "Désinscription via l'API",
   unsubscribedViaEmail: 'Désinscription depuis un email (lien « se désabonner »)',
   unsubscribedViaMA: 'Désinscription via une automation marketing Brevo',
 };
@@ -36,7 +36,7 @@ export const getEmailBlockReasonLabel = (code: string) => emailBlockReasonLabels
 
 type EmailEventSeverity = 'success' | 'warning' | 'error' | 'info';
 
-/** Scaleway TEM delivery statuses and historical Brevo event labels. */
+/** Scaleway TEM delivery statuses */
 const emailEventLabels: Record<string, { label: string; severity: EmailEventSeverity }> = {
   blocked: { label: 'Bloqué (non envoyé)', severity: 'error' },
   canceled: { label: 'Envoi annulé', severity: 'warning' },

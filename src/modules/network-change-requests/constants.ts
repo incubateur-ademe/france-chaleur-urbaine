@@ -136,6 +136,7 @@ export const networkChangeRequestPayloadSchemas = {
     /** ids of documents published on the network that the submitter asks to take down (replaced by the new ones, or obsolete) */
     documentsToRemove: z.array(z.uuid()).max(MAX_NETWORK_DOCUMENTS).optional(),
     informationsComplementaires: z.string().trim().max(clientConfig.networkInfoFieldMaxCharacters).optional(),
+    ouvertAuxRaccordements: z.boolean().optional(),
   }),
   pdp: z.object({
     dansCadreDemandeADEME: z.boolean({ error: 'Ce choix est obligatoire' }),

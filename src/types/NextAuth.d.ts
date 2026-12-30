@@ -17,6 +17,7 @@ declare module 'next-auth' {
     role: UserRole;
     email: string;
     active: boolean;
+    structure_type?: string | null;
   }
 }
 

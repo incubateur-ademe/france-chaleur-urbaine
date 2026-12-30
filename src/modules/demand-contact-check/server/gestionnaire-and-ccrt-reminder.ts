@@ -59,6 +59,7 @@ const buildHeatNetworkReminder = async (demandId: string) => {
           .select(['users.id', 'users.email'])
           .distinct()
           .where('users.active', '=', true)
+          .where((eb) => eb.or([eb('user_permissions.rcu_access', 'is', null), eb('user_permissions.rcu_access', '=', 'write')]))
           .where('user_permissions.type', '=', demand.network_type)
           .where('user_permissions.resource_id', '=', String(demand.network_id))
           .where((eb) =>

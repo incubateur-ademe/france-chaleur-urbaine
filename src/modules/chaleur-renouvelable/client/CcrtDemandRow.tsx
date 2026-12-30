@@ -164,7 +164,7 @@ export function CcrtDemandRow({
         {onValidate && <td>{formatAwarenessSurvey(demand) || 'Non renseigné'}</td>}
         {onValidate && <td>{demand.access_users && <CcrtDemandAccessColumn demandId={demand.id} users={demand.access_users} />}</td>}
         <td className="text-center!">
-          {onValidate && !demand.validated ? (
+          {demand.readOnly ? null : onValidate && !demand.validated ? (
             <CcrtDemandValidation demand={demand} onValidate={onValidate} />
           ) : (
             <div className="space-y-2">

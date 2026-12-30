@@ -26,15 +26,17 @@ import { demandOriginFields, getDemandOriginValue, originChannels } from '@/modu
 import { getRequesterContactedLabel } from '@/modules/demand-contact-check/constants';
 import { formatAwarenessSurvey } from '@/modules/demands/awareness-survey';
 import AccessCountsCell from '@/modules/demands/client/AccessCountsCell';
+import AdminConnectionWorkspace from '@/modules/demands/client/AdminConnectionWorkspace';
 import AffectedNetworkCell from '@/modules/demands/client/AffectedNetworkCell';
 import Comment from '@/modules/demands/client/Comment';
 import Contact from '@/modules/demands/client/Contact';
+import DemandListError from '@/modules/demands/client/DemandListError';
 import DemandStatusBadge from '@/modules/demands/client/DemandStatusBadge';
 import { buildNetworkTrackingUrl } from '@/modules/demands/client/network-tracking/format';
 import Status from '@/modules/demands/client/Status';
+import { hasCoordinates, useDemandMap } from '@/modules/demands/client/useDemandMap';
 import type { DemandStatus } from '@/modules/demands/constants';
 import { eligibilityTypes as eligibilityCases, eligibilityTitleByType, getUnrealizableReasonLabel } from '@/modules/demands/constants';
-import type { Demand } from '@/modules/demands/types';
 import EmailBlockedBadge from '@/modules/email/client/EmailBlockedBadge';
 import { createMapConfiguration } from '@/modules/map/client/config/map-configuration';
 import { AdressesEligiblesLayer } from '@/modules/map/client/layers/AdressesEligiblesLayer';
@@ -46,7 +48,6 @@ import type { NetworkType } from '@/modules/reseaux/constants';
 import trpc, { type RouterOutput } from '@/modules/trpc/client';
 import { withAuthentication } from '@/server/authentication';
 import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
-import type { Point } from '@/types/Point';
 import { isDefined } from '@/utils/core';
 import cx from '@/utils/cx';
 import { dayjs } from '@/utils/date';
@@ -54,12 +55,6 @@ import { stopPropagation } from '@/utils/events';
 
 type DemandsListAdminData = RouterOutput['demands']['admin']['list'];
 type DemandsListAdminItem = DemandsListAdminData['items'][number];
-
-type MapCenterLocation = {
-  center: Point;
-  zoom: number;
-  flyTo?: boolean;
-};
 
 // biome-ignore assist/source/useSortedKeys: keep field order as more coherent with most used actions
 const quickFilterPresets = {
@@ -131,36 +126,34 @@ const quickFilterPresets = {
 
 const initialSortingState = [{ desc: true, id: 'Date de la demande' }];
 
-/**
- * Permet de savoir quand la table est rafraichie par un changement de valeur et donc de ne pas centrer la carte sur la première demande quand les demandes changent.
- */
-let isUpdatingDemandField = false;
-
 const demandsTableUrlSyncKey = 'demands';
-
 function DemandesAdmin(): React.ReactElement {
   const scrollToRowRef = useRef<((rowId: string) => void) | null>(null);
+  const [advanced, setAdvanced] = useState(false);
   const [selectedDemandId, setSelectedDemandId] = useState<string | null>(null);
   const tableRowSelection = useMemo(() => {
     return selectedDemandId ? { [selectedDemandId]: true } : {};
   }, [selectedDemandId]);
 
-  const [mapCenterLocation, setMapCenterLocation] = useState<MapCenterLocation>();
+  const { mapCenterLocation, setMapCenterLocation, filteredDemands, skipRecenter, onTableFiltersChange } =
+    useDemandMap<DemandsListAdminItem>();
   const [globalFilter, setGlobalFilter] = useState('');
-  const [filteredDemands, setFilteredDemands] = useState<DemandsListAdminItem[]>([]);
 
   // Pour le moment, si l'URL contient les filtres, on applique pas les presets.
   const [urlColumnFilters] = useQueryState(
     `${demandsTableUrlSyncKey}_filters`,
     parseAsJson<ColumnFiltersState>((value) => value as ColumnFiltersState)
   );
+  useEffect(() => {
+    if (urlColumnFilters !== null) {
+      setAdvanced(true);
+    }
+  }, [urlColumnFilters]);
   const initialColumnFilters = urlColumnFilters !== null ? [] : quickFilterPresets.demandesAAffecter.filters;
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(initialColumnFilters);
   const [modalDemand, setModalDemand] = useState<DemandsListAdminItem | null>(null);
 
-  const handleEmailClick = useCallback((demand: Demand) => setModalDemand(demand as unknown as DemandsListAdminItem), []);
-
-  const { data: demandsData, isLoading } = trpc.demands.admin.list.useQuery();
+  const { data: demandsData, isLoading, isError, refetch } = trpc.demands.admin.list.useQuery();
   const demands = demandsData?.items ?? [];
 
   // Réinitialise la sélection quand l'ensemble des demandes affichées change (filtres/recherche),
@@ -193,13 +186,13 @@ function DemandesAdmin(): React.ReactElement {
   );
   const filteredDemandsMapData = useMemo(
     () =>
-      filteredDemands.map(
+      filteredDemands.filter(hasCoordinates).map(
         (demand) =>
           ({
             address: demand.Adresse,
             id: demand.id,
-            latitude: demand.Latitude ?? 0,
-            longitude: demand.Longitude ?? 0,
+            latitude: demand.Latitude,
+            longitude: demand.Longitude,
             modeDeChauffage:
               getModeDeChauffageDisplay({
                 modeDeChauffage: demand['Mode de chauffage'],
@@ -217,7 +210,7 @@ function DemandesAdmin(): React.ReactElement {
 
   const updateDemand = useCallback(
     toastErrors(async (demandId: string, demandUpdate: Partial<DemandsListAdminItem>) => {
-      isUpdatingDemandField = true; // prevent the map from being centered on the first demand
+      skipRecenter.current = true; // prevent the map from being centered on the first demand
       utils.demands.admin.list.setData(undefined, (demandsData) => {
         if (!demandsData) {
           return demandsData;
@@ -266,7 +259,7 @@ function DemandesAdmin(): React.ReactElement {
 
   const changeNetwork = useCallback(
     toastErrors(async (demandId: string, networkIdFcu: number | null, networkType: NetworkType | null) => {
-      isUpdatingDemandField = true;
+      skipRecenter.current = true;
       await changeAssignmentMutation({ demandId, networkIdFcu, networkType });
       await utils.demands.admin.list.invalidate();
     }),
@@ -275,7 +268,7 @@ function DemandesAdmin(): React.ReactElement {
 
   const validateDemand = useCallback(
     toastErrors(async (demandId: string) => {
-      isUpdatingDemandField = true;
+      skipRecenter.current = true;
       utils.demands.admin.list.setData(undefined, (demandsData) => {
         if (!demandsData) {
           return demandsData;
@@ -291,6 +284,7 @@ function DemandesAdmin(): React.ReactElement {
         };
       });
       await validateDemandMutation({ demandId });
+      await utils.demands.dashboard.invalidate();
     }),
     [utils, validateDemandMutation]
   );
@@ -315,7 +309,7 @@ function DemandesAdmin(): React.ReactElement {
       },
       {
         accessorKey: 'Status',
-        cell: ({ row }) => <Status demand={row.original as unknown as Demand} updateDemand={updateDemand} className="mb-0!" />,
+        cell: ({ row }) => <Status demand={row.original} updateDemand={updateDemand} className="mb-0!" />,
         enableGlobalFilter: false,
         filterProps: {
           Component: ({ value }) => <DemandStatusBadge status={value as DemandStatus} />,
@@ -427,7 +421,7 @@ function DemandesAdmin(): React.ReactElement {
         accessorFn: (row) => `${row.Nom} ${row.Prénom} ${row.Mail}`,
         cell: ({ row }) => (
           <div>
-            <Contact demand={row.original as unknown as Demand} onEmailClick={handleEmailClick} />
+            <Contact demand={row.original} onEmailClick={setModalDemand} />
             {row.original.email_blocked_reason && row.original.Mail && (
               <div className="mt-1">
                 <EmailBlockedBadge
@@ -650,7 +644,7 @@ function DemandesAdmin(): React.ReactElement {
         width: '50px',
       },
     ],
-    [updateDemand, changeNetwork, validateDemand, deleteDemand, handleEmailClick, utils]
+    [updateDemand, changeNetwork, validateDemand, deleteDemand, setModalDemand, utils]
   );
 
   const onMarkerSelect = useCallback((demandId: string) => {
@@ -662,9 +656,9 @@ function DemandesAdmin(): React.ReactElement {
     (demandId: string, zoom: number) => {
       setSelectedDemandId(demandId);
       const selectedDemand = demands.find((demand: DemandsListAdminItem) => demand.id === demandId);
-      if (selectedDemand) {
+      if (selectedDemand && hasCoordinates(selectedDemand)) {
         setMapCenterLocation({
-          center: [selectedDemand.Longitude ?? 0, selectedDemand.Latitude ?? 0],
+          center: [selectedDemand.Longitude, selectedDemand.Latitude],
           flyTo: true,
           zoom,
         });
@@ -685,113 +679,117 @@ function DemandesAdmin(): React.ReactElement {
     [selectAndCenterOnDemand]
   );
 
-  const onTableFiltersChange = useCallback((demands: DemandsListAdminItem[]) => {
-    setFilteredDemands(demands);
-
-    // center on the first demand if any
-    const firstDemand = demands[0];
-    if (firstDemand && !isUpdatingDemandField) {
-      setMapCenterLocation({
-        center: [firstDemand.Longitude ?? 0, firstDemand.Latitude ?? 0],
-        flyTo: true,
-        zoom: 8,
-      });
-    }
-    isUpdatingDemandField = false;
-  }, []);
-
   return (
     <SimplePage
       title="Validation des demandes"
       description="Tableau de bord administrateur pour la validation des demandes de raccordement"
       mode="authenticated"
     >
-      <DemandEmailModal
-        demand={modalDemand as unknown as Demand | null}
-        onClose={() => setModalDemand(null)}
-        updateDemand={updateDemand}
-        showDeliverability
-      />
-      <div className="mb-8">
-        <div className="flex items-center flex-wrap gap-4">
-          <Input
-            label=""
-            nativeInputProps={{
-              'aria-label': 'rechercher',
-              onChange: (e) => setGlobalFilter(e.target.value),
-              placeholder: 'Rechercher par nom, email, adresse...',
-              required: true,
-              value: globalFilter,
-            }}
-            className="p-2w mb-0! w-[350px]"
-          />
-          <QuickFilterPresets
-            presets={quickFilterPresets}
-            data={demands}
-            loading={isLoading}
-            columnFilters={columnFilters}
-            onFiltersChange={setColumnFilters}
-          />
-          <EligibilityHelpDialog />
-        </div>
-        <ResizablePanelGroup orientation="horizontal" className="gap-4">
-          <ResizablePanel defaultSize="66%">
-            <TableSimple
-              columns={tableColumns}
-              data={demands}
+      {' '}
+      {isError ? (
+        <DemandListError retry={() => void refetch()} />
+      ) : (
+        <>
+          <DemandEmailModal demand={modalDemand} onClose={() => setModalDemand(null)} updateDemand={updateDemand} showDeliverability />
+          {!advanced ? (
+            <AdminConnectionWorkspace
+              demands={demands}
               loading={isLoading}
-              initialSortingState={initialSortingState}
-              globalFilter={globalFilter}
-              onFilterChange={onTableFiltersChange}
-              fluid
-              controlsLayout="block"
-              padding="sm"
-              columnFilters={columnFilters}
-              rowSelection={tableRowSelection}
-              onRowClick={onTableRowClick}
-              onRowDoubleClick={onTableRowDoubleClick}
-              loadingEmptyMessage="Aucune demande à afficher"
-              height="viewport"
-              scrollToRowRef={scrollToRowRef}
-              urlSyncKey={demandsTableUrlSyncKey}
-              enableFiltersDialog
-              enableSortDialog
-              export={{
-                fileName: `demandes_${dayjs().format('YYYY-MM-DD')}.xlsx`,
-                sheetName: 'demandes',
-              }}
+              contact={setModalDemand}
+              status={(d) => <Status demand={d} updateDemand={updateDemand} />}
+              validate={validateDemand}
+              changeNetwork={changeNetwork}
+              showAdvanced={() => setAdvanced(true)}
             />
-          </ResizablePanel>
-          <ResizableSeparator />
-          <ResizablePanel defaultSize="34%">
-            <div className={cx('max-md:h-[600px] md:h-[calc(100dvh-164px)] bg-[#F8F4F0]')}>
-              {isDefined(mapCenterLocation) ? (
-                <Map
-                  initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
-                  config={createMapConfiguration({
-                    reseauxDeChaleur: {
-                      show: true,
-                    },
-                    reseauxEnConstruction: true,
-                    zonesDeDeveloppementPrioritaire: true,
-                  })}
-                >
-                  <AdressesEligiblesLayer
-                    adresses={filteredDemandsMapData}
-                    flyToLocation={mapCenterLocation}
-                    selectedId={selectedDemandId}
-                    onSelect={onMarkerSelect}
+          ) : (
+            <div className="mb-8">
+              <div className="fr-container flex justify-end pt-3">
+                <Button priority="tertiary" size="small" onClick={() => setAdvanced(false)}>
+                  Vue synthétique
+                </Button>
+              </div>
+              <div className="flex items-center flex-wrap gap-4">
+                <Input
+                  label=""
+                  nativeInputProps={{
+                    'aria-label': 'rechercher',
+                    onChange: (e) => setGlobalFilter(e.target.value),
+                    placeholder: 'Rechercher par nom, email, adresse...',
+                    required: true,
+                    value: globalFilter,
+                  }}
+                  className="p-2w mb-0! w-[350px]"
+                />
+                <QuickFilterPresets
+                  presets={quickFilterPresets}
+                  data={demands}
+                  loading={isLoading}
+                  columnFilters={columnFilters}
+                  onFiltersChange={setColumnFilters}
+                />
+                <EligibilityHelpDialog />
+              </div>
+              <ResizablePanelGroup orientation="horizontal" className="gap-4">
+                <ResizablePanel defaultSize="66%">
+                  <TableSimple
+                    columns={tableColumns}
+                    data={demands}
+                    loading={isLoading}
+                    initialSortingState={initialSortingState}
+                    globalFilter={globalFilter}
+                    onFilterChange={onTableFiltersChange}
+                    fluid
+                    controlsLayout="block"
+                    padding="sm"
+                    columnFilters={columnFilters}
+                    rowSelection={tableRowSelection}
+                    onRowClick={onTableRowClick}
+                    onRowDoubleClick={onTableRowDoubleClick}
+                    loadingEmptyMessage="Aucune demande à afficher"
+                    height="viewport"
+                    scrollToRowRef={scrollToRowRef}
+                    urlSyncKey={demandsTableUrlSyncKey}
+                    enableFiltersDialog
+                    enableSortDialog
+                    export={{
+                      fileName: `demandes_${dayjs().format('YYYY-MM-DD')}.xlsx`,
+                      sheetName: 'demandes',
+                    }}
                   />
-                </Map>
-              ) : isLoading ? (
-                <div className="absolute inset-0 flex justify-center items-center animate-pulse">
-                  <Loader size="lg" />
-                </div>
-              ) : null}
+                </ResizablePanel>
+                <ResizableSeparator />
+                <ResizablePanel defaultSize="34%">
+                  <div className={cx('max-md:h-[600px] md:h-[calc(100dvh-164px)] bg-[#F8F4F0]')}>
+                    {isDefined(mapCenterLocation) ? (
+                      <Map
+                        initialView={{ center: mapCenterLocation.center, zoom: mapCenterLocation.zoom }}
+                        config={createMapConfiguration({
+                          reseauxDeChaleur: {
+                            show: true,
+                          },
+                          reseauxEnConstruction: true,
+                          zonesDeDeveloppementPrioritaire: true,
+                        })}
+                      >
+                        <AdressesEligiblesLayer
+                          adresses={filteredDemandsMapData}
+                          flyToLocation={mapCenterLocation}
+                          selectedId={selectedDemandId}
+                          onSelect={onMarkerSelect}
+                        />
+                      </Map>
+                    ) : isLoading ? (
+                      <div className="absolute inset-0 flex justify-center items-center animate-pulse">
+                        <Loader size="lg" />
+                      </div>
+                    ) : null}
+                  </div>
+                </ResizablePanel>
+              </ResizablePanelGroup>
             </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </div>
+          )}
+        </>
+      )}
     </SimplePage>
   );
 }

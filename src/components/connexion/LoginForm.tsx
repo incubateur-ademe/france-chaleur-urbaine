@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import Alert from '@/components/ui/Alert';
-import Button from '@/components/ui/Button';
+import Image from '@/components/ui/Image';
 import Link from '@/components/ui/Link';
 import { useAuthentication, useRedirectionAfterLogin } from '@/modules/auth/client/hooks';
 import { DEMAND_TRACKING_PAGE_PATH } from '@/modules/demand-tracking/constants';
@@ -47,18 +47,31 @@ export function LoginForm({ callbackUrl, hasLoginError = false }: LoginFormProps
           <Link href={DEMAND_TRACKING_PAGE_PATH}>Suivre ma demande</Link>
         </Alert>
       )}
-      <form.AppField name="email">
-        {(field) => <field.EmailField label="Email" nativeInputProps={{ placeholder: 'Saisir votre email' }} />}
-      </form.AppField>
-      <form.AppField name="password">{(field) => <field.PasswordField label="Mot de passe" />}</form.AppField>
-      <div className="flex justify-between flex-row-reverse text-sm mb-8">
-        <Link href="/reset-password">Mot de passe oublié&nbsp;?</Link>
-      </div>
-      <div className="flex justify-between text-sm mb-8 items-center">
-        <Button priority="tertiary" href="/inscription">
-          Créer un compte
-        </Button>
-        <form.SubmitButton>Me connecter</form.SubmitButton>
+      <div className="grid gap-2.5 [&_.fr-input-group]:mb-0 [&_.fr-password]:mb-0">
+        <form.AppField name="email">
+          {(field) => (
+            <field.EmailField
+              label="Email"
+              hintText="Format attendu&nbsp;: nom@domaine.fr"
+              nativeInputProps={{ autoComplete: 'username' }}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="password">{(field) => <field.PasswordField label="Mot de passe" />}</form.AppField>
+        <div className="flex items-center gap-1 text-xs text-(--text-default-info)">
+          <Image src="/img/espace-pro/info.svg" alt="" width={16} height={16} />
+          <Link href="/reset-password">Mot de passe oublié&nbsp;?</Link>
+        </div>
+        <form.SubmitButton size="large" full>
+          Se connecter
+        </form.SubmitButton>
+        <div className="text-center text-lg">ou</div>
+        <div className="grid sm:grid-cols-2 items-center gap-2.5 text-center text-lg">
+          <span>Pas encore de compte&nbsp;?</span>
+          <Link variant="secondary" className="fr-btn--lg justify-center" href="/inscription">
+            Créer un compte
+          </Link>
+        </div>
       </div>
     </Form>
   );

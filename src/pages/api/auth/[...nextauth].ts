@@ -43,7 +43,7 @@ export const nextAuthOptions: AuthOptions = {
         const {
           permissions: impersonatedPermissions,
           anonymize: impersonatedAnonymize,
-          userId: _impersonatedUserId,
+          userId: fullProfileId,
           ...impersonatedProfileRest
         } = token.impersonatedProfile ?? {};
         return {
@@ -54,7 +54,8 @@ export const nextAuthOptions: AuthOptions = {
             ...(token.impersonatedProfile ? impersonatedProfileRest : {}),
           },
           ...(token.impersonatedProfile ? { impersonating: true } : {}),
-          ...(impersonatedPermissions ? { impersonatedPermissions } : {}),
+          // A simulated role with no grants must never inherit the admin's permissions.
+          ...(token.impersonatedProfile && !fullProfileId ? { impersonatedPermissions: impersonatedPermissions ?? [] } : {}),
           ...(impersonatedAnonymize ? { anonymize: true } : {}),
         } as Session;
       }

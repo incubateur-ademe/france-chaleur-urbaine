@@ -221,7 +221,7 @@ export const resolvePermissionLabels = async (permissions: Permission[]): Promis
           const map = new Map(rows.map((r) => [r.id_fcu, r]));
           for (const id of existingNetworkIds) {
             const row = map.get(id);
-            const name = row?.nom_reseau || 'Réseau inconnu';
+            const name = row ? row.nom_reseau || `Réseau ${id}` : 'Réseau inconnu';
             const sncu = row?.['Identifiant reseau'] ? ` (${row['Identifiant reseau']})` : '';
             result.push({ label: `${name}${sncu}`, resource_id: String(id), type: 'reseau_de_chaleur' });
           }
@@ -240,7 +240,7 @@ export const resolvePermissionLabels = async (permissions: Permission[]): Promis
           const map = new Map(rows.map((r) => [r.id_fcu, r]));
           for (const id of constructionNetworkIds) {
             const row = map.get(id);
-            const name = row?.nom_reseau || 'Réseau inconnu';
+            const name = row ? row.nom_reseau || `Réseau ${id}` : 'Réseau inconnu';
             result.push({ label: name, resource_id: String(id), type: 'reseau_en_construction' });
           }
         })
@@ -413,12 +413,20 @@ export const getUserPermissionsWithLabels = async (userId: string): Promise<Perm
  * Deduplicates permissions for efficient batch label resolution.
  */
 export const getAllPermissionsWithLabels = async (): Promise<Record<string, PermissionWithLabel[]>> => {
-  const rows = await kdb.selectFrom('user_permissions').select(['user_id', 'type', 'resource_id', 'territory_codes']).execute();
+  const rows = await kdb
+    .selectFrom('user_permissions')
+    .select(['user_id', 'type', 'resource_id', 'territory_codes', 'rcu_access', 'renewable_access'])
+    .execute();
   if (rows.length === 0) {
     return {};
   }
   // same shape as `getUserPermissions`: the restriction is only carried by the permissions that have one
-  const permissions = rows.map(({ territory_codes, ...permission }) => (territory_codes ? { ...permission, territory_codes } : permission));
+  const permissions = rows.map(({ territory_codes, rcu_access, renewable_access, ...permission }) => ({
+    ...permission,
+    ...(territory_codes && { territory_codes }),
+    ...(rcu_access && { rcu_access }),
+    ...(renewable_access && { renewable_access }),
+  }));
 
   const uniquePerms = new Map<string, Permission>();
   for (const permission of permissions) {

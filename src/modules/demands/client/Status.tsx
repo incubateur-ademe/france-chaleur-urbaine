@@ -24,7 +24,7 @@ const Status = ({
   disabled = false,
   className = '',
 }: {
-  demand: Demand;
+  demand: Pick<Demand, 'id' | 'Status' | 'unrealizable_detail' | 'unrealizable_reason' | 'en PDP' | 'network_id' | 'network_type'>;
   updateDemand: (demandId: string, demand: Partial<Demand>) => Promise<void>;
   disabled?: boolean;
   className?: string;

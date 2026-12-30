@@ -9,9 +9,9 @@ import { ALL_FCU_RUBRIQUES, buildRubriques, isSyncedRole, ROLE_TYPE_ORGANISME } 
 import { createContact, updateContact } from '@/modules/ademe-connect/server/client';
 import { sendEmailTemplate } from '@/modules/email';
 import { anonymizeAccountsInEvents, createUserEvent } from '@/modules/events/server/service';
+import { isNetworkPermissionType } from '@/modules/permissions/server/helpers';
 import { getAllPermissionsWithLabels } from '@/modules/permissions/server/search';
 import { customTerritoryPermissionType, territoryPermissionResourceTypes } from '@/modules/permissions/types';
-import { networkTypes } from '@/modules/reseaux/constants';
 import {
   createUserAdminSchema,
   defaultUserPreferences,
@@ -159,7 +159,7 @@ export const update = async (
   // The CRM contact is keyed by email: keep the one known before the update (an email change is not propagated).
   const previous = await kdb
     .selectFrom('users')
-    .select('email')
+    .select(['email', 'preferences'])
     .where('id', '=', id)
     .where('deleted_at', 'is', null)
     .executeTakeFirstOrThrow();
@@ -173,7 +173,11 @@ export const update = async (
         ? { entreprise: entreprise ? toEntrepriseJsonb(await findEtablissementBySiret(entreprise.siret)) : null }
         : {}),
       // Clé absente du payload → on ne touche pas. Présente → remplace le bloc notifications, le reste des préférences est conservé.
-      ...(notifications ? { preferences: sql`preferences || ${JSON.stringify({ notifications })}::jsonb` } : {}),
+      ...(notifications
+        ? {
+            preferences: sql`preferences || ${JSON.stringify({ notifications: normalizeFrequency(parseUserPreferences(previous.preferences), notifications) })}::jsonb`,
+          }
+        : {}),
     },
     config,
     context
@@ -246,6 +250,8 @@ export const remove = async (id: string, _config: ListConfig<typeof tableName>, 
     await trx.deleteFrom('pro_comparateur_configurations').where('user_id', '=', id).execute();
     await trx.deleteFrom('jobs').where('user_id', '=', id).execute();
     await trx.deleteFrom('email_templates').where('user_id', '=', id).execute();
+    await trx.deleteFrom('access_requests').where('requester_id', '=', id).execute();
+    await trx.deleteFrom('demand_notifications').where('user_id', '=', id).execute();
     await trx.deleteFrom('user_permissions').where('user_id', '=', id).execute();
     await trx.deleteFrom('user_tag_assignments').where('user_id', '=', id).execute();
     // détachées comme avant : un nouveau compte sur le même email les retrouve (`linkDemandsByEmail`)
@@ -295,53 +301,45 @@ export const validation = {
   update: updateUserAdminSchema,
 };
 
-export const getProfile = async (userId: string) => {
-  const user = await kdb
-    .selectFrom('users')
-    .select([
-      'id',
-      'email',
-      'role',
-      'first_name',
-      'last_name',
-      'phone',
-      'structure_name',
-      'structure_type',
-      'structure_other',
-      'entreprise',
-      'preferences',
-    ])
-    // the demand notifications only apply to accounts holding a network permission (classic demands)
-    // or, for a CCRT, a territorial permission (renewable heat demands)
-    .select((eb) =>
-      eb
-        .exists(
-          eb
-            .selectFrom('user_permissions as up')
-            .select(sql`1`.as('one'))
-            .whereRef('up.user_id', '=', 'users.id')
-            .where('up.type', 'in', [...networkTypes])
-        )
-        .as('has_network_permission')
-    )
-    .select((eb) =>
-      eb
-        .exists(
-          eb
-            .selectFrom('user_permissions as up')
-            .select(sql`1`.as('one'))
-            .whereRef('up.user_id', '=', 'users.id')
-            .where('up.type', 'in', [...territoryPermissionResourceTypes, customTerritoryPermissionType])
-        )
-        .as('has_territory_permission')
-    )
-    .where('id', '=', userId)
-    .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Utilisateur non trouvé' }));
-  const { has_network_permission, has_territory_permission, ...profile } = user;
+export const getProfile = async (ctx: Pick<Context, 'user' | 'getPermissions'>) => {
+  const [user, permissions] = await Promise.all([
+    kdb
+      .selectFrom('users')
+      .select([
+        'id',
+        'email',
+        'role',
+        'first_name',
+        'last_name',
+        'phone',
+        'structure_name',
+        'structure_type',
+        'structure_other',
+        'entreprise',
+        'preferences',
+      ])
+      .where('id', '=', ctx.user.id)
+      .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Utilisateur non trouvé' })),
+    ctx.getPermissions(),
+  ]);
+  const hasNetworkPermission = permissions.some((p) => isNetworkPermissionType(p.type) && (p.rcu_access ?? 'write') === 'write');
+  const hasTerritoryPermission = permissions.some(
+    (p) =>
+      (p.type === customTerritoryPermissionType || territoryPermissionResourceTypes.some((type) => type === p.type)) &&
+      (p.renewable_access === 'write' || (ctx.user.role === 'ccrt' && p.renewable_access == null))
+  );
   const notification_scope: NotificationScope | null =
-    profile.role === 'ccrt' && has_territory_permission ? 'ccrt' : has_network_permission ? 'network' : null;
-  return { ...profile, notification_scope, preferences: parseUserPreferences(user.preferences) };
+    hasTerritoryPermission && hasNetworkPermission ? 'both' : hasTerritoryPermission ? 'ccrt' : hasNetworkPermission ? 'network' : null;
+  return { ...user, notification_scope, preferences: parseUserPreferences(user.preferences) };
 };
+
+// A legacy weekly digest stays on its existing schedule until the frequency is edited.
+function normalizeFrequency(current: UserPreferences, next: UserPreferences['notifications']) {
+  if (next.new_demands === 'weekly' && current.notifications.new_demands !== 'weekly') {
+    return { status_changes: 'none' as const, ...next };
+  }
+  return next;
+}
 
 export const getUserPreferences = async (userId: string): Promise<UserPreferences> => {
   const row = await kdb.selectFrom('users').select('preferences').where('id', '=', userId).executeTakeFirstOrThrow();
@@ -365,7 +363,7 @@ export const updateUserPreferences = async (
   const preferences = parseUserPreferences({
     ...current,
     ...changes,
-    notifications: { ...current.notifications, ...changes.notifications },
+    notifications: normalizeFrequency(current, { ...current.notifications, ...changes.notifications }),
   });
 
   await database

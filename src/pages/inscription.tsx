@@ -1,21 +1,14 @@
-import { ProfessionalAccountNotice } from '@/components/connexion/ProfessionalAccountNotice';
 import RegisterForm from '@/components/connexion/RegisterForm';
-import CenterLayout from '@/components/shared/page/CenterLayout';
 import SimplePage from '@/components/shared/page/SimplePage';
-import Heading from '@/components/ui/Heading';
 
-function InscriptionPage() {
+export default function InscriptionPage() {
   return (
-    <SimplePage title="Création d'un compte connecté" description="Connectez-vous à votre compte France Chaleur Urbaine.">
-      <CenterLayout maxWidth="600px">
-        <Heading as="h1" size="h2" color="blue-france">
-          Créez votre compte professionnel pour accéder à des fonctionnalités avancées
-        </Heading>
-        <ProfessionalAccountNotice />
-        <RegisterForm />
-      </CenterLayout>
+    <SimplePage
+      title="Créer votre compte professionnel"
+      description="Créez votre compte professionnel France Chaleur Urbaine."
+      className="bg-(--background-alt-grey) px-4 py-9 min-h-[75vh]"
+    >
+      <RegisterForm />
     </SimplePage>
   );
 }
-
-export default InscriptionPage;

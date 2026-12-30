@@ -34,6 +34,8 @@ export type AutocompleteSingleProps<Option> = AutocompleteBaseProps<Option> & {
   fetchFn: (query: string, signal: AbortSignal) => Promise<Option[]>;
   onSelect: (option: Option) => void;
   onClear?: () => void;
+  /** Invalidate an existing selection on typing without discarding the new query. */
+  onSelectionEdit?: () => void;
   /** Called on selection or clear — for TanStack Form (field.handleChange) */
   onChange?: (value: string) => void;
   /** Controlled value — for TanStack Form (field.state.value) */
@@ -243,6 +245,10 @@ export function Autocomplete<Option>(props: AutocompleteProps<Option>) {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
     const trimmedQuery = query.trim();
+    if (!props.multiple && props.onSelectionEdit && controlledValue && prevValueRef.current && query !== controlledValue) {
+      prevValueRef.current = '';
+      props.onSelectionEdit();
+    }
     setDisplayValue(query);
     setSearchQuery(trimmedQuery);
     setFetchError(null);

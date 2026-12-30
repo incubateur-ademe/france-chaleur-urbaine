@@ -3,10 +3,11 @@ import type { SelectQueryBuilder } from 'kysely';
 
 import type { Context } from '@/modules/config/server/context-builder';
 import { resolveCustomTerritoryIds } from '@/modules/custom-territories/server/service';
+import { getEffectiveRenewableAccess } from '@/modules/permissions/access';
 import { customTerritoryIdsContain, getUsersWithAccessToDemand } from '@/modules/permissions/server/demand-access';
 import { customTerritoryPermissionType, type Permission, territoryPermissionToColumn } from '@/modules/permissions/types';
 import { type DB, kdb, sql } from '@/server/db/kysely';
-import { userRolesWithPermissionsRenewableHeat } from '@/types/enum/UserRole';
+import { userRolesWithPermissions } from '@/types/enum/UserRole';
 
 import { selectDemandesChaleurRenouvelableForList } from './ccrt-demand-query';
 
@@ -21,9 +22,10 @@ export const applyCcrtAccessFilter = <Output>(
   if (user.role === 'admin') {
     return query;
   }
-  if (!userRolesWithPermissionsRenewableHeat.some((role) => role === user.role)) {
+  if (!userRolesWithPermissions.some((role) => role === user.role)) {
     return query.where(sql.lit(false));
   }
+  permissions = permissions.filter((p) => getEffectiveRenewableAccess(user.role, p) !== 'none');
   const territories = Object.entries(territoryPermissionToColumn);
   return query
     .where('archived_at', 'is', null)
@@ -42,7 +44,11 @@ export const applyCcrtAccessFilter = <Output>(
 };
 
 export const ensureCcrtDemandAccess = async (ctx: Context, demandId: string) =>
-  applyCcrtAccessFilter(selectDemandesChaleurRenouvelableForList(), ctx.user, await ctx.getPermissions())
+  applyCcrtAccessFilter(
+    selectDemandesChaleurRenouvelableForList(),
+    ctx.user,
+    (await ctx.getPermissions()).filter((p) => getEffectiveRenewableAccess(ctx.user.role, p) === 'write')
+  )
     .where('id', '=', demandId)
     .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Demande chaleur renouvelable introuvable' }));
 
@@ -89,7 +95,7 @@ export const getCcrtTerritory = async (
 };
 
 /**
- * Resolves public accompaniment coverage and structure names from active CCRT territorial access.
+ * Resolves public accompaniment coverage and structure names from active territorial responders.
  */
 export const getCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typeof getCcrtTerritory>>) => {
   const users = await getUsersWithAccessToDemand(
@@ -112,7 +118,7 @@ export const getCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typ
 };
 
 /**
- * Opens public accompaniment only where an active CCRT account has territorial access.
+ * Opens public accompaniment only where an active account can respond.
  */
 export const hasCcrtTerritoryCoverage = async (territory: Awaited<ReturnType<typeof getCcrtTerritory>>) =>
   (await getCcrtTerritoryCoverage(territory)).isCcrtCovered;

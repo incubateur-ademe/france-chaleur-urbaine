@@ -10,17 +10,12 @@ const severityColumns = [
   { severity: 'warning', title: 'À vérifier' },
 ] as const satisfies readonly { severity: IssueSeverity; title: string }[];
 
-/**
- * Data anomalies of the admin dashboard, in two columns: the errors to fix, and the warnings to check
- * followed by the on-demand checks. Each line carries its theme and unfolds into the items to handle.
- */
-export function DataDiagnosticIssues() {
-  // checked again each time the dashboard is shown, and sent alone so the counters fired with it are not held back
-  const { data: issues, error } = trpc.dataDiagnostic.run.useQuery(
-    { onDemand: false },
-    { staleTime: 0, trpc: { context: { skipBatch: true } } }
-  );
+export function useDataDiagnostic() {
+  return trpc.dataDiagnostic.run.useQuery({ onDemand: false }, { staleTime: 0, trpc: { context: { skipBatch: true } } });
+}
 
+export function DataDiagnosticIssues({ diagnostic }: { diagnostic: ReturnType<typeof useDataDiagnostic> }) {
+  const { data: issues, error } = diagnostic;
   return error ? (
     <Alert variant="error" size="sm" title="Contrôle des données indisponible">
       {error.message}

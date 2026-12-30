@@ -20,6 +20,16 @@ L'équipe France Chaleur Urbaine. Un admin voit tout et pilote l'ensemble — ut
 | Emails | [Emails automatiques](/admin/emails), [Délivrabilité des emails](/admin/email-delivery) | Prévisualiser les modèles, repérer les adresses bloquées côté Scaleway TEM et les débloquer (voir [Relances et notifications](/admin/doc/relances-notifications)) |
 | Système | [Suivi des tâches](/admin/jobs), [Diagnostic système](/admin/diagnostic) | Surveiller les tâches et crons |
 
+## Gestion des demandes de raccordement
+
+La [liste synthétique](/admin/demandes) s’ouvre sur «&nbsp;À valider&nbsp;». «&nbsp;À traiter&nbsp;» et «&nbsp;En cours&nbsp;» regroupent les demandes validées selon leur statut. «&nbsp;Toutes les demandes&nbsp;» inclut aussi les demandes clôturées. Une demande peut également figurer dans «&nbsp;Réaffectation en attente&nbsp;».
+
+La recherche accepte le nom, l’adresse, l’email, le réseau et le numéro de dossier. Les filtres de statut et de réseau se combinent avec la recherche. Le téléchargement reprend les résultats filtrés, y compris les lignes hors écran.
+
+Le badge «&nbsp;Doublon&nbsp;» signale une demande plus récente avec la même adresse et le même email, déposée moins de <Rule id="demandDedupWindowDays" /> après la précédente. Ce repère ne modifie ni le statut ni l’affectation. Le badge «&nbsp;Ville différente&nbsp;» signale une commune extérieure au réseau affecté.
+
+Le détail rassemble les informations du bâtiment, la carte si les coordonnées sont disponibles, le commentaire du demandeur, les actions de suivi, les notes et les accès. Le bouton «&nbsp;Tableau détaillé et carte&nbsp;» conserve l’accès à la vue avancée.
+
 ## Ses actions sur une demande
 
 <Mermaid
@@ -51,11 +61,13 @@ Points à retenir&nbsp;:
 
 ## Tableau de bord
 
-Le [tableau de bord](/pro/tableau-de-bord) est la file de travail de l'équipe, et non une page de navigation (le menu liste les pages). Il tient sur un écran&nbsp;: les compteurs sur une rangée en haut, puis les anomalies relevées dans les données sur deux colonnes, «&nbsp;À corriger&nbsp;» (les erreurs) et «&nbsp;À vérifier&nbsp;» (les avertissements).
+Le [tableau de bord](/pro/tableau-de-bord) présente les demandes à valider, les modifications de réseau et les réaffectations en attente. Chaque carte ouvre la liste filtrée correspondante.
+
+Les rubriques **Gestion**, **Pilotage**, **Outils** et **Système** donnent accès aux écrans de l’administration. Les badges de Gestion signalent aussi les écarts de rattachement aux organisations et les demandes d’accès en attente de notification. Le lien «&nbsp;Diagnostic des données&nbsp;» mène aux deux colonnes «&nbsp;À corriger&nbsp;» et «&nbsp;À vérifier&nbsp;» en bas de page.
 
 | Affichage | Apparence | Quand il apparaît | Au clic |
 | --- | --- | --- | --- |
-| Compteur permanent | Carte avec un chiffre, marquée d'un triangle orange dès qu'il dépasse zéro | Toujours, même à zéro, et actualisé automatiquement | Ouvre la page où traiter les éléments, déjà filtrée |
+| Compteur | Chiffre sur une carte ou badge à droite du lien | Les cartes restent visibles à zéro. Les badges de suivi des tâches et de diagnostic affichent «&nbsp;OK&nbsp;» en l’absence d’anomalie. | Ouvre la liste ou la rubrique correspondante |
 | Erreur | Ligne dépliable de la colonne «&nbsp;À corriger&nbsp;», pastille rouge indiquant le nombre d'éléments | Seulement s'il existe au moins un élément | Déplie l'explication et la liste des éléments, chacun menant à l'écran où le corriger |
 | Avertissement | Ligne dépliable de la colonne «&nbsp;À vérifier&nbsp;», pastille orange indiquant le nombre d'éléments | Seulement s'il existe au moins un élément | Comme une erreur |
 

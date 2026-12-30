@@ -64,7 +64,7 @@ const loadDemandForProcessOrThrow = async (demandId: string): Promise<DemandForP
     .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Demande introuvable' }));
 
 /**
- * Garantit que la demande existe ET que l'utilisateur peut la **consulter** (lecture, historique mail, etc.).
+ * Garantit que la demande existe ET que l'utilisateur peut la **consulter**. Les notes et les emails exigent le droit de traitement.
  * Lève NOT_FOUND si introuvable, FORBIDDEN si pas d'accès. Admin : NOT_FOUND uniquement (bypass auth).
  * Retourne la demande chargée pour éviter une seconde lecture après le contrôle d'accès.
  */
@@ -239,7 +239,9 @@ export const enrichDemandForGestionnaire = <T extends Selectable<Demands>>({
     ...demand
   },
   testAddress,
+  canProcess = true,
 }: {
+  canProcess?: boolean;
   demand: T & { access_counts: AccessCounts };
   testAddress: DemandTestAddress | null;
 }) => {
@@ -292,6 +294,20 @@ export const enrichDemandForGestionnaire = <T extends Selectable<Demands>>({
       (legacy_values.Logement || 0) >= 100 ||
       legacy_values.Structure === 'Tertiaire');
 
+  if (!canProcess) {
+    Object.assign(demand, {
+      comment_fcu: null,
+      comment_gestionnaire: null,
+      pending_assignment_author_email: null,
+      pending_assignment_change: null,
+      pending_assignment_name: null,
+      pending_assignment_sncu_id: null,
+      unrealizable_detail: null,
+    });
+    legacy_values['Emails envoyés'] = undefined;
+    legacy_values.Commentaires_internes_FCU = undefined;
+    legacy_values.Commentaire = undefined;
+  }
   return {
     access_counts,
     haut_potentiel: isHautPotentiel,

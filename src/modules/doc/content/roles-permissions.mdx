@@ -8,30 +8,19 @@ Six rôles (détail dans [Inscription et comptes](/admin/doc/inscription-comptes
 
 ## Les onglets de l'espace connecté
 
-Le menu de l'espace connecté dépend **uniquement du rôle** (jamais des permissions). Un compte n'a qu'un seul rôle&nbsp;: les menus ne se cumulent pas.
+Tous les profils arrivent sur le [tableau de bord](/pro/tableau-de-bord). Ils retrouvent leur profil et leurs notifications dans [Mon compte](/pro/mon-compte). Les outils comprennent les tests d’adresses, le comparateur des coûts et émissions, la carte, la liste des réseaux et le simulateur. L’administration, le pilotage et le système sont réservés aux administrateurs.
 
-| Onglet | Professionnel | Gestionnaire, collectivité, ALEC, CCRT | Admin |
-| --- | --- | --- | --- |
-| Retour au site | Oui | Oui | Oui |
-| [Tableau de bord](/pro/tableau-de-bord) | Oui | Redirigé vers «&nbsp;Demandes&nbsp;» | Oui |
-| [Mes demandes](/pro/mes-demandes) | Oui | Accessible par l'URL, sans onglet | Accessible par l'URL, sans onglet |
-| [Demandes](/pro/demandes) | Accès refusé | Oui | Accessible par l'URL, sans onglet |
-| [Demandes chaleur renouvelable](/pro/demandes-chaleur-renouvelable) | Accès refusé | CCRT uniquement | Accessible par l'URL, sans onglet |
-| [Comparateur de coûts et CO2](/pro/comparateur-couts-performances) | Oui | Oui | Oui |
-| [Test d'adresses](/pro/tests-adresses) | Oui | Oui | Oui |
-| [Aide](/pro/aide) | Accès refusé | Oui | Accès refusé |
-| Menu «&nbsp;Administration&nbsp;» (pages `/admin/…`) | Accès refusé | Accès refusé | Oui |
-| [Mon compte](/pro/mon-compte) (icône en haut à droite) | Oui | Oui | Oui |
+Le badge «&nbsp;Gestion des demandes&nbsp;» indique les demandes à valider pour l’équipe FCU et les demandes à traiter sur leur périmètre pour les gestionnaires, collectivités et ALEC. Pour les bailleurs et les autres professionnels hors bureaux d’études, il compte leurs propres demandes en cours. Les demandes clôturées restent dans leur historique. Les CCRT retrouvent leurs demandes de chaleur renouvelable.
 
-«&nbsp;Accessible par l'URL, sans onglet&nbsp;»&nbsp;: la page fonctionne pour ce rôle mais aucun élément du menu n'y mène. «&nbsp;Accès refusé&nbsp;»&nbsp;: redirection vers le tableau de bord avec le message «&nbsp;Vous n'avez pas les permissions suffisantes pour accéder à cette page&nbsp;».
+| Profil | Demandes accessibles | Périmètre |
+| --- | --- | --- |
+| Bureau d’études | Aucun accès à la gestion des demandes ni à l’export | Aucun onglet dédié |
+| Autre professionnel, dont bailleur social | [Ses propres dépôts](/pro/mes-demandes) en lecture et export | Aucun onglet dédié |
+| Gestionnaire, collectivité, ALEC | [Raccordement](/pro/demandes) selon ses droits et [accompagnement](/pro/demandes-chaleur-renouvelable) si accordé | Réseaux et territoires attribués |
+| CCRT | Accompagnement sur les territoires attribués | Territoires attribués |
+| Admin | Toutes les demandes et leur validation | Tous les réseaux et [demandes d’accès](/admin/users?onglet=acces) |
 
-Cas particuliers à connaître&nbsp;:
-
-- **«&nbsp;Mes demandes&nbsp;» est accessible à tous les rôles, mais l'onglet n'est affiché qu'aux professionnels.** C'est pourtant utile aux autres&nbsp;: une demande déposée via le formulaire public avec l'email d'un gestionnaire ou d'une collectivité est rattachée à son compte à la connexion, et n'est suivable que sur cette page — rien dans le menu ne l'y mène.
-- **Les rôles territoriaux n'ont pas de tableau de bord**&nbsp;: la page les redirige vers «&nbsp;Demandes&nbsp;» (provisoire, en attendant un tableau de bord dédié).
-- **La page «&nbsp;Aide&nbsp;» est réservée aux rôles territoriaux**&nbsp;: un admin qui veut la consulter doit passer par une [imposture](/admin/impostures).
-- **L'admin peut ouvrir la vue «&nbsp;Demandes&nbsp;» des gestionnaires** (`/pro/demandes`) par l'URL, mais son menu l'oriente vers [Gestion des demandes](/admin/demandes)&nbsp;: les deux vues coexistent.
-- **Les demandes chaleur renouvelable CCRT** sont un cas dédié du parcours chaleur renouvelable&nbsp;: l’espace est réservé aux CCRT et aux administrateurs. Seul le rôle CCRT a l'onglet dans le menu, et la liste contient les demandes validées filtrées sur ses permissions territoriales (commune, EPCI, EPT, département, région ou territoire personnalisé). Le périmètre pilote du formulaire public ne donne aucun droit de gestion.
+Chaque compte, sauf celui d’un bureau d’études, peut aussi retrouver ses propres dépôts par l’adresse [Mes demandes](/pro/mes-demandes). L’équipe admin peut utiliser une [imposture](/admin/impostures) pour consulter l’aide réservée aux gestionnaires, collectivités et ALEC.
 
 ## Les permissions
 
@@ -43,7 +32,7 @@ Les rôles territoriaux ne voient rien par défaut&nbsp;: leur périmètre est d
 | Territoire | Commune, EPCI, EPT, département, région, territoire personnalisé | Les demandes situées sur ce territoire |
 | Organisation | Organisation | Les demandes de **tous** les réseaux de l'organisation |
 
-L’administrateur peut attribuer et modifier les permissions d’un CCRT depuis la gestion des utilisateurs, et simuler ce rôle avec des permissions depuis [Impostures](/admin/impostures). Dans «&nbsp;Mon compte&nbsp;», le CCRT dispose des sections «&nbsp;Mes permissions&nbsp;», «&nbsp;Signature des emails&nbsp;» et «&nbsp;Notifications&nbsp;».
+L’administrateur peut attribuer et modifier les permissions d’un CCRT depuis la gestion des utilisateurs, et simuler ce rôle avec des permissions depuis [Impostures](/admin/impostures). Dans «&nbsp;Mon compte&nbsp;», le CCRT dispose des onglets «&nbsp;Profil&nbsp;», «&nbsp;Mon périmètre&nbsp;» et «&nbsp;Notifications&nbsp;». La signature des emails se trouve dans le profil.
 
 ### Limiter une permission réseau à un secteur
 
@@ -61,7 +50,7 @@ L'arrondissement d'une demande est déterminé à partir de son adresse, comme s
 
 Certains périmètres d'intervention ne suivent pas les découpages administratifs&nbsp;: un département **hors** sa métropole, un parc naturel régional, une liste de communes. Plutôt que d'attribuer des centaines de permissions communales, l'admin définit un **territoire personnalisé** dans [Territoires personnalisés](/admin/territoires)&nbsp;: un nom et une **recette**, c'est-à-dire des territoires inclus (commune, EPCI, EPT, département, région) dont on retire des territoires exclus. L'écran affiche en direct, avant l'enregistrement, le nombre de communes couvertes par département et une carte du résultat (le territoire obtenu en rouge, les territoires exclus en gris)&nbsp;; une recette qui ne couvre aucune commune ou un nom déjà utilisé sont refusés.
 
-Le territoire s'attribue ensuite comme n'importe quelle permission, via la famille «&nbsp;Territoire personnalisé&nbsp;» du formulaire de [Gestion des utilisateurs](/admin/users) ou d'une [imposture](/admin/impostures). Il se comporte exactement comme une permission territoire, avec le même cloisonnement par rôle. Pour une collectivité ou une ALEC, sur les demandes de raccordement&nbsp;: lecture seule sur une demande affectée à un réseau, rôle de tri sur une demande sans réseau. Pour un CCRT, sur les demandes d'accompagnement chaleur renouvelable&nbsp;: accès à la liste, aux fiches et aux notifications. Un CCRT n'accède à aucune demande de raccordement et les autres rôles à aucune demande d'accompagnement, même avec un territoire personnalisé qui couvre l'adresse. Une même commune peut appartenir à plusieurs territoires personnalisés.
+L’équipe peut attribuer un territoire personnalisé depuis la gestion des utilisateurs ou le simuler dans une imposture. Comme pour les territoires administratifs, les droits dépendent du domaine et de la délégation accordée. Une commune peut appartenir à plusieurs territoires personnalisés.
 
 Chaque demande (raccordement et chaleur renouvelable) mémorise, à sa création et à chaque correction d'adresse, les territoires personnalisés qui contiennent sa commune. Créer, modifier ou supprimer un territoire recalcule immédiatement ce rattachement sur toutes les demandes existantes&nbsp;; après une mise à jour du référentiel des communes (fusion de communes, changement de périmètre d'un EPCI), l'équipe technique lance un recalcul (`pnpm cli custom-territories:refresh`) qui reprend les communes de chaque territoire à partir de sa recette, puis le rattachement des demandes. Sans ce recalcul, un territoire conserve les communes de l'ancien référentiel&nbsp;: le [tableau de bord](/pro/tableau-de-bord) le signale en erreur. Il signale aussi les recettes qui référencent un territoire disparu (commune absorbée lors d'une fusion, EPCI ou EPT dissous)&nbsp;: le recalcul ne corrige pas ce cas, la recette est à modifier dans l'écran des territoires. La suppression d'un territoire retire aussi la permission des comptes qui la détenaient. Ces opérations sont tracées dans [Activité du site](/admin/events?types=custom_territory_created,custom_territory_updated,custom_territory_deleted).
 
@@ -71,35 +60,26 @@ Dans les compteurs d'accès et la liste «&nbsp;Utilisateurs avec accès à la d
 
 Un compte est compté une seule fois, même si plusieurs de ses permissions couvrent la demande (son réseau et sa commune, par exemple)&nbsp;: le compteur correspond au nombre de comptes de la liste.
 
-Pour un rôle territorial, l'accès à une demande **validée** ne dépend que de deux choses&nbsp;: la demande est-elle **affectée à un réseau**, et quelles **permissions** du compte correspondent. Trois issues possibles&nbsp;: invisible, lecture seule, ou traitable. **Traiter** = changer le statut, prendre contact, commenter.
+Pour chaque périmètre, le droit de raccordement et celui d’accompagnement chaleur renouvelable sont indépendants. Seuls les territoires permettent de demander l’accompagnement. Le niveau « Aucun accès » ne donne aucun droit dans le domaine concerné.
 
-| Permission qui correspond | Demande affectée à un réseau | Demande sans réseau |
+| Périmètre de raccordement | Demande affectée à ce réseau | Demande sans réseau |
 | --- | --- | --- |
-| **Réseau** (ce réseau, et son secteur si la permission est limitée) ou **organisation** (celle de ce réseau) | **Traiter** — l'utilisateur est dit «&nbsp;responsable&nbsp;» | *(ne peut pas correspondre&nbsp;: pas de réseau)* |
-| **Territoire** uniquement | Lecture seule | **Traiter** — «&nbsp;rôle de tri&nbsp;», peut aussi proposer une affectation |
-| Aucune | Invisible | Invisible |
+| Réseau ou organisation avec droit de réponse | Traiter dans les limites du secteur | Invisible |
+| Réseau en consultation | Lecture seule dans les limites du secteur | Invisible |
+| Territoire en consultation | Lecture seule | Lecture seule |
+| Territoire avec droit de réponse | Lecture seule | Traiter et proposer une affectation |
 
-<Mermaid
-  chart={`flowchart TD
-    demande["Demande validée"] --> affectee{"Affectée à un réseau&nbsp;?"}
-    affectee -- "Oui" --> permReseau{"Permission sur ce réseau ou sur son organisation&nbsp;?"}
-    permReseau -- "Oui" --> resp["Responsable&nbsp;: consulte et traite"]
-    permReseau -- "Non, mais une permission territoire correspond" --> lecture["Lecture seule"]
-    permReseau -- "Non, aucune permission ne correspond" --> invisible1["Invisible"]
-    affectee -- "Non" --> permTerritoire{"Une permission territoire correspond&nbsp;?"}
-    permTerritoire -- "Oui" --> tri["Rôle de tri&nbsp;: consulte, traite, peut proposer une affectation"]
-    permTerritoire -- "Non" --> invisible2["Invisible"]`}
-/>
+Les droits se cumulent. Une collectivité qui consulte son territoire et répond sur un réseau peut traiter uniquement les demandes affectées à ce réseau. Les anciens accès territoriaux des collectivités sont en consultation par défaut. Les anciens accès de tri des ALEC et gestionnaires restent valables sur les demandes sans réseau.
 
-À retenir&nbsp;:
+La lecture permet de consulter et d’exporter les demandes, sans notes internes, historique de messagerie ni actions de suivi. Les demandes en attente de validation restent visibles de l’équipe et du demandeur. L’administrateur peut intervenir sur toutes les demandes. Seul un droit de réponse sur le réseau ouvre les notifications automatiques de raccordement.
 
-- Une permission territoire ne donne **jamais** le droit de traiter une demande affectée — une collectivité voit les demandes de sa commune mais ne les modifie pas.
-- Une demande **sans réseau** n'est visible que via une permission territoire&nbsp;: hors de ce territoire elle est **invisible**. Il n'existe pas de «&nbsp;lecture seule&nbsp;» sur les demandes non affectées.
-- Les demandes **non validées** ne sont visibles de personne (hors admins et demandeur).
-- L'admin voit tout et agit sur tout (validation, affectation, changement de statut — voir [Cycle de vie](/admin/doc/cycle-de-vie-demande)), sans être «&nbsp;responsable&nbsp;» d'aucune demande.
-- Le rôle professionnel est hors de ce système&nbsp;: il ne voit que les demandes qu'il a lui-même déposées, dans [Mes demandes](/pro/mes-demandes) — et, comme tout demandeur, par email via [Suivre ma demande](/suivre-ma-demande).
+### Notes partagées du réseau
 
-**Piège fréquent**&nbsp;: les [emails automatiques aux gestionnaires](/admin/doc/relances-notifications) ne se déclenchent que sur les permissions **réseau** — jamais territoire ni organisation, quel que soit le rôle.
+Dans [Mon périmètre](/pro/mon-compte?onglet=perimetre), dépliez le réseau pour lire ou ajouter une note de 250 caractères maximum. Les administrateurs peuvent chercher un réseau pour accéder à son historique.
+
+Les notes sont communes à **tout le réseau**. Un gestionnaire ayant le droit de répondre sur un seul secteur peut aussi lire et ajouter des notes pour l’ensemble du réseau. Les autres rôles et les gestionnaires en lecture seule n’y ont pas accès. Évitez d’y inscrire des données personnelles sur les demandeurs.
+
+Retirer son propre accès avec la corbeille demande confirmation. Un avertissement signale un risque de perte de couverture. Les droits de réponse des autres gestionnaires, leurs secteurs et les droits hérités d’une organisation sont pris en compte. Les notes déjà enregistrées restent visibles pour les personnes habilitées. Une restriction géographique continue d’empêcher la suggestion d’un référent et la proposition d’ouverture ou de fermeture du réseau.
 
 ## Les organisations
 
@@ -117,6 +97,8 @@ Le flux historique ENGIE synchronise aussi les **comptes gestionnaires** (créat
 ## Les impostures
 
 Depuis [Impostures](/admin/impostures), un admin peut endosser n'importe quel rôle non-admin avec des **permissions simulées**, pour voir l'application exactement comme l'utilisateur ciblé. L'imposture ne prend pas l'identité d'un compte&nbsp;: l'admin reste l'auteur de tout ce qu'il fait, et le début comme la fin sont tracés dans [Activité du site](/admin/events?types=user_impersonation_started,user_impersonation_stopped) (rôle, nombre de permissions, anonymisation). Un bandeau rouge «&nbsp;Imposture en cours&nbsp;» reste affiché.
+
+En imposture classique, l’onglet [Notifications](/pro/mon-compte?onglet=notifications) affiche les réglages correspondant au rôle et aux permissions simulés. Sans permission simulée, aucun droit de l’administrateur n’est repris. Les préférences affichées et enregistrées restent celles du compte administrateur.
 
 En développement local uniquement (variable `NEXT_PUBLIC_IMPERSONATION_ALLOW_FULL_PROFILE`, jamais définie sur un environnement déployé), [Gestion des utilisateurs](/admin/users) propose en plus «&nbsp;Prendre le profil complet&nbsp;»&nbsp;: l'admin devient réellement le compte ciblé (identité, email, permissions, préférences), ce qui permet de reproduire exactement ce que voit une personne. Jamais disponible en production pour des raisons légales.
 

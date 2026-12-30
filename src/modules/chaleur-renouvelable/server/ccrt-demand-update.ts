@@ -3,6 +3,7 @@ import type { Transaction } from 'kysely';
 
 import type { Context } from '@/modules/config/server/context-builder';
 import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
+import { setNotificationActor } from '@/modules/demands/server/notification-actor';
 import { createUserEvent } from '@/modules/events/server/service';
 import type { DB } from '@/server/db/kysely';
 
@@ -35,6 +36,9 @@ export const applyCcrtFollowUpUpdate = async (ctx: Context, input: ApplyCcrtFoll
   const changes = {
     ...(current.status !== status && { status: { from: current.status, to: status } }),
   };
+  if (current.status !== status) {
+    await setNotificationActor(transaction, ctx.user.id);
+  }
   const demand = Object.keys(changes).length
     ? await transaction
         .updateTable('demands_chaleur_renouvelable')

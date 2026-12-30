@@ -2,9 +2,7 @@ import { z } from 'zod';
 
 import { LoginForm, type LoginFormProps } from '@/components/connexion/LoginForm';
 import { ProfessionalAccountNotice } from '@/components/connexion/ProfessionalAccountNotice';
-import CenterLayout from '@/components/shared/page/CenterLayout';
 import SimplePage from '@/components/shared/page/SimplePage';
-import Heading from '@/components/ui/Heading';
 import { activateUser } from '@/modules/auth/server/service';
 import { getPendingMfaUserId, withServerSession } from '@/server/authentication';
 import { logger } from '@/server/helpers/logger';
@@ -12,14 +10,19 @@ import { stripDomainFromURL } from '@/utils/url';
 
 function ConnectionPage(props: LoginFormProps): JSX.Element {
   return (
-    <SimplePage title="Espace connecté" description="Connectez-vous à votre compte France Chaleur Urbaine.">
-      <CenterLayout maxWidth="500px">
-        <Heading as="h1" size="h2" color="blue-france">
-          Connexion au compte professionnel
-        </Heading>
+    <SimplePage
+      title="Connexion"
+      description="Connectez-vous à votre compte France Chaleur Urbaine."
+      className="bg-(--background-alt-grey) px-4 py-9 min-h-[75vh]"
+    >
+      <div className="mx-auto grid max-w-260 gap-6 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)]">
+        <section className="border border-(--border-default-grey) bg-(--background-default-grey) p-4 sm:p-6">
+          <h1 className="mb-2 text-(--text-title-blue-france)">Connexion</h1>
+          <p className="mb-3 text-lg">Accédez à votre espace professionnel.</p>
+          <LoginForm {...props} />
+        </section>
         <ProfessionalAccountNotice />
-        <LoginForm {...props} />
-      </CenterLayout>
+      </div>
     </SimplePage>
   );
 }

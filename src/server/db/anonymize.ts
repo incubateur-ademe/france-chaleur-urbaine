@@ -203,6 +203,10 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       })
       .executeTakeFirst();
 
+    const deliveries = await trx.deleteFrom('demand_notifications').executeTakeFirst();
+    const requests = await trx.deleteFrom('access_requests').executeTakeFirst();
+    const notes = await trx.updateTable('demand_notes').set({ body: '[note anonymisée]' }).executeTakeFirst();
+    const networkNotes = await trx.updateTable('network_notes').set({ body: '[note anonymisée]' }).executeTakeFirst();
     const ccrtDemandNotes = await trx.updateTable('ccrt_demand_notes').set({ body: '[note anonymisée]' }).executeTakeFirst();
 
     // the templates of the gestionnaires carry their signature
@@ -288,11 +292,14 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       .executeTakeFirst();
 
     return {
+      access_requests: Number(requests.numDeletedRows),
       ccrt_demand_emails: Number(ccrtDemandEmails.numUpdatedRows),
       ccrt_demand_notes: Number(ccrtDemandNotes.numUpdatedRows),
       conversion_events: Number(conversionEvents.numUpdatedRows),
       conversion_ip_rules: Number(conversionIpRules.numDeletedRows),
       demand_emails: Number(demandEmails.numUpdatedRows),
+      demand_notes: Number(notes.numUpdatedRows),
+      demand_notifications: Number(deliveries.numDeletedRows),
       demands: Number(demands.numUpdatedRows),
       demands_chaleur_renouvelable: Number(demandsChaleurRenouvelable.numUpdatedRows),
       email_blocked_contacts: Number(blockedContacts.numUpdatedRows),
@@ -300,6 +307,7 @@ export const anonymizeDatabase = async (databaseUrl: string): Promise<Anonymizat
       events: Number(events.numUpdatedRows),
       jobs: Number(jobs.numUpdatedRows),
       network_change_requests: Number(networkChangeRequests.numUpdatedRows),
+      network_notes: Number(networkNotes.numUpdatedRows),
       network_reminders: Number(reminders.numUpdatedRows),
       organization_api_credentials: Number(credentials.numUpdatedRows),
       pro_comparateur_configurations: Number(comparateurConfigurations.numUpdatedRows),
