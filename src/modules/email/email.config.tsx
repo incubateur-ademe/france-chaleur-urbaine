@@ -16,6 +16,7 @@ import DoubleAuthentificationActivee, {
 import DoubleAuthentificationReinitialisee, {
   scenarios as doubleAuthentificationReinitialiseeScenarios,
 } from './templates/auth/utilisateur/double-authentification-reinitialisee';
+import Perimetre, { scenarios as perimetreScenarios } from './templates/auth/utilisateur/perimetre';
 import ReinitialisationMotDePasse, {
   scenarios as reinitialisationMotDePasseScenarios,
 } from './templates/auth/utilisateur/reinitialisation-mot-de-passe';
@@ -56,6 +57,7 @@ import NouvellesDemandesATraiter, {
 import RappelDemandesEnAttente, {
   scenarios as rappelDemandesEnAttenteScenarios,
 } from './templates/demands/gestionnaire/rappel-demandes-en-attente';
+import DemandNotifications, { scenarios as demandNotificationsScenarios } from './templates/demands/notifications';
 import AccuseReceptionModificationReseau, {
   scenarios as accuseReceptionModificationReseauScenarios,
 } from './templates/reseaux/demandeur/accuse-reception';
@@ -168,6 +170,15 @@ export const emails = defineEmails({
       description: 'Quand un admin clique sur « Réinitialiser la double authentification » dans la gestion des utilisateurs.',
       type: 'action',
     },
+  },
+  'auth.utilisateur.perimetre': {
+    Component: Perimetre,
+    description: 'Récapitulatif des accès acceptés et refusés et lien d’activation pour un nouveau référent.',
+    label: 'Décision sur le périmètre',
+    preview: 'La demande d’accès a été examinée',
+    scenarios: perimetreScenarios,
+    subject: '[France Chaleur Urbaine] Votre demande d’accès',
+    trigger: { description: 'Après examen du dernier périmètre par l’équipe.', type: 'action' },
   },
   'auth.utilisateur.reinitialisation-mot-de-passe': {
     Component: ReinitialisationMotDePasse,
@@ -398,6 +409,19 @@ export const emails = defineEmails({
     subject: '[France Chaleur Urbaine] Vous avez des demandes en attente de prise en charge',
     trigger: {
       description: `Cron du mardi 9h55 — demandes « À traiter » reçues depuis plus de ${businessRules.unhandledDemandReminderDays.display} (jour de la notification quotidienne, ou lundi du récapitulatif hebdomadaire) ; nécessite la préférence « Rappel des demandes en attente ».`,
+      type: 'cron',
+    },
+  },
+  'demands.notifications': {
+    Component: DemandNotifications,
+    description:
+      'Nouvelles demandes, rappels à sept jours et changements de statut par un tiers, selon les préférences et droits du destinataire.',
+    label: 'Notifications des demandes',
+    preview: 'Retrouvez les demandes de votre périmètre.',
+    scenarios: demandNotificationsScenarios,
+    subject: '[France Chaleur Urbaine] Actualité de vos demandes',
+    trigger: {
+      description: 'Chaque minute pour les alertes immédiates, le lundi à 10 h ou le premier du mois à 10 h pour les résumés.',
       type: 'cron',
     },
   },

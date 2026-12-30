@@ -54,6 +54,7 @@ describe('rate limit of the tRPC procedures', () => {
       'data.exportPolygonSummary',
       'data.getDensiteThermiqueLineaire',
       'data.getPolygonSummary',
+      'permissions.access.search',
       'reseaux.getNetworkGeometry',
       'reseaux.listNetworks',
     ]);

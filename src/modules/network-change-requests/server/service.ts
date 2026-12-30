@@ -791,6 +791,22 @@ const applyFicheRequest = async (
   isIncluded: IsIncluded,
   _context: { userId: string }
 ): Promise<AppliedResult> => {
+  if (payload.ouvertAuxRaccordements !== undefined) {
+    if (
+      request.network_id === null ||
+      (request.network_type !== 'reseau_de_chaleur' && request.network_type !== 'reseau_en_construction') ||
+      !isIncluded('ouvertAuxRaccordements')
+    ) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Réseau ou modification manquante' });
+    }
+    const changes = { ouvert_aux_raccordements: payload.ouvertAuxRaccordements };
+    if (request.network_type === 'reseau_de_chaleur') {
+      await updateReseauDeChaleur(request.network_id, changes);
+    } else {
+      await updateReseauEnConstruction(request.network_id, changes);
+    }
+    return { changes, network: null };
+  }
   if (!isDocumentedNetworkType(request.network_type) || request.network_id === null) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: "Cette demande n'est rattachée à aucun réseau de chaleur ou de froid" });
   }

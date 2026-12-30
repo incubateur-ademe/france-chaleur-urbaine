@@ -67,6 +67,6 @@ export const networkChangeRequestsRouter = router({
   /** Public forms (modification de fiche, contribution de tracé…), rate-limited; the files were uploaded beforehand via /api/files/upload. */
   create: route
     .meta({ rateLimit: rateLimitPolicies.publicWrite })
-    .input(zCreateNetworkChangeRequestInput)
+    .input(zCreateNetworkChangeRequestInput.refine((input) => input.kind !== 'fiche' || input.payload.ouvertAuxRaccordements === undefined))
     .mutation(({ input, ctx }) => createNetworkChangeRequest(input, { logger: ctx.logger, userId: ctx.user?.id ?? null })),
 });

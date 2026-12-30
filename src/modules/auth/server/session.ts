@@ -112,4 +112,8 @@ export const getUserSession = async (userId: string) => {
 };
 
 const getUserInfos = (userId: string) =>
-  kdb.selectFrom('users').select(['id', 'email', 'role', 'active', 'created_at']).where('id', '=', userId).executeTakeFirst();
+  kdb
+    .selectFrom('users')
+    .select(['id', 'email', 'role', 'active', 'created_at', 'structure_type'])
+    .where('id', '=', userId)
+    .executeTakeFirst();
