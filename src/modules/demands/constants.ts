@@ -310,6 +310,14 @@ const unrealizableReasonUpdateShape = {
 
 // Zod schema for demand update values - only fields actually used in updateDemand calls
 // Analysis based on all updateDemand usage across the codebase
+export const refusalEmailTemplateKeys = ['koFarFromNetwok', 'koIndividualHeat', 'koOther'];
+export const zBuildingContact = z.object({
+  SIRET: z
+    .string()
+    .trim()
+    .regex(/^(?:\d{14})?$/, 'Saisissez les 14 chiffres du SIRET.'),
+  Syndic: z.string().trim().max(200),
+});
 const zGestionnaireDemandUpdateValues = z
   // biome-ignore assist/source/useSortedKeys: keep field order for clarity and maintainability
   .object({
@@ -322,6 +330,7 @@ const zGestionnaireDemandUpdateValues = z
     // Communication
     comment_gestionnaire: z.string().nullable(),
 
+    ...zBuildingContact.shape,
     // Additional info
     'Gestionnaire Conso': z.number().nullable(),
     'Gestionnaire Logement': z.number().nullable(),

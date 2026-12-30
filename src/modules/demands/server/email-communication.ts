@@ -1,19 +1,24 @@
 import { TRPCError } from '@trpc/server';
 
 import type { Context } from '@/modules/config/server/context-builder';
+import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
+import { setNotificationActor } from '@/modules/demands/server/notification-actor';
 import { sendEmailTemplate } from '@/modules/email';
 import { ensureEmailRecipientsAllowed } from '@/modules/email/server/exclusions';
 import { createUserEvent } from '@/modules/events/server/service';
 import { getUserPreferences, updateUserPreferences } from '@/modules/users/server/service';
-import { kdb } from '@/server/db/kysely';
+import { kdb, sql } from '@/server/db/kysely';
+import { DEMANDE_STATUS } from '@/types/enum/DemandSatus';
 
-import { ensureUserCanAccessDemand, ensureUserCanProcessDemand } from './helpers';
+import { refusalEmailTemplateKeys } from '../constants';
+import { ensureUserCanProcessDemand } from './helpers';
+import { mergeLegacyValues } from './legacy-values';
 
 /**
  * Retourne les emails envoyés depuis l'UI pour une demande, après vérification des droits d'accès.
  */
 export const listDemandEmails = async (ctx: Context, { demandId }: { demandId: string }) => {
-  await ensureUserCanAccessDemand(ctx, demandId);
+  await ensureUserCanProcessDemand(ctx, demandId);
   return await kdb
     .selectFrom('demand_emails')
     .selectAll()
@@ -96,7 +101,24 @@ export const sendDemandEmail = async (
     }
   );
 
-  await kdb.updateTable('demand_emails').set({ sent_at: new Date() }).where('id', '=', emailRecord.id).execute();
+  await kdb.transaction().execute(async (tx) => {
+    await tx.updateTable('demand_emails').set({ sent_at: new Date() }).where('id', '=', emailRecord.id).execute();
+    if (!refusalEmailTemplateKeys.includes(key)) {
+      await setNotificationActor(tx, user.id);
+      await tx
+        .updateTable('demands')
+        .set({
+          ...resolveHandledAt('demand', DEMANDE_STATUS.RECONTACTED),
+          legacy_values: mergeLegacyValues({ Status: DEMANDE_STATUS.RECONTACTED }),
+          updated_at: new Date(),
+        })
+        .where('id', '=', demandId)
+        .where('validated', '=', true)
+        .where('deleted_at', 'is', null)
+        .where(sql<string>`coalesce(nullif(legacy_values->>'Status',''),${DEMANDE_STATUS.TO_PROCESS})`, '=', DEMANDE_STATUS.TO_PROCESS)
+        .execute();
+    }
+  });
 
   await createUserEvent({
     author_id: user.id,

@@ -23,5 +23,5 @@ export const listByUser = async (userId: string) => {
     userId,
   });
 
-  return records.map(({ testAddress, ...demand }) => enrichDemandForGestionnaire({ demand, testAddress }));
+  return records.map(({ testAddress, ...demand }) => enrichDemandForGestionnaire({ canProcess: false, demand, testAddress }));
 };

@@ -199,6 +199,16 @@ describe('autoAssignNetworkFromEligibility()', () => {
     expect(await getNetwork(id)).toStrictEqual(expected);
   });
 
+  it('leaves individual houses unassigned even within a priority area', async () => {
+    const id = await makeDemand('dans_pdp_reseau_existant', 1, 21, true);
+    await kdb
+      .updateTable('demands')
+      .set({ legacy_values: JSON.stringify({ Structure: 'Maison individuelle' }) })
+      .where('id', '=', id)
+      .execute();
+    await autoAssignNetworkFromEligibility(id);
+    expect(await getNetwork(id)).toStrictEqual({ network_id: null, network_type: null });
+  });
   it('extension liée à un réseau de chaleur → demande portée par le réseau parent, extension conservée', async () => {
     await seedReseauDeChaleur({ id_fcu: 30, ouvert_aux_raccordements: true });
     await seedZoneEtReseauEnConstruction({ id_fcu: 31, ouvert_aux_raccordements: true, reseau_de_chaleur_id: 30 });

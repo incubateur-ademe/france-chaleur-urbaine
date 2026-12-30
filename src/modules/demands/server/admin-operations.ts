@@ -4,12 +4,13 @@ import { classifyDemandOrigin, getDemandAcquisition } from '@/modules/analytics/
 import { getIntegrationLabels } from '@/modules/analytics/server/demand-origin';
 import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateAdminDemandInput } from '@/modules/demands/constants';
+import { setNotificationActor } from '@/modules/demands/server/notification-actor';
 import { createEvent, createUserEvent } from '@/modules/events/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
 
-import { computeNetworkDistance, resolveDemandAssignment } from './eligibility';
+import { canAssignNetwork, computeNetworkDistance, resolveDemandAssignment } from './eligibility';
 import { buildDemandQuery, enrichDemandForAdmin, getDemandById, resolveNetworkInfo } from './helpers';
 import { mergeLegacyValues } from './legacy-values';
 import { sendUnrealizableDemandEmailIfNeeded } from './unrealizable-email';
@@ -91,26 +92,11 @@ export const listAdmin = async () => {
   });
 
   const integrationLabels = await getIntegrationLabels();
-  const demands = records
-    .map((record) => {
-      const { testAddress, ...demand } = record;
-      const legacyValues = record.legacy_values;
-
-      if (!legacyValues.Latitude || !legacyValues.Longitude || !legacyValues.Ville) {
-        logger.warn('missing demand fields', {
-          demandId: demand.id,
-          missingFields: ['Latitude', 'Longitude', 'Ville'],
-        });
-        return null;
-      }
-
-      const enriched = enrichDemandForAdmin({ demand, testAddress });
-      return {
-        ...enriched,
-        origin: classifyDemandOrigin(getDemandAcquisition(record), integrationLabels),
-      };
-    })
-    .filter((v) => v !== null);
+  // Geocoding gaps must not remove a pending demand from the admin queue.
+  const demands = records.map(({ testAddress, ...demand }) => ({
+    ...enrichDemandForAdmin({ demand, testAddress }),
+    origin: classifyDemandOrigin(getDemandAcquisition(demand), integrationLabels),
+  }));
 
   return { count, items: demands };
 };
@@ -195,7 +181,11 @@ export const changeDemandAssignment = async (
     })
     .where('id', '=', demandId)
     .where('deleted_at', 'is', null)
-    .execute();
+    .$if(networkIdFcu !== null, (query) => query.where(canAssignNetwork))
+    .returning('id')
+    .executeTakeFirstOrThrow(
+      () => new TRPCError({ code: 'BAD_REQUEST', message: 'Une maison individuelle ne peut pas être affectée à un réseau.' })
+    );
 
   await createUserEvent({
     author_id: adminUserId,
@@ -280,19 +270,24 @@ export const updateDemandByAdmin = async (demandId: string, values: UpdateAdminD
     .executeTakeFirstOrThrow(() => new TRPCError({ code: 'NOT_FOUND', message: 'Demande introuvable' }));
   const unrealizableReasonColumns = resolveUnrealizableReasonColumns(currentDemand.legacy_values.Status, values);
 
-  const [updatedDemand] = await kdb
-    .updateTable('demands')
-    .set({
-      ...(comment_fcu && { comment_fcu }),
-      ...unrealizableReasonColumns,
-      ...resolveHandledAt('demand', values.Status),
-      ...(requester_contacted !== undefined && { requester_contacted }),
-      legacy_values: mergeLegacyValues(legacyUpdates),
-      updated_at: new Date(),
-    })
-    .where('id', '=', demandId)
-    .returningAll()
-    .execute();
+  const [updatedDemand] = await kdb.transaction().execute(async (transaction) => {
+    if (values.Status) {
+      await setNotificationActor(transaction, adminUserId);
+    }
+    return transaction
+      .updateTable('demands')
+      .set({
+        ...(comment_fcu && { comment_fcu }),
+        ...unrealizableReasonColumns,
+        ...resolveHandledAt('demand', values.Status),
+        ...(requester_contacted !== undefined && { requester_contacted }),
+        legacy_values: mergeLegacyValues(legacyUpdates),
+        updated_at: new Date(),
+      })
+      .where('id', '=', demandId)
+      .returningAll()
+      .execute();
+  });
 
   const testAddress = await kdb
     .selectFrom('pro_eligibility_tests_addresses')

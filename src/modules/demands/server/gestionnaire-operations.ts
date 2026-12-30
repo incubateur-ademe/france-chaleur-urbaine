@@ -3,13 +3,14 @@ import { TRPCError } from '@trpc/server';
 import type { Context } from '@/modules/config/server/context-builder';
 import { resolveHandledAt } from '@/modules/demand-contact-check/server/demand-state';
 import { getNearestNetwork, type UpdateGestionnaireDemandInput } from '@/modules/demands/constants';
+import { setNotificationActor } from '@/modules/demands/server/notification-actor';
 import { createUserEvent } from '@/modules/events/server/service';
 import { buildDemandAccessFilter, isUserResponsibleForDemand } from '@/modules/permissions/server/service';
 import type { NetworkType } from '@/modules/reseaux/constants';
 import { kdb, sql } from '@/server/db/kysely';
 import { parentLogger } from '@/server/helpers/logger';
 
-import { computeNetworkDistance } from './eligibility';
+import { canAssignNetwork, computeNetworkDistance } from './eligibility';
 import {
   anonymizeEmail,
   anonymizeName,
@@ -48,10 +49,13 @@ export const listDemands = async (ctx: Context) => {
     permissionsCount: permissions.length,
     recordsCount: records.length,
   });
-  const demands = records.map(({ testAddress, ...demand }) => ({
-    ...enrichDemandForGestionnaire({ demand, testAddress }),
-    is_responsible: isUserResponsibleForDemand(ctx.user, permissions, demand),
-  }));
+  const demands = records.map(({ testAddress, ...demand }) => {
+    const responsible = isUserResponsibleForDemand(ctx.user, permissions, demand);
+    return {
+      ...enrichDemandForGestionnaire({ canProcess: responsible || ctx.user.role === 'admin', demand, testAddress }),
+      is_responsible: responsible,
+    };
+  });
 
   if (ctx.anonymize) {
     return demands.map((demand) => ({
@@ -83,10 +87,13 @@ export const updateDemandByGestionnaire = async (ctx: Context, demandId: string,
   const unrealizableReasonColumns = resolveUnrealizableReasonColumns(demandBeforeUpdate.legacy_values.Status, values);
 
   const updatedDemand = await kdb.transaction().execute(async (transaction) => {
+    if (values.Status) {
+      await setNotificationActor(transaction, userId);
+    }
     const updated = await transaction
       .updateTable('demands')
       .set({
-        ...(comment_gestionnaire && { comment_gestionnaire }),
+        ...(comment_gestionnaire !== undefined && { comment_gestionnaire }),
         ...unrealizableReasonColumns,
         ...resolveHandledAt('demand', values.Status),
         legacy_values: mergeLegacyValues(legacyUpdates),
@@ -147,7 +154,7 @@ export const requestDemandAssignmentChange = async (
 ) => {
   const demand = await kdb
     .selectFrom('demands')
-    .select(['id', 'network_id', 'network_type', 'extension_id', 'pending_assignment_change'])
+    .select(['id', 'network_id', 'network_type', 'extension_id', 'pending_assignment_change', canAssignNetwork.as('assignable')])
     .select(selectDemandLockReason())
     .where('id', '=', demandId)
     .where('deleted_at', 'is', null)
@@ -156,6 +163,9 @@ export const requestDemandAssignmentChange = async (
 
   ensureDemandIsNotLocked(demand);
 
+  if (networkIdFcu !== null && !demand.assignable) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Une maison individuelle ne peut pas être affectée à un réseau.' });
+  }
   if (demand.pending_assignment_change) {
     throw new TRPCError({ code: 'CONFLICT', message: 'Une demande de réaffectation est déjà en attente' });
   }

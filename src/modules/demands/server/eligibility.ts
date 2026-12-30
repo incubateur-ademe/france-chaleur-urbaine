@@ -12,6 +12,8 @@ import { processInParallel } from '@/utils/async';
 import { getNearestNetwork } from '../constants';
 import { mergeLegacyValues } from './legacy-values';
 
+export const canAssignNetwork = sql<boolean>`legacy_values->>'Structure' is distinct from 'Maison individuelle'`;
+
 const getNetworkTypeFromEligibilityType = (type: EligibilityType): NetworkType | null => {
   switch (type) {
     case 'dans_pdp_reseau_existant':
@@ -152,6 +154,7 @@ export const autoAssignNetworkFromEligibility = async (demandId: string) => {
       }),
     })
     .where('id', '=', demandId)
+    .where(canAssignNetwork)
     .execute();
 };
 
